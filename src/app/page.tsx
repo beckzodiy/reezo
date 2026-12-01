@@ -184,6 +184,10 @@ const testimonials = [
 
 const faqs = [
   {
+    q: "Native speakerlar bilan gaplasha olamanmi?",
+    a: "Ha! Humo tarifida AQSh, Buyuk Britaniya va Avstraliyadan bo'lgan native speakerlar bilan jonli suhbat darslari mavjud. Bu imkoniyat faqat Humo tarifida.",
+  },
+  {
     q: "Qooduq qanday ishlaydi?",
     a: "Qooduq — bu zamonaviy onlayn ingliz tili maktabi. Administrator sizga shaxsiy login va parol beradi. O'quv xonasiga kirib barcha video darslarni tomosha qilasiz va vazifalarni bajarasiz.",
   },

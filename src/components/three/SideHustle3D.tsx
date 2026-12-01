@@ -16,6 +16,7 @@ const compare = [
   { label: "Yo'l", them: "Har kuni 1–2 soat", us: "0 daqiqa" },
   { label: "Jadval", them: "Qat'iy vaqt", us: "Istalgan vaqt" },
   { label: "Dars qayta ko'rish", them: "Imkonsiz", us: "Cheksiz" },
+  { label: "Native speaker", them: "Kamdan-kam", us: "Humo tarifida 🇺🇸🇬🇧🇦🇺" },
 ];
 
 /** "English as a side hustle": a 3D staircase of opportunities + flip comparison cards. */
@@ -101,7 +102,7 @@ export default function SideHustle3D() {
           <span className="text-gradient">Qooduq</span>
         </h3>
         <p className="mb-8 text-center text-sm text-white/50">Kartani bosing yoki ustiga olib boring 👆</p>
-        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-4 lg:grid-cols-5">
           {compare.map((c, i) => (
             <motion.div
               key={c.label}
