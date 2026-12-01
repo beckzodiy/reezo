@@ -431,7 +431,7 @@ export default function Home() {
           <motion.div
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: 0, margin: "0px 0px 150px 0px" }}
             variants={stagger}
             className="text-center mb-16"
           >
@@ -454,7 +454,7 @@ export default function Home() {
           <motion.div
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, amount: 0.1 }}
+            viewport={{ once: true, amount: 0, margin: "0px 0px 150px 0px" }}
             variants={stagger}
             className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"
           >
@@ -503,7 +503,7 @@ export default function Home() {
                 key={i}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
+                viewport={{ once: true, amount: 0, margin: "0px 0px 150px 0px" }}
                 transition={{ delay: i * 0.1 }}
                 whileHover={{ y: -8 }}
                 className={`bg-white rounded-3xl overflow-hidden shadow-sm border ${c.border} hover:shadow-xl transition-all duration-300 flex flex-col justify-between`}
@@ -558,7 +558,7 @@ export default function Home() {
                 key={i}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
+                viewport={{ once: true, amount: 0, margin: "0px 0px 150px 0px" }}
                 transition={{ delay: i * 0.15 }}
                 className="relative text-center"
               >
@@ -593,7 +593,7 @@ export default function Home() {
                 key={i}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
+                viewport={{ once: true, amount: 0, margin: "0px 0px 150px 0px" }}
                 transition={{ delay: i * 0.1 }}
                 className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 hover:shadow-lg transition-shadow"
               >

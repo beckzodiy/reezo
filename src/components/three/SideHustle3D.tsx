@@ -64,7 +64,7 @@ export default function SideHustle3D() {
                 key={s.level}
                 initial={reduce ? false : { opacity: 0, y: 120, rotateX: -60, z: -200 }}
                 whileInView={{ opacity: 1, y: 0, rotateX: 0, z: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
+                viewport={{ once: true, amount: 0, margin: "0px 0px 150px 0px" }}
                 transition={{ delay: i * 0.15, duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
                 className="flex-1"
                 style={{ marginTop: 0 }}
@@ -108,7 +108,7 @@ export default function SideHustle3D() {
               key={c.label}
               initial={reduce ? false : { opacity: 0, rotateY: -90 }}
               whileInView={{ opacity: 1, rotateY: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: true, amount: 0, margin: "0px 0px 150px 0px" }}
               transition={{ delay: i * 0.1, duration: 0.7 }}
               className="group h-44 cursor-pointer [perspective:1000px]"
               tabIndex={0}
