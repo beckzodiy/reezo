@@ -4,11 +4,11 @@ import { motion, useReducedMotion } from "framer-motion";
 import TiltCard from "./TiltCard";
 
 const stairs = [
-  { level: "A2", emoji: "🗣️", title: "Turistlar bilan muloqot", text: "Gid, mehmonxona, savdo — xorijliklar bilan erkin gaplashing." },
-  { level: "B1", emoji: "🧑‍🏫", title: "Bolalarga repetitorlik", text: "Kichik yoshdagilarga ingliz tilidan dars berib, qo'shimcha daromad toping." },
-  { level: "B2", emoji: "✍️", title: "Tarjima va kontent", text: "Matn tarjimasi, subtitr, SMM postlar — onlayn buyurtmalar." },
-  { level: "C1", emoji: "💻", title: "Frilans va masofaviy ish", text: "Xorijiy mijozlar bilan ishlang, daromadni valyutada oling." },
-  { level: "IELTS", emoji: "🎓", title: "Xorijda o'qish va grantlar", text: "Yuqori IELTS bali — chet el universitetlari va grantlarga yo'l." },
+  { level: "07:30", emoji: "☕", title: "Ertalabki kofe bilan", text: "Nonushta paytida 5 ta yangi so'z — kun shu bilan boshlanadi." },
+  { level: "08:15", emoji: "🚌", title: "Yo'lda, avtobusda", text: "Ishga yoki o'qishga ketayotib qisqa video darsni ko'ring." },
+  { level: "13:00", emoji: "🍽️", title: "Tushlik tanaffusida", text: "10 daqiqalik mashq — miyangiz ham dam oladi, ham o'sadi." },
+  { level: "19:00", emoji: "🛋️", title: "Kechqurun uyda", text: "Serial yoki qo'shiq bilan tinglab tushunishni mashq qiling." },
+  { level: "22:30", emoji: "🌙", title: "Uxlashdan oldin", text: "Kun davomida o'rganganlaringizni 5 daqiqada takrorlang." },
 ];
 
 const compare = [
@@ -42,14 +42,14 @@ export default function SideHustle3D() {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-16 text-center">
           <span className="mb-4 inline-block rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-accent-300">
-            Side hustle 💼
+            Side hustle sifatida 🌱
           </span>
           <h2 className="font-heading text-3xl font-extrabold sm:text-5xl">
-            Ingliz tili — <span className="text-gradient">qo&apos;shimcha daromad</span> kaliti
+            Ingliz tilini <span className="text-gradient">asosiy ishingiz yonida</span> o&apos;rganing
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-white/70">
-            Har bir yangi daraja — yangi imkoniyat. Zinapoyadan yuqoriga ko&apos;tarilgan sari
-            yangi eshiklar ochiladi.
+            Ishingizni, o&apos;qishingizni yoki oilangizni tashlab ketish shart emas. Kun
+            davomidagi bo&apos;sh daqiqalar — sizning sinfxonangiz.
           </p>
         </div>
 
@@ -91,8 +91,8 @@ export default function SideHustle3D() {
               </motion.div>
             ))}
           </div>
-          <p className="mt-6 text-center text-xs text-white/40">
-            * Daromad imkoniyatlari shaxsiy harakat va tajribaga bog&apos;liq; kafolat emas.
+          <p className="mt-8 text-center font-heading text-lg font-bold text-accent-300 sm:text-xl">
+            Kuniga atigi 15 daqiqa = yiliga 90+ soat ingliz tili. ⏱️
           </p>
         </div>
 

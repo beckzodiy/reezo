@@ -32,10 +32,10 @@ const chapters = [
     bg: "from-primary-400 to-primary-800",
   },
   {
-    emoji: "💸",
+    emoji: "🌱",
     kicker: "4-sabab",
-    title: "Ingliz tili — eng yaxshi side hustle",
-    text: "Ingliz tilini bilgan odam repetitorlik, tarjima, frilans va xorijiy masofaviy ishlar orqali qo'shimcha daromad topa oladi. Bu — o'zingizga qilingan sarmoya.",
+    title: "Hayotingiz yonida, uning o'rniga emas",
+    text: "Ingliz tilini side hustle kabi o'rganing: ishingiz, o'qishingiz va oilangiz yonida, kuniga bor-yo'g'i 15 daqiqa. Kichik qadamlar — katta natija.",
     bg: "from-accent-400 to-emerald-700",
   },
 ];
