@@ -122,3 +122,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .animate-blob, .animate-float-3d { animation: none; }
 }
+
+@keyframes grid-move {
+  from { background-position: 0 0; }
+  to   { background-position: 0 60px; }
+}
+.animate-grid-move { animation: grid-move 2.5s linear infinite; }

@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import WhyStory3D from "@/components/three/WhyStory3D";
+import SideHustle3D from "@/components/three/SideHustle3D";
+import Reveal3D from "@/components/three/Reveal3D";
 import Hero3D from "@/components/three/Hero3D";
 import TiltCard from "@/components/three/TiltCard";
 import PricingCards3D from "@/components/three/PricingCards3D";
@@ -415,8 +418,11 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ═══ WHY QOODUQ (scroll story) ═══ */}
+      <WhyStory3D />
+
       {/* ═══ FEATURES ═══ */}
-      <section className="py-20 bg-slate-50">
+      <Reveal3D as="section" className="py-20 bg-slate-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial="hidden"
@@ -470,10 +476,13 @@ export default function Home() {
             ))}
           </motion.div>
         </div>
-      </section>
+      </Reveal3D>
+
+      {/* ═══ SIDE HUSTLE ═══ */}
+      <SideHustle3D />
 
       {/* ═══ COURSES ═══ */}
-      <section className="py-20">
+      <Reveal3D as="section" className="py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl sm:text-4xl font-heading font-bold text-gray-900">
@@ -528,10 +537,10 @@ export default function Home() {
             ))}
           </div>
         </div>
-      </section>
+      </Reveal3D>
 
       {/* ═══ HOW IT WORKS ═══ */}
-      <section className="py-20 bg-slate-50">
+      <Reveal3D as="section" className="py-20 bg-slate-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl sm:text-4xl font-heading font-bold text-gray-900">
@@ -563,10 +572,10 @@ export default function Home() {
             ))}
           </div>
         </div>
-      </section>
+      </Reveal3D>
 
       {/* ═══ TESTIMONIALS ═══ */}
-      <section className="py-20">
+      <Reveal3D as="section" className="py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl sm:text-4xl font-heading font-bold text-gray-900">
@@ -610,10 +619,10 @@ export default function Home() {
             ))}
           </div>
         </div>
-      </section>
+      </Reveal3D>
 
       {/* ═══ PRICING ═══ */}
-      <section id="pricing" className="py-20 bg-slate-50 overflow-hidden">
+      <Reveal3D as="section" id="pricing" className="py-20 bg-slate-50 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl sm:text-4xl font-heading font-bold text-gray-900">
@@ -626,10 +635,10 @@ export default function Home() {
 
           <PricingCards3D />
         </div>
-      </section>
+      </Reveal3D>
 
       {/* ═══ FAQ ═══ */}
-      <section className="py-20">
+      <Reveal3D as="section" className="py-20">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl sm:text-4xl font-heading font-bold text-gray-900">
@@ -665,10 +674,10 @@ export default function Home() {
             ))}
           </div>
         </div>
-      </section>
+      </Reveal3D>
 
       {/* ═══ CTA ═══ */}
-      <section className="py-20">
+      <Reveal3D as="section" className="py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="gradient-hero rounded-3xl p-10 sm:p-16 text-center text-white relative overflow-hidden shadow-2xl">
             <div className="relative z-10 max-w-2xl mx-auto">
@@ -697,7 +706,7 @@ export default function Home() {
             </div>
           </div>
         </div>
-      </section>
+      </Reveal3D>
 
       {/* ═══ FOOTER ═══ */}
       <footer className="bg-gray-900 text-white pt-16 pb-8">

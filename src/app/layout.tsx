@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Poppins } from "next/font/google";
 import "./globals.css";
+import ScrollProgress from "@/components/three/ScrollProgress";
 
 const inter = Inter({
   subsets: ["latin", "cyrillic"],
@@ -46,7 +47,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="uz" className={`${inter.variable} ${poppins.variable}`}>
-      <body className={`${inter.className} antialiased`}>{children}</body>
+      <body className={`${inter.className} antialiased`}>
+        <ScrollProgress />
+        <div className="overflow-x-clip">{children}</div>
+      </body>
     </html>
   );
 }

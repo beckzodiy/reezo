@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import Reveal3D from "@/components/three/Reveal3D";
 import {
   BookOpen,
   Clock,
@@ -227,7 +228,7 @@ export default function CoursesPage() {
       </section>
 
       {/* Course Grid */}
-      <section className="py-12">
+      <Reveal3D as="section" className="py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {filtered.length === 0 ? (
             <div className="text-center py-20">
@@ -293,7 +294,7 @@ export default function CoursesPage() {
             </div>
           )}
         </div>
-      </section>
+      </Reveal3D>
     </div>
   );
 }

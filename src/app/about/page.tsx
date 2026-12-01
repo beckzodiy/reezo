@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
+import Reveal3D from "@/components/three/Reveal3D";
 import {
   ArrowLeft,
   Award,
@@ -126,7 +127,7 @@ export default function AboutPage() {
       </section>
 
       {/* Our Story */}
-      <section className="py-20">
+      <Reveal3D as="section" className="py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div>
@@ -155,10 +156,10 @@ export default function AboutPage() {
             </div>
           </div>
         </div>
-      </section>
+      </Reveal3D>
 
       {/* Stats */}
-      <section className="py-16 bg-slate-50">
+      <Reveal3D as="section" className="py-16 bg-slate-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
             {stats.map((s, i) => (
@@ -175,10 +176,10 @@ export default function AboutPage() {
             ))}
           </div>
         </div>
-      </section>
+      </Reveal3D>
 
       {/* Values */}
-      <section className="py-20">
+      <Reveal3D as="section" className="py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl sm:text-4xl font-heading font-bold text-gray-900">
@@ -200,10 +201,10 @@ export default function AboutPage() {
             ))}
           </div>
         </div>
-      </section>
+      </Reveal3D>
 
       {/* Contact Section */}
-      <section className="py-20 bg-slate-50">
+      <Reveal3D as="section" className="py-20 bg-slate-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl sm:text-4xl font-heading font-bold text-gray-900">
@@ -234,7 +235,7 @@ export default function AboutPage() {
             </div>
           </div>
         </div>
-      </section>
+      </Reveal3D>
 
       {/* Footer */}
       <footer className="bg-gray-900 text-white py-8">
