@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import Hero3D from "@/components/three/Hero3D";
+import TiltCard from "@/components/three/TiltCard";
+import PricingCards3D from "@/components/three/PricingCards3D";
 import {
   BookOpen,
   GraduationCap,
@@ -99,7 +102,7 @@ const courses = [
     desc: "Grammatikani mustahkamlang va erkin suhbatlashishni o'rganing.",
     lessons: 50,
     duration: "5 oy",
-    price: "99,000 so'm/oy",
+    price: "⚡ Uchqun · 9,900 so'm",
     color: "bg-blue-500",
     border: "border-blue-200",
   },
@@ -109,7 +112,7 @@ const courses = [
     desc: "Professional darajada ingliz tilini egallang va erkin muloqot qiling.",
     lessons: 40,
     duration: "4 oy",
-    price: "179,000 so'm/oy",
+    price: "🦅 Lochin · 14,500 so'm",
     color: "bg-primary",
     border: "border-primary-200",
   },
@@ -119,7 +122,7 @@ const courses = [
     desc: "IELTS imtihoniga to'liq tayyorgarlik: Reading, Writing, Speaking, Listening.",
     lessons: 60,
     duration: "6 oy",
-    price: "249,000 so'm/oy",
+    price: "👑 Humo · 39,900 so'm",
     color: "bg-secondary",
     border: "border-secondary-200",
   },
@@ -173,67 +176,6 @@ const testimonials = [
     text: "Video darslar juda qulay joylashtirilgan. Istalgan vaqtda kirib darslarni qayta ko'rish mumkin. Hammaga tavsiya qilaman!",
     initials: "MT",
     color: "bg-teal-500",
-  },
-];
-
-const pricingPlans = [
-  {
-    name: "Bepul (Telegram)",
-    price: "0",
-    period: "so'm",
-    desc: "Rasmiy Telegram kanalimizda bepul o'rganing",
-    features: [
-      "Bepul video darslar",
-      "Ochiq Telegram kanali",
-      "Foydali lug'atlar va testlar",
-      "Kunlik yangi iboralar",
-    ],
-    cta: "Kanalga qo'shilish",
-    link: "https://t.me/qooduq",
-    isExternal: true,
-    popular: false,
-    gradient: "from-gray-50 to-gray-100",
-    border: "border-gray-200",
-  },
-  {
-    name: "Standart",
-    price: "99,000",
-    period: "so'm/oy",
-    desc: "Eng mashhur reja",
-    features: [
-      "Barcha maxsus video darslar",
-      "Rasmiy sertifikat",
-      "Cheksiz mashqlar",
-      "Shaxsiy o'quvchi kabineti",
-      "Uyga vazifalar tekshiruvi",
-      "Qo'llab-quvvatlash",
-    ],
-    cta: "Boshlash",
-    link: "/login",
-    isExternal: false,
-    popular: true,
-    gradient: "from-purple-50 to-purple-100",
-    border: "border-primary",
-  },
-  {
-    name: "Premium",
-    price: "199,000",
-    period: "so'm/oy",
-    desc: "To'liq individual tajriba",
-    features: [
-      "Standart rejadagi hammasi",
-      "Shaxsiy ustoz yordami",
-      "Jonli Speaking darslari",
-      "IELTS tayyorgarlik moduli",
-      "Ustuvor 24/7 yordam",
-      "Oila uchun 3 ta profil",
-    ],
-    cta: "Boshlash",
-    link: "/login",
-    isExternal: false,
-    popular: false,
-    gradient: "from-orange-50 to-amber-100",
-    border: "border-secondary-200",
   },
 ];
 
@@ -402,26 +344,27 @@ export default function Home() {
         <div className="absolute -bottom-8 left-20 w-80 h-80 bg-pink-300 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-4000" />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid items-center gap-12 lg:grid-cols-2">
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7 }}
-            className="text-center max-w-4xl mx-auto"
+            className="text-center lg:text-left"
           >
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-50 text-primary text-sm font-bold mb-6">
               <Sparkles className="w-4 h-4" />
               O&apos;zbekiston bolalari uchun zamonaviy ingliz tili maktabi
             </div>
-            <h1 className="text-4xl sm:text-5xl lg:text-7xl font-heading font-extrabold text-gray-900 mb-6 leading-tight">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-heading font-extrabold text-gray-900 mb-6 leading-tight">
               Ingliz tilini{" "}
               <span className="text-gradient">Qooduq</span> bilan erkin
               o&apos;rganing! 🚀
             </h1>
-            <p className="text-lg sm:text-xl text-gray-600 mb-10 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-lg sm:text-xl text-gray-600 mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
               Qiziqarli video darslar, professional ustozlar va qulay o&apos;quv platformasi.
               Har bir darsni o&apos;zingizga qulay vaqtda tomosha qiling!
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
               <Link
                 href="/login"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 bg-primary text-white text-lg font-bold rounded-2xl hover:bg-primary-600 transition-all shadow-xl shadow-primary/30 hover:shadow-2xl hover:scale-105"
@@ -439,6 +382,16 @@ export default function Home() {
             </div>
           </motion.div>
 
+          <motion.div
+            initial={{ opacity: 0, scale: 0.6, rotateY: -60 }}
+            animate={{ opacity: 1, scale: 1, rotateY: 0 }}
+            transition={{ duration: 1.1, ease: [0.2, 0.8, 0.2, 1] }}
+            style={{ transformPerspective: 1200 }}
+          >
+            <Hero3D />
+          </motion.div>
+          </div>
+
           {/* Stats */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -451,12 +404,12 @@ export default function Home() {
               { num: "500+", label: "Video darslar" },
               { num: "50+", label: "Tajribali ustozlar" },
             ].map((s, i) => (
-              <div key={i} className="text-center p-5 glass rounded-2xl">
-                <p className="text-2xl sm:text-3xl font-heading font-bold text-gradient">
+              <TiltCard key={i} max={18} className="text-center p-5 glass rounded-2xl shadow-lg">
+                <p style={{ transform: "translateZ(30px)" }} className="text-2xl sm:text-3xl font-heading font-bold text-gradient">
                   {s.num}
                 </p>
                 <p className="text-xs sm:text-sm text-gray-500 mt-1">{s.label}</p>
-              </div>
+              </TiltCard>
             ))}
           </motion.div>
         </div>
@@ -500,10 +453,10 @@ export default function Home() {
                 key={i}
                 variants={fadeUp}
                 custom={i}
-                whileHover={{ y: -6, scale: 1.02 }}
-                className="group p-8 bg-white rounded-3xl shadow-sm border border-gray-100 hover:shadow-xl transition-all duration-300"
               >
+                <TiltCard className="group p-8 bg-white rounded-3xl shadow-sm border border-gray-100 hover:shadow-xl transition-shadow duration-300">
                 <div
+                  style={{ transform: "translateZ(50px)" }}
                   className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${f.color} flex items-center justify-center text-white mb-6 group-hover:scale-110 transition-transform shadow-md`}
                 >
                   {f.icon}
@@ -512,6 +465,7 @@ export default function Home() {
                   {f.title}
                 </h3>
                 <p className="text-gray-600 leading-relaxed text-sm">{f.desc}</p>
+                </TiltCard>
               </motion.div>
             ))}
           </motion.div>
@@ -659,82 +613,18 @@ export default function Home() {
       </section>
 
       {/* ═══ PRICING ═══ */}
-      <section id="pricing" className="py-20 bg-slate-50">
+      <section id="pricing" className="py-20 bg-slate-50 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl sm:text-4xl font-heading font-bold text-gray-900">
               <span className="text-gradient">Narxlar</span>
             </h2>
             <p className="mt-4 text-lg text-gray-600">
-              O&apos;zingizga mos ta&apos;lim rejasini tanlang
+              Uchqundan boshlang, Lochindek uching, Humoga aylaning! 🚀
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            {pricingPlans.map((p, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                whileHover={{ y: -8 }}
-                className={`relative bg-gradient-to-b ${p.gradient} rounded-3xl p-8 border-2 ${p.border} ${
-                  p.popular ? "shadow-xl scale-105" : "shadow-sm"
-                } transition-all duration-300 flex flex-col justify-between`}
-              >
-                <div>
-                  {p.popular && (
-                    <span className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 bg-primary text-white text-xs font-bold rounded-full shadow-lg">
-                      ⭐ Eng mashhur
-                    </span>
-                  )}
-                  <h3 className="text-xl font-heading font-bold text-gray-900 mb-1">
-                    {p.name}
-                  </h3>
-                  <p className="text-xs text-gray-500 mb-4">{p.desc}</p>
-                  <div className="mb-6">
-                    <span className="text-3xl sm:text-4xl font-heading font-extrabold text-gray-900">
-                      {p.price}
-                    </span>
-                    {p.period && (
-                      <span className="text-gray-500 text-xs ml-1">{p.period}</span>
-                    )}
-                  </div>
-                  <ul className="space-y-3 mb-8">
-                    {p.features.map((f, j) => (
-                      <li key={j} className="flex items-center gap-2 text-xs">
-                        <Check className="w-4 h-4 text-accent flex-shrink-0" />
-                        <span className="text-gray-700">{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {p.isExternal ? (
-                  <a
-                    href={p.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-3 rounded-2xl font-bold text-center text-sm transition-all block bg-white text-gray-700 border border-gray-200 hover:border-primary hover:text-primary"
-                  >
-                    {p.cta} →
-                  </a>
-                ) : (
-                  <Link
-                    href={p.link}
-                    className={`w-full py-3 rounded-2xl font-bold text-center text-sm transition-all block ${
-                      p.popular
-                        ? "bg-primary text-white hover:bg-primary-600 shadow-lg shadow-primary/25"
-                        : "bg-white text-gray-700 border border-gray-200 hover:border-primary hover:text-primary"
-                    }`}
-                  >
-                    {p.cta}
-                  </Link>
-                )}
-              </motion.div>
-            ))}
-          </div>
+          <PricingCards3D />
         </div>
       </section>
 
