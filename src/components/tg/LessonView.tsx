@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
+import { Header } from "./ui";
 import type { TgLesson } from "./types";
 
 export default function LessonView({
@@ -41,11 +42,9 @@ export default function LessonView({
 
   return (
     <article>
-      <button type="button" onClick={onClose} className="tg-link mb-3 flex items-center gap-1 py-1 text-sm font-semibold">
-        <ChevronLeft className="h-4 w-4" /> Barcha darslar
-      </button>
+      <Header title={`${number}-dars`} onBack={onClose} />
 
-      <div className="-mx-4 aspect-video bg-black sm:mx-0 sm:overflow-hidden sm:rounded-2xl">
+      <div className="aspect-video overflow-hidden rounded-2xl border border-[#96a5ff]/30 bg-black">
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${lesson.videoId || lesson.postId}?rel=0&playsinline=1`}
           title={lesson.title}
@@ -55,29 +54,28 @@ export default function LessonView({
         />
       </div>
 
-      <p className="tg-hint mt-4 text-xs">{number}-dars</p>
-      <h1 className="mt-1 font-heading text-xl font-extrabold">{lesson.title}</h1>
+      <h2 className="mt-4 font-heading text-xl font-bold">{lesson.title}</h2>
 
       <button
         type="button"
         onClick={toggle}
         disabled={saving}
         aria-pressed={lesson.isCompleted}
-        className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold text-white disabled:opacity-60 ${
-          lesson.isCompleted ? "bg-emerald-600" : "bg-primary"
+        className={`mt-4 flex w-full items-center justify-center gap-2 rounded-full py-3.5 font-heading font-bold disabled:opacity-60 ${
+          lesson.isCompleted ? "bg-green-600" : "tg-button"
         }`}
       >
         <CheckCircle2 className="h-5 w-5" />
-        {lesson.isCompleted ? "Dars yakunlandi" : "Darsni yakunladim"}
+        {lesson.isCompleted ? "Dars yakunlandi" : "Darsni yakunladim +50 XP"}
       </button>
       {error && (
-        <p role="alert" className="mt-2 text-center text-sm text-red-500">
+        <p role="alert" className="mt-2 text-center text-sm text-red-300">
           Saqlab bo&apos;lmadi. Qayta urinib ko&apos;ring.
         </p>
       )}
 
       <section className="tg-card mt-4 rounded-2xl p-5">
-        <h2 className="mb-2 font-heading font-bold">Dars mavzusi va uyga vazifa</h2>
+        <h3 className="mb-2 font-heading font-bold">Dars mavzusi va uyga vazifa</h3>
         <p className="whitespace-pre-line break-words text-sm leading-relaxed">{lesson.description}</p>
       </section>
 

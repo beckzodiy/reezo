@@ -2,40 +2,27 @@
 
 import { useState } from "react";
 import { CheckCircle2, Play, Search } from "lucide-react";
-import { ProgressBar } from "./ui";
-import type { TgLesson, TgUser } from "./types";
+import { Header } from "./ui";
+import type { TgLesson } from "./types";
 
 export default function LessonsView({
-  user,
   lessons,
   onOpen,
+  onBack,
 }: {
-  user: TgUser;
   lessons: TgLesson[];
   onOpen: (id: string) => void;
+  onBack: () => void;
 }) {
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
-  const next = lessons.find((l) => !l.isCompleted);
   const visible = lessons
     .map((lesson, i) => ({ lesson, number: i + 1 }))
     .filter(({ lesson }) => `${lesson.title} ${lesson.description}`.toLowerCase().includes(q));
 
   return (
     <>
-      <section className="gradient-primary mb-5 rounded-2xl p-5 text-white">
-        <h1 className="mb-4 font-heading text-xl font-extrabold">Xush kelibsiz, {user.name}!</h1>
-        <ProgressBar done={lessons.filter((l) => l.isCompleted).length} total={lessons.length} />
-        {next && (
-          <button
-            type="button"
-            onClick={() => onOpen(next.id)}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-white py-3 text-sm font-bold text-primary"
-          >
-            <Play className="h-4 w-4 fill-current" /> Darsni davom ettirish
-          </button>
-        )}
-      </section>
+      <Header title="Video darslar" onBack={onBack} />
 
       <div className="relative mb-4">
         <Search className="tg-hint absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" />
@@ -45,7 +32,7 @@ export default function LessonsView({
           placeholder="Darsni qidirish..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="tg-card w-full rounded-xl py-3 pl-10 pr-4 text-base focus:outline-none focus:ring-2 focus:ring-primary"
+          className="tg-card w-full rounded-xl py-3 pl-10 pr-4 text-base focus:outline-none focus:ring-2 focus:ring-[#8b62ff] placeholder:text-[#b3bcf0]"
         />
       </div>
 
@@ -72,7 +59,7 @@ export default function LessonsView({
                 <span className="line-clamp-2 text-sm font-semibold">{lesson.title}</span>
               </span>
               {lesson.isCompleted && (
-                <CheckCircle2 aria-label="Yakunlangan" className="h-5 w-5 flex-shrink-0 text-emerald-500" />
+                <CheckCircle2 aria-label="Yakunlangan" className="h-5 w-5 flex-shrink-0 text-green-400" />
               )}
             </button>
           </li>

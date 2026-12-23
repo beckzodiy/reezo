@@ -1,0 +1,91 @@
+import Avatar from "@/components/Avatar";
+import { Art, Ring } from "./ui";
+import type { GameState, TgLesson, TgUser, View } from "./types";
+
+const COMING_SOON = [
+  { emoji: "📖", title: "Reading", subtitle: "Matnlar" },
+  { emoji: "🎧", title: "Listening", subtitle: "Audio" },
+  { emoji: "✏️", title: "Writing", subtitle: "Essay" },
+  { emoji: "🎙️", title: "Speaking", subtitle: "Gapirish" },
+  { emoji: "📋", title: "Mock Exam", subtitle: "To'liq sinov" },
+];
+
+export default function HomeView({
+  user,
+  game,
+  lessons,
+  onOpenLesson,
+  onNavigate,
+}: {
+  user: TgUser;
+  game: GameState;
+  lessons: TgLesson[];
+  onOpenLesson: (id: string) => void;
+  onNavigate: (view: View) => void;
+}) {
+  const completed = lessons.filter((l) => l.isCompleted).length;
+  const percent = lessons.length ? Math.round((completed / lessons.length) * 100) : 0;
+  const next = lessons.find((l) => !l.isCompleted);
+  const tile = "tg-card flex flex-col items-center rounded-2xl px-1 py-3 text-center";
+
+  return (
+    <>
+      <header className="mb-5 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="truncate font-heading text-2xl font-bold">Salom, {user.name.split(" ")[0]}! 👋</h1>
+          <p className="tg-hint mt-1 text-sm">
+            {game.bonusClaimed ? "Bugungi bonus olindi. Davom eting!" : "Bugungi bonusingiz kutmoqda 🎁"}
+          </p>
+        </div>
+        <button type="button" onClick={() => onNavigate("profile")} aria-label="Profil">
+          <Avatar name={user.name} photoUrl={user.photoUrl} className="h-12 w-12 text-lg ring-2 ring-[#8b62ff]" />
+        </button>
+      </header>
+
+      <section className="tg-card mb-4 flex items-center gap-5 rounded-3xl p-5">
+        <Ring percent={percent} />
+        <div className="border-l border-white/15 pl-5">
+          <p className="tg-hint text-sm">Darslar</p>
+          <p className="font-heading text-lg font-bold text-cyan-300">
+            {completed} / {lessons.length}
+          </p>
+          <p className="mt-2 font-heading text-lg font-bold">🔥 {game.streak} kun</p>
+        </div>
+      </section>
+
+      <section className="tg-card mb-3 flex items-center gap-4 rounded-3xl px-5 py-4">
+        <Art name="mascot" className="w-20 flex-shrink-0" />
+        <div>
+          <p className="font-heading font-bold">Soatxonim</p>
+          <p className="mt-1 text-sm">
+            {next ? "Bugun ham o'rganishga tayyormisiz? 😄" : "Barakalla! Hamma darslarni yakunladingiz 🎉"}
+          </p>
+        </div>
+      </section>
+      <button
+        type="button"
+        onClick={() => (next ? onOpenLesson(next.id) : onNavigate("tree"))}
+        className="tg-button mb-7 w-full rounded-full py-3.5 font-heading font-bold"
+      >
+        {next ? "Davom etish" : "Hayot daraxtini ko'rish"}
+      </button>
+
+      <h2 className="mb-3 font-heading text-lg font-bold">Mashqlar ro&apos;yxati</h2>
+      <div className="grid grid-cols-3 gap-3">
+        <button type="button" onClick={() => onNavigate("lessons")} className={`${tile} ring-1 ring-[#8b62ff]`}>
+          <span className="text-3xl">🎬</span>
+          <span className="mt-2 text-sm font-bold">Video</span>
+          <span className="tg-hint text-xs">{lessons.length} ta dars</span>
+        </button>
+        {COMING_SOON.map((item) => (
+          <div key={item.title} className={`${tile} relative`}>
+            <span className="text-3xl opacity-60">{item.emoji}</span>
+            <span className="mt-2 text-sm font-bold opacity-70">{item.title}</span>
+            <span className="tg-hint text-xs">{item.subtitle}</span>
+            <span className="absolute -top-2 rounded-full bg-[#5a34e0] px-2 py-0.5 text-[10px] font-bold">Tez orada</span>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}

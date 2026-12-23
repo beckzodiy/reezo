@@ -2,20 +2,26 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Script from "next/script";
-import { BookOpen, Tag, User } from "lucide-react";
+import { Gift, Home, Star, TreePine, User } from "lucide-react";
 import { getWebApp, supports } from "@/lib/telegramWebApp";
+import CollectionView from "@/components/tg/CollectionView";
+import HomeView from "@/components/tg/HomeView";
 import LessonsView from "@/components/tg/LessonsView";
 import LessonView from "@/components/tg/LessonView";
-import PlansView from "@/components/tg/PlansView";
+import PremiumView from "@/components/tg/PremiumView";
 import ProfileView from "@/components/tg/ProfileView";
+import RatingView from "@/components/tg/RatingView";
+import TreeView from "@/components/tg/TreeView";
 import { ErrorState, Spinner } from "@/components/tg/ui";
-import type { TgLesson, TgUser } from "@/components/tg/types";
+import type { GameState, Tab, TgLesson, TgUser, View } from "@/components/tg/types";
 
-type Tab = "lessons" | "plans" | "profile";
+const BACKGROUND = "#0a1040"; // same as .tg-app in globals.css
 
-const TABS: { id: Tab; label: string; icon: typeof BookOpen }[] = [
-  { id: "lessons", label: "Darslar", icon: BookOpen },
-  { id: "plans", label: "Tariflar", icon: Tag },
+const TABS: { id: Tab; label: string; icon: typeof Home }[] = [
+  { id: "home", label: "Bosh sahifa", icon: Home },
+  { id: "rating", label: "Reyting", icon: Star },
+  { id: "tree", label: "Hayot daraxti", icon: TreePine },
+  { id: "collection", label: "Kolleksiya", icon: Gift },
   { id: "profile", label: "Profil", icon: User },
 ];
 
@@ -25,7 +31,10 @@ export default function TelegramMiniApp() {
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<TgUser | null>(null);
   const [lessons, setLessons] = useState<TgLesson[]>([]);
-  const [tab, setTab] = useState<Tab>("lessons");
+  const [game, setGame] = useState<GameState | null>(null);
+  const [tab, setTab] = useState<Tab>("home");
+  // A screen opened on top of the tab
+  const [overlay, setOverlay] = useState<"lessons" | "premium" | null>(null);
   const [lessonId, setLessonId] = useState<string | null>(null);
 
   // Logs in with the data Telegram signed for this user, then loads the lessons.
@@ -48,13 +57,15 @@ export default function TelegramMiniApp() {
         headers: { Authorization: `Bearer ${session.token}` },
         cache: "no-store",
       };
-      const [meRes, lessonsRes] = await Promise.all([
+      const [meRes, lessonsRes, gameRes] = await Promise.all([
         fetch("/api/auth/me", init),
         fetch("/api/lessons", init),
+        fetch("/api/game", init),
       ]);
-      if (!meRes.ok || !lessonsRes.ok) throw new Error("Session request failed");
+      if (!meRes.ok || !lessonsRes.ok || !gameRes.ok) throw new Error("Session request failed");
       setUser((await meRes.json()).user);
       setLessons((await lessonsRes.json()).lessons || []);
+      setGame(await gameRes.json());
       setToken(session.token);
       setStatus("ready");
     } catch {
@@ -72,33 +83,65 @@ export default function TelegramMiniApp() {
     }
     app.ready();
     app.expand();
-    supports("6.1")?.setHeaderColor("secondary_bg_color");
-    supports("6.1")?.setBackgroundColor("secondary_bg_color");
+    supports("6.9")?.setHeaderColor(BACKGROUND);
+    supports("6.1")?.setBackgroundColor(BACKGROUND);
+    supports("7.10")?.setBottomBarColor(BACKGROUND);
     // t.me/<bot>?startapp=<lesson id> opens that lesson directly
     if (app.initDataUnsafe.start_param) setLessonId(app.initDataUnsafe.start_param);
     void login(app.initData);
   }, [login]);
 
   const lessonIndex = lessons.findIndex((l) => l.id === lessonId);
-  const lesson = user && tab === "lessons" ? lessons[lessonIndex] : undefined;
+  const lesson = lessons[lessonIndex];
   const lessonOpen = !!lesson;
 
-  // Telegram's own back button closes the open lesson.
+  // Closes the lesson first, then the screen under it.
+  const goBack = useCallback(() => {
+    if (lessonOpen) setLessonId(null);
+    else setOverlay(null);
+  }, [lessonOpen]);
+  const canGoBack = lessonOpen || overlay !== null;
+
+  // Telegram's own back button
   useEffect(() => {
     const back = supports("6.1")?.BackButton;
-    if (!back || !lessonOpen) return;
-    const close = () => setLessonId(null);
-    back.onClick(close);
+    if (!back || !canGoBack) return;
+    back.onClick(goBack);
     back.show();
     return () => {
-      back.offClick(close);
+      back.offClick(goBack);
       back.hide();
     };
-  }, [lessonOpen]);
+  }, [canGoBack, goBack]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
-  }, [tab, lessonId]);
+  }, [tab, overlay, lessonId]);
+
+  const navigate = (view: View) => {
+    setLessonId(null);
+    if (view === "lessons" || view === "premium") {
+      setOverlay(view);
+    } else {
+      setOverlay(null);
+      setTab(view);
+    }
+  };
+
+  const refreshGame = async (method: "GET" | "POST") => {
+    const res = await fetch("/api/game", {
+      method,
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error("Could not load XP");
+    setGame(await res.json());
+  };
+
+  const claimBonus = async () => {
+    await refreshGame("POST");
+    supports("6.1")?.HapticFeedback.notificationOccurred("success");
+  };
 
   const setCompleted = async (id: string, completed: boolean) => {
     const res = await fetch("/api/lessons/complete", {
@@ -108,16 +151,16 @@ export default function TelegramMiniApp() {
     });
     if (!res.ok) throw new Error("Could not save progress");
     setLessons((all) => all.map((l) => (l.id === id ? { ...l, isCompleted: completed } : l)));
-    if (completed) supports("6.1")?.HapticFeedback.notificationOccurred("success");
+    if (completed) {
+      supports("6.1")?.HapticFeedback.notificationOccurred("success");
+      refreshGame("GET").catch(() => {}); // the progress is saved, XP will show next time
+    }
   };
 
   let content: React.ReactNode;
   if (status === "error")
     content = <ErrorState message={error} onRetry={() => login(getWebApp()?.initData ?? "")} />;
-  else if (status === "loading" || !user) content = <Spinner />;
-  else if (tab === "plans") content = <PlansView />;
-  else if (tab === "profile")
-    content = <ProfileView user={user} lessons={lessons} />;
+  else if (status === "loading" || !user || !game) content = <Spinner />;
   else if (lesson)
     content = (
       <LessonView
@@ -127,11 +170,28 @@ export default function TelegramMiniApp() {
         prev={lessons[lessonIndex - 1]}
         next={lessons[lessonIndex + 1]}
         onOpen={setLessonId}
-        onClose={() => setLessonId(null)}
+        onClose={goBack}
         onComplete={setCompleted}
       />
     );
-  else content = <LessonsView user={user} lessons={lessons} onOpen={setLessonId} />;
+  else if (overlay === "lessons")
+    content = <LessonsView lessons={lessons} onOpen={setLessonId} onBack={goBack} />;
+  else if (overlay === "premium") content = <PremiumView onBack={goBack} />;
+  else if (tab === "rating") content = <RatingView game={game} />;
+  else if (tab === "tree") content = <TreeView game={game} onClaimBonus={claimBonus} />;
+  else if (tab === "collection") content = <CollectionView game={game} lessons={lessons} />;
+  else if (tab === "profile")
+    content = <ProfileView user={user} game={game} lessons={lessons} onNavigate={navigate} />;
+  else
+    content = (
+      <HomeView
+        user={user}
+        game={game}
+        lessons={lessons}
+        onOpenLesson={setLessonId}
+        onNavigate={navigate}
+      />
+    );
 
   return (
     <>
@@ -143,19 +203,16 @@ export default function TelegramMiniApp() {
       />
       <main className="mx-auto max-w-xl px-4 pb-28 pt-4">{content}</main>
 
-      <nav className="tg-card fixed inset-x-0 bottom-0 z-40 border-t border-gray-500/20 pb-[env(safe-area-inset-bottom)]">
-        <div className="mx-auto grid max-w-xl grid-cols-3">
+      <nav className="tg-nav fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)]">
+        <div className="mx-auto grid max-w-xl grid-cols-5">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
               aria-current={tab === id ? "page" : undefined}
-              onClick={() => {
-                setTab(id);
-                setLessonId(null);
-              }}
-              className={`flex flex-col items-center gap-1 py-2.5 text-xs font-semibold ${
-                tab === id ? "tg-link" : "tg-hint"
+              onClick={() => navigate(id)}
+              className={`flex flex-col items-center gap-1 py-2.5 text-[10px] font-semibold ${
+                tab === id ? "text-[#b79bff]" : "tg-hint"
               }`}
             >
               <Icon className="h-5 w-5" /> {label}

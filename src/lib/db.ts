@@ -15,6 +15,8 @@ export interface User {
   createdAt: string;
   lastLogin?: string;
   completedLessons: string[];
+  /** Telegram profile picture */
+  photoUrl?: string | null;
 }
 
 export interface Lesson {
@@ -70,8 +72,8 @@ export async function listUsers(): Promise<User[]> {
 }
 
 const insertUserSql = `INSERT INTO users
-  (id, username, passwordHash, plainPassword, name, phone, role, status, course, notes, completedLessons, createdAt, lastLogin)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+  (id, username, passwordHash, plainPassword, name, phone, role, status, course, notes, completedLessons, createdAt, lastLogin, photoUrl)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
 function bindUser(statement: D1PreparedStatement, u: User) {
   return statement.bind(
@@ -87,7 +89,8 @@ function bindUser(statement: D1PreparedStatement, u: User) {
     u.notes ?? null,
     JSON.stringify(u.completedLessons),
     u.createdAt,
-    u.lastLogin ?? null
+    u.lastLogin ?? null,
+    u.photoUrl ?? null
   );
 }
 
@@ -95,9 +98,9 @@ export async function insertUser(user: User): Promise<void> {
   await bindUser(d1().prepare(insertUserSql), user).run();
 }
 
-/** Creates the user, or only updates lastLogin if the id is already registered. */
+/** Creates the user, or only updates lastLogin and the photo if the id is already registered. */
 export async function insertOrTouchUser(user: User): Promise<User> {
-  const sql = `${insertUserSql} ON CONFLICT(id) DO UPDATE SET lastLogin = excluded.lastLogin RETURNING *`;
+  const sql = `${insertUserSql} ON CONFLICT(id) DO UPDATE SET lastLogin = excluded.lastLogin, photoUrl = excluded.photoUrl RETURNING *`;
   const row = await bindUser(d1().prepare(sql), user).first<UserRow>();
   if (!row) throw new Error("User was not saved");
   return toUser(row);
@@ -128,8 +131,12 @@ export async function setCompletedLessons(id: string, lessonIds: string[]): Prom
 
 /** Returns false if there was no such user. */
 export async function deleteUser(id: string): Promise<boolean> {
-  const { meta } = await d1().prepare("DELETE FROM users WHERE id = ?").bind(id).run();
-  return meta.changes > 0;
+  const db = d1();
+  const [, users] = await db.batch([
+    db.prepare("DELETE FROM xp_events WHERE userId = ?").bind(id),
+    db.prepare("DELETE FROM users WHERE id = ?").bind(id),
+  ]);
+  return users.meta.changes > 0;
 }
 
 // ─── Lessons ───

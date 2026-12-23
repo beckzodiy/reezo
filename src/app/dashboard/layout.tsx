@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
+import Avatar from "@/components/Avatar";
 import {
   GraduationCap,
   BookOpen,
@@ -20,6 +21,7 @@ interface UserInfo {
   role: string;
   course: string;
   completedLessons: string[];
+  photoUrl: string | null;
 }
 
 export default function DashboardLayout({
@@ -112,9 +114,7 @@ export default function DashboardLayout({
             {/* User Profile & Logout */}
             <div className="hidden md:flex items-center gap-4">
               <div className="flex items-center gap-3 pr-4 border-r border-gray-200">
-                <div className="w-9 h-9 rounded-full bg-purple-100 text-primary font-bold flex items-center justify-center text-sm">
-                  {user?.name ? user.name.charAt(0).toUpperCase() : "U"}
-                </div>
+                <Avatar name={user?.name || "U"} photoUrl={user?.photoUrl} className="h-9 w-9 text-sm" />
                 <div className="text-left">
                   <p className="text-sm font-bold text-gray-900 leading-none">
                     {user?.name || "O'quvchi"}

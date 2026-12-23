@@ -8,6 +8,7 @@ export interface TelegramWebApp {
   isVersionAtLeast(version: string): boolean;
   setHeaderColor(color: string): void;
   setBackgroundColor(color: string): void;
+  setBottomBarColor(color: string): void;
   openTelegramLink(url: string): void;
   BackButton: {
     show(): void;

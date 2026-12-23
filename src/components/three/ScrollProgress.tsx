@@ -1,11 +1,14 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { motion, useScroll, useSpring } from "framer-motion";
 
 /** Thin gradient bar at the top of the page that fills as you scroll. */
 export default function ScrollProgress() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 25 });
+  const pathname = usePathname();
+  if (pathname.startsWith("/tg")) return null; // the Mini App has its own design
   return (
     <motion.div
       aria-hidden

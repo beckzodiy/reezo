@@ -6,6 +6,7 @@ export interface TelegramProfile {
   id: number;
   name: string;
   username?: string;
+  photoUrl?: string;
 }
 
 const MAX_INIT_DATA_AGE = 60 * 60 * 24; // seconds
@@ -38,6 +39,7 @@ export async function verifyInitData(initData: string): Promise<TelegramProfile 
     id: user.id,
     name: [user.first_name, user.last_name].filter(Boolean).join(" "),
     username: user.username,
+    photoUrl: user.photo_url,
   };
 }
 
@@ -87,6 +89,7 @@ export async function verifyIdToken(idToken: string): Promise<TelegramProfile | 
     id,
     name: String(claims.name || ""),
     username: claims.preferred_username ? String(claims.preferred_username) : undefined,
+    photoUrl: claims.picture ? String(claims.picture) : undefined,
   };
 }
 
@@ -105,5 +108,6 @@ export function loginTelegramUser(profile: TelegramProfile): Promise<User> {
     createdAt: now,
     lastLogin: now,
     completedLessons: [],
+    photoUrl: profile.photoUrl?.startsWith("https://") ? profile.photoUrl : null,
   });
 }

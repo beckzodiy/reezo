@@ -18,6 +18,7 @@ export async function GET() {
       phone: user.phone,
       role: user.role,
       course: user.course,
+      photoUrl: user.photoUrl ?? null,
       completedLessons: user.completedLessons || [],
       createdAt: user.createdAt,
     },
