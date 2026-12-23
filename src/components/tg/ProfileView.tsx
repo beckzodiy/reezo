@@ -24,7 +24,7 @@ export default function ProfileView({
   const menu = [
     { icon: BookOpen, label: "Video darslar", onClick: () => onNavigate("lessons") },
     { icon: TreePine, label: "Hayot daraxti", onClick: () => onNavigate("tree") },
-    { icon: Crown, label: "Premium tariflar", onClick: () => onNavigate("premium") },
+    { icon: Crown, label: "Premium", onClick: () => onNavigate("premium") },
     { icon: Send, label: "@qooduq kanali", onClick: () => openTelegramLink("https://t.me/qooduq") },
   ];
 
@@ -35,11 +35,14 @@ export default function ProfileView({
         <Avatar
           name={user.name}
           photoUrl={user.photoUrl}
-          className="h-28 w-28 text-4xl shadow-[0_0_45px_rgba(125,110,255,0.8)] ring-4 ring-[#8f9bff]"
+          isPremium={!!game.premiumUntil}
+          className={`h-28 w-28 text-4xl shadow-[0_0_45px_rgba(125,110,255,0.8)] ${
+            game.premiumUntil ? "" : "ring-4 ring-[#8f9bff]"
+          }`}
         />
         <p className="mt-4 max-w-full truncate font-heading text-xl font-bold">{user.name}</p>
         <p className="mt-2 rounded-full border border-amber-300/50 bg-amber-300/15 px-4 py-1 text-xs font-bold text-amber-200">
-          {user.course}
+          {game.premiumUntil ? "👑 Premium" : user.course}
         </p>
       </div>
 
@@ -60,7 +63,7 @@ export default function ProfileView({
             Ko&apos;rish <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-5 gap-2">
           {getRewards(game, lessons).map((r) => (
             <RewardPicture key={r.id} id={r.id} unlocked={isUnlocked(r)} />
           ))}

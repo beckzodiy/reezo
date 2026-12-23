@@ -3,7 +3,7 @@ import { ChevronLeft } from "lucide-react";
 export function Spinner() {
   return (
     <div role="status" aria-label="Yuklanmoqda" className="flex min-h-[80vh] flex-col items-center justify-center gap-5">
-      <Art name="mascot" className="w-36 animate-pulse" />
+      <Art name="mascot" className="w-24 animate-pulse" />
       <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#8b62ff] border-t-transparent" />
     </div>
   );
@@ -12,7 +12,7 @@ export function Spinner() {
 export function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <div className="flex min-h-[80vh] flex-col items-center justify-center gap-5 text-center">
-      <Art name="mascot" className="w-32" />
+      <Art name="mascot" className="w-24" />
       <p role="alert" className="tg-hint text-sm">
         {message || "Server bilan bog'lanib bo'lmadi. Internetni tekshiring."}
       </p>
@@ -85,8 +85,8 @@ export function Ring({ percent }: { percent: number }) {
 
 export function RewardPicture({ id, unlocked }: { id: string; unlocked: boolean }) {
   return (
-    <span className="relative block aspect-square overflow-hidden rounded-2xl border border-[#96a5ff]/30">
-      <Art name={id} className={`h-full w-full object-cover ${unlocked ? "" : "opacity-40 grayscale"}`} />
+    <span className="relative block aspect-square overflow-hidden rounded-2xl border border-[#96a5ff]/30 bg-[radial-gradient(circle_at_50%_40%,#7a52f0,#1c1f6b_75%)]">
+      <Art name={id} className={`h-full w-full object-contain p-[14%] ${unlocked ? "" : "opacity-40 grayscale"}`} />
       {!unlocked && <span className="absolute inset-0 flex items-center justify-center text-2xl">🔒</span>}
     </span>
   );

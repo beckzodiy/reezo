@@ -43,7 +43,7 @@ export default function TreeView({
       <div className="relative mx-auto flex h-64 max-w-sm items-end justify-center">
         <div className="absolute bottom-0 h-16 w-72 rounded-[50%] border-2 border-[#7d8cff]/60 bg-[#4a5cff]/25 shadow-[0_0_40px_rgba(110,125,255,0.6)]" />
         <div
-          className="relative mb-5 w-80 origin-bottom transition-transform duration-1000"
+          className="relative mb-5 w-56 origin-bottom transition-transform duration-1000"
           style={{ transform: `scale(${scale})` }}
         >
           <Art name="tree" className="w-full" />
@@ -67,7 +67,7 @@ export default function TreeView({
         <span className="text-3xl">🎁</span>
         <span className="flex-1">
           <span className="block text-xs">Bugungi bonus</span>
-          <span className="font-heading text-lg font-bold text-lime-200">+100 XP</span>
+          <span className="font-heading text-lg font-bold text-lime-200">+{game.bonusXp} XP</span>
         </span>
         {game.bonusClaimed ? (
           <span aria-label="Olindi" className="flex h-9 w-9 items-center justify-center rounded-full bg-green-500">

@@ -38,7 +38,7 @@ export default function HomeView({
           </p>
         </div>
         <button type="button" onClick={() => onNavigate("profile")} aria-label="Profil">
-          <Avatar name={user.name} photoUrl={user.photoUrl} className="h-12 w-12 text-lg ring-2 ring-[#8b62ff]" />
+          <Avatar name={user.name} photoUrl={user.photoUrl} isPremium={!!game.premiumUntil} className={`h-12 w-12 text-lg ${game.premiumUntil ? "" : "ring-2 ring-[#8b62ff]"}`} />
         </button>
       </header>
 

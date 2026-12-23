@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getUserByUsername, insertUser, listUsers, User } from "@/lib/db";
+import { listPremiumUserIds } from "@/lib/payments";
 import { getCurrentUser, hashPassword } from "@/lib/auth";
 
 export const runtime = "edge";
@@ -10,7 +11,7 @@ export async function GET() {
     return NextResponse.json({ error: "Ruxsat berilmagan" }, { status: 403 });
   }
 
-  const users = await listUsers();
+  const [users, premiumIds] = await Promise.all([listUsers(), listPremiumUserIds()]);
   // Return users with passwords visible for admin to copy credentials
   return NextResponse.json({
     users: users.map((u) => ({
@@ -25,6 +26,7 @@ export async function GET() {
       notes: u.notes || "",
       createdAt: u.createdAt,
       lastLogin: u.lastLogin,
+      isPremium: premiumIds.has(u.id),
       completedCount: u.completedLessons?.length || 0,
     })),
   });

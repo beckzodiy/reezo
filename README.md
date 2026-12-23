@@ -123,6 +123,12 @@ Havolalar:
 - Ilovani ochish: `https://t.me/<bot>?startapp`
 - Aniq darsni ochish: `https://t.me/<bot>?startapp=yt-<YouTube video ID>`
 
+### Premium (Telegram Stars)
+
+- Narx: `src/lib/premium.ts` faylidagi `PREMIUM_STARS` (30 kunlik obuna, avtomatik yangilanadi).
+- Birinchi marta "Premium olish" bosilganda bot webhooki (`/api/telegram/webhook`) avtomatik o'rnatiladi. Shundan keyin `/start`, `/terms` va `/paysupport` ham ishlaydi.
+- To'lovlar `star_payments` jadvalida saqlanadi.
+
 O'quvchini to'xtatish uchun admin panelda uni **bloklang**: o'chirilgan Telegram hisobi keyingi kirishda qayta yaratiladi.
 
 ---

@@ -36,6 +36,7 @@ interface UserItem {
   notes?: string;
   createdAt: string;
   completedCount: number;
+  isPremium: boolean;
 }
 
 interface LessonItem {
@@ -494,7 +495,7 @@ export default function AdminPage() {
                         </td>
                         <td className="px-6 py-4 text-gray-600">
                           <span className="px-2.5 py-1 bg-slate-100 rounded-full text-xs font-medium text-slate-700">
-                            {u.course}
+                            {u.isPremium ? "👑 Premium" : u.course}
                           </span>
                         </td>
                         <td className="px-6 py-4 text-gray-600 text-xs">

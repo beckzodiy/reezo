@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Script from "next/script";
 import { Gift, Home, Star, TreePine, User } from "lucide-react";
-import { getWebApp, supports } from "@/lib/telegramWebApp";
+import { getWebApp, supports, type InvoiceStatus } from "@/lib/telegramWebApp";
 import CollectionView from "@/components/tg/CollectionView";
 import HomeView from "@/components/tg/HomeView";
 import LessonsView from "@/components/tg/LessonsView";
@@ -83,6 +83,9 @@ export default function TelegramMiniApp() {
     }
     app.ready();
     app.expand();
+    // Phones only: on a computer it would cover the whole monitor
+    const isPhone = app.platform === "ios" || app.platform === "android";
+    if (isPhone && !app.isFullscreen) supports("8.0")?.requestFullscreen();
     supports("6.9")?.setHeaderColor(BACKGROUND);
     supports("6.1")?.setBackgroundColor(BACKGROUND);
     supports("7.10")?.setBottomBarColor(BACKGROUND);
@@ -135,7 +138,41 @@ export default function TelegramMiniApp() {
       cache: "no-store",
     });
     if (!res.ok) throw new Error("Could not load XP");
-    setGame(await res.json());
+    const state: GameState = await res.json();
+    setGame(state);
+    return state;
+  };
+
+  const buyPremium = async (): Promise<string | null> => {
+    const app = supports("6.1");
+    if (!app) return "Telegram ilovangizni yangilang";
+    try {
+      const res = await fetch("/api/premium", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) return data.error;
+
+      const status = await new Promise<InvoiceStatus>((resolve) =>
+        app.openInvoice(data.invoiceUrl, resolve)
+      );
+      if (status === "cancelled") return null;
+      if (status === "failed") return "To'lov amalga oshmadi";
+
+      // Telegram confirms the payment to the server separately, usually within seconds
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const state = await refreshGame("GET").catch(() => null);
+        if (state?.premiumUntil) {
+          app.HapticFeedback.notificationOccurred("success");
+          return "Tabriklaymiz! Premium yoqildi 🎉";
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+      }
+      return "To'lov tekshirilmoqda. Ilovani birozdan so'ng qayta oching.";
+    } catch {
+      return "Server bilan bog'lanib bo'lmadi. Qayta urinib ko'ring.";
+    }
   };
 
   const claimBonus = async () => {
@@ -176,7 +213,7 @@ export default function TelegramMiniApp() {
     );
   else if (overlay === "lessons")
     content = <LessonsView lessons={lessons} onOpen={setLessonId} onBack={goBack} />;
-  else if (overlay === "premium") content = <PremiumView onBack={goBack} />;
+  else if (overlay === "premium") content = <PremiumView game={game} onBuy={buyPremium} onBack={goBack} />;
   else if (tab === "rating") content = <RatingView game={game} />;
   else if (tab === "tree") content = <TreeView game={game} onClaimBonus={claimBonus} />;
   else if (tab === "collection") content = <CollectionView game={game} lessons={lessons} />;
@@ -201,9 +238,12 @@ export default function TelegramMiniApp() {
         onReady={start}
         onError={start}
       />
-      <main className="mx-auto max-w-xl px-4 pb-28 pt-4">{content}</main>
+      <main className="tg-main mx-auto max-w-xl px-4 pb-28">{content}</main>
 
-      <nav className="tg-nav fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)]">
+      {/* Keeps scrolled content from showing under Telegram's buttons in full screen */}
+      <div aria-hidden className="tg-top fixed inset-x-0 top-0 z-40" />
+
+      <nav className="tg-nav fixed inset-x-0 bottom-0 z-40">
         <div className="mx-auto grid max-w-xl grid-cols-5">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button

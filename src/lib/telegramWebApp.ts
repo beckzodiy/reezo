@@ -1,10 +1,16 @@
 // Typed subset of https://core.telegram.org/bots/webapps used by the Mini App.
 
+export type InvoiceStatus = "paid" | "cancelled" | "failed" | "pending";
+
 export interface TelegramWebApp {
   initData: string;
   initDataUnsafe: { start_param?: string };
+  platform: string;
+  isFullscreen?: boolean;
   ready(): void;
   expand(): void;
+  requestFullscreen(): void;
+  openInvoice(url: string, callback: (status: InvoiceStatus) => void): void;
   isVersionAtLeast(version: string): boolean;
   setHeaderColor(color: string): void;
   setBackgroundColor(color: string): void;

@@ -47,7 +47,7 @@ export default function RatingView({ game }: { game: GameState }) {
               <div key={place} className="flex min-w-0 flex-col items-center">
                 <Art name={`medal${place}`} className={`${medal} relative z-10 -mb-2`} />
                 <div className={`tg-card flex w-full flex-col items-center rounded-2xl px-2 ${box}`}>
-                  <Avatar name={entry.name} photoUrl={entry.photoUrl} className="h-10 w-10" />
+                  <Avatar name={entry.name} photoUrl={entry.photoUrl} isPremium={entry.isPremium} className="h-10 w-10" />
                   <p className="mt-1.5 w-full truncate text-center text-sm font-bold">
                     {entry.isMe ? "Siz" : entry.name}
                   </p>
@@ -64,7 +64,7 @@ export default function RatingView({ game }: { game: GameState }) {
           {top.slice(3).map((entry, i) => (
             <li key={i} className={`flex items-center gap-3 py-3 text-sm ${entry.isMe ? "text-amber-300" : ""}`}>
               <span className="w-6 font-bold">{i + 4}</span>
-              <Avatar name={entry.name} photoUrl={entry.photoUrl} className="h-8 w-8 text-xs" />
+              <Avatar name={entry.name} photoUrl={entry.photoUrl} isPremium={entry.isPremium} className="h-8 w-8 text-xs" />
               <span className="min-w-0 flex-1 truncate font-semibold">{entry.isMe ? "Siz" : entry.name}</span>
               <span className="font-heading font-bold">{formatXp(entry.xp)}</span>
             </li>

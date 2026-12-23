@@ -1,0 +1,17 @@
+import { NextResponse } from "next/server";
+import { sameBytes } from "@/lib/crypto";
+import { getWebhookSecret, handleUpdate } from "@/lib/payments";
+
+export const runtime = "edge";
+
+/** Telegram calls this for payments and bot commands. */
+export async function POST(request: Request) {
+  const encoder = new TextEncoder();
+  const received = request.headers.get("x-telegram-bot-api-secret-token") ?? "";
+  if (!sameBytes(encoder.encode(received), encoder.encode(await getWebhookSecret()))) {
+    return NextResponse.json({ error: "Ruxsat berilmagan" }, { status: 403 });
+  }
+  // An error must become a 500 here: Telegram then sends the payment again
+  const answer = await handleUpdate(await request.json());
+  return NextResponse.json(answer ?? {});
+}
