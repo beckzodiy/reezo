@@ -22,7 +22,10 @@ export interface TelegramWebApp {
     onClick(cb: () => void): void;
     offClick(cb: () => void): void;
   };
-  HapticFeedback: { notificationOccurred(type: "success" | "error"): void };
+  HapticFeedback: {
+    notificationOccurred(type: "success" | "error"): void;
+    selectionChanged(): void;
+  };
 }
 
 /** The SDK object, or null when the page is open in an ordinary browser. */
@@ -36,6 +39,15 @@ export function getWebApp(): TelegramWebApp | null {
 export function supports(version: string): TelegramWebApp | null {
   const app = getWebApp();
   return app?.isVersionAtLeast(version) ? app : null;
+}
+
+/**
+ * Whether glass can bend what is behind it. Only Chrome's engine can, although Safari's
+ * CSS.supports() says yes too. Skipped on phones that Telegram for Android rates as LOW.
+ */
+export function canRefract(): boolean {
+  const { userAgent } = navigator;
+  return /\bChrome\/\d/.test(userAgent) && !/Telegram-Android.*\bLOW\)/.test(userAgent);
 }
 
 export function openTelegramLink(url: string) {

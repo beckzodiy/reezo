@@ -131,15 +131,164 @@ body {
 
 /* ─── Telegram Mini App (/tg) ─── */
 .tg-app {
-  /* Set by the Telegram SDK: the notch, plus Telegram's own buttons in full screen */
+  /* Set by the Telegram SDK: the notch and home bar, plus Telegram's own buttons in full screen */
   --tg-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+  --tg-bottom: calc(
+    max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)) +
+      var(--tg-content-safe-area-inset-bottom, 0px)
+  );
+  --tg-backdrop:
+    radial-gradient(90% 45% at 100% 0%, rgba(91, 63, 220, 0.55), transparent 70%),
+    radial-gradient(80% 40% at 0% 50%, rgba(37, 71, 208, 0.45), transparent 70%),
+    radial-gradient(75% 30% at 95% 100%, rgba(206, 66, 190, 0.42), transparent 70%),
+    radial-gradient(75% 28% at 0% 100%, rgba(18, 170, 200, 0.38), transparent 70%),
+    #0a1040;
+  --tg-hint: #b3bcf0;
+  --tg-tab: #d3d9fb;
+  --tg-tab-active: #ffffff;
+
+  --glass-clear: rgba(255, 255, 255, 0.06);
+  --glass-regular: rgba(30, 30, 35, 0.35);
+  --glass-solid: #1d2460;
+  --glass-pill: rgba(255, 255, 255, 0.13);
+  /* The light comes from the top left */
+  --glass-rim: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.8),
+    rgba(255, 255, 255, 0.22) 30%,
+    rgba(255, 255, 255, 0.1) 65%,
+    rgba(255, 255, 255, 0.45)
+  );
+  --glass-shine: inset 1px 1px 1px rgba(255, 255, 255, 0.3), inset -1px -1px 2px rgba(255, 255, 255, 0.12);
+  --glass-shadow: 0 10px 30px rgba(3, 5, 30, 0.45);
+
+  isolation: isolate;
   min-height: 100vh;
   color: #ffffff;
-  background:
-    radial-gradient(90% 45% at 100% 0%, rgba(91, 63, 220, 0.55), transparent 70%),
-    radial-gradient(80% 40% at 0% 55%, rgba(37, 71, 208, 0.45), transparent 70%),
-    #0a1040;
+  -webkit-tap-highlight-color: transparent;
 }
+.tg-app[data-theme="light"] {
+  --tg-backdrop:
+    radial-gradient(90% 45% at 100% 0%, rgba(139, 98, 255, 0.35), transparent 70%),
+    radial-gradient(80% 40% at 0% 50%, rgba(80, 140, 255, 0.28), transparent 70%),
+    radial-gradient(75% 30% at 95% 100%, rgba(255, 120, 200, 0.35), transparent 70%),
+    radial-gradient(75% 28% at 0% 100%, rgba(60, 200, 220, 0.35), transparent 70%),
+    #f4f3fc;
+  --tg-hint: #56598a;
+  --tg-tab: #3c3e6b;
+  --tg-tab-active: #4b24a8;
+
+  --glass-clear: rgba(255, 255, 255, 0.15);
+  --glass-regular: rgba(255, 255, 255, 0.35);
+  --glass-solid: #ffffff;
+  --glass-pill: rgba(255, 255, 255, 0.45);
+  --glass-rim: linear-gradient(
+    135deg,
+    #ffffff,
+    rgba(255, 255, 255, 0.55) 30%,
+    rgba(255, 255, 255, 0.35) 65%,
+    rgba(255, 255, 255, 0.85)
+  );
+  --glass-shine: inset 1px 1px 1px rgba(255, 255, 255, 0.9), inset -1px -1px 2px rgba(255, 255, 255, 0.5);
+  --glass-shadow: 0 8px 28px rgba(50, 35, 120, 0.2);
+  color: #1a1838;
+}
+.tg-app::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--tg-backdrop);
+}
+/* Seen when the page is pulled past its end */
+body:has(.tg-app) { background: #0a1040; }
+
+/* Liquid Glass, see components/tg/Glass.tsx.
+   Keep each -webkit-backdrop-filter last: the build drops it otherwise, and older iPhones need it */
+:where(.tg-glass) { position: relative; }
+.tg-glass { box-shadow: var(--glass-shine), var(--glass-shadow); }
+.tg-glass-clear {
+  background: var(--glass-clear);
+  backdrop-filter: var(--glass-refraction,) blur(4px) saturate(180%);
+  -webkit-backdrop-filter: var(--glass-refraction,) blur(4px) saturate(180%);
+}
+.tg-glass-regular {
+  background: var(--glass-regular);
+  backdrop-filter: var(--glass-refraction,) blur(16px) saturate(180%);
+  -webkit-backdrop-filter: var(--glass-refraction,) blur(16px) saturate(180%);
+}
+.tg-glass-pill {
+  background: var(--glass-pill);
+  box-shadow: var(--glass-shine);
+}
+/* A 1px border that is brighter where the light hits it */
+.tg-glass::before, .tg-glass-pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--glass-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tg-glass {
+    background: var(--glass-solid);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tg-glass { background: var(--glass-solid); }
+}
+
+.tg-press { transition: transform 0.5s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.tg-press:active {
+  transform: scale(0.96);
+  transition-duration: 0.1s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-press { transition: none; }
+}
+
+.tg-tabbar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: max(0.75rem, var(--tg-bottom));
+  width: min(100% - 1.5rem, 28rem);
+  height: 4rem;
+  margin-inline: auto;
+}
+.tg-tabbar button { color: var(--tg-tab); }
+.tg-tabbar button[aria-current] { color: var(--tg-tab-active); }
+/* The page background again, over the content, so that content fades out behind floating controls */
+.tg-edge {
+  position: fixed;
+  inset-inline: 0;
+  background: var(--tg-backdrop);
+  background-size: 100% 100vh;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.tg-edge-top {
+  top: 0;
+  height: var(--tg-top);
+  background-position: top;
+  -webkit-mask-image: linear-gradient(#000 60%, transparent);
+  mask-image: linear-gradient(#000 60%, transparent);
+}
+.tg-edge-bottom {
+  bottom: 0;
+  height: calc(max(0.75rem, var(--tg-bottom)) + 6.5rem);
+  background-position: bottom;
+  /* Strong enough from the icons down that they stay readable over any content */
+  -webkit-mask-image: linear-gradient(transparent, rgba(0, 0, 0, 0.4) 2.5rem, rgba(0, 0, 0, 0.78) 3.5rem, rgba(0, 0, 0, 0.92) 5rem, #000);
+  mask-image: linear-gradient(transparent, rgba(0, 0, 0, 0.4) 2.5rem, rgba(0, 0, 0, 0.78) 3.5rem, rgba(0, 0, 0, 0.92) 5rem, #000);
+}
+
 .tg-card {
   background: linear-gradient(145deg, rgba(92, 108, 230, 0.32), rgba(28, 34, 110, 0.55));
   border: 1px solid rgba(150, 165, 255, 0.28);
@@ -154,15 +303,8 @@ body {
   background: linear-gradient(180deg, #ffdc7a, #f0a01e);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 6px 22px rgba(240, 160, 30, 0.4);
 }
-.tg-hint { color: #b3bcf0; }
-.tg-main { padding-top: calc(var(--tg-top) + 1rem); }
-.tg-top {
-  height: var(--tg-top);
-  background: linear-gradient(rgba(10, 16, 64, 0.95) 60%, rgba(10, 16, 64, 0));
-  pointer-events: none;
-}
-.tg-nav {
-  padding-bottom: max(env(safe-area-inset-bottom), var(--tg-safe-area-inset-bottom, 0px));
-  background: #0d1242;
-  border-top: 1px solid rgba(150, 165, 255, 0.25);
+.tg-hint { color: var(--tg-hint); }
+.tg-main {
+  padding-top: calc(var(--tg-top) + 1rem);
+  padding-bottom: calc(max(0.75rem, var(--tg-bottom)) + 6rem); /* clears the tab bar */
 }

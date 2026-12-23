@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Script from "next/script";
-import { Gift, Home, Star, TreePine, User } from "lucide-react";
 import { getWebApp, supports, type InvoiceStatus } from "@/lib/telegramWebApp";
 import CollectionView from "@/components/tg/CollectionView";
 import HomeView from "@/components/tg/HomeView";
@@ -11,19 +10,12 @@ import LessonView from "@/components/tg/LessonView";
 import PremiumView from "@/components/tg/PremiumView";
 import ProfileView from "@/components/tg/ProfileView";
 import RatingView from "@/components/tg/RatingView";
+import TabBar from "@/components/tg/TabBar";
 import TreeView from "@/components/tg/TreeView";
 import { ErrorState, Spinner } from "@/components/tg/ui";
 import type { GameState, Tab, TgLesson, TgUser, View } from "@/components/tg/types";
 
 const BACKGROUND = "#0a1040"; // same as .tg-app in globals.css
-
-const TABS: { id: Tab; label: string; icon: typeof Home }[] = [
-  { id: "home", label: "Bosh sahifa", icon: Home },
-  { id: "rating", label: "Reyting", icon: Star },
-  { id: "tree", label: "Hayot daraxti", icon: TreePine },
-  { id: "collection", label: "Kolleksiya", icon: Gift },
-  { id: "profile", label: "Profil", icon: User },
-];
 
 export default function TelegramMiniApp() {
   const [status, setStatus] = useState<"loading" | "error" | "ready">("loading");
@@ -129,6 +121,11 @@ export default function TelegramMiniApp() {
       setOverlay(null);
       setTab(view);
     }
+  };
+
+  const selectTab = (next: Tab) => {
+    if (next !== tab) supports("6.1")?.HapticFeedback.selectionChanged();
+    navigate(next);
   };
 
   const refreshGame = async (method: "GET" | "POST") => {
@@ -238,28 +235,11 @@ export default function TelegramMiniApp() {
         onReady={start}
         onError={start}
       />
-      <main className="tg-main mx-auto max-w-xl px-4 pb-28">{content}</main>
+      <main className="tg-main mx-auto max-w-xl px-4">{content}</main>
 
       {/* Keeps scrolled content from showing under Telegram's buttons in full screen */}
-      <div aria-hidden className="tg-top fixed inset-x-0 top-0 z-40" />
-
-      <nav className="tg-nav fixed inset-x-0 bottom-0 z-40">
-        <div className="mx-auto grid max-w-xl grid-cols-5">
-          {TABS.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              aria-current={tab === id ? "page" : undefined}
-              onClick={() => navigate(id)}
-              className={`flex flex-col items-center gap-1 py-2.5 text-[10px] font-semibold ${
-                tab === id ? "text-[#b79bff]" : "tg-hint"
-              }`}
-            >
-              <Icon className="h-5 w-5" /> {label}
-            </button>
-          ))}
-        </div>
-      </nav>
+      <div aria-hidden className="tg-edge tg-edge-top z-40" />
+      <TabBar active={tab} onSelect={selectTab} />
     </>
   );
 }
