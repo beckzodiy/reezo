@@ -1,67 +1,100 @@
-// Sounds of the course. English comes from recordings in public/course, because Telegram for Android
-// has no text-to-speech. The short effects are made from notes, so they need no files.
+// Sounds of the Mini App. The voices are recordings, because Telegram for Android has no
+// text-to-speech. The short effects are made from notes, so they need no files.
 
+import { useSyncExternalStore } from "react";
 import { audioUrl } from "./exercises";
+import type { LineId } from "./soniya";
 
-const clips = new Map<string, string>(); // English text and the address of its loaded recording
+const clips = new Map<string, string>(); // address of a recording, and of its loaded copy
+const listeners = new Set<() => void>();
 let player: HTMLAudioElement | undefined;
 let context: AudioContext | undefined;
 let latest = 0; // number of the newest request, to which older ones give way
 
-/** Loads a recording ahead of time, so that it plays at once. */
-export async function preload(text: string) {
-  if (clips.has(text)) return;
+function getPlayer(): HTMLAudioElement {
+  if (player) return player;
+  player = new Audio();
+  for (const event of ["playing", "pause", "ended"]) {
+    player.addEventListener(event, () => listeners.forEach((listener) => listener()));
+  }
+  return player;
+}
+
+async function load(url: string) {
+  if (clips.has(url)) return;
   try {
-    const res = await fetch(audioUrl(text));
-    if (res.ok) clips.set(text, URL.createObjectURL(await res.blob()));
+    const res = await fetch(url);
+    if (res.ok) clips.set(url, URL.createObjectURL(await res.blob()));
   } catch {
-    // No connection: say() tries again
+    // No connection: play() tries again
   }
 }
 
-/** Reads an English word or sentence of the course aloud. */
-export async function say(text: string, { speed = 1, delay = 0 } = {}) {
+async function play(url: string, { speed = 1, delay = 0 } = {}) {
   const request = ++latest;
+  const audio = getPlayer();
+  if (!audio.src) audio.load(); // iPhones allow sound from the first tap on, but only if it loads something
   if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
-  if (!clips.has(text)) await preload(text);
-  const clip = clips.get(text);
+  if (!clips.has(url)) await load(url);
+  const clip = clips.get(url);
   if (!clip || request !== latest) return;
-  player ??= new Audio();
-  player.src = clip;
-  player.playbackRate = speed;
-  player.play().catch(() => {}); // the exercise also works without sound
+  audio.src = clip;
+  audio.playbackRate = speed;
+  audio.play().catch(() => {}); // everything also works without sound
 }
+
+const lineUrl = (line: LineId) => `/soniya/${line}.mp3`;
+
+/** Loads an English text of the course ahead of time, so that it plays at once. */
+export const preload = (text: string) => load(audioUrl(text));
+
+/** Reads an English word or sentence of the course aloud. */
+export const say = (text: string, options?: { speed?: number; delay?: number }) => play(audioUrl(text), options);
+
+export const preloadLine = (line: LineId) => load(lineUrl(line));
+
+/** Lets Soniya say one of her lines. */
+export const speak = (line: LineId, options?: { delay?: number }) => play(lineUrl(line), options);
 
 export function stopTalking() {
   latest++;
   player?.pause();
 }
 
-/** iPhones play sound only after a tap, so call this in one before the first automatic say(). */
-export function unlockSound() {
-  player ??= new Audio();
-  player.load();
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
 }
 
+/** Whether a voice is heard right now, so that Soniya can move her mouth. */
+export const useIsTalking = () =>
+  useSyncExternalStore(subscribe, () => !!player && !player.paused && !player.ended, () => false);
+
+/** Frequencies in hertz, played one after another */
 const EFFECTS = {
-  match: [784],
-  right: [659, 988],
-  wrong: [294, 220],
-  done: [523, 659, 784, 1047],
+  match: { notes: [784] },
+  right: { notes: [659, 988] },
+  wrong: { notes: [294, 220] },
+  done: { notes: [523, 659, 784, 1047] },
+  grow: { notes: [392, 523, 659, 784, 1047], step: 0.13 },
+  /** Soniya is an alarm clock, so this is how she cheers */
+  bells: { notes: Array.from({ length: 16 }, (_, i) => (i % 2 ? 1760 : 2217)), step: 0.045, volume: 0.05 },
 };
 
-export function playEffect(name: keyof typeof EFFECTS) {
+/** Plays a short effect. A pitch above 1 makes it higher. */
+export function playEffect(name: keyof typeof EFFECTS, pitch = 1) {
+  const { notes, step = 0.1, volume: loudness = 0.14 }: { notes: number[]; step?: number; volume?: number } = EFFECTS[name];
   try {
     const audio = (context ??= new AudioContext());
     void audio.resume();
-    EFFECTS[name].forEach((frequency, i) => {
-      const start = audio.currentTime + i * 0.1;
+    notes.forEach((frequency, i) => {
+      const start = audio.currentTime + i * step;
       const note = audio.createOscillator();
       const volume = audio.createGain();
       note.type = "triangle";
-      note.frequency.value = frequency;
+      note.frequency.value = frequency * pitch;
       volume.gain.setValueAtTime(0, start);
-      volume.gain.linearRampToValueAtTime(0.14, start + 0.015);
+      volume.gain.linearRampToValueAtTime(loudness, start + 0.015);
       volume.gain.exponentialRampToValueAtTime(0.001, start + 0.3);
       note.connect(volume).connect(audio.destination);
       note.start(start);

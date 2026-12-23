@@ -1,0 +1,38 @@
+"use client";
+
+import { useEffect, useRef, type ReactNode } from "react";
+import { motion } from "framer-motion";
+import Glass from "./Glass";
+
+/** Glass panel that slides up over the screen. A tap beside it closes it. */
+export default function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => ref.current?.focus({ preventScroll: true }), []);
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col justify-end bg-[var(--tg-dim)] p-3" onClick={onClose}>
+      <motion.div
+        ref={ref}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal
+        aria-label={label}
+        initial={{ y: "110%" }}
+        animate={{ y: 0 }}
+        transition={{ type: "spring", stiffness: 420, damping: 36 }}
+        onClick={(event) => event.stopPropagation()}
+        className="mx-auto w-full max-w-md focus:outline-none"
+        style={{ paddingBottom: "var(--tg-bottom)" }}
+      >
+        <Glass variant="regular" className="rounded-[2rem]">
+          {/* Scrolls on very small phones and with very large letters */}
+          <div
+            className="overflow-y-auto p-5 text-center"
+            style={{ maxHeight: "calc(100vh - var(--tg-top) - var(--tg-bottom) - 1.5rem)" }}
+          >
+            {children}
+          </div>
+        </Glass>
+      </motion.div>
+    </div>
+  );
+}

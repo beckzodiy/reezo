@@ -11,6 +11,23 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+// Runs before anything is painted, so that nobody sees a white flash at night. Telegram puts its
+// colors into the address, and counts a background as dark in the same way
+const SET_THEME = `(function (app) {
+  var isDark = matchMedia("(prefers-color-scheme: dark)").matches;
+  try {
+    var colors = new URLSearchParams(location.hash.slice(1)).get("tgWebAppThemeParams");
+    var rgb = JSON.parse(colors).bg_color.match(/[0-9a-f]{2}/gi).map(function (x) { return parseInt(x, 16); });
+    isDark = Math.sqrt(0.299 * rgb[0] * rgb[0] + 0.587 * rgb[1] * rgb[1] + 0.114 * rgb[2] * rgb[2]) < 120;
+  } catch (e) {}
+  app.dataset.theme = isDark ? "dark" : "light";
+})(document.currentScript.parentElement)`;
+
 export default function TelegramLayout({ children }: { children: React.ReactNode }) {
-  return <div className="tg-app">{children}</div>;
+  return (
+    <div className="tg-app" suppressHydrationWarning>
+      <script dangerouslySetInnerHTML={{ __html: SET_THEME }} />
+      {children}
+    </div>
+  );
 }

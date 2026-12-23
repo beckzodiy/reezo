@@ -37,17 +37,15 @@ export default function ProfileView({
           name={user.name}
           photoUrl={user.photoUrl}
           isPremium={!!game.premiumUntil}
-          className={`h-28 w-28 text-4xl shadow-[0_0_45px_rgba(125,110,255,0.8)] ${
-            game.premiumUntil ? "" : "ring-4 ring-[#8f9bff]"
-          }`}
+          className="h-28 w-28 text-4xl"
         />
         <p className="mt-4 max-w-full truncate font-heading text-xl font-bold">{user.name}</p>
-        <p className="mt-2 rounded-full border border-amber-300/50 bg-amber-300/15 px-4 py-1 text-xs font-bold text-amber-200">
+        <p className="mt-2 rounded-full border-2 border-tg-gold-border bg-tg-gold-tint px-4 py-1 text-xs font-bold text-tg-gold-text">
           {game.premiumUntil ? "👑 Premium" : user.course}
         </p>
       </div>
 
-      <section className="tg-card mb-5 grid grid-cols-3 divide-x divide-white/15 rounded-2xl py-4 text-center">
+      <section className="tg-card mb-5 grid grid-cols-3 divide-x-2 divide-tg-line rounded-2xl py-4 text-center">
         {stats.map((s) => (
           <div key={s.label} className="px-1">
             <p className="text-xl">{s.icon}</p>
@@ -71,11 +69,11 @@ export default function ProfileView({
         </div>
       </section>
 
-      <ul className="tg-card divide-y divide-white/10 rounded-2xl px-4">
+      <ul className="tg-card divide-y-2 divide-tg-line rounded-2xl px-4">
         {menu.map(({ icon: Icon, label, onClick }) => (
           <li key={label}>
             <button type="button" onClick={onClick} className="flex w-full items-center gap-3 py-3.5 text-left text-sm font-semibold">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#5a34e0]/60">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-tg-blue-tint text-tg-blue-text">
                 <Icon className="h-4 w-4" />
               </span>
               <span className="flex-1">{label}</span>

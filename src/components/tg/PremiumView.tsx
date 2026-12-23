@@ -1,12 +1,11 @@
-"use client";
-
-import { useState } from "react";
 import { Check } from "lucide-react";
-import { BONUS_XP, PREMIUM_BONUS_XP, PREMIUM_STARS } from "@/lib/premium";
-import { Art, Dots, Header } from "./ui";
-import type { GameState } from "./types";
+import { BONUS_XP, PREMIUM_BONUS_XP } from "@/lib/premium";
+import { BuyPremiumButton } from "./Hearts";
+import { Art, Header } from "./ui";
+import type { BuyPremium, GameState } from "./types";
 
 const PERKS = [
+  "Cheksiz yuraklar: xato qilsangiz ham dars to'xtamaydi",
   `Kunlik bonus 2 barobar: ${BONUS_XP} o'rniga ${PREMIUM_BONUS_XP} XP`,
   "Profil rasmingiz oltin hoshiyada, toj bilan",
   "Reytingda ismingiz yonida 👑 belgisi",
@@ -19,40 +18,29 @@ export default function PremiumView({
   onBack,
 }: {
   game: GameState;
-  /** Resolves to a message for the user, or null if there is nothing to say. */
-  onBuy: () => Promise<string | null>;
+  onBuy: BuyPremium;
   onBack: () => void;
 }) {
-  const [buying, setBuying] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-
-  const buy = async () => {
-    setBuying(true);
-    setMessage(null);
-    setMessage(await onBuy());
-    setBuying(false);
-  };
-
   return (
     <>
       <Header title="" onBack={onBack} />
       <div className="-mt-10 mb-6 flex flex-col items-center text-center">
-        <Art name="crown" className="w-24 drop-shadow-[0_0_25px_rgba(255,190,60,0.7)]" />
-        <h1 className="mt-3 bg-gradient-to-b from-amber-100 to-amber-400 bg-clip-text font-heading text-4xl font-extrabold text-transparent">
+        <Art name="crown" className="w-24" />
+        <h1 className="mt-3 rounded-full bg-tg-gold px-6 py-1 font-heading text-3xl font-extrabold text-tg-gold-ink">
           Premium
         </h1>
-        <p className="mt-2 text-sm">
-          To&apos;liq imkoniyatlar
+        <p className="mt-2">
+          Yuraklar tugashini kutmang,
           <br />
-          sari bir qadam yaqinroq!
+          istagancha o&apos;rganing!
         </p>
       </div>
 
-      <section className="tg-card rounded-3xl p-5 ring-1 ring-amber-300/50">
+      <section className="mb-6 rounded-3xl border-2 border-tg-gold-border bg-tg-gold-tint p-5">
         <ul className="space-y-4">
           {PERKS.map((perk) => (
             <li key={perk} className="flex items-center gap-3 text-sm font-semibold">
-              <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-amber-400 text-[#2b1600]">
+              <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-tg-gold text-tg-gold-ink">
                 <Check className="h-4 w-4" strokeWidth={3} />
               </span>
               {perk}
@@ -62,7 +50,7 @@ export default function PremiumView({
       </section>
 
       {game.premiumUntil ? (
-        <p className="tg-card mt-5 rounded-3xl p-5 text-center font-heading font-bold text-amber-200">
+        <p className="tg-card rounded-3xl p-5 text-center font-heading font-bold text-tg-gold-text">
           Sizda Premium bor 👑
           <span className="tg-hint mt-1 block font-sans text-xs font-normal">
             {new Date(game.premiumUntil).toLocaleDateString("ru-RU")} gacha to&apos;langan. Obunani Telegram
@@ -70,25 +58,7 @@ export default function PremiumView({
           </span>
         </p>
       ) : (
-        <>
-          <button
-            type="button"
-            onClick={buy}
-            disabled={buying}
-            className="tg-button-gold mt-6 w-full rounded-full py-4 font-heading font-bold disabled:opacity-60"
-          >
-            {buying ? <>Kuting <Dots /></> : `Premium olish: ${PREMIUM_STARS} ⭐ / oy`}
-          </button>
-          <p className="tg-hint mt-3 text-center text-xs">
-            Obuna har 30 kunda avtomatik yangilanadi. Istalgan vaqtda Telegram sozlamalarida bekor
-            qilasiz. 18 yoshga to&apos;lmagan bo&apos;lsangiz, ota-onangizdan ruxsat oling.
-          </p>
-        </>
-      )}
-      {message && (
-        <p role="status" className="mt-4 text-center text-sm font-semibold">
-          {message}
-        </p>
+        <BuyPremiumButton label="Premium olish" onBuy={onBuy} />
       )}
     </>
   );

@@ -1,24 +1,38 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Script from "next/script";
+import { MotionConfig } from "framer-motion";
 import { COURSE_LESSONS } from "@/lib/course";
+import type { Hearts } from "@/lib/hearts";
 import { getWebApp, supports, useBackButton, type InvoiceStatus } from "@/lib/telegramWebApp";
 import CollectionView from "@/components/tg/CollectionView";
 import CoursePlayer from "@/components/tg/CoursePlayer";
 import CourseView from "@/components/tg/CourseView";
+import { BuyPremiumButton, HeartsPanel } from "@/components/tg/Hearts";
 import HomeView from "@/components/tg/HomeView";
 import LessonsView from "@/components/tg/LessonsView";
 import LessonView from "@/components/tg/LessonView";
 import PremiumView from "@/components/tg/PremiumView";
 import ProfileView from "@/components/tg/ProfileView";
+import { getNextLesson } from "@/components/tg/progress";
 import RatingView from "@/components/tg/RatingView";
+import Sheet from "@/components/tg/Sheet";
 import TabBar from "@/components/tg/TabBar";
 import TreeView from "@/components/tg/TreeView";
 import { ErrorState, Loader } from "@/components/tg/ui";
-import type { GameState, Overlay, Tab, TgLesson, TgUser, View } from "@/components/tg/types";
+import type { GameState, HeartState, Overlay, Tab, TgLesson, TgUser, View } from "@/components/tg/types";
 
-const BACKGROUND = "#0a1040"; // same as .tg-app in globals.css
+const PAGE_COLORS = { light: "#ffffff", dark: "#131f24" }; // --tg-page in globals.css
+
+/** Light or dark like the rest of Telegram, also around the page. */
+function followTheme() {
+  const theme = getWebApp()?.colorScheme ?? "light";
+  document.querySelector<HTMLElement>(".tg-app")!.dataset.theme = theme;
+  supports("6.9")?.setHeaderColor(PAGE_COLORS[theme]);
+  supports("6.1")?.setBackgroundColor(PAGE_COLORS[theme]);
+  supports("7.10")?.setBottomBarColor(PAGE_COLORS[theme]);
+}
 
 export default function TelegramMiniApp() {
   const [status, setStatus] = useState<"loading" | "error" | "ready">("loading");
@@ -32,6 +46,8 @@ export default function TelegramMiniApp() {
   const [lessonId, setLessonId] = useState<string | null>(null);
   // The lesson of the course that is being done. It covers everything, even the tab bar
   const [courseLessonId, setCourseLessonId] = useState<string | null>(null);
+  const [showsHearts, setShowsHearts] = useState(false);
+  const lostHearts = useRef(0);
 
   // Logs in with the data Telegram signed for this user, then loads the lessons.
   const login = useCallback(async (initData: string) => {
@@ -82,9 +98,8 @@ export default function TelegramMiniApp() {
     // Phones only: on a computer it would cover the whole monitor
     const isPhone = app.platform === "ios" || app.platform === "android";
     if (isPhone && !app.isFullscreen) supports("8.0")?.requestFullscreen();
-    supports("6.9")?.setHeaderColor(BACKGROUND);
-    supports("6.1")?.setBackgroundColor(BACKGROUND);
-    supports("7.10")?.setBottomBarColor(BACKGROUND);
+    followTheme();
+    app.onEvent("themeChanged", followTheme);
     // t.me/<bot>?startapp=<lesson id> opens that lesson directly
     if (app.initDataUnsafe.start_param) setLessonId(app.initDataUnsafe.start_param);
     void login(app.initData);
@@ -95,12 +110,20 @@ export default function TelegramMiniApp() {
   const lessonOpen = !!lesson;
   const courseLesson = COURSE_LESSONS.find((l) => l.id === courseLessonId);
 
-  // Closes the lesson first, then the screen under it.
+  // Closes what is on top first, then the screen under it.
   const goBack = () => {
-    if (lessonOpen) setLessonId(null);
+    if (showsHearts) setShowsHearts(false);
+    else if (lessonOpen) setLessonId(null);
     else setOverlay(null);
   };
-  useBackButton(!courseLesson && (lessonOpen || overlay) ? goBack : null);
+  useBackButton(!courseLesson && (showsHearts || lessonOpen || overlay) ? goBack : null);
+
+  // Counted from now, because the clock of a phone can be wrong
+  const fromServer = game?.hearts;
+  const hearts: HeartState | undefined = useMemo(
+    () => fromServer && { ...fromServer, nextAt: fromServer.nextIn && Date.now() + fromServer.nextIn },
+    [fromServer]
+  );
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -133,6 +156,41 @@ export default function TelegramMiniApp() {
     return state;
   };
 
+  // Asks the server as soon as the next heart is back, and again if there was no connection
+  const refreshHearts = useRef(() => {});
+  useEffect(() => {
+    refreshHearts.current = () => void refreshGame("GET").catch(() => {});
+  });
+  useEffect(() => {
+    if (!hearts?.nextAt) return;
+    const timer = setInterval(() => {
+      if (Date.now() >= hearts.nextAt) refreshHearts.current();
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [hearts]);
+
+  // Shows the loss at once, and what the server says a moment later
+  const loseHeart = async () => {
+    if (!game || game.hearts.unlimited) return;
+    const setHearts = (change: (old: Hearts) => Hearts) =>
+      setGame((state) => state && { ...state, hearts: change(state.hearts) });
+    const request = ++lostHearts.current;
+    setHearts((old) => ({ ...old, left: Math.max(0, old.left - 1) }));
+    try {
+      const res = await fetch("/api/hearts", { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+      const saved: Hearts = await res.json();
+      if (res.ok && request === lostHearts.current) setHearts(() => saved);
+    } catch {
+      // No connection: the lesson goes on with the hearts that are left here
+    }
+  };
+
+  const openCourseLesson = (id: string) => {
+    const isNew = !game?.courseDone.includes(id);
+    if (isNew && hearts?.left === 0) setShowsHearts(true);
+    else setCourseLessonId(id);
+  };
+
   const buyPremium = async (): Promise<string | null> => {
     const app = supports("6.1");
     if (!app) return "Telegram ilovangizni yangilang";
@@ -155,7 +213,7 @@ export default function TelegramMiniApp() {
         const state = await refreshGame("GET").catch(() => null);
         if (state?.premiumUntil) {
           app.HapticFeedback.notificationOccurred("success");
-          return "Tabriklaymiz! Premium yoqildi 🎉";
+          return null; // the screen shows it
         }
         await new Promise((resolve) => setTimeout(resolve, 1500));
       }
@@ -194,6 +252,15 @@ export default function TelegramMiniApp() {
     setGame(await res.json());
   };
 
+  // Opens the next lesson
+  const study = () => {
+    if (!game) return;
+    const { inCourse, video } = getNextLesson(game, lessons);
+    if (inCourse) openCourseLesson(inCourse.id);
+    else if (video) setLessonId(video.id);
+    else navigate("course"); // everything is done, but it can be repeated
+  };
+
   // The next lesson is on the path, so that is where every lesson ends
   const closeCourseLesson = () => {
     setCourseLessonId(null);
@@ -203,7 +270,7 @@ export default function TelegramMiniApp() {
   let content: React.ReactNode;
   if (status === "error")
     content = <ErrorState message={error} onRetry={() => login(getWebApp()?.initData ?? "")} />;
-  else if (status === "loading" || !user || !game) content = <Loader />;
+  else if (status === "loading" || !user || !game || !hearts) content = <Loader />;
   else if (lesson)
     content = (
       <LessonView
@@ -218,12 +285,20 @@ export default function TelegramMiniApp() {
       />
     );
   else if (overlay === "course")
-    content = <CourseView done={game.courseDone} onOpen={setCourseLessonId} onBack={goBack} />;
+    content = (
+      <CourseView
+        done={game.courseDone}
+        hearts={hearts}
+        onOpen={openCourseLesson}
+        onShowHearts={() => setShowsHearts(true)}
+        onBack={goBack}
+      />
+    );
   else if (overlay === "lessons")
     content = <LessonsView lessons={lessons} onOpen={setLessonId} onBack={goBack} />;
   else if (overlay === "premium") content = <PremiumView game={game} onBuy={buyPremium} onBack={goBack} />;
   else if (tab === "rating") content = <RatingView game={game} />;
-  else if (tab === "tree") content = <TreeView game={game} onClaimBonus={claimBonus} />;
+  else if (tab === "tree") content = <TreeView game={game} onStudy={study} onClaimBonus={claimBonus} />;
   else if (tab === "collection") content = <CollectionView game={game} lessons={lessons} />;
   else if (tab === "profile")
     content = <ProfileView user={user} game={game} lessons={lessons} onNavigate={navigate} />;
@@ -232,26 +307,31 @@ export default function TelegramMiniApp() {
       <HomeView
         user={user}
         game={game}
+        hearts={hearts}
         lessons={lessons}
-        onOpenLesson={setLessonId}
-        onOpenCourseLesson={setCourseLessonId}
+        onStudy={study}
+        onShowHearts={() => setShowsHearts(true)}
         onNavigate={navigate}
       />
     );
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <Script
         src="https://telegram.org/js/telegram-web-app.js"
         strategy="afterInteractive"
         onReady={start}
         onError={start}
       />
-      {courseLesson && game ? (
+      {courseLesson && game && hearts ? (
         <CoursePlayer
           key={courseLesson.id}
           lesson={courseLesson}
           isRepeat={game.courseDone.includes(courseLesson.id)}
+          hearts={hearts}
+          tree={game.tree}
+          onLoseHeart={loseHeart}
+          onBuyPremium={buyPremium}
           onFinish={finishCourseLesson}
           onClose={closeCourseLesson}
         />
@@ -262,8 +342,22 @@ export default function TelegramMiniApp() {
           {/* Keeps scrolled content from showing under Telegram's buttons in full screen */}
           <div aria-hidden className="tg-edge tg-edge-top z-40" />
           <TabBar active={tab} onSelect={selectTab} />
+          {showsHearts && hearts && (
+            <Sheet label="Yuraklar" onClose={() => setShowsHearts(false)}>
+              <HeartsPanel hearts={hearts} />
+              <div className="h-5" />
+              {!hearts.unlimited && <BuyPremiumButton label="Cheksiz yurak" onBuy={buyPremium} />}
+              <button
+                type="button"
+                onClick={() => setShowsHearts(false)}
+                className="mt-2 w-full rounded-full py-3 font-heading font-bold"
+              >
+                Yopish
+              </button>
+            </Sheet>
+          )}
         </>
       )}
-    </>
+    </MotionConfig>
   );
 }

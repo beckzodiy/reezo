@@ -135,6 +135,7 @@ export async function deleteUser(id: string): Promise<boolean> {
   const [, users] = await db.batch([
     db.prepare("DELETE FROM xp_events WHERE userId = ?").bind(id),
     db.prepare("DELETE FROM users WHERE id = ?").bind(id),
+    db.prepare("DELETE FROM hearts WHERE userId = ?").bind(id),
   ]);
   return users.meta.changes > 0;
 }

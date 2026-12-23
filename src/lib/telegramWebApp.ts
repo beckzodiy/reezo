@@ -8,11 +8,13 @@ export interface TelegramWebApp {
   initData: string;
   initDataUnsafe: { start_param?: string };
   platform: string;
+  colorScheme: "light" | "dark";
   isFullscreen?: boolean;
   ready(): void;
   expand(): void;
   requestFullscreen(): void;
   openInvoice(url: string, callback: (status: InvoiceStatus) => void): void;
+  onEvent(type: "themeChanged", callback: () => void): void;
   isVersionAtLeast(version: string): boolean;
   setHeaderColor(color: string): void;
   setBackgroundColor(color: string): void;

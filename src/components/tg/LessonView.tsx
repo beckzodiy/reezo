@@ -46,7 +46,7 @@ export default function LessonView({
     <article>
       <Header title={`${number}-dars`} onBack={onClose} />
 
-      <div className="relative aspect-video overflow-hidden rounded-2xl border border-[#96a5ff]/30 bg-black">
+      <div className="relative aspect-video overflow-hidden rounded-2xl bg-tg-soft">
         {!videoLoaded && (
           <div role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm font-semibold">
             <Mascot mood="loading" className="w-24" />
@@ -61,7 +61,7 @@ export default function LessonView({
           allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
           allowFullScreen
           onLoad={() => setVideoLoaded(true)}
-          className="relative h-full w-full border-0"
+          className={`relative h-full w-full border-0 ${videoLoaded ? "" : "opacity-0"}`}
         />
       </div>
 
@@ -73,14 +73,14 @@ export default function LessonView({
         disabled={saving}
         aria-pressed={lesson.isCompleted}
         className={`mt-4 flex w-full items-center justify-center gap-2 rounded-full py-3.5 font-heading font-bold disabled:opacity-60 ${
-          lesson.isCompleted ? "bg-green-600" : "tg-button"
+          lesson.isCompleted ? "border-2 border-tg-green-border bg-tg-green-tint text-tg-green-text" : "tg-button"
         }`}
       >
         {saving ? <Dots /> : <CheckCircle2 className="h-5 w-5" />}
         {lesson.isCompleted ? "Dars yakunlandi" : "Darsni yakunladim +50 XP"}
       </button>
       {error && (
-        <p role="alert" className="mt-2 text-center text-sm text-red-300">
+        <p role="alert" className="mt-2 text-center text-sm text-tg-red-text">
           Saqlab bo&apos;lmadi. Qayta urinib ko&apos;ring.
         </p>
       )}

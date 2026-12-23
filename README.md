@@ -127,7 +127,12 @@ Havolalar:
 
 - Darslar `src/lib/course.ts` faylida: so'zlar, gaplar va Soniyaning tushuntirishlari. Mashqlar ulardan avtomatik tuziladi (`src/lib/exercises.ts`).
 - Yangi darsni bo'lim oxiriga, yangi bo'limni kurs oxiriga qo'shing: o'quvchining natijasi darsning tartib raqami bilan saqlanadi.
-- Har bir so'z va gapning ovozi `public/course` papkasida. Yetishmayotganlarini `uv run scripts/record-course.py` buyrug'i bepul yozib beradi (`uv`, Node.js 23.6+ va `ffmpeg` kerak).
+- Har bir so'z va gapning ovozi `public/course` papkasida, Soniyaning gaplari (`src/lib/soniya.ts`) esa `public/soniya` papkasida. Yetishmayotganlarini `uv run scripts/record-course.py` buyrug'i bepul yozib beradi (`uv`, Node.js 23.6+ va `ffmpeg` kerak). Matnni o'zgartirsangiz, avval uning eski yozuvini o'chiring.
+
+### Yuraklar va daraxt
+
+- Yangi darsda har bir xato bitta yurak oladi. Yurak 4 soatda qaytadi, beshtasi 20 soatda (`src/lib/hearts.ts`). Takrorlashda yurak ketmaydi, Premium bilan yuraklar cheksiz.
+- Daraxt yakunlangan darslar soni bilan o'sadi. Har bir dars unga 2 tomchi suv beradi, darssiz kun 1 tomchini oladi. 7 tomchi tugasa, daraxt quriydi, uchta dars uni yana yashil qiladi (`src/lib/tree.ts`).
 
 ### Premium (Telegram Stars)
 

@@ -49,6 +49,26 @@ const config: Config = {
           900: "#004b43",
           DEFAULT: "#00C9A7",
         },
+        // The Mini App. Its light and dark values are in globals.css
+        tg: {
+          page: "var(--tg-page)",
+          soft: "var(--tg-soft)",
+          line: "var(--tg-line)",
+          text: "var(--tg-text)",
+          hint: "var(--tg-hint)",
+          ...Object.fromEntries(
+            ["green", "blue", "red", "gold"].map((color) => [
+              color,
+              {
+                DEFAULT: `var(--tg-${color})`,
+                ink: `var(--tg-${color}-ink)`,
+                text: `var(--tg-${color}-text)`,
+                tint: `var(--tg-${color}-tint)`,
+                border: `var(--tg-${color}-border)`,
+              },
+            ])
+          ),
+        },
       },
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],

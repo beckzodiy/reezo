@@ -1,14 +1,11 @@
+import { COURSE_LESSONS } from "@/lib/course";
 import type { GameState, TgLesson } from "./types";
 
-/** Level n takes n × 100 XP, so the tree grows quickly at first and slower later. */
-export function getLevel(xp: number) {
-  let level = 1;
-  let current = xp;
-  while (current >= level * 100) {
-    current -= level * 100;
-    level++;
-  }
-  return { level, current, needed: level * 100 };
+/** What to do next: first the course, then the videos that are left. */
+export function getNextLesson(game: GameState, lessons: TgLesson[]) {
+  const inCourse = COURSE_LESSONS.find((l) => !game.courseDone.includes(l.id));
+  const video = inCourse ? undefined : lessons.find((l) => !l.isCompleted);
+  return { inCourse, video };
 }
 
 export const formatXp = (xp: number) =>

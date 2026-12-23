@@ -1,7 +1,9 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { COURSE_LESSONS } from "./course";
+import { FULL_HEARTS, regrow, toHearts, type HeartCount, type Hearts } from "./hearts";
 import { getPremiumUntil } from "./payments";
 import { BONUS_XP, PREMIUM_BONUS_XP } from "./premium";
+import { getWater, type Tree } from "./tree";
 
 export const LESSON_XP = 50;
 const LEADERBOARD_SIZE = 20;
@@ -31,6 +33,8 @@ export interface GameState {
   premiumUntil: string | null;
   /** Ids of the finished lessons of the course */
   courseDone: string[];
+  hearts: Hearts;
+  tree: Tree;
   month: Leaderboard;
   year: Leaderboard;
 }
@@ -45,7 +49,10 @@ function d1() {
   return getRequestContext().env.DB;
 }
 
-async function award(userId: string, kind: "lesson" | "bonus" | "course", ref: string, xp: number) {
+/** "lesson" is a video, "course" a lesson of the course, and "practice" one that was done again. */
+type EventKind = "lesson" | "bonus" | "course" | "practice";
+
+async function award(userId: string, kind: EventKind, ref: string, xp: number) {
   await d1()
     .prepare("INSERT OR IGNORE INTO xp_events (userId, kind, ref, xp, day) VALUES (?, ?, ?, ?, ?)")
     .bind(userId, kind, ref, xp, tashkentDay())
@@ -60,23 +67,53 @@ export async function claimDailyBonus(userId: string) {
   await award(userId, "bonus", tashkentDay(), isPremium ? PREMIUM_BONUS_XP : BONUS_XP);
 }
 
-async function getCourseDone(userId: string): Promise<string[]> {
+/**
+ * Rewards a lesson of the course. One that was finished before gives no XP, but waters the tree.
+ * Returns false if a lesson before it is not finished yet.
+ */
+export async function finishCourseLesson(userId: string, lessonId: unknown): Promise<boolean> {
+  const index = COURSE_LESSONS.findIndex((l) => l.id === lessonId);
+  if (index === -1) return false;
+  const { id } = COURSE_LESSONS[index];
   const { results } = await d1()
     .prepare("SELECT ref FROM xp_events WHERE userId = ? AND kind = 'course'")
     .bind(userId)
     .all<{ ref: string }>();
-  return results.map((r) => r.ref);
-}
-
-/** Rewards a lesson of the course. Returns false if a lesson before it is not finished yet. */
-export async function finishCourseLesson(userId: string, lessonId: unknown): Promise<boolean> {
-  const index = COURSE_LESSONS.findIndex((l) => l.id === lessonId);
-  if (index === -1) return false;
-  const done = await getCourseDone(userId);
-  if (!COURSE_LESSONS.slice(0, index).every((l) => done.includes(l.id))) return false;
-  await award(userId, "course", COURSE_LESSONS[index].id, LESSON_XP);
+  const done = new Set(results.map((r) => r.ref));
+  if (done.has(id)) await award(userId, "practice", `${id} ${tashkentDay()}`, 0);
+  else if (COURSE_LESSONS.slice(0, index).every((l) => done.has(l.id))) await award(userId, "course", id, LESSON_XP);
+  else return false;
   return true;
 }
+
+// ─── Hearts ───
+
+async function getHeartCount(userId: string): Promise<HeartCount> {
+  const row = await d1()
+    .prepare("SELECT count, since FROM hearts WHERE userId = ?")
+    .bind(userId)
+    .first<HeartCount>();
+  return row ?? FULL_HEARTS;
+}
+
+/** Takes one heart for a wrong answer, unless the student has Premium. */
+export async function loseHeart(userId: string): Promise<Hearts> {
+  const now = Date.now();
+  const [stored, premiumUntil] = await Promise.all([getHeartCount(userId), getPremiumUntil(userId)]);
+  if (premiumUntil) return toHearts(stored, now, true);
+  const { count, since } = regrow(stored, now);
+  const left = { count: Math.max(0, count - 1), since };
+  await d1()
+    .prepare(
+      `INSERT INTO hearts (userId, count, since) VALUES (?, ?, ?)
+       ON CONFLICT(userId) DO UPDATE SET count = excluded.count, since = excluded.since`
+    )
+    .bind(userId, left.count, left.since)
+    .run();
+  return toHearts(left, now, false);
+}
+
+// ─── The whole state ───
 
 async function getLeaderboard(userId: string, since: string): Promise<Leaderboard> {
   const { results } = await d1()
@@ -87,7 +124,7 @@ async function getLeaderboard(userId: string, since: string): Promise<Leaderboar
                 EXISTS (SELECT 1 FROM star_payments p
                         WHERE p.userId = u.id AND p.refunded = 0 AND p.expiresAt > ?) AS isPremium
          FROM xp_events e JOIN users u ON u.id = e.userId
-         WHERE e.day >= ? AND u.role = 'student' AND u.status = 'active'
+         WHERE e.day >= ? AND e.xp > 0 AND u.role = 'student' AND u.status = 'active'
          GROUP BY u.id
        )
        SELECT * FROM scores WHERE place <= ? OR id = ? ORDER BY place`
@@ -143,29 +180,32 @@ function countBestStreak(days: Set<string>): number {
 
 export async function getGameState(userId: string): Promise<GameState> {
   const today = tashkentDay();
-  const [total, bonuses, premiumUntil, courseDone, month, year] = await Promise.all([
+  const [{ results: events }, hearts, premiumUntil, month, year] = await Promise.all([
     d1()
-      .prepare("SELECT coalesce(sum(xp), 0) AS xp FROM xp_events WHERE userId = ?")
+      .prepare("SELECT kind, ref, xp, day FROM xp_events WHERE userId = ? ORDER BY day")
       .bind(userId)
-      .first<{ xp: number }>(),
-    d1()
-      .prepare("SELECT ref FROM xp_events WHERE userId = ? AND kind = 'bonus'")
-      .bind(userId)
-      .all<{ ref: string }>(),
+      .all<{ kind: EventKind; ref: string; xp: number; day: string }>(),
+    getHeartCount(userId),
     getPremiumUntil(userId),
-    getCourseDone(userId),
     getLeaderboard(userId, `${today.slice(0, 7)}-01`),
     getLeaderboard(userId, `${today.slice(0, 4)}-01-01`),
   ]);
-  const days = new Set(bonuses.results.map((b) => b.ref));
+  const refs = (kind: EventKind) => events.filter((e) => e.kind === kind).map((e) => e.ref);
+  const bonusDays = new Set(refs("bonus"));
+  const courseDone = refs("course");
   return {
-    xp: total?.xp ?? 0,
-    streak: countStreak(days),
-    bestStreak: countBestStreak(days),
-    bonusClaimed: days.has(today),
+    xp: events.reduce((sum, e) => sum + e.xp, 0),
+    streak: countStreak(bonusDays),
+    bestStreak: countBestStreak(bonusDays),
+    bonusClaimed: bonusDays.has(today),
     bonusXp: premiumUntil ? PREMIUM_BONUS_XP : BONUS_XP,
     premiumUntil,
     courseDone,
+    hearts: toHearts(hearts, Date.now(), premiumUntil !== null),
+    tree: {
+      lessons: courseDone.length + refs("lesson").length,
+      water: getWater(events.filter((e) => e.kind !== "bonus").map((e) => e.day), today),
+    },
     month,
     year,
   };

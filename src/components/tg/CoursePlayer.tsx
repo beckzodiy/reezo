@@ -1,21 +1,37 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { motion, MotionConfig } from "framer-motion";
-import { Heart, X } from "lucide-react";
+import { motion } from "framer-motion";
+import { X } from "lucide-react";
 import { COURSE, type CourseLesson } from "@/lib/course";
 import { buildExercises, checkAnswer, spokenText, type Exercise, type Verdict } from "@/lib/exercises";
-import { playEffect, preload, say, stopTalking, unlockSound } from "@/lib/sound";
+import { LINES, type LineId } from "@/lib/soniya";
+import { playEffect, preload, preloadLine, say, speak, stopTalking } from "@/lib/sound";
 import { supports, useBackButton } from "@/lib/telegramWebApp";
+import { getHealth, getStage, lessonsUntilGreen, TREE_STAGES, type Tree } from "@/lib/tree";
 import ExerciseView, { SayButton } from "./ExerciseView";
-import Glass from "./Glass";
-import Mascot from "./Mascot";
+import { BuyPremiumButton, HeartCount, HeartsPanel } from "./Hearts";
+import Mascot, { type Mood } from "./Mascot";
+import Sheet from "./Sheet";
+import { Caption } from "./Soniya";
+import { TreeScene } from "./TreePicture";
 import { Art, Bar, Dots } from "./ui";
+import type { BuyPremium, HeartState } from "./types";
 
-const HEARTS = 5;
 const PRAISE = ["Barakalla!", "Zo'r!", "Ajoyib!", "To'g'ri!", "Qoyil!"];
-const CONFETTI = ["#ffd76a", "#ff7d9c", "#6fd6ff", "#b295ff", "#8fe37a"];
+const CONFETTI = ["#ffc800", "#ff6b93", "#1cb0f6", "#58cc02", "#ffa033"];
 const SPRING = { type: "spring", stiffness: 420, damping: 36 } as const;
+
+/** Soniya celebrates when this many answers in a row are right. */
+const COMBOS: Record<number, { mood: Mood; line: LineId }> = {
+  5: { mood: "cheer", line: "five" },
+  10: { mood: "star", line: "ten" },
+};
+/** Where drops fall on the tree, and where it sparkles after that, in percent from the left and the top */
+const SPARKS = [
+  [22, 44], [32, 22], [43, 62], [50, 12], [58, 34], [67, 20], [76, 50], [38, 40],
+];
+const LINES_NEEDED: LineId[] = ["letsGo", "five", "ten", "done", "perfect", "noHearts", "treeGrows"];
 
 interface Run {
   /** A wrong answer puts its exercise at the end once more */
@@ -24,46 +40,60 @@ interface Run {
   /** -1 while Soniya explains the lesson */
   position: number;
   mistakes: number;
+  /** Right answers since the last mistake */
+  inRow: number;
 }
 
-function newRun(lesson: CourseLesson, position: number): Run {
+function newRun(lesson: CourseLesson): Run {
   const queue = buildExercises(lesson);
-  return { queue, total: queue.length, position, mistakes: 0 };
+  return { queue, total: queue.length, position: -1, mistakes: 0, inRow: 0 };
 }
 
 /** One lesson of the course: new words, exercises and the result. Covers the whole screen. */
 export default function CoursePlayer({
   lesson,
   isRepeat,
+  hearts,
+  tree,
+  onLoseHeart,
+  onBuyPremium,
   onFinish,
   onClose,
 }: {
   lesson: CourseLesson;
-  /** Finished before, so it gives no XP */
+  /** Finished before, so it gives no XP and costs no hearts, but still waters the tree */
   isRepeat: boolean;
+  hearts: HeartState;
+  tree: Tree;
+  onLoseHeart: () => void;
+  onBuyPremium: BuyPremium;
   /** Saves the lesson, throws if that did not work */
   onFinish: (lessonId: string) => Promise<void>;
   onClose: () => void;
 }) {
-  const [run, setRun] = useState(() => newRun(lesson, -1));
+  const [run, setRun] = useState(() => newRun(lesson));
   const [answer, setAnswer] = useState("");
   const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [combo, setCombo] = useState<number | null>(null);
   const [cannotListen, setCannotListen] = useState(false);
   const [isLeaving, setLeaving] = useState(false);
   const [saving, setSaving] = useState<"no" | "yes" | "failed">("no");
-  const [givesXp] = useState(!isRepeat); // stays true after the lesson has been saved
+  const [showsTree, setShowsTree] = useState(false);
+  // How things were at the start, because both change once the lesson has been saved
+  const [isNew] = useState(!isRepeat);
+  const [treeBefore] = useState(tree);
 
-  const { queue, total, position, mistakes } = run;
-  const hearts = HEARTS - mistakes;
+  const { queue, total, position, mistakes, inRow } = run;
   const planned: Exercise | undefined = queue[position];
   const exercise: Exercise | undefined =
     cannotListen && planned?.kind === "listen" ? { ...planned, kind: "build", from: "uz" } : planned;
-  const isLost = hearts === 0 && !verdict;
+  const isOut = isNew && hearts.left === 0;
   const isDone = position === queue.length;
   const solved = total - (queue.length - Math.max(position, 0)) + (verdict ? 1 : 0);
+  const isTreeChanged = tree.lessons !== treeBefore.lessons || tree.water !== treeBefore.water;
 
   const leave = () => {
-    if (position < 0 || isLost || isDone) onClose();
+    if (position < 0 || (isOut && !verdict) || isDone) onClose();
     else setLeaving((leaving) => !leaving);
   };
   useBackButton(saving === "yes" ? null : leave);
@@ -78,13 +108,15 @@ export default function CoursePlayer({
   }, []);
 
   useEffect(() => {
+    LINES_NEEDED.forEach((line) => void preloadLine(line));
+  }, []);
+  useEffect(() => {
     new Set(queue.map(spokenText)).forEach((text) => {
       if (text) void preload(text);
     });
   }, [queue]);
 
   const save = async () => {
-    if (!givesXp) return;
     setSaving("yes");
     try {
       await onFinish(lesson.id);
@@ -99,25 +131,37 @@ export default function CoursePlayer({
     const result = checkAnswer(exercise, given);
     const isWrong = result === "wrong";
     setVerdict(result);
-    if (isWrong) setRun({ ...run, mistakes: mistakes + 1, queue: [...queue, planned] });
+    if (isWrong) {
+      setRun({ ...run, mistakes: mistakes + 1, inRow: 0, queue: [...queue, planned] });
+      if (isNew) onLoseHeart();
+    } else setRun({ ...run, inRow: inRow + 1 });
     supports("6.1")?.HapticFeedback.notificationOccurred(isWrong ? "error" : "success");
-    playEffect(isWrong ? "wrong" : "right");
+    // The more right answers in a row, the higher the notes
+    playEffect(isWrong ? "wrong" : "right", isWrong ? 1 : 2 ** (Math.min(inRow, 9) / 12));
     // Only what the student has not just heard
-    const isNew = exercise.kind === "gap" || exercise.kind === "type" || (exercise.kind === "build" && exercise.from === "uz");
+    const isUnheard =
+      exercise.kind === "gap" || exercise.kind === "type" || (exercise.kind === "build" && exercise.from === "uz");
     const text = spokenText(exercise);
-    if (text && (isNew || isWrong)) void say(text, { delay: 350 }); // after the effect
+    if (text && (isUnheard || isWrong)) void say(text, { delay: 350 }); // after the effect
   };
 
   const next = () => {
     stopTalking();
     setVerdict(null);
     setAnswer("");
-    if (hearts === 0) return;
     setRun({ ...run, position: position + 1 });
     if (position + 1 === queue.length) {
       playEffect("done");
       supports("6.1")?.HapticFeedback.notificationOccurred("success");
+      void speak(mistakes ? "done" : "perfect", { delay: 600 });
       void save();
+    } else if (isOut) {
+      void speak("noHearts");
+    } else if (verdict !== "wrong" && COMBOS[inRow]) {
+      setCombo(inRow);
+      playEffect("bells");
+      supports("6.1")?.HapticFeedback.notificationOccurred("success");
+      void speak(COMBOS[inRow].line, { delay: 800 }); // after the bells
     }
   };
 
@@ -135,37 +179,28 @@ export default function CoursePlayer({
           <button
             type="button"
             onClick={() => {
-              unlockSound();
               setRun({ ...run, position: 0 });
+              void speak("letsGo");
             }}
             className={BUTTON}
           >
-            Boshlash {givesXp && "+50 XP"}
+            Boshlash {isNew && "+50 XP"}
           </button>
         }
       >
-        <Intro lesson={lesson} />
+        <Intro lesson={lesson} isNew={isNew} />
       </Screen>
     );
-  else if (isLost)
+  else if (showsTree)
     screen = (
       <Screen
         footer={
-          <>
-            <button type="button" onClick={() => setRun(newRun(lesson, 0))} className={BUTTON}>
-              Qaytadan boshlash
-            </button>
-            <button type="button" onClick={onClose} className={QUIET_BUTTON}>
-              Chiqish
-            </button>
-          </>
+          <button type="button" onClick={onClose} className={BUTTON}>
+            Davom etish
+          </button>
         }
       >
-        <Message
-          picture={<Mascot mood="sad" className={PICTURE} />}
-          title="Yuraklar tugadi"
-          text="Hechqisi yo'q, xatolar ham o'rgatadi. Yana bir urinib ko'ramizmi?"
-        />
+        <Growth before={treeBefore} after={tree} />
       </Screen>
     );
   else if (isDone)
@@ -174,22 +209,73 @@ export default function CoursePlayer({
         footer={
           <>
             {saving === "failed" && (
-              <p role="alert" className="mb-3 text-center text-sm text-[#ffb3c6]">
+              <p role="alert" className="mb-3 text-center text-sm text-tg-red-text">
                 Natija saqlanmadi. Internetni tekshirib, qayta urinib ko&apos;ring.
               </p>
             )}
             <button
               type="button"
               disabled={saving === "yes"}
-              onClick={saving === "failed" ? save : onClose}
+              onClick={() => {
+                if (saving === "failed") void save();
+                else if (isTreeChanged) setShowsTree(true);
+                else onClose();
+              }}
               className={BUTTON}
             >
               {saving === "yes" ? <Dots /> : saving === "failed" ? "Qayta urinish" : "Davom etish"}
             </button>
+            {saving === "failed" && (
+              <button type="button" onClick={onClose} className={QUIET_BUTTON}>
+                Chiqish
+              </button>
+            )}
           </>
         }
       >
-        <Result lesson={lesson} givesXp={givesXp} accuracy={Math.round((total / (total + mistakes)) * 100)} />
+        <Result lesson={lesson} isNew={isNew} total={total} mistakes={mistakes} />
+      </Screen>
+    );
+  else if (combo)
+    screen = (
+      <Screen
+        footer={
+          <button
+            type="button"
+            onClick={() => {
+              stopTalking();
+              setCombo(null);
+            }}
+            className={BUTTON}
+          >
+            Davom etish
+          </button>
+        }
+      >
+        <Confetti />
+        <Message
+          picture={<Mascot mood={COMBOS[combo].mood} className={PICTURE} />}
+          title={`${combo} ta ketma-ket! 🔥`}
+          text={<Caption line={LINES[COMBOS[combo].line]} />}
+        />
+      </Screen>
+    );
+  else if (isOut && !verdict)
+    // Goes on by itself as soon as a heart is back or Premium has been bought
+    screen = (
+      <Screen
+        footer={
+          <>
+            <BuyPremiumButton label="Cheksiz yurak" onBuy={onBuyPremium} />
+            <button type="button" onClick={onClose} className={QUIET_BUTTON}>
+              Chiqish
+            </button>
+          </>
+        }
+      >
+        <div className="flex min-h-full flex-col justify-center text-center">
+          <HeartsPanel hearts={hearts} />
+        </div>
       </Screen>
     );
   else if (exercise)
@@ -203,7 +289,7 @@ export default function CoursePlayer({
           }
         >
           <motion.div key={position} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={SPRING}>
-            {position >= total && <p className="mb-2 text-sm font-bold text-[#ffd76a]">🔁 Xatoni tuzatamiz</p>}
+            {position >= total && <p className="mb-2 text-sm font-bold text-tg-gold-text">🔁 Xatoni tuzatamiz</p>}
             <ExerciseView
               exercise={exercise}
               answer={answer}
@@ -225,7 +311,7 @@ export default function CoursePlayer({
     );
 
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <main className="tg-player mx-auto flex max-w-xl flex-col">
         <header className="flex h-14 flex-shrink-0 items-center gap-2 px-3">
           {!isDone && (
@@ -233,28 +319,44 @@ export default function CoursePlayer({
               <X className="h-6 w-6" />
             </button>
           )}
-          {exercise && !isLost && (
+          {exercise && !(isOut && !verdict) && (
             <>
-              <div role="progressbar" aria-label="Dars" aria-valuemin={0} aria-valuemax={total} aria-valuenow={solved} className="flex-1">
-                <Bar value={solved} max={total} />
+              <div className="relative flex-1">
+                {inRow >= 3 && (
+                  <p key={inRow} className="tg-pop absolute bottom-full left-1 pb-0.5 text-xs font-bold leading-none text-tg-gold-text">
+                    {inRow} ta ketma-ket 🔥
+                  </p>
+                )}
+                <div role="progressbar" aria-label="Dars" aria-valuemin={0} aria-valuemax={total} aria-valuenow={solved}>
+                  <Bar value={solved} max={total} />
+                </div>
               </div>
-              <p aria-label={`${hearts} ta yurak`} className="flex w-14 items-center justify-end gap-1.5 pr-1 font-heading font-bold">
-                <Heart key={hearts} className="tg-pop h-6 w-6 text-[#ff5f86]" fill="currentColor" /> {hearts}
-              </p>
+              <div className="flex min-w-[2rem] justify-end pl-1 pr-1">{isNew && <HeartCount hearts={hearts} />}</div>
             </>
           )}
         </header>
         {screen}
       </main>
-      {isLeaving && <LeaveSheet onStay={() => setLeaving(false)} onLeave={onClose} />}
-    </MotionConfig>
+      {isLeaving && (
+        <Sheet label="Darsdan chiqasizmi?" onClose={() => setLeaving(false)}>
+          <Mascot mood="sad" className="mx-auto w-24" />
+          <h2 className="mt-3 font-heading text-xl font-bold">Darsdan chiqasizmi?</h2>
+          <p className="mb-5 mt-1">Bu darsdagi natijangiz saqlanmaydi.</p>
+          <button type="button" onClick={() => setLeaving(false)} className={BUTTON}>
+            Darsda qolish
+          </button>
+          <button type="button" onClick={onClose} className={QUIET_BUTTON}>
+            Chiqish
+          </button>
+        </Sheet>
+      )}
+    </>
   );
 }
 
-const BUTTON =
-  "tg-button tg-press w-full rounded-full py-3.5 font-heading font-bold disabled:opacity-45 disabled:shadow-none";
-const QUIET_BUTTON = "tg-press mt-2 w-full rounded-full py-3 font-heading font-bold";
-const PICTURE = "w-[min(11rem,24vh)]";
+const BUTTON = "tg-button w-full rounded-full py-3.5 font-heading font-bold";
+const QUIET_BUTTON = "mt-2 w-full rounded-full py-3 font-heading font-bold";
+const PICTURE = "w-[min(13rem,26vh)]";
 
 function Screen({ children, footer }: { children: ReactNode; footer: ReactNode }) {
   return (
@@ -267,7 +369,7 @@ function Screen({ children, footer }: { children: ReactNode; footer: ReactNode }
   );
 }
 
-function Intro({ lesson }: { lesson: CourseLesson }) {
+function Intro({ lesson, isNew }: { lesson: CourseLesson; isNew: boolean }) {
   const unit = COURSE.findIndex((u) => u.lessons.includes(lesson));
   const number = COURSE[unit].lessons.indexOf(lesson) + 1;
   if (lesson.isReview)
@@ -286,10 +388,15 @@ function Intro({ lesson }: { lesson: CourseLesson }) {
           <h1 className="font-heading text-2xl font-bold leading-tight">{lesson.title}</h1>
         </div>
       </div>
+      {!isNew && (
+        <p className="mb-4 rounded-2xl bg-tg-blue-tint p-4 text-sm font-semibold text-tg-blue-text">
+          💧 Takrorlashda yurak ketmaydi. Daraxtingiz esa suv ichadi!
+        </p>
+      )}
       <p className="tg-card mb-4 rounded-2xl p-4 leading-relaxed">
         {parts.map((part, i) =>
           i % 2 ? (
-            <b key={i} className="text-[#ffd76a]">
+            <b key={i} className="text-tg-blue-text">
               {part}
             </b>
           ) : (
@@ -299,7 +406,7 @@ function Intro({ lesson }: { lesson: CourseLesson }) {
       </p>
       <section className="tg-card rounded-2xl px-4 py-3">
         <h2 className="font-heading font-bold">Yangi so&apos;zlar</h2>
-        <ul className="divide-y divide-white/10">
+        <ul className="divide-y-2 divide-tg-line">
           {lesson.words.map((word) => (
             <li key={word.en} className="flex items-center gap-3 py-2">
               <span className="min-w-0 flex-1 leading-snug">
@@ -324,29 +431,29 @@ function Feedback({ exercise, verdict, praise }: { exercise: Exercise; verdict: 
   const isWrong = verdict === "wrong";
   const isSentence = exercise.kind === "gap" || exercise.kind === "listen";
   const solution = isSentence ? exercise.sentence.en : exercise.answer;
+  // In the others she is already on the screen, beside her speech bubble
+  const showsSoniya = isSentence || exercise.kind === "picture" || exercise.kind === "pairs";
   return (
     <motion.div
-      initial={{ y: "100%" }}
+      initial={{ y: "110%" }}
       animate={{ y: 0 }}
       transition={SPRING}
-      className={`tg-player-footer absolute inset-x-0 bottom-0 z-10 rounded-t-3xl px-5 pt-5 ${
-        isWrong ? "bg-[#5c1531]" : "bg-[#0d4a31]"
-      }`}
+      data-state={isWrong ? "wrong" : "right"}
+      className="tg-feedback tg-player-footer absolute inset-x-0 bottom-0 z-10 rounded-t-3xl px-5 pt-5"
     >
-      <div role="status" className={isWrong ? "text-[#ffc2d1]" : "text-[#a5f3c4]"}>
+      {showsSoniya && <Mascot mood={isWrong ? "sad" : "happy"} className="absolute -top-10 right-5 w-20" />}
+      <div role="status" className={showsSoniya ? "min-h-[2rem] pr-24" : ""}>
         <p className="font-heading text-xl font-bold">{isWrong ? "To'g'ri javob:" : praise}</p>
         {verdict === "typo" && <p className="mt-1">Yozilishiga e&apos;tibor bering:</p>}
         {(isWrong || verdict === "typo" || exercise.kind === "listen") && (
-          <p className="mt-1 text-lg font-bold text-white">{solution}</p>
+          <p className="mt-1 text-lg font-bold text-tg-text">{solution}</p>
         )}
         {exercise.kind === "listen" && <p className="mt-0.5">{exercise.sentence.uz}</p>}
       </div>
       <button
         ref={buttonRef}
         type="submit"
-        className={`tg-press mt-4 w-full rounded-full py-3.5 font-heading font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-          isWrong ? "bg-[#ff9db5] text-[#43091f]" : "bg-[#6ee7a0] text-[#06301d]"
-        }`}
+        className="tg-button mt-4 w-full rounded-full py-3.5 font-heading font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-tg-text"
       >
         Davom etish
       </button>
@@ -362,44 +469,55 @@ function Message({
 }: {
   picture: ReactNode;
   title: string;
-  text: string;
+  text: ReactNode;
   children?: ReactNode;
 }) {
   return (
-    <div className="flex min-h-full flex-col items-center justify-center text-center">
+    <div className="flex min-h-full flex-col items-center justify-center pt-6 text-center">
       {picture}
       <h1 className="mt-6 font-heading text-2xl font-bold">{title}</h1>
-      <p className="tg-hint mt-2 max-w-xs">{text}</p>
+      <p className="mt-2 max-w-xs">{text}</p>
       {children}
     </div>
   );
 }
 
-function Result({ lesson, givesXp, accuracy }: { lesson: CourseLesson; givesXp: boolean; accuracy: number }) {
+function Confetti() {
+  return (
+    <div aria-hidden className="tg-confetti">
+      {Array.from({ length: 24 }, (_, i) => (
+        <i
+          key={i}
+          style={{
+            left: `${(i * 37) % 100}%`,
+            background: CONFETTI[i % CONFETTI.length],
+            animationDelay: `${((i * 7) % 24) * 0.06}s`,
+            animationDuration: `${1.8 + ((i * 5) % 7) * 0.2}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function Result({ lesson, isNew, total, mistakes }: { lesson: CourseLesson; isNew: boolean; total: number; mistakes: number }) {
   const unit = COURSE.findIndex((u) => u.lessons.includes(lesson));
   const stats = [
-    { icon: "🎯", value: `${accuracy}%`, label: "Aniqlik" },
-    ...(givesXp ? [{ icon: "💎", value: "+50", label: "XP" }] : []),
+    { icon: "🎯", value: `${Math.round((total / (total + mistakes)) * 100)}%`, label: "Aniqlik" },
+    ...(isNew ? [{ icon: "💎", value: "+50", label: "XP" }] : []),
   ];
   return (
     <>
-      <div aria-hidden className="tg-confetti">
-        {Array.from({ length: 24 }, (_, i) => (
-          <i
-            key={i}
-            style={{
-              left: `${(i * 37) % 100}%`,
-              background: CONFETTI[i % CONFETTI.length],
-              animationDelay: `${((i * 7) % 24) * 0.06}s`,
-              animationDuration: `${1.8 + ((i * 5) % 7) * 0.2}s`,
-            }}
-          />
-        ))}
-      </div>
+      <Confetti />
       <Message
-        picture={lesson.isReview ? <Art name="trophy" className={PICTURE} /> : <Mascot mood="happy" className={PICTURE} />}
+        picture={
+          <div className="relative">
+            <Mascot mood="dance" className={PICTURE} />
+            {lesson.isReview && <Art name="trophy" className="absolute -right-14 bottom-0 w-20" />}
+          </div>
+        }
         title={lesson.isReview ? `${unit + 1}-bo'lim yakunlandi!` : "Dars yakunlandi!"}
-        text={accuracy === 100 ? "Bironta ham xato yo'q. Qoyil!" : "Har bir dars sizni oldinga olib boradi."}
+        text={<Caption line={LINES[mistakes ? "done" : "perfect"]} />}
       >
         <dl className="mt-6 flex gap-3">
           {stats.map((stat) => (
@@ -416,36 +534,63 @@ function Result({ lesson, givesXp, accuracy }: { lesson: CourseLesson; givesXp: 
   );
 }
 
-function LeaveSheet({ onStay, onLeave }: { onStay: () => void; onLeave: () => void }) {
-  const stayRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => stayRef.current?.focus({ preventScroll: true }), []);
+/** Waters the tree as it was, and a moment later shows what the lesson has done for it. */
+function Growth({ before, after }: { before: Tree; after: Tree }) {
+  const [tree, setTree] = useState(before);
+  const hasGrown = tree === after;
+  const stage = getStage(after);
+  const isAlive = getHealth(before) === "dead";
+  const line: LineId = isAlive ? "treeLives" : after.lessons > before.lessons ? "treeGrows" : "treeHappy";
+  const next = TREE_STAGES[stage + 1];
+  const missing = lessonsUntilGreen(after);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setTree(after);
+      playEffect("grow");
+      supports("6.1")?.HapticFeedback.notificationOccurred("success");
+      void speak(line, { delay: 900 });
+    }, 1300);
+    return () => clearTimeout(timer);
+  }, [after, line]);
+
   return (
-    <div className="fixed inset-0 z-50 flex flex-col justify-end bg-[#050722]/60 p-3" onClick={onStay}>
-      <motion.div
-        initial={{ y: "110%" }}
-        animate={{ y: 0 }}
-        transition={SPRING}
-        role="dialog"
-        aria-modal
-        aria-labelledby="leave-title"
-        onClick={(event) => event.stopPropagation()}
-        className="mx-auto w-full max-w-md"
-        style={{ paddingBottom: "var(--tg-bottom)" }}
-      >
-        <Glass variant="regular" className="rounded-[2rem] p-5 text-center">
-          <Mascot mood="sad" className="mx-auto w-24" />
-          <h2 id="leave-title" className="mt-3 font-heading text-xl font-bold">
-            Darsdan chiqasizmi?
-          </h2>
-          <p className="mb-5 mt-1">Bu darsdagi natijangiz saqlanmaydi.</p>
-          <button ref={stayRef} type="button" onClick={onStay} className={`${BUTTON} focus:outline-none`}>
-            Darsda qolish
-          </button>
-          <button type="button" onClick={onLeave} className={QUIET_BUTTON}>
-            Chiqish
-          </button>
-        </Glass>
-      </motion.div>
-    </div>
+    <Message
+      picture={
+        <div className="relative w-[min(20rem,48vh)] max-w-full">
+          <div className={hasGrown ? "tg-grown" : ""}>
+            <TreeScene tree={tree}>
+              {SPARKS.map(([left, top], i) => (
+                <i
+                  key={`${i} ${hasGrown}`}
+                  aria-hidden
+                  className={hasGrown ? "tg-spark" : "tg-drop"}
+                  style={{ left: `${left}%`, top: hasGrown ? `${top}%` : 0, animationDelay: `${(i * 0.37) % 0.6}s` }}
+                />
+              ))}
+            </TreeScene>
+          </div>
+          <Mascot mood={hasGrown ? "happy" : "hello"} key={String(hasGrown)} className="absolute -bottom-3 -right-2 w-20" />
+        </div>
+      }
+      title={
+        isAlive
+          ? "Daraxtingiz tirildi!"
+          : stage > getStage(before)
+            ? `Yangi bosqich: ${TREE_STAGES[stage].name}!`
+            : after.lessons > before.lessons
+              ? "Daraxtingiz o'sdi!"
+              : "Daraxtingiz suv ichdi!"
+      }
+      text={<Caption line={LINES[line]} />}
+    >
+      <p className="mt-4 rounded-full bg-tg-green-tint px-4 py-2 text-sm font-bold text-tg-green-text">
+        {missing
+          ? `Yana ${missing} ta dars va u yam-yashil bo'ladi`
+          : next
+            ? `Keyingi bosqichga ${next.from - after.lessons} ta dars`
+            : "Endi har bir dars bitta olma beradi 🍎"}
+      </p>
+    </Message>
   );
 }

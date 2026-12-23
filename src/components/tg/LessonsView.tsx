@@ -32,7 +32,7 @@ export default function LessonsView({
           placeholder="Darsni qidirish..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="tg-card w-full rounded-xl py-3 pl-10 pr-4 text-base focus:outline-none focus:ring-2 focus:ring-[#8b62ff] placeholder:text-[#b3bcf0]"
+          className="tg-card w-full rounded-xl py-3 pl-10 pr-4 text-base focus:!border-tg-blue focus:outline-none placeholder:text-tg-hint"
         />
       </div>
 
@@ -52,7 +52,7 @@ export default function LessonsView({
                 <span className="line-clamp-2 text-sm font-semibold">{lesson.title}</span>
               </span>
               {lesson.isCompleted && (
-                <CheckCircle2 aria-label="Yakunlangan" className="h-5 w-5 flex-shrink-0 text-green-400" />
+                <CheckCircle2 aria-label="Yakunlangan" className="h-6 w-6 flex-shrink-0 text-tg-green-text" />
               )}
             </button>
           </li>

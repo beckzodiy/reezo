@@ -3,40 +3,56 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { Check, Lock, Play, Trophy } from "lucide-react";
 import { COURSE, COURSE_LESSONS, type Unit } from "@/lib/course";
+import { MAX_WATER } from "@/lib/tree";
+import { HeartCount } from "./Hearts";
 import Mascot from "./Mascot";
-import { Art, Header } from "./ui";
+import TreePicture from "./TreePicture";
+import { Header } from "./ui";
+import type { HeartState } from "./types";
 
 const WIDTH = 288; // px, fits on the smallest phones
 const TOP = 44; // px down to the middle of the first lesson
 const ROW = 118; // px between two lessons
 const BEND = 82; // px that the road moves to the side at the middle of a unit
 
-// "key" is a lesson that can be opened: light, dark and side. "banner" lies behind white text.
+/** Every unit has its own: a lesson's key, its side, the sign on it, and the banner behind white text */
 const COLORS = [
-  { key: ["#b295ff", "#6a3cf0", "#4420b8"], banner: "#7443f6, #4f28c9" },
-  { key: ["#ff9db5", "#f0467a", "#a81f49"], banner: "#cf3163, #a11f48" },
-  { key: ["#8fe37a", "#23a052", "#146b35"], banner: "#1b7f43, #11582d" },
-  { key: ["#ffc46b", "#e8801a", "#a5540a"], banner: "#a85a08, #7a3f04" },
-  { key: ["#7fd9ff", "#2f86f2", "#1a57b0"], banner: "#1f6fd6, #174fa0" },
+  { color: "#58cc02", edge: "#46a302", ink: "#0d2b00", banner: "#1b7f43" },
+  { color: "#1cb0f6", edge: "#1488c0", ink: "#04263a", banner: "#1f6fd6" },
+  { color: "#ff86b3", edge: "#d65c8a", ink: "#42001c", banner: "#cf3163" },
+  { color: "#ffa033", edge: "#d17d17", ink: "#3b1c00", banner: "#b45309" },
+  { color: "#2bcbb5", edge: "#1c9e8c", ink: "#00302a", banner: "#0f766e" },
+  { color: "#ff7a70", edge: "#d3564d", ink: "#3d0400", banner: "#bf3127" },
 ];
-const DONE = ["#ffe796", "#f7a325", "#b8690a"];
-const LOCKED = ["#39417f", "#2b3270", "#1b2154"];
+const DONE = { color: "#ffc800", edge: "#d99f00", ink: "#4a3200" };
+const LOCKED = { color: "var(--tg-line)", edge: "var(--tg-line-edge)", ink: "var(--tg-hint)" };
+
+/** Every unit has a tree beside the road. How big it is for each finished lesson of the unit: */
+const UNIT_TREES = [0, 1, 4, 9, 16, 40];
 
 /** The course as a winding road. Lessons open one after another. */
 export default function CourseView({
   done,
+  hearts,
   onOpen,
+  onShowHearts,
   onBack,
 }: {
   /** Ids of the finished lessons */
   done: string[];
+  hearts: HeartState;
   onOpen: (lessonId: string) => void;
+  onShowHearts: () => void;
   onBack: () => void;
 }) {
   const current = COURSE_LESSONS.find((l) => !done.includes(l.id));
   return (
     <>
-      <Header title="Ingliz tili kursi" onBack={onBack} />
+      <Header title="Ingliz tili kursi" onBack={onBack}>
+        <button type="button" onClick={onShowHearts} className="tg-card flex h-11 items-center rounded-full px-3">
+          <HeartCount hearts={hearts} />
+        </button>
+      </Header>
       {COURSE.map((unit, i) => (
         <UnitRoad key={unit.title} unit={unit} index={i} done={done} currentId={current?.id} onOpen={onOpen} />
       ))}
@@ -78,10 +94,7 @@ function UnitRoad({
 
   return (
     <section className="mb-6">
-      <header
-        className="mb-4 flex items-center gap-3 rounded-3xl px-5 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
-        style={{ background: `linear-gradient(135deg, ${color.banner})` }}
-      >
+      <header className="mb-4 flex items-center gap-3 rounded-3xl px-5 py-4 text-white" style={{ background: color.banner }}>
         <div className="min-w-0 flex-1">
           <p className="text-xs font-bold">
             {index + 1}-bo&apos;lim · {finished}/{unit.lessons.length}
@@ -102,8 +115,8 @@ function UnitRoad({
             const isWalked = done.includes(unit.lessons[i].id);
             return (
               <g key={i}>
-                <path d={d} stroke="#2a3480" strokeWidth={34} />
-                <path d={d} stroke={isWalked ? "#ffd76a" : "#8f9ae0"} strokeWidth={5} strokeDasharray="1 14" />
+                <path d={d} stroke="var(--tg-soft)" strokeWidth={34} />
+                <path d={d} stroke={isWalked ? DONE.color : "var(--tg-line-edge)"} strokeWidth={5} strokeDasharray="1 14" />
               </g>
             );
           })}
@@ -118,7 +131,7 @@ function UnitRoad({
           {isCurrent ? (
             <Mascot mood="hello" className="w-28" />
           ) : (
-            <Art name={`tree${(index % 6) + 1}`} className={`w-32 ${finished ? "" : "opacity-40 grayscale"}`} />
+            <TreePicture tree={{ lessons: UNIT_TREES[finished], water: MAX_WATER }} className="w-32" />
           )}
         </li>
 
@@ -126,7 +139,7 @@ function UnitRoad({
           const isDone = done.includes(lesson.id);
           const isNext = lesson.id === currentId;
           const isLocked = !isDone && !isNext;
-          const [light, dark, edge] = isDone ? DONE : isLocked ? LOCKED : color.key;
+          const key = isDone ? DONE : isLocked ? LOCKED : color;
           const Icon = lesson.isReview ? Trophy : isDone ? Check : isLocked ? Lock : Play;
           return (
             <li
@@ -143,15 +156,15 @@ function UnitRoad({
               >
                 <span
                   className={`tg-key ${isNext ? "tg-key-next" : ""}`}
-                  style={{ "--light": light, "--dark": dark, "--edge": edge } as CSSProperties}
+                  style={{ "--color": key.color, "--edge": key.edge, color: key.ink } as CSSProperties}
                 >
-                  <span className={isDone ? "text-[#6b3d00]" : isLocked ? "text-[#a3acec]" : "text-white"}>
+                  <span>
                     <Icon className="h-7 w-7" strokeWidth={3} fill={Icon === Play ? "currentColor" : "none"} />
                   </span>
                 </span>
                 <span
                   className={`rounded-full px-2.5 py-1 text-xs font-bold leading-tight ${
-                    isNext ? "bg-white text-[#2a1b5e]" : isLocked ? "bg-[#0a1040]/80 text-[#a3acec]" : "bg-[#0a1040]/80"
+                    isNext ? "bg-tg-text text-tg-page" : `bg-tg-page ${isLocked ? "tg-hint" : ""}`
                   }`}
                 >
                   {lesson.title}

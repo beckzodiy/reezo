@@ -9,7 +9,7 @@ import type { GameState } from "./types";
 // Shown as 2nd, 1st, 3rd, like a podium
 const PODIUM = [
   { place: 2, medal: "w-14", box: "pt-3 pb-4" },
-  { place: 1, medal: "w-20", box: "pt-3 pb-8 ring-1 ring-amber-300/60" },
+  { place: 1, medal: "w-20", box: "pt-3 pb-8 !border-tg-gold-border !bg-tg-gold-tint" },
   { place: 3, medal: "w-14", box: "pt-3 pb-3" },
 ];
 
@@ -27,7 +27,7 @@ export default function RatingView({ game }: { game: GameState }) {
             type="button"
             aria-pressed={period === p}
             onClick={() => setPeriod(p)}
-            className={`rounded-full py-2 text-sm font-bold ${period === p ? "tg-button" : "tg-hint"}`}
+            className={`rounded-full py-2 text-sm font-bold ${period === p ? "bg-tg-green text-tg-green-ink" : "tg-hint"}`}
           >
             {p === "month" ? "Oylik" : "Yillik"}
           </button>
@@ -51,7 +51,7 @@ export default function RatingView({ game }: { game: GameState }) {
                   <p className="mt-1.5 w-full truncate text-center text-sm font-bold">
                     {entry.isMe ? "Siz" : entry.name}
                   </p>
-                  <p className="font-heading font-bold text-amber-300">{formatXp(entry.xp)}</p>
+                  <p className="font-heading font-bold text-tg-gold-text">{formatXp(entry.xp)}</p>
                 </div>
               </div>
             );
@@ -60,9 +60,9 @@ export default function RatingView({ game }: { game: GameState }) {
       )}
 
       {top.length > 3 && (
-        <ol className="tg-card divide-y divide-white/10 rounded-2xl px-4">
+        <ol className="tg-card divide-y-2 divide-tg-line rounded-2xl px-4">
           {top.slice(3).map((entry, i) => (
-            <li key={i} className={`flex items-center gap-3 py-3 text-sm ${entry.isMe ? "text-amber-300" : ""}`}>
+            <li key={i} className={`flex items-center gap-3 py-3 text-sm ${entry.isMe ? "text-tg-gold-text" : ""}`}>
               <span className="w-6 font-bold">{i + 4}</span>
               <Avatar name={entry.name} photoUrl={entry.photoUrl} isPremium={entry.isPremium} className="h-8 w-8 text-xs" />
               <span className="min-w-0 flex-1 truncate font-semibold">{entry.isMe ? "Siz" : entry.name}</span>

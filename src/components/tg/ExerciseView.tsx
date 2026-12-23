@@ -63,7 +63,7 @@ export function SayButton({ text, className = "h-11 w-11" }: { text: string; cla
       type="button"
       onClick={() => say(text)}
       aria-label="Eshitish"
-      className={`tg-press flex flex-shrink-0 items-center justify-center rounded-full bg-[#1f6fd6] text-white ${className}`}
+      className={`tg-press flex flex-shrink-0 items-center justify-center rounded-full bg-tg-blue text-tg-blue-ink ${className}`}
     >
       <Volume2 className="h-1/2 w-1/2" />
     </button>
@@ -121,7 +121,7 @@ function Pictures({ exercise, onAnswer, ...props }: AnswerProps & { exercise: Of
           }}
           className="p-2 pb-3"
         >
-          <span aria-hidden className="mb-2 flex h-[clamp(4.5rem,15vh,7.5rem)] items-center justify-center rounded-xl bg-[#fff1d8] text-6xl">
+          <span aria-hidden className="mb-2 flex h-[clamp(4.5rem,15vh,7.5rem)] items-center justify-center rounded-xl bg-tg-soft text-6xl">
             {emoji}
           </span>
           {en}
@@ -169,8 +169,8 @@ function Gap({ exercise, ...props }: AnswerProps & { exercise: Of<"gap"> }) {
       <p className="tg-option px-5 py-6 text-center text-xl leading-loose">
         {before}
         <span
-          className={`inline-block min-w-[4.5rem] border-b-2 border-dashed border-white/60 px-1 leading-tight ${
-            props.answer ? "text-[#ffd76a]" : "text-transparent"
+          className={`inline-block min-w-[4.5rem] border-b-2 border-dashed border-tg-hint px-1 leading-tight ${
+            props.answer ? "text-tg-blue-text" : "text-transparent"
           }`}
         >
           {props.answer || "…"}
@@ -310,7 +310,7 @@ function Type({ exercise, answer, onAnswer, verdict }: AnswerProps & { exercise:
         autoCorrect="off"
         spellCheck={false}
         enterKeyHint="done"
-        className="tg-option mt-6 w-full px-5 py-4 text-lg focus:border-[#b79bff] focus:outline-none placeholder:font-medium placeholder:text-[#b3bcf0]"
+        className="tg-option mt-6 w-full px-5 py-4 text-lg focus:border-tg-blue focus:outline-none placeholder:font-medium placeholder:text-tg-hint"
       />
       {/* So that "goodbye" is not answered with "bye" */}
       <p className="tg-hint mt-2 px-1 text-sm">
@@ -364,7 +364,7 @@ function Tiles({ tiles, onAnswer, verdict }: AnswerProps & { tiles: string[] }) 
       </ul>
       <ul aria-label="So'zlar" className="mt-6 flex flex-wrap justify-center gap-2.5">
         {tiles.map((text, i) => (
-          <li key={i} className="rounded-xl bg-white/[0.07]">
+          <li key={i} className="rounded-xl bg-tg-line">
             {picked.includes(i) ? (
               <span aria-hidden className="tg-tile invisible block">
                 {text}

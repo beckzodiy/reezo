@@ -137,71 +137,92 @@ body {
     max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)) +
       var(--tg-content-safe-area-inset-bottom, 0px)
   );
-  --tg-backdrop:
-    radial-gradient(90% 45% at 100% 0%, rgba(91, 63, 220, 0.55), transparent 70%),
-    radial-gradient(80% 40% at 0% 50%, rgba(37, 71, 208, 0.45), transparent 70%),
-    radial-gradient(75% 30% at 95% 100%, rgba(206, 66, 190, 0.42), transparent 70%),
-    radial-gradient(75% 28% at 0% 100%, rgba(18, 170, 200, 0.38), transparent 70%),
-    #0a1040;
-  --tg-hint: #b3bcf0;
-  --tg-tab: #d3d9fb;
-  --tg-tab-active: #ffffff;
 
-  --glass-clear: rgba(255, 255, 255, 0.06);
-  --glass-regular: rgba(30, 30, 35, 0.35);
-  --glass-solid: #1d2460;
-  --glass-pill: rgba(255, 255, 255, 0.13);
+  /* Plain surfaces, and one bright color for each meaning. Dark text on the bright colors, so
+     that it is easy to read. "text", "tint" and "border" belong together on the page itself. */
+  --tg-page: #ffffff;
+  --tg-soft: #f3f6f7;
+  --tg-line: #e3e6e8;
+  --tg-line-edge: #cdd3d6;
+  --tg-text: #3c3c3c;
+  --tg-hint: #64696c;
+  --tg-green: #58cc02;
+  --tg-green-edge: #46a302;
+  --tg-green-ink: #0d2b00;
+  --tg-green-text: #2f7500;
+  --tg-green-tint: #dcffc2;
+  --tg-green-border: #97dd5a;
+  --tg-blue: #1cb0f6;
+  --tg-blue-edge: #1488c0;
+  --tg-blue-ink: #04263a;
+  --tg-blue-text: #0a6d9e;
+  --tg-blue-tint: #ddf4ff;
+  --tg-blue-border: #7fd3fb;
+  --tg-red: #ff5a5f;
+  --tg-red-text: #bf2229;
+  --tg-red-tint: #ffe4e5;
+  --tg-red-border: #ffaeb1;
+  --tg-gold: #ffc800;
+  --tg-gold-edge: #d99f00;
+  --tg-gold-ink: #4a3200;
+  --tg-gold-text: #855600;
+  --tg-gold-tint: #fff3c4;
+  --tg-gold-border: #f2c94c;
+  --tg-dim: rgba(20, 30, 35, 0.3);
+
+  --glass-clear: rgba(255, 255, 255, 0.15);
+  --glass-regular: rgba(255, 255, 255, 0.88); /* its text lies over all kinds of colors */
+  --glass-solid: #ffffff;
+  --glass-pill: rgba(88, 204, 2, 0.16);
   /* The light comes from the top left */
-  --glass-rim: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.8),
-    rgba(255, 255, 255, 0.22) 30%,
-    rgba(255, 255, 255, 0.1) 65%,
-    rgba(255, 255, 255, 0.45)
-  );
-  --glass-shine: inset 1px 1px 1px rgba(255, 255, 255, 0.3), inset -1px -1px 2px rgba(255, 255, 255, 0.12);
-  --glass-shadow: 0 10px 30px rgba(3, 5, 30, 0.45);
+  --glass-rim: linear-gradient(135deg, #ffffff, rgba(160, 178, 186, 0.55) 45%, rgba(130, 150, 160, 0.6));
+  --glass-shine: inset 1px 1px 1px rgba(255, 255, 255, 0.9), inset -1px -1px 2px rgba(120, 145, 155, 0.18);
+  --glass-shadow: 0 8px 26px rgba(25, 45, 55, 0.18);
 
   isolation: isolate;
   min-height: 100vh;
-  color: #ffffff;
+  background: var(--tg-page);
+  color: var(--tg-text);
   -webkit-tap-highlight-color: transparent;
 }
-.tg-app[data-theme="light"] {
-  --tg-backdrop:
-    radial-gradient(90% 45% at 100% 0%, rgba(139, 98, 255, 0.35), transparent 70%),
-    radial-gradient(80% 40% at 0% 50%, rgba(80, 140, 255, 0.28), transparent 70%),
-    radial-gradient(75% 30% at 95% 100%, rgba(255, 120, 200, 0.35), transparent 70%),
-    radial-gradient(75% 28% at 0% 100%, rgba(60, 200, 220, 0.35), transparent 70%),
-    #f4f3fc;
-  --tg-hint: #56598a;
-  --tg-tab: #3c3e6b;
-  --tg-tab-active: #4b24a8;
+.tg-app[data-theme="dark"] {
+  --tg-page: #131f24;
+  --tg-soft: #202f36;
+  --tg-line: #37464f;
+  --tg-line-edge: #2a373f;
+  --tg-text: #f1f7fb;
+  --tg-hint: #a9b8c1;
+  --tg-green-text: #9bdc3f;
+  --tg-green-tint: #21391a;
+  --tg-green-border: #5f8c2e;
+  --tg-blue-text: #6fcffb;
+  --tg-blue-tint: #1c3947;
+  --tg-blue-border: #3f85a7;
+  --tg-red-text: #ff9a9e;
+  --tg-red-tint: #42252a;
+  --tg-red-border: #9b4a55;
+  --tg-gold-text: #ffd54a;
+  --tg-gold-tint: #3b3214;
+  --tg-gold-border: #8f741c;
+  --tg-dim: rgba(0, 0, 0, 0.5);
 
-  --glass-clear: rgba(255, 255, 255, 0.15);
-  --glass-regular: rgba(255, 255, 255, 0.35);
-  --glass-solid: #ffffff;
-  --glass-pill: rgba(255, 255, 255, 0.45);
+  --glass-clear: rgba(255, 255, 255, 0.06);
+  --glass-regular: rgba(26, 40, 47, 0.88);
+  --glass-solid: #202f36;
+  --glass-pill: rgba(155, 220, 63, 0.16);
   --glass-rim: linear-gradient(
     135deg,
-    #ffffff,
-    rgba(255, 255, 255, 0.55) 30%,
-    rgba(255, 255, 255, 0.35) 65%,
-    rgba(255, 255, 255, 0.85)
+    rgba(255, 255, 255, 0.6),
+    rgba(255, 255, 255, 0.18) 30%,
+    rgba(255, 255, 255, 0.1) 65%,
+    rgba(255, 255, 255, 0.35)
   );
-  --glass-shine: inset 1px 1px 1px rgba(255, 255, 255, 0.9), inset -1px -1px 2px rgba(255, 255, 255, 0.5);
-  --glass-shadow: 0 8px 28px rgba(50, 35, 120, 0.2);
-  color: #1a1838;
-}
-.tg-app::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: var(--tg-backdrop);
+  --glass-shine: inset 1px 1px 1px rgba(255, 255, 255, 0.2), inset -1px -1px 2px rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
 }
 /* Seen when the page is pulled past its end */
-body:has(.tg-app) { background: #0a1040; }
+body:has(.tg-app) { background: #ffffff; }
+body:has(.tg-app[data-theme="dark"]) { background: #131f24; }
 
 /* Liquid Glass, see components/tg/Glass.tsx.
    Keep each -webkit-backdrop-filter last: the build drops it otherwise, and older iPhones need it */
@@ -217,12 +238,9 @@ body:has(.tg-app) { background: #0a1040; }
   backdrop-filter: var(--glass-refraction,) blur(16px) saturate(180%);
   -webkit-backdrop-filter: var(--glass-refraction,) blur(16px) saturate(180%);
 }
-.tg-glass-pill {
-  background: var(--glass-pill);
-  box-shadow: var(--glass-shine);
-}
+.tg-glass-pill { background: var(--glass-pill); }
 /* A 1px border that is brighter where the light hits it */
-.tg-glass::before, .tg-glass-pill::before {
+.tg-glass::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -264,48 +282,67 @@ body:has(.tg-app) { background: #0a1040; }
   height: 4rem;
   margin-inline: auto;
 }
-.tg-tabbar button { color: var(--tg-tab); }
-.tg-tabbar button[aria-current] { color: var(--tg-tab-active); }
-/* The page background again, over the content, so that content fades out behind floating controls */
+.tg-tabbar button { color: var(--tg-hint); }
+.tg-tabbar button[aria-current] { color: var(--tg-green-text); }
+/* The page color over the content, so that content fades out behind floating controls */
 .tg-edge {
   position: fixed;
   inset-inline: 0;
-  background: var(--tg-backdrop);
-  background-size: 100% 100vh;
-  background-repeat: no-repeat;
+  background: var(--tg-page);
   pointer-events: none;
 }
 .tg-edge-top {
   top: 0;
   height: var(--tg-top);
-  background-position: top;
   -webkit-mask-image: linear-gradient(#000 60%, transparent);
   mask-image: linear-gradient(#000 60%, transparent);
 }
 .tg-edge-bottom {
   bottom: 0;
   height: calc(max(0.75rem, var(--tg-bottom)) + 6.5rem);
-  background-position: bottom;
   /* Strong enough from the icons down that they stay readable over any content */
   -webkit-mask-image: linear-gradient(transparent, rgba(0, 0, 0, 0.4) 2.5rem, rgba(0, 0, 0, 0.78) 3.5rem, rgba(0, 0, 0, 0.92) 5rem, #000);
   mask-image: linear-gradient(transparent, rgba(0, 0, 0, 0.4) 2.5rem, rgba(0, 0, 0, 0.78) 3.5rem, rgba(0, 0, 0, 0.92) 5rem, #000);
 }
 
 .tg-card {
-  background: linear-gradient(145deg, rgba(92, 108, 230, 0.32), rgba(28, 34, 110, 0.55));
-  border: 1px solid rgba(150, 165, 255, 0.28);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  background: var(--tg-page);
+  border: 2px solid var(--tg-line);
 }
-.tg-button {
-  background: linear-gradient(180deg, #8b62ff, #5a34e0);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 22px rgba(104, 64, 240, 0.5);
+/* Buttons have a side, and go down when they are pressed */
+.tg-button, .tg-button-gold {
+  background: var(--tg-green);
+  box-shadow: 0 0.25rem 0 var(--tg-green-edge);
+  color: var(--tg-green-ink);
 }
 .tg-button-gold {
-  color: #2b1600;
-  background: linear-gradient(180deg, #ffdc7a, #f0a01e);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 6px 22px rgba(240, 160, 30, 0.4);
+  background: var(--tg-gold);
+  box-shadow: 0 0.25rem 0 var(--tg-gold-edge);
+  color: var(--tg-gold-ink);
+}
+.tg-button:disabled {
+  background: var(--tg-line);
+  box-shadow: 0 0.25rem 0 var(--tg-line-edge);
+  color: var(--tg-hint);
+}
+.tg-button:active:enabled, .tg-button-gold:active:enabled {
+  box-shadow: none;
+  transform: translateY(0.25rem);
 }
 .tg-hint { color: var(--tg-hint); }
+/* A pill over a picture */
+.tg-float {
+  position: absolute;
+  top: 0.875rem;
+  left: 50%;
+  width: max-content;
+  transform: translateX(-50%);
+}
+/* A picture or letter of a student, also used on the website */
+.tg-app .gradient-primary {
+  background: var(--tg-blue);
+  color: var(--tg-blue-ink);
+}
 .tg-main {
   padding-top: calc(var(--tg-top) + 1rem);
   padding-bottom: calc(max(0.75rem, var(--tg-bottom)) + 6rem); /* clears the tab bar */
@@ -322,7 +359,20 @@ body:has(.tg-app) { background: #0a1040; }
 .tg-pop { animation: tg-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
 @keyframes tg-pop { from { opacity: 0; transform: scale(0.8); } }
 
-.tg-fill { animation: tg-fill 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) 0.2s backwards; }
+/* A bar with a light along its top, like a tube */
+.tg-fill {
+  position: relative;
+  background: var(--tg-green);
+  animation: tg-fill 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) 0.2s backwards;
+}
+.tg-fill::after {
+  content: "";
+  position: absolute;
+  inset: 22% 0.5rem auto;
+  height: 28%;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.4);
+}
 @keyframes tg-fill { from { transform: translateX(-100%); } }
 
 .tg-ring {
@@ -361,27 +411,6 @@ body:has(.tg-app) { background: #0a1040; }
   to { transform: translateX(100%); }
 }
 
-/* The tree screen. The tree turns around the foot of its trunk */
-.tg-sway {
-  transform-origin: 50% 86%;
-  animation: tg-sway 4s ease-in-out infinite alternate;
-}
-@keyframes tg-sway {
-  from { transform: rotate(-0.8deg); }
-  to { transform: rotate(0.8deg); }
-}
-.tg-firefly {
-  position: absolute;
-  width: 1.75rem;
-  height: 1.75rem;
-  background: radial-gradient(circle, #fff6c8 12%, rgba(255, 201, 71, 0.45) 20%, transparent 65%);
-  animation: tg-firefly 4s ease-in-out infinite alternate;
-}
-@keyframes tg-firefly {
-  from { opacity: 0.25; transform: translateY(8px) scale(0.7); }
-  to { opacity: 1; transform: translate(6px, -8px); }
-}
-
 /* The course, see components/tg/CourseView.tsx: a lesson is a thick round key that can be pressed */
 .tg-key {
   position: relative;
@@ -397,8 +426,7 @@ body:has(.tg-app) { background: #0a1040; }
   justify-content: center;
   height: 4.25rem;
   border-radius: 50%;
-  background: linear-gradient(160deg, var(--light), var(--dark));
-  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.45);
+  background: var(--color);
   transition: transform 0.12s;
 }
 button:active > .tg-key > span { transform: translateY(0.35rem); }
@@ -406,7 +434,7 @@ button:active > .tg-key > span { transform: translateY(0.35rem); }
   content: "";
   position: absolute;
   inset: -0.35rem;
-  border: 0.3rem solid var(--light);
+  border: 0.3rem solid var(--color);
   border-radius: 2.6rem;
   animation: tg-pulse 1.6s ease-out infinite;
 }
@@ -426,22 +454,32 @@ button:active > .tg-key > span { transform: translateY(0.35rem); }
   -webkit-mask-image: linear-gradient(#000 calc(100% - 1.5rem), transparent);
   mask-image: linear-gradient(#000 calc(100% - 1.5rem), transparent);
 }
-.tg-player-footer { padding-bottom: calc(max(0.25rem, var(--tg-bottom)) + 0.75rem); }
+.tg-player-footer { padding-bottom: calc(max(0.25rem, var(--tg-bottom)) + 1rem); }
 .tg-option {
   position: relative;
-  border: 2px solid rgba(150, 165, 255, 0.35);
+  border: 2px solid var(--tg-line);
+  border-bottom-width: 4px;
   border-radius: 1rem;
-  background: rgba(74, 88, 200, 0.28);
+  background: var(--tg-page);
   font-weight: 700;
 }
-.tg-option[data-state="picked"] { border-color: #b79bff; background: rgba(139, 98, 255, 0.42); }
-.tg-option[data-state="right"] { border-color: #6ee7a0; background: rgba(28, 140, 76, 0.5); }
+.tg-option[data-state="picked"] {
+  border-color: var(--tg-blue-border);
+  background: var(--tg-blue-tint);
+  color: var(--tg-blue-text);
+}
+.tg-option[data-state="right"] {
+  border-color: var(--tg-green-border);
+  background: var(--tg-green-tint);
+  color: var(--tg-green-text);
+}
 .tg-option[data-state="wrong"] {
-  border-color: #ff9db5;
-  background: rgba(190, 40, 86, 0.5);
+  border-color: var(--tg-red-border);
+  background: var(--tg-red-tint);
+  color: var(--tg-red-text);
   animation: tg-shake 0.35s;
 }
-.tg-option[data-state="off"] { opacity: 0.5; }
+.tg-option[data-state="off"] { opacity: 0.45; }
 /* A sign as well as a color */
 .tg-option[data-state="right"]::after, .tg-option[data-state="wrong"]::after {
   content: "✓";
@@ -450,13 +488,13 @@ button:active > .tg-key > span { transform: translateY(0.35rem); }
   right: -0.4rem;
   width: 1.5rem;
   border-radius: 50%;
-  background: #6ee7a0;
-  color: #06301d;
+  background: var(--tg-green);
+  color: var(--tg-green-ink);
   font-size: 0.875rem;
   line-height: 1.5rem;
   text-align: center;
 }
-.tg-option[data-state="wrong"]::after { content: "✕"; background: #ff9db5; color: #43091f; }
+.tg-option[data-state="wrong"]::after { content: "✕"; background: var(--tg-red); color: #2b0003; }
 @keyframes tg-shake {
   25% { transform: translateX(-6px); }
   50% { transform: translateX(5px); }
@@ -464,8 +502,8 @@ button:active > .tg-key > span { transform: translateY(0.35rem); }
 }
 .tg-bubble {
   position: relative;
-  border: 2px solid rgba(150, 165, 255, 0.35);
-  background: #1e2769;
+  border: 2px solid var(--tg-line);
+  background: var(--tg-page);
 }
 .tg-bubble::before {
   content: "";
@@ -474,17 +512,18 @@ button:active > .tg-key > span { transform: translateY(0.35rem); }
   top: calc(50% - 0.45rem);
   width: 0.9rem;
   height: 0.9rem;
-  border: solid rgba(150, 165, 255, 0.35);
+  border: solid var(--tg-line);
   border-width: 0 0 2px 2px;
-  background: #1e2769;
+  background: inherit;
   transform: rotate(45deg);
 }
 .tg-tile {
   min-height: 2.875rem;
-  padding: 0.5rem 0.9rem;
+  padding: 0.4rem 0.9rem;
+  border: 2px solid var(--tg-line);
+  border-bottom-width: 4px;
   border-radius: 0.75rem;
-  background: linear-gradient(180deg, #4650b4, #343d95);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 3px 0 #1a2160;
+  background: var(--tg-page);
   font-size: 1.0625rem;
   font-weight: 600;
 }
@@ -492,7 +531,21 @@ button:active > .tg-key > span { transform: translateY(0.35rem); }
 .tg-lines {
   min-height: 7.25rem;
   row-gap: 0.75rem;
-  background: repeating-linear-gradient(transparent 0 3.4rem, rgba(255, 255, 255, 0.25) 3.4rem 3.525rem, transparent 3.525rem 3.625rem);
+  background: repeating-linear-gradient(transparent 0 3.4rem, var(--tg-line) 3.4rem 3.525rem, transparent 3.525rem 3.625rem);
+}
+/* What slides up after an answer */
+.tg-feedback {
+  background: var(--tg-green-tint);
+  color: var(--tg-green-text);
+}
+.tg-feedback[data-state="wrong"] {
+  background: var(--tg-red-tint);
+  color: var(--tg-red-text);
+}
+.tg-feedback[data-state="wrong"] button {
+  background: var(--tg-red);
+  box-shadow: 0 0.25rem 0 #d13a40;
+  color: #2b0003;
 }
 .tg-confetti i {
   position: absolute;
@@ -509,8 +562,102 @@ button:active > .tg-key > span { transform: translateY(0.35rem); }
   to { opacity: 0; transform: translate(1.5rem, 85vh) rotate(720deg); }
 }
 
+/* The tree of life, see TreePicture.tsx. Everything grows from the ground */
+.tg-tree {
+  position: relative;
+  transform-origin: 50% 87%;
+  transition: transform 1.2s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.tg-scene .tg-tree { animation: tg-grow 0.9s cubic-bezier(0.3, 1.4, 0.5, 1); }
+@keyframes tg-grow { from { opacity: 0; transform: scale(0.5, 0.3); } }
+.tg-scene .tg-sway {
+  transform-origin: 50% 87%;
+  animation: tg-sway 5s ease-in-out infinite alternate;
+}
+@keyframes tg-sway {
+  from { transform: rotate(-0.8deg); }
+  to { transform: rotate(0.8deg); }
+}
+.tg-scene {
+  --sky: #d5f1ff;
+  --sun: #ffd23f;
+  --cloud: #ffffff;
+  --back: #a5e07c;
+  --hill: #7ccf4d;
+  background: var(--sky);
+}
+.tg-scene[data-health="yellow"] { --sky: #fdf2c8; --back: #ddd68a; --hill: #c9bd5f; }
+.tg-scene[data-health="brown"] { --sky: #fbe5cf; --sun: #ff9f45; --back: #dcbb93; --hill: #c69a6b; }
+.tg-scene[data-health="dead"] { --sky: #e4e8ea; --sun: #cdd3d6; --cloud: #b9c1c5; --back: #c3c4c2; --hill: #a9a7a3; }
+[data-theme="dark"] .tg-scene { --sky: #1b3a4b; --sun: #fff1c2; --cloud: #2f5468; --back: #2c6140; --hill: #3b7d3f; }
+[data-theme="dark"] .tg-scene[data-health="yellow"] { --sky: #37381f; --cloud: #525333; --back: #5d5c2c; --hill: #777338; }
+[data-theme="dark"] .tg-scene[data-health="brown"] { --sky: #3b2a20; --sun: #ffb673; --cloud: #5a4333; --back: #5d4431; --hill: #77573d; }
+[data-theme="dark"] .tg-scene[data-health="dead"] { --sky: #273138; --sun: #56636b; --cloud: #3b474f; --back: #414b51; --hill: #525b60; }
+.tg-scene-sun { fill: var(--sun); }
+.tg-scene-cloud { fill: var(--cloud); }
+.tg-scene-back { fill: var(--back); }
+.tg-scene-hill { fill: var(--hill); }
+/* A lesson waters the tree, which then stretches and sparkles */
+.tg-drop, .tg-spark {
+  position: absolute;
+  opacity: 0;
+}
+.tg-drop {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 0 50% 50% 50%;
+  background: var(--tg-blue);
+  animation: tg-drop 0.65s ease-in;
+}
+@keyframes tg-drop {
+  from { opacity: 0; transform: translateY(1rem) rotate(45deg); }
+  15%, 85% { opacity: 1; }
+  to { opacity: 0; transform: translateY(12rem) rotate(45deg); }
+}
+.tg-spark {
+  width: 1.3rem;
+  height: 1.3rem;
+  background: var(--tg-gold);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: tg-spark 1s ease-out;
+}
+@keyframes tg-spark {
+  from { opacity: 0; transform: scale(0); }
+  40% { opacity: 1; transform: scale(1.2) rotate(30deg); }
+  to { opacity: 0; transform: scale(0.4) rotate(90deg); }
+}
+.tg-grown .tg-tree > div {
+  transform-origin: 50% 87%;
+  animation: tg-stretch 1s ease-in-out;
+}
+@keyframes tg-stretch {
+  25% { transform: scale(1.1, 0.86); }
+  55% { transform: scale(0.94, 1.12); }
+  80% { transform: scale(1.03, 0.97); }
+}
+.tg-leaf {
+  position: absolute;
+  width: 0.7rem;
+  height: 0.45rem;
+  border-radius: 100% 0;
+  background: #d98a3e;
+  opacity: 0;
+  animation: tg-leaf 5.4s linear infinite;
+}
+.tg-scene[data-health="yellow"] .tg-leaf { background: #d9c83c; }
+@keyframes tg-leaf {
+  from { opacity: 0; transform: none; }
+  10% { opacity: 1; }
+  30% { transform: translate(1.2rem, 2.2rem) rotate(80deg); }
+  55% { transform: translate(-0.6rem, 4.6rem) rotate(10deg); }
+  85% { opacity: 1; }
+  to { opacity: 0; transform: translate(0.6rem, 8.5rem) rotate(120deg); }
+}
+
 /* Soniya, see components/tg/Mascot.tsx. Origins are points in her drawing */
 .mascot { overflow: visible; }
+.mascot-figure { transform-origin: 120px 246px; }
+.mascot-shadow { transform-origin: 120px 248px; }
 .mascot-body {
   transform-origin: 120px 240px;
   animation: mascot-breathe 1.6s ease-in-out infinite alternate;
@@ -519,27 +666,107 @@ button:active > .tg-key > span { transform: translateY(0.35rem); }
   transform-origin: 50px 160px;
   animation: mascot-wave 0.35s ease-in-out 0.6s 6 alternate;
 }
+.mascot-leg { transform-origin: 97px 206px; }
 .mascot-eyes {
   transform-origin: 120px 134px;
   animation: mascot-blink 4s infinite;
 }
 .mascot-bells { transform-origin: 120px 139px; }
 .mascot-hour, .mascot-minute { transform-origin: 120px 139.5px; }
+.mascot-mouth { transform-origin: 120px 160px; }
+.mascot-talking .mascot-mouth { animation: mascot-talk 0.16s ease-in-out infinite alternate; }
+
 .mascot-loading .mascot-arm { animation-iteration-count: infinite; }
 .mascot-loading .mascot-bells { animation: mascot-ring 0.09s linear infinite alternate; }
 .mascot-loading .mascot-minute { animation: mascot-turn 1.1s linear infinite; }
 .mascot-loading .mascot-hour { animation: mascot-turn 6.6s linear infinite; }
+
+/* Two hops */
+.mascot-happy .mascot-figure { animation: mascot-hop 0.42s 2; }
+.mascot-happy .mascot-shadow { animation: mascot-shadow 0.42s 2; }
+
+/* Jumps with both hands up, while her bells ring */
+.mascot-cheer .mascot-figure { animation: mascot-jump 0.72s infinite; }
+.mascot-cheer .mascot-shadow { animation: mascot-shadow 0.72s infinite; }
+.mascot-cheer .mascot-arm { animation: mascot-wave 0.18s ease-in-out infinite alternate; }
+.mascot-cheer .mascot-leg { animation: mascot-kick 0.72s infinite; }
+
+/* Turns around in the air */
+.mascot-star .mascot-figure { animation: mascot-spin 1.7s infinite; }
+.mascot-star .mascot-shadow { animation: mascot-shadow 1.7s infinite; }
+.mascot-star .mascot-arm { animation: mascot-wave 0.2s ease-in-out infinite alternate; }
+
+:is(.mascot-cheer, .mascot-star) .mascot-bells { animation: mascot-ring 0.08s linear infinite alternate; }
+.mascot-ringing { animation: mascot-flash 0.24s steps(2, jump-none) infinite alternate; }
+
+/* Swings from side to side, one arm and one leg at a time */
+.mascot-dance .mascot-figure { animation: mascot-swing 0.44s ease-in-out infinite alternate; }
+.mascot-dance .mascot-arm { animation: mascot-pump 0.44s ease-in-out infinite alternate; }
+.mascot-dance .mascot-leg { animation: mascot-step 0.44s ease-in-out infinite alternate; }
+.mascot-dance :is(.mascot-arm-right, .mascot-leg-right) { animation-direction: alternate-reverse; }
+
+.mascot-cry .mascot-body { animation: mascot-sob 0.2s ease-in-out infinite alternate; }
+
 @keyframes mascot-breathe { to { transform: translateY(-2px) scaleY(1.015); } }
 @keyframes mascot-wave { to { transform: rotate(16deg); } }
 @keyframes mascot-blink {
   0%, 94%, 100% { transform: none; }
   97% { transform: scaleY(0.1); }
 }
+@keyframes mascot-talk { to { transform: scale(0.86, 0.4); } }
 @keyframes mascot-ring {
-  from { transform: rotate(-1.5deg); }
-  to { transform: rotate(1.5deg); }
+  from { transform: rotate(-2deg); }
+  to { transform: rotate(2deg); }
 }
 @keyframes mascot-turn { to { transform: rotate(360deg); } }
+@keyframes mascot-flash { from { opacity: 0.25; } }
+@keyframes mascot-hop {
+  0%, 100% { transform: scale(1.04, 0.95); }
+  50% { transform: translateY(-20px); }
+}
+@keyframes mascot-jump {
+  0%, 100% { transform: scale(1.07, 0.9); animation-timing-function: cubic-bezier(0.2, 0.8, 0.5, 1); }
+  50% { transform: translateY(-46px) scale(0.98, 1.03); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.2); }
+}
+@keyframes mascot-spin {
+  0%, 100% { transform: none; }
+  25% { transform: scale(1.07, 0.9); animation-timing-function: cubic-bezier(0.2, 0.8, 0.5, 1); }
+  45% { transform: translateY(-44px) scaleX(-1); animation-timing-function: ease-in; }
+  65% { transform: none; animation-timing-function: ease-out; }
+  72% { transform: scale(1.05, 0.94); }
+}
+@keyframes mascot-shadow { 50% { transform: scaleX(0.6); } }
+@keyframes mascot-kick { 50% { transform: rotate(20deg); } }
+@keyframes mascot-swing {
+  from { transform: translateX(-9px) rotate(-7deg); }
+  to { transform: translateX(9px) rotate(7deg); }
+}
+@keyframes mascot-pump {
+  from { transform: rotate(-34deg); }
+  to { transform: rotate(14deg); }
+}
+@keyframes mascot-step { to { transform: rotate(16deg) translateY(-9px); } }
+@keyframes mascot-sob { to { transform: translateY(2px) scaleY(0.985); } }
+
+.mascot-tear { animation: mascot-tear 0.9s ease-in infinite; }
+@keyframes mascot-tear {
+  from { opacity: 1; transform: scale(0.5); }
+  30% { transform: translateY(8px); }
+  80% { opacity: 1; }
+  to { opacity: 0; transform: translate(0, 78px); }
+}
+.mascot-spark { animation: mascot-spark 1.4s ease-out infinite; }
+@keyframes mascot-spark {
+  from { opacity: 0; transform: scale(0.2) rotate(-40deg); }
+  35% { opacity: 1; transform: scale(1.1); }
+  to { opacity: 0; transform: scale(0.7) rotate(40deg); }
+}
+.mascot-note { animation: mascot-note 1.8s ease-out infinite; }
+@keyframes mascot-note {
+  from { opacity: 0; transform: translateY(14px) rotate(-12deg); }
+  25%, 60% { opacity: 1; }
+  to { opacity: 0; transform: translateY(-34px) rotate(12deg); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .tg-app *, .tg-app *::before, .tg-app *::after {

@@ -42,7 +42,7 @@ async function callBotApi<T>(method: string, params: object = {}): Promise<T> {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(params),
-    cache: "no-store",
+    next: { revalidate: 0 }, // not `cache: "no-store"`: Cloudflare throws an error for that option
   });
   const data = (await res.json()) as { ok: boolean; result: T; description?: string };
   if (!data.ok) throw new Error(`Telegram ${method} failed: ${data.description}`);

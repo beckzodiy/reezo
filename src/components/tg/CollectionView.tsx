@@ -17,7 +17,7 @@ export default function CollectionView({ game, lessons }: { game: GameState; les
             <p className="mt-3 font-heading text-sm font-bold">{r.name}</p>
             <p className="tg-hint mb-3 mt-0.5 flex-1 text-xs">{r.goal}</p>
             {isUnlocked(r) ? (
-              <p className="text-xs font-bold text-green-300">Sizniki ✓</p>
+              <p className="text-xs font-bold text-tg-green-text">Sizniki ✓</p>
             ) : (
               <>
                 <Bar value={r.current} max={r.target} />
