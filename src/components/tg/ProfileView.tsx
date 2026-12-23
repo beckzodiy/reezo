@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, ChevronRight, Crown, Send, TreePine } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronRight, Crown, Send, TreePine, Video } from "lucide-react";
 import Avatar from "@/components/Avatar";
 import { openTelegramLink } from "@/lib/telegramWebApp";
 import { formatXp, getRewards, isUnlocked } from "./progress";
@@ -22,7 +22,8 @@ export default function ProfileView({
     { icon: "⭐", value: game.month.myRank ? `${game.month.myRank}-o'rin` : "—", label: "Oylik reyting" },
   ];
   const menu = [
-    { icon: BookOpen, label: "Video darslar", onClick: () => onNavigate("lessons") },
+    { icon: BookOpen, label: "Ingliz tili kursi", onClick: () => onNavigate("course") },
+    { icon: Video, label: "Video darslar", onClick: () => onNavigate("lessons") },
     { icon: TreePine, label: "Hayot daraxti", onClick: () => onNavigate("tree") },
     { icon: Crown, label: "Premium", onClick: () => onNavigate("premium") },
     { icon: Send, label: "@qooduq kanali", onClick: () => openTelegramLink("https://t.me/qooduq") },

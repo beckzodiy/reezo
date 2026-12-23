@@ -123,6 +123,12 @@ Havolalar:
 - Ilovani ochish: `https://t.me/<bot>?startapp`
 - Aniq darsni ochish: `https://t.me/<bot>?startapp=yt-<YouTube video ID>`
 
+### Ingliz tili kursi
+
+- Darslar `src/lib/course.ts` faylida: so'zlar, gaplar va Soniyaning tushuntirishlari. Mashqlar ulardan avtomatik tuziladi (`src/lib/exercises.ts`).
+- Yangi darsni bo'lim oxiriga, yangi bo'limni kurs oxiriga qo'shing: o'quvchining natijasi darsning tartib raqami bilan saqlanadi.
+- Har bir so'z va gapning ovozi `public/course` papkasida. Yetishmayotganlarini `uv run scripts/record-course.py` buyrug'i bepul yozib beradi (`uv`, Node.js 23.6+ va `ffmpeg` kerak).
+
 ### Premium (Telegram Stars)
 
 - Narx: `src/lib/premium.ts` faylidagi `PREMIUM_STARS` (30 kunlik obuna, avtomatik yangilanadi).

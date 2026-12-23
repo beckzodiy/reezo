@@ -1,5 +1,7 @@
 // Typed subset of https://core.telegram.org/bots/webapps used by the Mini App.
 
+import { useEffect, useRef } from "react";
+
 export type InvoiceStatus = "paid" | "cancelled" | "failed" | "pending";
 
 export interface TelegramWebApp {
@@ -16,6 +18,8 @@ export interface TelegramWebApp {
   setBackgroundColor(color: string): void;
   setBottomBarColor(color: string): void;
   openTelegramLink(url: string): void;
+  disableVerticalSwipes(): void;
+  enableVerticalSwipes(): void;
   BackButton: {
     show(): void;
     hide(): void;
@@ -39,6 +43,26 @@ export function getWebApp(): TelegramWebApp | null {
 export function supports(version: string): TelegramWebApp | null {
   const app = getWebApp();
   return app?.isVersionAtLeast(version) ? app : null;
+}
+
+/** Shows Telegram's own back button while there is somewhere to go back to. */
+export function useBackButton(onBack: (() => void) | null) {
+  const latest = useRef(onBack);
+  useEffect(() => {
+    latest.current = onBack;
+  });
+  const isActive = onBack !== null;
+  useEffect(() => {
+    const back = supports("6.1")?.BackButton;
+    if (!back || !isActive) return;
+    const handle = () => latest.current?.();
+    back.onClick(handle);
+    back.show();
+    return () => {
+      back.offClick(handle);
+      back.hide();
+    };
+  }, [isActive]);
 }
 
 /**

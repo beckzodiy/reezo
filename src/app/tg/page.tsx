@@ -2,8 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Script from "next/script";
-import { getWebApp, supports, type InvoiceStatus } from "@/lib/telegramWebApp";
+import { COURSE_LESSONS } from "@/lib/course";
+import { getWebApp, supports, useBackButton, type InvoiceStatus } from "@/lib/telegramWebApp";
 import CollectionView from "@/components/tg/CollectionView";
+import CoursePlayer from "@/components/tg/CoursePlayer";
+import CourseView from "@/components/tg/CourseView";
 import HomeView from "@/components/tg/HomeView";
 import LessonsView from "@/components/tg/LessonsView";
 import LessonView from "@/components/tg/LessonView";
@@ -13,7 +16,7 @@ import RatingView from "@/components/tg/RatingView";
 import TabBar from "@/components/tg/TabBar";
 import TreeView from "@/components/tg/TreeView";
 import { ErrorState, Loader } from "@/components/tg/ui";
-import type { GameState, Tab, TgLesson, TgUser, View } from "@/components/tg/types";
+import type { GameState, Overlay, Tab, TgLesson, TgUser, View } from "@/components/tg/types";
 
 const BACKGROUND = "#0a1040"; // same as .tg-app in globals.css
 
@@ -25,9 +28,10 @@ export default function TelegramMiniApp() {
   const [lessons, setLessons] = useState<TgLesson[]>([]);
   const [game, setGame] = useState<GameState | null>(null);
   const [tab, setTab] = useState<Tab>("home");
-  // A screen opened on top of the tab
-  const [overlay, setOverlay] = useState<"lessons" | "premium" | null>(null);
+  const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [lessonId, setLessonId] = useState<string | null>(null);
+  // The lesson of the course that is being done. It covers everything, even the tab bar
+  const [courseLessonId, setCourseLessonId] = useState<string | null>(null);
 
   // Logs in with the data Telegram signed for this user, then loads the lessons.
   const login = useCallback(async (initData: string) => {
@@ -89,25 +93,14 @@ export default function TelegramMiniApp() {
   const lessonIndex = lessons.findIndex((l) => l.id === lessonId);
   const lesson = lessons[lessonIndex];
   const lessonOpen = !!lesson;
+  const courseLesson = COURSE_LESSONS.find((l) => l.id === courseLessonId);
 
   // Closes the lesson first, then the screen under it.
-  const goBack = useCallback(() => {
+  const goBack = () => {
     if (lessonOpen) setLessonId(null);
     else setOverlay(null);
-  }, [lessonOpen]);
-  const canGoBack = lessonOpen || overlay !== null;
-
-  // Telegram's own back button
-  useEffect(() => {
-    const back = supports("6.1")?.BackButton;
-    if (!back || !canGoBack) return;
-    back.onClick(goBack);
-    back.show();
-    return () => {
-      back.offClick(goBack);
-      back.hide();
-    };
-  }, [canGoBack, goBack]);
+  };
+  useBackButton(!courseLesson && (lessonOpen || overlay) ? goBack : null);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -115,7 +108,7 @@ export default function TelegramMiniApp() {
 
   const navigate = (view: View) => {
     setLessonId(null);
-    if (view === "lessons" || view === "premium") {
+    if (view === "course" || view === "lessons" || view === "premium") {
       setOverlay(view);
     } else {
       setOverlay(null);
@@ -191,6 +184,22 @@ export default function TelegramMiniApp() {
     }
   };
 
+  const finishCourseLesson = async (id: string) => {
+    const res = await fetch("/api/course", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ lessonId: id }),
+    });
+    if (!res.ok) throw new Error("Could not save the lesson");
+    setGame(await res.json());
+  };
+
+  // The next lesson is on the path, so that is where every lesson ends
+  const closeCourseLesson = () => {
+    setCourseLessonId(null);
+    setOverlay("course");
+  };
+
   let content: React.ReactNode;
   if (status === "error")
     content = <ErrorState message={error} onRetry={() => login(getWebApp()?.initData ?? "")} />;
@@ -208,6 +217,8 @@ export default function TelegramMiniApp() {
         onComplete={setCompleted}
       />
     );
+  else if (overlay === "course")
+    content = <CourseView done={game.courseDone} onOpen={setCourseLessonId} onBack={goBack} />;
   else if (overlay === "lessons")
     content = <LessonsView lessons={lessons} onOpen={setLessonId} onBack={goBack} />;
   else if (overlay === "premium") content = <PremiumView game={game} onBuy={buyPremium} onBack={goBack} />;
@@ -223,6 +234,7 @@ export default function TelegramMiniApp() {
         game={game}
         lessons={lessons}
         onOpenLesson={setLessonId}
+        onOpenCourseLesson={setCourseLessonId}
         onNavigate={navigate}
       />
     );
@@ -235,11 +247,23 @@ export default function TelegramMiniApp() {
         onReady={start}
         onError={start}
       />
-      <main className="tg-main mx-auto max-w-xl px-4">{content}</main>
+      {courseLesson && game ? (
+        <CoursePlayer
+          key={courseLesson.id}
+          lesson={courseLesson}
+          isRepeat={game.courseDone.includes(courseLesson.id)}
+          onFinish={finishCourseLesson}
+          onClose={closeCourseLesson}
+        />
+      ) : (
+        <>
+          <main className="tg-main mx-auto max-w-xl px-4">{content}</main>
 
-      {/* Keeps scrolled content from showing under Telegram's buttons in full screen */}
-      <div aria-hidden className="tg-edge tg-edge-top z-40" />
-      <TabBar active={tab} onSelect={selectTab} />
+          {/* Keeps scrolled content from showing under Telegram's buttons in full screen */}
+          <div aria-hidden className="tg-edge tg-edge-top z-40" />
+          <TabBar active={tab} onSelect={selectTab} />
+        </>
+      )}
     </>
   );
 }

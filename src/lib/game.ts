@@ -1,4 +1,5 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
+import { COURSE_LESSONS } from "./course";
 import { getPremiumUntil } from "./payments";
 import { BONUS_XP, PREMIUM_BONUS_XP } from "./premium";
 
@@ -28,6 +29,8 @@ export interface GameState {
   bonusXp: number;
   /** ISO date, or null without Premium */
   premiumUntil: string | null;
+  /** Ids of the finished lessons of the course */
+  courseDone: string[];
   month: Leaderboard;
   year: Leaderboard;
 }
@@ -42,7 +45,7 @@ function d1() {
   return getRequestContext().env.DB;
 }
 
-async function award(userId: string, kind: "lesson" | "bonus", ref: string, xp: number) {
+async function award(userId: string, kind: "lesson" | "bonus" | "course", ref: string, xp: number) {
   await d1()
     .prepare("INSERT OR IGNORE INTO xp_events (userId, kind, ref, xp, day) VALUES (?, ?, ?, ?, ?)")
     .bind(userId, kind, ref, xp, tashkentDay())
@@ -55,6 +58,24 @@ export const awardLesson = (userId: string, lessonId: string) =>
 export async function claimDailyBonus(userId: string) {
   const isPremium = (await getPremiumUntil(userId)) !== null;
   await award(userId, "bonus", tashkentDay(), isPremium ? PREMIUM_BONUS_XP : BONUS_XP);
+}
+
+async function getCourseDone(userId: string): Promise<string[]> {
+  const { results } = await d1()
+    .prepare("SELECT ref FROM xp_events WHERE userId = ? AND kind = 'course'")
+    .bind(userId)
+    .all<{ ref: string }>();
+  return results.map((r) => r.ref);
+}
+
+/** Rewards a lesson of the course. Returns false if a lesson before it is not finished yet. */
+export async function finishCourseLesson(userId: string, lessonId: unknown): Promise<boolean> {
+  const index = COURSE_LESSONS.findIndex((l) => l.id === lessonId);
+  if (index === -1) return false;
+  const done = await getCourseDone(userId);
+  if (!COURSE_LESSONS.slice(0, index).every((l) => done.includes(l.id))) return false;
+  await award(userId, "course", COURSE_LESSONS[index].id, LESSON_XP);
+  return true;
 }
 
 async function getLeaderboard(userId: string, since: string): Promise<Leaderboard> {
@@ -122,7 +143,7 @@ function countBestStreak(days: Set<string>): number {
 
 export async function getGameState(userId: string): Promise<GameState> {
   const today = tashkentDay();
-  const [total, bonuses, premiumUntil, month, year] = await Promise.all([
+  const [total, bonuses, premiumUntil, courseDone, month, year] = await Promise.all([
     d1()
       .prepare("SELECT coalesce(sum(xp), 0) AS xp FROM xp_events WHERE userId = ?")
       .bind(userId)
@@ -132,6 +153,7 @@ export async function getGameState(userId: string): Promise<GameState> {
       .bind(userId)
       .all<{ ref: string }>(),
     getPremiumUntil(userId),
+    getCourseDone(userId),
     getLeaderboard(userId, `${today.slice(0, 7)}-01`),
     getLeaderboard(userId, `${today.slice(0, 4)}-01-01`),
   ]);
@@ -143,6 +165,7 @@ export async function getGameState(userId: string): Promise<GameState> {
     bonusClaimed: days.has(today),
     bonusXp: premiumUntil ? PREMIUM_BONUS_XP : BONUS_XP,
     premiumUntil,
+    courseDone,
     month,
     year,
   };

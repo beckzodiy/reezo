@@ -1,6 +1,8 @@
+import { ChevronRight } from "lucide-react";
 import Avatar from "@/components/Avatar";
+import { COURSE, COURSE_LESSONS } from "@/lib/course";
 import Mascot from "./Mascot";
-import { Art, Ring } from "./ui";
+import { Art, Bar, Ring } from "./ui";
 import type { GameState, TgLesson, TgUser, View } from "./types";
 
 const COMING_SOON = [
@@ -16,17 +18,24 @@ export default function HomeView({
   game,
   lessons,
   onOpenLesson,
+  onOpenCourseLesson,
   onNavigate,
 }: {
   user: TgUser;
   game: GameState;
   lessons: TgLesson[];
   onOpenLesson: (id: string) => void;
+  onOpenCourseLesson: (id: string) => void;
   onNavigate: (view: View) => void;
 }) {
-  const completed = lessons.filter((l) => l.isCompleted).length;
-  const percent = lessons.length ? Math.round((completed / lessons.length) * 100) : 0;
-  const next = lessons.find((l) => !l.isCompleted);
+  const total = COURSE_LESSONS.length + lessons.length;
+  const completed = game.courseDone.length + lessons.filter((l) => l.isCompleted).length;
+  const percent = Math.round((completed / total) * 100);
+  // First the course, then the videos that are left
+  const nextInCourse = COURSE_LESSONS.find((l) => !game.courseDone.includes(l.id));
+  const nextVideo = lessons.find((l) => !l.isCompleted);
+  const next = nextInCourse ?? nextVideo;
+  const unit = COURSE.findIndex((u) => u.lessons.some((l) => l.id === nextInCourse?.id));
   const tile = "tg-card flex flex-col items-center rounded-2xl px-1 pb-3 pt-4 text-center";
 
   return (
@@ -48,7 +57,7 @@ export default function HomeView({
         <div className="border-l border-white/15 pl-5">
           <p className="tg-hint text-sm">Darslar</p>
           <p className="font-heading text-lg font-bold text-cyan-300">
-            {completed} / {lessons.length}
+            {completed} / {total}
           </p>
           <p className="mt-2 font-heading text-lg font-bold">🔥 {game.streak} kun</p>
         </div>
@@ -59,19 +68,38 @@ export default function HomeView({
         <div>
           <p className="font-heading font-bold">Soniya</p>
           <p className="mt-1 text-sm">
-            {next ? "Bugun ham o'rganishga tayyormisiz? 😄" : "Barakalla! Hamma darslarni yakunladingiz 🎉"}
+            {next ? `Keyingi dars: “${next.title}”. Boshladikmi? 😄` : "Barakalla! Hamma darslarni yakunladingiz 🎉"}
           </p>
         </div>
       </section>
       <button
         type="button"
-        onClick={() => (next ? onOpenLesson(next.id) : onNavigate("tree"))}
+        onClick={() => {
+          if (nextInCourse) onOpenCourseLesson(nextInCourse.id);
+          else if (nextVideo) onOpenLesson(nextVideo.id);
+          else onNavigate("tree");
+        }}
         className="tg-button mb-7 w-full rounded-full py-3.5 font-heading font-bold"
       >
         {next ? "Davom etish" : "Hayot daraxtini ko'rish"}
       </button>
 
       <h2 className="mb-3 font-heading text-lg font-bold">Mashqlar ro&apos;yxati</h2>
+      <button
+        type="button"
+        onClick={() => onNavigate("course")}
+        className="tg-card tg-press mb-4 flex w-full items-center gap-4 rounded-3xl p-4 text-left ring-1 ring-[#8b62ff]"
+      >
+        <Art name="course" className="h-16 w-16 flex-shrink-0" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-heading font-bold">Ingliz tili kursi</span>
+          <span className="tg-hint mb-2 block text-sm">
+            {nextInCourse ? `${unit + 1}-bo'lim: ${COURSE[unit].title}` : "Kurs yakunlandi 🎉"}
+          </span>
+          <Bar value={game.courseDone.length} max={COURSE_LESSONS.length} />
+        </span>
+        <ChevronRight className="h-5 w-5 flex-shrink-0" />
+      </button>
       <div className="grid grid-cols-3 gap-3">
         <button type="button" onClick={() => onNavigate("lessons")} className={`${tile} ring-1 ring-[#8b62ff]`}>
           <Art name="video" className="h-12 w-12" />

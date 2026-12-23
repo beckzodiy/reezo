@@ -23,7 +23,7 @@ export interface Reward {
 }
 
 export function getRewards(game: GameState, lessons: TgLesson[]): Reward[] {
-  const completed = lessons.filter((l) => l.isCompleted).length;
+  const completed = game.courseDone.length + lessons.filter((l) => l.isCompleted).length;
   return [
     { id: "roses", name: "Atirgullar", goal: "Birinchi darsni yakunlang", current: completed, target: 1 },
     { id: "gem", name: "Olmos", goal: "7 kun ketma-ket bonus oling", current: Math.min(7, game.bestStreak), target: 7 },

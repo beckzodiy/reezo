@@ -11,4 +11,6 @@ export interface TgUser {
 }
 
 export type Tab = "home" | "rating" | "tree" | "collection" | "profile";
-export type View = Tab | "lessons" | "premium";
+/** A screen opened on top of the tab */
+export type Overlay = "course" | "lessons" | "premium";
+export type View = Tab | Overlay;
