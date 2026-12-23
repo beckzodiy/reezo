@@ -2,13 +2,22 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Script from "next/script";
-import { MotionConfig } from "framer-motion";
+import { AnimatePresence, MotionConfig } from "framer-motion";
 import { COURSE_LESSONS } from "@/lib/course";
+import type { CoinEvent } from "@/lib/coins";
+import type { PublicProfile } from "@/lib/collectibles";
+import type { GardenAction, GardenReply } from "@/lib/gardenStore";
 import type { Hearts } from "@/lib/hearts";
 import { getWebApp, supports, useBackButton, type InvoiceStatus } from "@/lib/telegramWebApp";
+import CoinsView from "@/components/tg/CoinsView";
 import CollectionView from "@/components/tg/CollectionView";
+import ItemPanel, { type Shown } from "@/components/tg/collection/ItemPanel";
+import { useCollection } from "@/components/tg/collection/useCollection";
 import CoursePlayer from "@/components/tg/CoursePlayer";
 import CourseView from "@/components/tg/CourseView";
+import ChestOverlay from "@/components/tg/garden/ChestOverlay";
+import { preloadGarden } from "@/components/tg/garden/GardenCanvas";
+import { T } from "@/components/tg/garden/texts";
 import { BuyPremiumButton, HeartsPanel } from "@/components/tg/Hearts";
 import HomeView from "@/components/tg/HomeView";
 import LessonsView from "@/components/tg/LessonsView";
@@ -18,10 +27,11 @@ import ProfileView from "@/components/tg/ProfileView";
 import { getNextLesson } from "@/components/tg/progress";
 import RatingView from "@/components/tg/RatingView";
 import Sheet from "@/components/tg/Sheet";
+import StudentView from "@/components/tg/StudentView";
 import TabBar from "@/components/tg/TabBar";
 import TreeView from "@/components/tg/TreeView";
 import { ErrorState, Loader } from "@/components/tg/ui";
-import type { GameState, HeartState, Overlay, Tab, TgLesson, TgUser, View } from "@/components/tg/types";
+import type { GameState, HeartState, Overlay, ShelfName, Tab, TgLesson, TgUser, View } from "@/components/tg/types";
 
 const PAGE_COLORS = { light: "#ffffff", dark: "#131f24" }; // --tg-page in globals.css
 
@@ -43,11 +53,21 @@ export default function TelegramMiniApp() {
   const [game, setGame] = useState<GameState | null>(null);
   const [tab, setTab] = useState<Tab>("home");
   const [overlay, setOverlay] = useState<Overlay | null>(null);
+  /** Public id of the student whose profile is open */
+  const [studentId, setStudentId] = useState<string | null>(null);
+  const [shelf, setShelf] = useState<ShelfName>("shop");
+  /** The thing of a collection that is open in the big panel */
+  const [shown, setShown] = useState<Shown | null>(null);
   const [lessonId, setLessonId] = useState<string | null>(null);
   // The lesson of the course that is being done. It covers everything, even the tab bar
   const [courseLessonId, setCourseLessonId] = useState<string | null>(null);
   const [showsHearts, setShowsHearts] = useState(false);
   const lostHearts = useRef(0);
+  const [showsChest, setShowsChest] = useState(false);
+  /** The finished lesson has brought a chest, which is shown when the lesson closes */
+  const hasNewChest = useRef(false);
+  /** Goes up with every change of the garden, so that an older answer cannot undo it */
+  const gardenChanges = useRef(0);
 
   // Logs in with the data Telegram signed for this user, then loads the lessons.
   const login = useCallback(async (initData: string) => {
@@ -105,6 +125,18 @@ export default function TelegramMiniApp() {
     void login(app.initData);
   }, [login]);
 
+  // The garden is big, so it is loaded before somebody opens it, unless the phone saves data
+  const species = game?.garden.species;
+  useEffect(() => {
+    const { connection } = navigator as { connection?: { saveData?: boolean } };
+    if (!species || connection?.saveData) return;
+    const timer = setTimeout(() => preloadGarden(species).catch(() => {}), 2000);
+    return () => clearTimeout(timer);
+  }, [species]);
+
+  const setCoins = useCallback((coins: number) => setGame((state) => state && { ...state, coins }), []);
+  const collection = useCollection(token, setCoins);
+
   const lessonIndex = lessons.findIndex((l) => l.id === lessonId);
   const lesson = lessons[lessonIndex];
   const lessonOpen = !!lesson;
@@ -113,10 +145,12 @@ export default function TelegramMiniApp() {
   // Closes what is on top first, then the screen under it.
   const goBack = () => {
     if (showsHearts) setShowsHearts(false);
+    else if (showsChest) setShowsChest(false);
     else if (lessonOpen) setLessonId(null);
+    else if (studentId) setStudentId(null);
     else setOverlay(null);
   };
-  useBackButton(!courseLesson && (showsHearts || lessonOpen || overlay) ? goBack : null);
+  useBackButton(!courseLesson && (showsHearts || showsChest || lessonOpen || studentId || overlay) ? goBack : null);
 
   // Counted from now, because the clock of a phone can be wrong
   const fromServer = game?.hearts;
@@ -127,11 +161,14 @@ export default function TelegramMiniApp() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
-  }, [tab, overlay, lessonId]);
+  }, [tab, overlay, lessonId, studentId]);
 
   const navigate = (view: View) => {
     setLessonId(null);
-    if (view === "course" || view === "lessons" || view === "premium") {
+    setStudentId(null);
+    setShown(null);
+    setShowsChest(false);
+    if (view === "course" || view === "lessons" || view === "premium" || view === "coins") {
       setOverlay(view);
     } else {
       setOverlay(null);
@@ -144,6 +181,17 @@ export default function TelegramMiniApp() {
     navigate(next);
   };
 
+  const openShelf = (name: ShelfName) => {
+    setShelf(name);
+    navigate("collection");
+  };
+
+  const loadStudent = async (): Promise<PublicProfile> => {
+    const res = await fetch(`/api/profile/${studentId}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+    if (!res.ok) throw new Error("Could not load the profile");
+    return (await res.json()).profile;
+  };
+
   const refreshGame = async (method: "GET" | "POST") => {
     const res = await fetch("/api/game", {
       method,
@@ -154,6 +202,43 @@ export default function TelegramMiniApp() {
     const state: GameState = await res.json();
     setGame(state);
     return state;
+  };
+
+  /** Time also changes the garden, so it is loaded again now and then. */
+  const refreshGarden = async () => {
+    const changes = gardenChanges.current;
+    const res = await fetch("/api/garden", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+    if (!res.ok || changes !== gardenChanges.current) return;
+    const { garden, coins }: GardenReply & { coins: number } = await res.json();
+    if (changes === gardenChanges.current) setGame((state) => state && { ...state, garden, coins });
+  };
+
+  /** Does something in the garden. Throws with a message for the student if it is not possible. */
+  const actInGarden = async (command: GardenAction): Promise<GardenReply> => {
+    const send = () =>
+      fetch("/api/garden", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body,
+      });
+    // With the same id the server does it only once, even if just its answer got lost
+    const body = JSON.stringify({ ...command, requestId: `${Date.now()}-${Math.random().toString(36).slice(2)}` });
+    gardenChanges.current++;
+    const res = await send()
+      .catch(send)
+      .catch(() => null);
+    const reply = await res?.json().catch(() => null);
+    if (!res?.ok || !reply) throw new Error(reply?.error ?? T.failed);
+    const { garden, coins } = reply;
+    gardenChanges.current++;
+    setGame((state) => state && { ...state, garden, coins });
+    return reply;
+  };
+
+  const loadCoinEvents = async (): Promise<CoinEvent[]> => {
+    const res = await fetch("/api/coins", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+    if (!res.ok) throw new Error("Could not load the QCOIN history");
+    return (await res.json()).events;
   };
 
   // Asks the server as soon as the next heart is back, and again if there was no connection
@@ -238,7 +323,11 @@ export default function TelegramMiniApp() {
     setLessons((all) => all.map((l) => (l.id === id ? { ...l, isCompleted: completed } : l)));
     if (completed) {
       supports("6.1")?.HapticFeedback.notificationOccurred("success");
-      refreshGame("GET").catch(() => {}); // the progress is saved, XP will show next time
+      const chests = game?.garden.chests ?? 0;
+      refreshGame("GET").then(
+        (state) => setShowsChest(state.garden.chests > chests),
+        () => {} // the progress is saved, XP will show next time
+      );
     }
   };
 
@@ -249,7 +338,9 @@ export default function TelegramMiniApp() {
       body: JSON.stringify({ lessonId: id }),
     });
     if (!res.ok) throw new Error("Could not save the lesson");
-    setGame(await res.json());
+    const state: GameState = await res.json();
+    hasNewChest.current = state.garden.chests > (game?.garden.chests ?? 0);
+    setGame(state);
   };
 
   // Opens the next lesson
@@ -265,9 +356,12 @@ export default function TelegramMiniApp() {
   const closeCourseLesson = () => {
     setCourseLessonId(null);
     setOverlay("course");
+    setShowsChest(hasNewChest.current);
+    hasNewChest.current = false;
   };
 
   let content: React.ReactNode;
+  let isGarden = false; // it covers the whole screen, and has no margins
   if (status === "error")
     content = <ErrorState message={error} onRetry={() => login(getWebApp()?.initData ?? "")} />;
   else if (status === "loading" || !user || !game || !hearts) content = <Loader />;
@@ -284,6 +378,8 @@ export default function TelegramMiniApp() {
         onComplete={setCompleted}
       />
     );
+  else if (studentId)
+    content = <StudentView key={studentId} load={loadStudent} onOpen={setShown} onBack={goBack} />;
   else if (overlay === "course")
     content = (
       <CourseView
@@ -297,11 +393,54 @@ export default function TelegramMiniApp() {
   else if (overlay === "lessons")
     content = <LessonsView lessons={lessons} onOpen={setLessonId} onBack={goBack} />;
   else if (overlay === "premium") content = <PremiumView game={game} onBuy={buyPremium} onBack={goBack} />;
-  else if (tab === "rating") content = <RatingView game={game} />;
-  else if (tab === "tree") content = <TreeView game={game} onStudy={study} onClaimBonus={claimBonus} />;
-  else if (tab === "collection") content = <CollectionView game={game} lessons={lessons} />;
+  else if (overlay === "coins")
+    content = <CoinsView coins={game.coins} load={loadCoinEvents} onTree={() => navigate("tree")} onBack={goBack} />;
+  else if (tab === "rating")
+    content = (
+      <RatingView
+        game={game}
+        onOpen={({ isMe, publicId }) => (isMe ? navigate("profile") : setStudentId(publicId))}
+      />
+    );
+  else if (tab === "tree") {
+    isGarden = true;
+    content = (
+      <TreeView
+        game={game}
+        isCovered={showsChest || showsHearts}
+        onAct={actInGarden}
+        onRefresh={() => void refreshGarden().catch(() => {})}
+        onStudy={study}
+        onClaimBonus={claimBonus}
+        onOpenChest={() => setShowsChest(true)}
+        onNavigate={navigate}
+      />
+    );
+  }
+  else if (tab === "collection")
+    content = (
+      <CollectionView
+        game={game}
+        lessons={lessons}
+        collection={collection}
+        shelf={shelf}
+        onShelf={setShelf}
+        onOpen={setShown}
+        onCoins={() => navigate("coins")}
+      />
+    );
   else if (tab === "profile")
-    content = <ProfileView user={user} game={game} lessons={lessons} onNavigate={navigate} />;
+    content = (
+      <ProfileView
+        user={user}
+        game={game}
+        lessons={lessons}
+        collection={collection}
+        onNavigate={navigate}
+        onShelf={openShelf}
+        onOpen={setShown}
+      />
+    );
   else
     content = (
       <HomeView
@@ -329,7 +468,7 @@ export default function TelegramMiniApp() {
           lesson={courseLesson}
           isRepeat={game.courseDone.includes(courseLesson.id)}
           hearts={hearts}
-          tree={game.tree}
+          garden={game.garden}
           onLoseHeart={loseHeart}
           onBuyPremium={buyPremium}
           onFinish={finishCourseLesson}
@@ -337,11 +476,34 @@ export default function TelegramMiniApp() {
         />
       ) : (
         <>
-          <main className="tg-main mx-auto max-w-xl px-4">{content}</main>
+          {isGarden ? content : <main className="tg-main mx-auto max-w-xl px-4">{content}</main>}
 
           {/* Keeps scrolled content from showing under Telegram's buttons in full screen */}
           <div aria-hidden className="tg-edge tg-edge-top z-40" />
           <TabBar active={tab} onSelect={selectTab} />
+          <AnimatePresence>
+            {shown && user && game && (
+              <ItemPanel
+                key="item"
+                shown={shown}
+                coins={game.coins}
+                isPremium={!!game.premiumUntil}
+                me={user.name.split(" ")[0]}
+                collection={collection}
+                onShow={setShown}
+                onClose={() => setShown(null)}
+                onNavigate={navigate}
+              />
+            )}
+          </AnimatePresence>
+          {showsChest && game && (
+            <ChestOverlay
+              garden={game.garden}
+              onOpen={() => actInGarden({ action: "openChest" })}
+              onTree={isGarden ? undefined : () => navigate("tree")}
+              onClose={() => setShowsChest(false)}
+            />
+          )}
           {showsHearts && hearts && (
             <Sheet label="Yuraklar" onClose={() => setShowsHearts(false)}>
               <HeartsPanel hearts={hearts} />

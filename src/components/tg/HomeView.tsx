@@ -1,11 +1,11 @@
 import { ChevronRight } from "lucide-react";
 import Avatar from "@/components/Avatar";
 import { COURSE, COURSE_LESSONS } from "@/lib/course";
-import { getHealth } from "@/lib/tree";
+import { getCondition, isBasketFull } from "@/lib/garden";
+import { describeGarden, T } from "./garden/texts";
 import { HeartCount } from "./Hearts";
 import { formatXp, getNextLesson } from "./progress";
 import Soniya from "./Soniya";
-import { describeTree } from "./TreePicture";
 import { Art, Bar, Ring } from "./ui";
 import type { GameState, HeartState, TgLesson, TgUser, View } from "./types";
 
@@ -40,8 +40,8 @@ export default function HomeView({
   const { inCourse, video } = getNextLesson(game, lessons);
   const next = inCourse ?? video;
   const unit = COURSE.findIndex((u) => u.lessons.some((l) => l.id === inCourse?.id));
-  const tree = describeTree(game.tree);
-  const needsWater = getHealth(game.tree) !== "green";
+  const tree = describeGarden(game.garden);
+  const treeCalls = getCondition(game.garden) !== "healthy" || isBasketFull(game.garden);
   const tile = "tg-card flex flex-col items-center rounded-2xl px-1 pb-3 pt-4 text-center";
 
   return (
@@ -77,8 +77,8 @@ export default function HomeView({
       </section>
 
       <section className="tg-card mb-7 rounded-3xl p-5">
-        <Soniya mood={next || needsWater ? tree.mood : "happy"} line={needsWater ? tree.line : undefined}>
-          {needsWater ? (
+        <Soniya mood={next || treeCalls ? tree.mood : "happy"} line={treeCalls ? tree.line : undefined}>
+          {treeCalls ? (
             <>
               <b className="block">{tree.title}</b> {tree.text}
             </>
@@ -93,6 +93,15 @@ export default function HomeView({
         <button type="button" onClick={onStudy} className="tg-button mt-5 w-full rounded-full py-3.5 font-heading font-bold">
           {next ? "Davom etish" : "Darslarni takrorlash"}
         </button>
+        {treeCalls && (
+          <button
+            type="button"
+            onClick={() => onNavigate("tree")}
+            className="mt-2 w-full rounded-full border-2 border-tg-line py-3 font-heading font-bold"
+          >
+            {T.wallet.toTree}
+          </button>
+        )}
       </section>
 
       <h2 className="mb-3 font-heading text-lg font-bold">Mashqlar ro&apos;yxati</h2>

@@ -47,6 +47,10 @@ export function supports(version: string): TelegramWebApp | null {
   return app?.isVersionAtLeast(version) ? app : null;
 }
 
+/** What can be closed at the moment. The button closes the last one, which is on top. */
+const openThings: (() => void)[] = [];
+const closeLast = () => openThings[openThings.length - 1]?.();
+
 /** Shows Telegram's own back button while there is somewhere to go back to. */
 export function useBackButton(onBack: (() => void) | null) {
   const latest = useRef(onBack);
@@ -57,11 +61,15 @@ export function useBackButton(onBack: (() => void) | null) {
   useEffect(() => {
     const back = supports("6.1")?.BackButton;
     if (!back || !isActive) return;
-    const handle = () => latest.current?.();
-    back.onClick(handle);
-    back.show();
+    const close = () => latest.current?.();
+    if (openThings.push(close) === 1) {
+      back.onClick(closeLast);
+      back.show();
+    }
     return () => {
-      back.offClick(handle);
+      openThings.splice(openThings.indexOf(close), 1);
+      if (openThings.length > 0) return;
+      back.offClick(closeLast);
       back.hide();
     };
   }, [isActive]);

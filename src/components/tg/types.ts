@@ -22,6 +22,8 @@ export interface HeartState {
 export type BuyPremium = () => Promise<string | null>;
 
 export type Tab = "home" | "rating" | "tree" | "collection" | "profile";
+/** Parts of the collection tab */
+export type ShelfName = "shop" | "mine" | "rewards";
 /** A screen opened on top of the tab */
-export type Overlay = "course" | "lessons" | "premium";
+export type Overlay = "course" | "lessons" | "premium" | "coins";
 export type View = Tab | Overlay;

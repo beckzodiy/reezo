@@ -169,6 +169,7 @@ body {
   --tg-gold-tint: #fff3c4;
   --tg-gold-border: #f2c94c;
   --tg-dim: rgba(20, 30, 35, 0.3);
+  --tg-over: rgba(255, 255, 255, 0.92);
 
   --glass-clear: rgba(255, 255, 255, 0.15);
   --glass-regular: rgba(255, 255, 255, 0.88); /* its text lies over all kinds of colors */
@@ -205,6 +206,7 @@ body {
   --tg-gold-tint: #3b3214;
   --tg-gold-border: #8f741c;
   --tg-dim: rgba(0, 0, 0, 0.5);
+  --tg-over: rgba(19, 31, 36, 0.9);
 
   --glass-clear: rgba(255, 255, 255, 0.06);
   --glass-regular: rgba(26, 40, 47, 0.88);
@@ -330,6 +332,107 @@ body:has(.tg-app[data-theme="dark"]) { background: #131f24; }
   transform: translateY(0.25rem);
 }
 .tg-hint { color: var(--tg-hint); }
+/* The garden of the life tree fills the whole screen, also behind Telegram's buttons */
+.tg-garden {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  animation: tg-appear 0.35s ease-out backwards;
+}
+@keyframes tg-appear { from { opacity: 0; } }
+.tg-garden ~ .tg-edge { display: none; }
+.tg-garden-card { bottom: calc(max(0.75rem, var(--tg-bottom)) + 4.75rem); }
+/* The sky, until the 3D garden is there and in small pictures of the trees */
+.tg-sky { background: linear-gradient(#4a9ee0, #8cc7ee 45%, #dff1f8); }
+.tg-app[data-theme="dark"] .tg-sky { background: linear-gradient(#0b1a26, #15303f 45%, #2b4c5a); }
+/* Pills and cards over the garden. Without blur, because the picture behind them changes all the time */
+.tg-over {
+  background: var(--tg-over);
+  box-shadow: 0 4px 16px rgba(10, 30, 45, 0.16);
+}
+.tg-veil {
+  background: rgba(8, 19, 25, 0.8);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+/* Asks to be opened now and then */
+.tg-nudge { animation: tg-nudge 4s ease-in-out infinite; }
+@keyframes tg-nudge {
+  0%, 82%, 100% { transform: none; }
+  86%, 94% { transform: rotate(-7deg) scale(1.06); }
+  90% { transform: rotate(7deg) scale(1.06); }
+}
+/* Things of the collection, see components/tg/collection. Each lies on a background of its own,
+   and gifts only on a slightly tinted surface */
+.tg-art {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: linear-gradient(var(--from), var(--from)), var(--tg-soft);
+}
+.tg-art[data-pattern] { background: radial-gradient(circle at 50% 44%, var(--from), var(--to) 76%); }
+.tg-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.09;
+  -webkit-mask-image: radial-gradient(circle at 50% 44%, transparent 34%, #000 72%);
+  mask-image: radial-gradient(circle at 50% 44%, transparent 34%, #000 72%);
+}
+.tg-art[data-pattern="cars"]::before { background: url(/collection/pattern-cars.svg) center / 3.5rem; }
+.tg-art[data-pattern="beauty"]::before { background: url(/collection/pattern-beauty.svg) center / 4rem; }
+.tg-art[data-pattern="mushrooms"]::before { background: url(/collection/pattern-mushrooms.svg) center / 4.25rem; }
+.tg-art-big { aspect-ratio: 1 / 0.86; max-height: 52vh; }
+/* The headlights of a car flash twice: on, off, on, off */
+.tg-lights { animation: tg-lights 0.6s linear; }
+@keyframes tg-lights {
+  0%, 38%, 50%, 90%, 100% { opacity: 0; }
+  7%, 24%, 57%, 74% { opacity: 1; }
+}
+/* Small labels and buttons on a picture */
+.tg-tag {
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+}
+.tg-panel {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--tg-top) - 0.75rem);
+}
+.tg-panel > * { flex-shrink: 0; }
+.tg-panel-footer { margin-top: auto; padding-bottom: calc(max(0.25rem, var(--tg-bottom)) + 1rem); }
+.tg-menu { box-shadow: 0 10px 34px rgba(0, 0, 0, 0.3); }
+.tg-toast { bottom: calc(var(--tg-bottom) + 1.25rem); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2); }
+/* Above the button at the bottom of the panel */
+.tg-toast-high { bottom: calc(var(--tg-bottom) + 6.5rem); }
+.tg-scroll { scrollbar-width: none; }
+.tg-scroll::-webkit-scrollbar { display: none; }
+/* Rays of light around something that was just bought */
+.tg-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  pointer-events: none;
+}
+.tg-burst i { position: absolute; }
+.tg-burst i::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: -9.5rem;
+  width: 4px;
+  height: 2.75rem;
+  border-radius: 2px;
+  background: linear-gradient(transparent, #fff);
+  opacity: 0;
+  animation: tg-burst 0.9s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+@keyframes tg-burst {
+  from { opacity: 0; transform: translateY(5rem) scaleY(0.3); }
+  35% { opacity: 0.9; }
+  to { opacity: 0; transform: translateY(-1.5rem); }
+}
+
 /* A pill over a picture */
 .tg-float {
   position: absolute;
@@ -562,96 +665,10 @@ button:active > .tg-key > span { transform: translateY(0.35rem); }
   to { opacity: 0; transform: translate(1.5rem, 85vh) rotate(720deg); }
 }
 
-/* The tree of life, see TreePicture.tsx. Everything grows from the ground */
+/* The drawn trees beside the road of the course grow from the ground */
 .tg-tree {
   position: relative;
   transform-origin: 50% 87%;
-  transition: transform 1.2s cubic-bezier(0.3, 1.5, 0.5, 1);
-}
-.tg-scene .tg-tree { animation: tg-grow 0.9s cubic-bezier(0.3, 1.4, 0.5, 1); }
-@keyframes tg-grow { from { opacity: 0; transform: scale(0.5, 0.3); } }
-.tg-scene .tg-sway {
-  transform-origin: 50% 87%;
-  animation: tg-sway 5s ease-in-out infinite alternate;
-}
-@keyframes tg-sway {
-  from { transform: rotate(-0.8deg); }
-  to { transform: rotate(0.8deg); }
-}
-.tg-scene {
-  --sky: #d5f1ff;
-  --sun: #ffd23f;
-  --cloud: #ffffff;
-  --back: #a5e07c;
-  --hill: #7ccf4d;
-  background: var(--sky);
-}
-.tg-scene[data-health="yellow"] { --sky: #fdf2c8; --back: #ddd68a; --hill: #c9bd5f; }
-.tg-scene[data-health="brown"] { --sky: #fbe5cf; --sun: #ff9f45; --back: #dcbb93; --hill: #c69a6b; }
-.tg-scene[data-health="dead"] { --sky: #e4e8ea; --sun: #cdd3d6; --cloud: #b9c1c5; --back: #c3c4c2; --hill: #a9a7a3; }
-[data-theme="dark"] .tg-scene { --sky: #1b3a4b; --sun: #fff1c2; --cloud: #2f5468; --back: #2c6140; --hill: #3b7d3f; }
-[data-theme="dark"] .tg-scene[data-health="yellow"] { --sky: #37381f; --cloud: #525333; --back: #5d5c2c; --hill: #777338; }
-[data-theme="dark"] .tg-scene[data-health="brown"] { --sky: #3b2a20; --sun: #ffb673; --cloud: #5a4333; --back: #5d4431; --hill: #77573d; }
-[data-theme="dark"] .tg-scene[data-health="dead"] { --sky: #273138; --sun: #56636b; --cloud: #3b474f; --back: #414b51; --hill: #525b60; }
-.tg-scene-sun { fill: var(--sun); }
-.tg-scene-cloud { fill: var(--cloud); }
-.tg-scene-back { fill: var(--back); }
-.tg-scene-hill { fill: var(--hill); }
-/* A lesson waters the tree, which then stretches and sparkles */
-.tg-drop, .tg-spark {
-  position: absolute;
-  opacity: 0;
-}
-.tg-drop {
-  width: 0.8rem;
-  height: 0.8rem;
-  border-radius: 0 50% 50% 50%;
-  background: var(--tg-blue);
-  animation: tg-drop 0.65s ease-in;
-}
-@keyframes tg-drop {
-  from { opacity: 0; transform: translateY(1rem) rotate(45deg); }
-  15%, 85% { opacity: 1; }
-  to { opacity: 0; transform: translateY(12rem) rotate(45deg); }
-}
-.tg-spark {
-  width: 1.3rem;
-  height: 1.3rem;
-  background: var(--tg-gold);
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-  animation: tg-spark 1s ease-out;
-}
-@keyframes tg-spark {
-  from { opacity: 0; transform: scale(0); }
-  40% { opacity: 1; transform: scale(1.2) rotate(30deg); }
-  to { opacity: 0; transform: scale(0.4) rotate(90deg); }
-}
-.tg-grown .tg-tree > div {
-  transform-origin: 50% 87%;
-  animation: tg-stretch 1s ease-in-out;
-}
-@keyframes tg-stretch {
-  25% { transform: scale(1.1, 0.86); }
-  55% { transform: scale(0.94, 1.12); }
-  80% { transform: scale(1.03, 0.97); }
-}
-.tg-leaf {
-  position: absolute;
-  width: 0.7rem;
-  height: 0.45rem;
-  border-radius: 100% 0;
-  background: #d98a3e;
-  opacity: 0;
-  animation: tg-leaf 5.4s linear infinite;
-}
-.tg-scene[data-health="yellow"] .tg-leaf { background: #d9c83c; }
-@keyframes tg-leaf {
-  from { opacity: 0; transform: none; }
-  10% { opacity: 1; }
-  30% { transform: translate(1.2rem, 2.2rem) rotate(80deg); }
-  55% { transform: translate(-0.6rem, 4.6rem) rotate(10deg); }
-  85% { opacity: 1; }
-  to { opacity: 0; transform: translate(0.6rem, 8.5rem) rotate(120deg); }
 }
 
 /* Soniya, see components/tg/Mascot.tsx. Origins are points in her drawing */

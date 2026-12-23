@@ -5,16 +5,18 @@ import { motion } from "framer-motion";
 import { X } from "lucide-react";
 import { COURSE, type CourseLesson } from "@/lib/course";
 import { buildExercises, checkAnswer, spokenText, type Exercise, type Verdict } from "@/lib/exercises";
+import { getGrowthFactor, getLook, getStage, getStageProgress, RIPE_FROM, RULES, type GardenState } from "@/lib/garden";
 import { LINES, type LineId } from "@/lib/soniya";
 import { playEffect, preload, preloadLine, say, speak, stopTalking } from "@/lib/sound";
 import { supports, useBackButton } from "@/lib/telegramWebApp";
-import { getHealth, getStage, lessonsUntilGreen, TREE_STAGES, type Tree } from "@/lib/tree";
 import ExerciseView, { SayButton } from "./ExerciseView";
+import GardenCanvas from "./garden/GardenCanvas";
+import { getStageName, T } from "./garden/texts";
+import { useTheme } from "./garden/useTheme";
 import { BuyPremiumButton, HeartCount, HeartsPanel } from "./Hearts";
 import Mascot, { type Mood } from "./Mascot";
 import Sheet from "./Sheet";
 import { Caption } from "./Soniya";
-import { TreeScene } from "./TreePicture";
 import { Art, Bar, Dots } from "./ui";
 import type { BuyPremium, HeartState } from "./types";
 
@@ -27,10 +29,7 @@ const COMBOS: Record<number, { mood: Mood; line: LineId }> = {
   5: { mood: "cheer", line: "five" },
   10: { mood: "star", line: "ten" },
 };
-/** Where drops fall on the tree, and where it sparkles after that, in percent from the left and the top */
-const SPARKS = [
-  [22, 44], [32, 22], [43, 62], [50, 12], [58, 34], [67, 20], [76, 50], [38, 40],
-];
+const NO_PAD = { top: 0, bottom: 0 };
 const LINES_NEEDED: LineId[] = ["letsGo", "five", "ten", "done", "perfect", "noHearts", "treeGrows"];
 
 interface Run {
@@ -54,17 +53,17 @@ export default function CoursePlayer({
   lesson,
   isRepeat,
   hearts,
-  tree,
+  garden,
   onLoseHeart,
   onBuyPremium,
   onFinish,
   onClose,
 }: {
   lesson: CourseLesson;
-  /** Finished before, so it gives no XP and costs no hearts, but still waters the tree */
+  /** Finished before, so it gives no XP and costs no hearts, but the tree still grows */
   isRepeat: boolean;
   hearts: HeartState;
-  tree: Tree;
+  garden: GardenState;
   onLoseHeart: () => void;
   onBuyPremium: BuyPremium;
   /** Saves the lesson, throws if that did not work */
@@ -81,7 +80,7 @@ export default function CoursePlayer({
   const [showsTree, setShowsTree] = useState(false);
   // How things were at the start, because both change once the lesson has been saved
   const [isNew] = useState(!isRepeat);
-  const [treeBefore] = useState(tree);
+  const [gardenBefore] = useState(garden);
 
   const { queue, total, position, mistakes, inRow } = run;
   const planned: Exercise | undefined = queue[position];
@@ -90,7 +89,9 @@ export default function CoursePlayer({
   const isOut = isNew && hearts.left === 0;
   const isDone = position === queue.length;
   const solved = total - (queue.length - Math.max(position, 0)) + (verdict ? 1 : 0);
-  const isTreeChanged = tree.lessons !== treeBefore.lessons || tree.water !== treeBefore.water;
+  // A chest comes next if the lesson has brought one, so then only a new stage is worth another screen
+  const hasGrown =
+    getStage(garden) > getStage(gardenBefore) || (garden.growth > gardenBefore.growth && garden.chests <= gardenBefore.chests);
 
   const leave = () => {
     if (position < 0 || (isOut && !verdict) || isDone) onClose();
@@ -200,7 +201,7 @@ export default function CoursePlayer({
           </button>
         }
       >
-        <Growth before={treeBefore} after={tree} />
+        <Growth before={gardenBefore} after={garden} />
       </Screen>
     );
   else if (isDone)
@@ -218,7 +219,7 @@ export default function CoursePlayer({
               disabled={saving === "yes"}
               onClick={() => {
                 if (saving === "failed") void save();
-                else if (isTreeChanged) setShowsTree(true);
+                else if (hasGrown) setShowsTree(true);
                 else onClose();
               }}
               className={BUTTON}
@@ -390,7 +391,7 @@ function Intro({ lesson, isNew }: { lesson: CourseLesson; isNew: boolean }) {
       </div>
       {!isNew && (
         <p className="mb-4 rounded-2xl bg-tg-blue-tint p-4 text-sm font-semibold text-tg-blue-text">
-          💧 Takrorlashda yurak ketmaydi. Daraxtingiz esa suv ichadi!
+          🌱 Takrorlashda yurak ketmaydi. Daraxtingiz esa o&apos;sadi!
         </p>
       )}
       <p className="tg-card mb-4 rounded-2xl p-4 leading-relaxed">
@@ -534,63 +535,53 @@ function Result({ lesson, isNew, total, mistakes }: { lesson: CourseLesson; isNe
   );
 }
 
-/** Waters the tree as it was, and a moment later shows what the lesson has done for it. */
-function Growth({ before, after }: { before: Tree; after: Tree }) {
-  const [tree, setTree] = useState(before);
-  const hasGrown = tree === after;
+/** The tree as it was, and a moment later what the lesson has done for it. */
+function Growth({ before, after }: { before: GardenState; after: GardenState }) {
+  const theme = useTheme();
+  const [isReady, setReady] = useState(false);
+  const [garden, setGarden] = useState(before);
   const stage = getStage(after);
-  const isAlive = getHealth(before) === "dead";
-  const line: LineId = isAlive ? "treeLives" : after.lessons > before.lessons ? "treeGrows" : "treeHappy";
-  const next = TREE_STAGES[stage + 1];
-  const missing = lessonsUntilGreen(after);
+  const factor = getGrowthFactor(after);
 
   useEffect(() => {
+    if (!isReady) return;
     const timer = setTimeout(() => {
-      setTree(after);
+      setGarden(after);
       playEffect("grow");
       supports("6.1")?.HapticFeedback.notificationOccurred("success");
-      void speak(line, { delay: 900 });
-    }, 1300);
+      void speak("treeGrows", { delay: 900 });
+    }, 700);
     return () => clearTimeout(timer);
-  }, [after, line]);
+  }, [after, isReady]);
 
   return (
     <Message
       picture={
-        <div className="relative w-[min(20rem,48vh)] max-w-full">
-          <div className={hasGrown ? "tg-grown" : ""}>
-            <TreeScene tree={tree}>
-              {SPARKS.map(([left, top], i) => (
-                <i
-                  key={`${i} ${hasGrown}`}
-                  aria-hidden
-                  className={hasGrown ? "tg-spark" : "tg-drop"}
-                  style={{ left: `${left}%`, top: hasGrown ? `${top}%` : 0, animationDelay: `${(i * 0.37) % 0.6}s` }}
-                />
-              ))}
-            </TreeScene>
+        <div className="relative">
+          <div className="relative h-[clamp(9rem,60vh_-_13rem,20rem)] w-[min(20rem,86vw)] overflow-hidden rounded-3xl">
+            <GardenCanvas
+              look={getLook(garden, garden.species)}
+              stage={getStage(garden)}
+              theme={theme}
+              pad={NO_PAD}
+              paused={false}
+              onReady={() => setReady(true)}
+            />
           </div>
-          <Mascot mood={hasGrown ? "happy" : "hello"} key={String(hasGrown)} className="absolute -bottom-3 -right-2 w-20" />
+          <Mascot mood={garden === after ? "happy" : "hello"} key={String(garden === after)} className="absolute -bottom-3 -right-2 w-20" />
         </div>
       }
-      title={
-        isAlive
-          ? "Daraxtingiz tirildi!"
-          : stage > getStage(before)
-            ? `Yangi bosqich: ${TREE_STAGES[stage].name}!`
-            : after.lessons > before.lessons
-              ? "Daraxtingiz o'sdi!"
-              : "Daraxtingiz suv ichdi!"
-      }
-      text={<Caption line={LINES[line]} />}
+      title={stage > getStage(before) ? `Yangi bosqich: ${getStageName(after.species, stage)}!` : "Daraxtingiz o'sdi!"}
+      text={<Caption line={LINES.treeGrows} />}
     >
-      <p className="mt-4 rounded-full bg-tg-green-tint px-4 py-2 text-sm font-bold text-tg-green-text">
-        {missing
-          ? `Yana ${missing} ta dars va u yam-yashil bo'ladi`
-          : next
-            ? `Keyingi bosqichga ${next.from - after.lessons} ta dars`
-            : "Endi har bir dars bitta olma beradi 🍎"}
-      </p>
+      <div className="mt-4 w-full max-w-xs">
+        <Bar value={getStageProgress(garden)} max={1} />
+        <p className="tg-hint mt-2 text-sm font-semibold">
+          {after.growth >= RIPE_FROM
+            ? T.basket.rule
+            : factor > 0 && T.toNextStage(Math.ceil((RULES.growth.stages[stage + 1] - after.growth) / factor))}
+        </p>
+      </div>
     </Message>
   );
 }

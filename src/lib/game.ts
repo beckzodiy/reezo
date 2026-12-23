@@ -1,14 +1,19 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
+import { getCoins } from "./coins";
 import { COURSE_LESSONS } from "./course";
+import type { GardenState } from "./garden";
+import { getGarden } from "./gardenStore";
 import { FULL_HEARTS, regrow, toHearts, type HeartCount, type Hearts } from "./hearts";
 import { getPremiumUntil } from "./payments";
 import { BONUS_XP, PREMIUM_BONUS_XP } from "./premium";
-import { getWater, type Tree } from "./tree";
+import { tashkentDay } from "./time";
 
 export const LESSON_XP = 50;
 const LEADERBOARD_SIZE = 20;
 
 export interface LeaderboardEntry {
+  /** Opens the profile, see /api/profile. Null for somebody who has not come back since there are profiles */
+  publicId: string | null;
   name: string;
   photoUrl: string | null;
   xp: number;
@@ -34,15 +39,11 @@ export interface GameState {
   /** Ids of the finished lessons of the course */
   courseDone: string[];
   hearts: Hearts;
-  tree: Tree;
+  garden: GardenState;
+  /** QCOIN */
+  coins: number;
   month: Leaderboard;
   year: Leaderboard;
-}
-
-/** YYYY-MM-DD in Tashkent (UTC+5, no daylight saving). */
-function tashkentDay(offsetDays = 0): string {
-  const hours = 5 + offsetDays * 24;
-  return new Date(Date.now() + hours * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
 function d1() {
@@ -119,7 +120,7 @@ async function getLeaderboard(userId: string, since: string): Promise<Leaderboar
   const { results } = await d1()
     .prepare(
       `WITH scores AS (
-         SELECT u.id, u.name, u.photoUrl, sum(e.xp) AS xp,
+         SELECT u.id, u.publicId, u.name, u.photoUrl, sum(e.xp) AS xp,
                 row_number() OVER (ORDER BY sum(e.xp) DESC, u.createdAt) AS place,
                 EXISTS (SELECT 1 FROM star_payments p
                         WHERE p.userId = u.id AND p.refunded = 0 AND p.expiresAt > ?) AS isPremium
@@ -132,6 +133,7 @@ async function getLeaderboard(userId: string, since: string): Promise<Leaderboar
     .bind(new Date().toISOString(), since, LEADERBOARD_SIZE, userId)
     .all<{
       id: string;
+      publicId: string | null;
       name: string;
       photoUrl: string | null;
       xp: number;
@@ -144,6 +146,7 @@ async function getLeaderboard(userId: string, since: string): Promise<Leaderboar
     top: results
       .filter((r) => r.place <= LEADERBOARD_SIZE)
       .map((r) => ({
+        publicId: r.publicId,
         name: r.name.split(" ")[0],
         photoUrl: r.photoUrl,
         xp: r.xp,
@@ -180,13 +183,16 @@ function countBestStreak(days: Set<string>): number {
 
 export async function getGameState(userId: string): Promise<GameState> {
   const today = tashkentDay();
-  const [{ results: events }, hearts, premiumUntil, month, year] = await Promise.all([
+  const premium = getPremiumUntil(userId);
+  const [{ results: events }, hearts, premiumUntil, garden, coins, month, year] = await Promise.all([
     d1()
       .prepare("SELECT kind, ref, xp, day FROM xp_events WHERE userId = ? ORDER BY day")
       .bind(userId)
       .all<{ kind: EventKind; ref: string; xp: number; day: string }>(),
     getHeartCount(userId),
-    getPremiumUntil(userId),
+    premium,
+    premium.then((until) => getGarden(userId, until !== null)),
+    getCoins(userId),
     getLeaderboard(userId, `${today.slice(0, 7)}-01`),
     getLeaderboard(userId, `${today.slice(0, 4)}-01-01`),
   ]);
@@ -202,10 +208,8 @@ export async function getGameState(userId: string): Promise<GameState> {
     premiumUntil,
     courseDone,
     hearts: toHearts(hearts, Date.now(), premiumUntil !== null),
-    tree: {
-      lessons: courseDone.length + refs("lesson").length,
-      water: getWater(events.filter((e) => e.kind !== "bonus").map((e) => e.day), today),
-    },
+    garden,
+    coins,
     month,
     year,
   };

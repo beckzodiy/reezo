@@ -7,6 +7,7 @@ import type { BuyPremium, GameState } from "./types";
 const PERKS = [
   "Cheksiz yuraklar: xato qilsangiz ham dars to'xtamaydi",
   `Kunlik bonus 2 barobar: ${BONUS_XP} o'rniga ${PREMIUM_BONUS_XP} XP`,
+  "8 ta yangi daraxt: gilos, anor, o'rik, shaftoli, nok, limon, mandarin va kungaboqar",
   "Profil rasmingiz oltin hoshiyada, toj bilan",
   "Reytingda ismingiz yonida 👑 belgisi",
   "Kolleksiyada maxsus Premium kubok",

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Avatar from "@/components/Avatar";
 import { formatXp } from "./progress";
 import { Art, Header } from "./ui";
-import type { GameState } from "./types";
+import type { GameState, Leaderboard } from "./types";
 
 // Shown as 2nd, 1st, 3rd, like a podium
 const PODIUM = [
@@ -13,7 +13,7 @@ const PODIUM = [
   { place: 3, medal: "w-14", box: "pt-3 pb-3" },
 ];
 
-export default function RatingView({ game }: { game: GameState }) {
+export default function RatingView({ game, onOpen }: { game: GameState; onOpen: (entry: Leaderboard["top"][number]) => void }) {
   const [period, setPeriod] = useState<"month" | "year">("month");
   const { top, myRank } = game[period];
 
@@ -44,16 +44,22 @@ export default function RatingView({ game }: { game: GameState }) {
             const entry = top[place - 1];
             if (!entry) return <div key={place} />;
             return (
-              <div key={place} className="flex min-w-0 flex-col items-center">
+              <button
+                key={place}
+                type="button"
+                disabled={!entry.publicId}
+                onClick={() => onOpen(entry)}
+                className="tg-press flex min-w-0 flex-col items-center"
+              >
                 <Art name={`medal${place}`} className={`${medal} relative z-10 -mb-2`} />
-                <div className={`tg-card flex w-full flex-col items-center rounded-2xl px-2 ${box}`}>
+                <span className={`tg-card flex w-full flex-col items-center rounded-2xl px-2 ${box}`}>
                   <Avatar name={entry.name} photoUrl={entry.photoUrl} isPremium={entry.isPremium} className="h-10 w-10" />
-                  <p className="mt-1.5 w-full truncate text-center text-sm font-bold">
+                  <span className="mt-1.5 w-full truncate text-center text-sm font-bold">
                     {entry.isMe ? "Siz" : entry.name}
-                  </p>
-                  <p className="font-heading font-bold text-tg-gold-text">{formatXp(entry.xp)}</p>
-                </div>
-              </div>
+                  </span>
+                  <span className="font-heading font-bold text-tg-gold-text">{formatXp(entry.xp)}</span>
+                </span>
+              </button>
             );
           })}
         </div>
@@ -62,11 +68,18 @@ export default function RatingView({ game }: { game: GameState }) {
       {top.length > 3 && (
         <ol className="tg-card divide-y-2 divide-tg-line rounded-2xl px-4">
           {top.slice(3).map((entry, i) => (
-            <li key={i} className={`flex items-center gap-3 py-3 text-sm ${entry.isMe ? "text-tg-gold-text" : ""}`}>
-              <span className="w-6 font-bold">{i + 4}</span>
-              <Avatar name={entry.name} photoUrl={entry.photoUrl} isPremium={entry.isPremium} className="h-8 w-8 text-xs" />
-              <span className="min-w-0 flex-1 truncate font-semibold">{entry.isMe ? "Siz" : entry.name}</span>
-              <span className="font-heading font-bold">{formatXp(entry.xp)}</span>
+            <li key={i}>
+              <button
+                type="button"
+                disabled={!entry.publicId}
+                onClick={() => onOpen(entry)}
+                className={`flex w-full items-center gap-3 py-3 text-left text-sm ${entry.isMe ? "text-tg-gold-text" : ""}`}
+              >
+                <span className="w-6 font-bold">{i + 4}</span>
+                <Avatar name={entry.name} photoUrl={entry.photoUrl} isPremium={entry.isPremium} className="h-8 w-8 text-xs" />
+                <span className="min-w-0 flex-1 truncate font-semibold">{entry.isMe ? "Siz" : entry.name}</span>
+                <span className="font-heading font-bold">{formatXp(entry.xp)}</span>
+              </button>
             </li>
           ))}
         </ol>

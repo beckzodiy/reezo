@@ -94,7 +94,7 @@ cloudflared tunnel run --url http://localhost:3000 qooduq
 
 ## 🔑 Production sozlamalari
 
-Ma'lumotlar Cloudflare D1 bazasida (`qooduq-db`), maxfiy qiymatlar Cloudflare Pages secretlarida saqlanadi. Birinchi deploydan **oldin** bir marta:
+Ma'lumotlar Cloudflare D1 bazasida (`qooduq-db`), maxfiy qiymatlar Cloudflare Pages secretlarida saqlanadi. `migrations` papkasida yangi fayl paydo bo'lsa, deploydan **oldin** birinchi buyruqni yana ishga tushiring. Birinchi deploydan oldin bir marta:
 
 ```bash
 npx wrangler d1 migrations apply qooduq-db --remote
@@ -129,10 +129,29 @@ Havolalar:
 - Yangi darsni bo'lim oxiriga, yangi bo'limni kurs oxiriga qo'shing: o'quvchining natijasi darsning tartib raqami bilan saqlanadi.
 - Har bir so'z va gapning ovozi `public/course` papkasida, Soniyaning gaplari (`src/lib/soniya.ts`) esa `public/soniya` papkasida. Yetishmayotganlarini `uv run scripts/record-course.py` buyrug'i bepul yozib beradi (`uv`, Node.js 23.6+ va `ffmpeg` kerak). Matnni o'zgartirsangiz, avval uning eski yozuvini o'chiring.
 
-### Yuraklar va daraxt
+### Yuraklar
 
-- Yangi darsda har bir xato bitta yurak oladi. Yurak 4 soatda qaytadi, beshtasi 20 soatda (`src/lib/hearts.ts`). Takrorlashda yurak ketmaydi, Premium bilan yuraklar cheksiz.
-- Daraxt yakunlangan darslar soni bilan o'sadi. Har bir dars unga 2 tomchi suv beradi, darssiz kun 1 tomchini oladi. 7 tomchi tugasa, daraxt quriydi, uchta dars uni yana yashil qiladi (`src/lib/tree.ts`).
+Yangi darsda har bir xato bitta yurak oladi. Yurak 4 soatda qaytadi, beshtasi 20 soatda (`src/lib/hearts.ts`). Takrorlashda yurak ketmaydi, Premium bilan yuraklar cheksiz.
+
+### Hayot daraxti
+
+- Hamma qoidalar bitta joyda: `src/lib/garden.ts` faylidagi `RULES` va `HARVEST`. Yangi dars daraxtga 1 ball beradi, 24 ballda hosil pishadi. Hosil sotilgach, daraxt yana gullaydi.
+- Daraxt suv, o'g'it va dori bilan parvarish qilinadi. Qarovsiz qolsa so'lib boradi, lekin hech qachon butunlay o'lmaydi.
+- Darsdan keyin sandiq ochiladi (kuniga 3 tagacha). Undan daraxtga eng kerakli mahsulot ko'proq chiqadi, QCOIN chiqmaydi.
+- Olma daraxti hammaga, qolgan sakkiztasi Premium bilan. Premium tugasa, yana olma daraxti ko'rinadi: o'sish, ombor va QCOIN saqlanadi.
+- 3D fayllar `public/garden` papkasida (tekstura va modellar: Poly Haven va ambientCG, CC0), sahna `src/components/tg/garden/scene` papkasida. 3D ishlamaydigan yoki juda sekin telefonda uning o'rniga rasm ko'rinadi.
+
+### QCOIN
+
+To'la savat olma 10 QCOIN, Premium daraxtlar savati 12 QCOIN. Hisob — `coin_events` jadvalidagi qatorlar yig'indisi: har bir tushum va xarid alohida qator, balans boshqa joyda saqlanmaydi.
+
+### Kolleksiya
+
+- Buyumlar, narxlar va kimga sotilishi `src/lib/collectibles.ts` faylida, nomlari va matnlari `src/components/tg/collection/texts.ts` faylida.
+- Sotilgan buyumning `id` si va ranglarini o'zgartirmang: o'quvchilar kolleksiyasi ular bilan saqlanadi.
+- Boshqalar faqat egasi profiliga qo'ygan buyumlarni ko'radi. Izoh, narx va yashirilgan buyumlar serverdan chiqmaydi.
+- Rasmlar `public/collection` papkasida: `<buyum>-<rang>.webp`, kartochka uchun `-small`, yongan faralar `-lights`.
+- Mashina rasmlari Wikimedia Commons fotolaridan tayyorlangan, mualliflar va litsenziyalar `src/components/tg/collection/credits.ts` faylida. CC BY-SA fotodan olingan rasm ham shu litsenziyada. Chevrolet va Dyson — o'z egalarining tovar belgilari.
 
 ### Premium (Telegram Stars)
 

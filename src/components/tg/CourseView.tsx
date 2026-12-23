@@ -3,10 +3,8 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { Check, Lock, Play, Trophy } from "lucide-react";
 import { COURSE, COURSE_LESSONS, type Unit } from "@/lib/course";
-import { MAX_WATER } from "@/lib/tree";
 import { HeartCount } from "./Hearts";
 import Mascot from "./Mascot";
-import TreePicture from "./TreePicture";
 import { Header } from "./ui";
 import type { HeartState } from "./types";
 
@@ -27,8 +25,13 @@ const COLORS = [
 const DONE = { color: "#ffc800", edge: "#d99f00", ink: "#4a3200" };
 const LOCKED = { color: "var(--tg-line)", edge: "var(--tg-line-edge)", ink: "var(--tg-hint)" };
 
-/** Every unit has a tree beside the road. How big it is for each finished lesson of the unit: */
-const UNIT_TREES = [0, 1, 4, 9, 16, 40];
+/** Every unit has a tree beside the road, which grows with each finished lesson: picture and size */
+const UNIT_TREES = [["seed", 0.7], ["sprout", 0.5], ["sapling", 0.74], ["young", 0.92], ["big", 1], ["big", 1]] as const;
+/** Where apples hang on it when the unit is finished, in percent from the left and the top */
+const APPLES = [
+  [51, 39], [41, 38], [67, 38], [73, 25], [51, 25], [57, 51], [63, 19],
+  [31, 24], [34, 46], [47, 15], [58, 32], [29, 36], [77, 35], [43, 50],
+];
 
 /** The course as a winding road. Lessons open one after another. */
 export default function CourseView({
@@ -131,7 +134,7 @@ function UnitRoad({
           {isCurrent ? (
             <Mascot mood="hello" className="w-28" />
           ) : (
-            <TreePicture tree={{ lessons: UNIT_TREES[finished], water: MAX_WATER }} className="w-32" />
+            <UnitTree finished={finished} isDone={finished === unit.lessons.length} />
           )}
         </li>
 
@@ -176,5 +179,20 @@ function UnitRoad({
         })}
       </ol>
     </section>
+  );
+}
+
+function UnitTree({ finished, isDone }: { finished: number; isDone: boolean }) {
+  const [picture, size] = UNIT_TREES[Math.min(finished, UNIT_TREES.length - 1)];
+  return (
+    <div className="tg-tree aspect-square w-32" style={{ transform: `scale(${size})` }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`/tg/tree/${picture}.svg`} alt="" className="h-full w-full" />
+      {isDone &&
+        APPLES.map(([left, top], i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={i} src="/tg/tree/apple.svg" alt="" className="absolute w-[8.5%]" style={{ left: `${left - 4}%`, top: `${top - 4}%` }} />
+        ))}
+    </div>
   );
 }

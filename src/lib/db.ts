@@ -71,9 +71,10 @@ export async function listUsers(): Promise<User[]> {
   return results.map(toUser);
 }
 
+// The public id opens the profile for others, who must not see the Telegram id
 const insertUserSql = `INSERT INTO users
-  (id, username, passwordHash, plainPassword, name, phone, role, status, course, notes, completedLessons, createdAt, lastLogin, photoUrl)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+  (id, username, passwordHash, plainPassword, name, phone, role, status, course, notes, completedLessons, createdAt, lastLogin, photoUrl, publicId)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, lower(hex(randomblob(8))))`;
 
 function bindUser(statement: D1PreparedStatement, u: User) {
   return statement.bind(
@@ -100,7 +101,8 @@ export async function insertUser(user: User): Promise<void> {
 
 /** Creates the user, or only updates lastLogin and the photo if the id is already registered. */
 export async function insertOrTouchUser(user: User): Promise<User> {
-  const sql = `${insertUserSql} ON CONFLICT(id) DO UPDATE SET lastLogin = excluded.lastLogin, photoUrl = excluded.photoUrl RETURNING *`;
+  const sql = `${insertUserSql} ON CONFLICT(id) DO UPDATE SET lastLogin = excluded.lastLogin,
+    photoUrl = excluded.photoUrl, publicId = coalesce(publicId, excluded.publicId) RETURNING *`;
   const row = await bindUser(d1().prepare(sql), user).first<UserRow>();
   if (!row) throw new Error("User was not saved");
   return toUser(row);
@@ -129,13 +131,15 @@ export async function setCompletedLessons(id: string, lessonIds: string[]): Prom
     .run();
 }
 
+/** Tables with rows of single users, apart from the payments, which are kept for the accounts */
+const USER_TABLES = ["xp_events", "hearts", "gardens", "chests", "coin_events", "collectibles"];
+
 /** Returns false if there was no such user. */
 export async function deleteUser(id: string): Promise<boolean> {
   const db = d1();
-  const [, users] = await db.batch([
-    db.prepare("DELETE FROM xp_events WHERE userId = ?").bind(id),
+  const [users] = await db.batch([
     db.prepare("DELETE FROM users WHERE id = ?").bind(id),
-    db.prepare("DELETE FROM hearts WHERE userId = ?").bind(id),
+    ...USER_TABLES.map((table) => db.prepare(`DELETE FROM ${table} WHERE userId = ?`).bind(id)),
   ]);
   return users.meta.changes > 0;
 }
