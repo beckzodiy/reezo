@@ -1,0 +1,6 @@
+# Lokal sinov uchun: bu faylni .dev.vars deb nusxalang va to'ldiring.
+# Productionda bular Cloudflare Pages secretlari (README.md ga qarang).
+NEXTJS_ENV=development
+AUTH_SECRET=
+ADMIN_PASSWORD=
+TELEGRAM_BOT_TOKEN=

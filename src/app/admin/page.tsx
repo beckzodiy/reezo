@@ -217,7 +217,7 @@ export default function AdminPage() {
   };
 
   const handleCopyCredentials = (user: UserItem) => {
-    const text = `🎓 *Qooduq Onlayn Maktabi*ga xush kelibsiz!\n\n🌐 Sayt: https://qooduq.beckzodiy.com/login\n👤 Login: ${user.username}\n🔑 Parol: ${user.plainPassword || "adminpassword"}\n📚 Kurs: ${user.course}\n\nPlatformaga kirib video darslarni tomosha qilishingiz mumkin! 🚀`;
+    const text = `🎓 *Qooduq Onlayn Maktabi*ga xush kelibsiz!\n\n🌐 Sayt: https://qooduq.beckzodiy.com/login\n👤 Login: ${user.username}\n🔑 Parol: ${user.plainPassword}\n📚 Kurs: ${user.course}\n\nPlatformaga kirib video darslarni tomosha qilishingiz mumkin! 🚀`;
 
     navigator.clipboard.writeText(text);
     setCopiedId(user.id);
@@ -466,26 +466,30 @@ export default function AdminPage() {
                                 {u.username}
                               </span>
                             </div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-mono text-xs text-gray-500">
-                                {showPasswords[u.id] ? u.plainPassword || "—" : "••••••••"}
-                              </span>
-                              <button
-                                onClick={() =>
-                                  setShowPasswords((prev) => ({
-                                    ...prev,
-                                    [u.id]: !prev[u.id],
-                                  }))
-                                }
-                                className="text-gray-400 hover:text-gray-600"
-                              >
-                                {showPasswords[u.id] ? (
-                                  <EyeOff className="w-3.5 h-3.5" />
-                                ) : (
-                                  <Eye className="w-3.5 h-3.5" />
-                                )}
-                              </button>
-                            </div>
+                            {u.plainPassword ? (
+                              <div className="flex items-center gap-2">
+                                <span className="font-mono text-xs text-gray-500">
+                                  {showPasswords[u.id] ? u.plainPassword : "••••••••"}
+                                </span>
+                                <button
+                                  onClick={() =>
+                                    setShowPasswords((prev) => ({
+                                      ...prev,
+                                      [u.id]: !prev[u.id],
+                                    }))
+                                  }
+                                  className="text-gray-400 hover:text-gray-600"
+                                >
+                                  {showPasswords[u.id] ? (
+                                    <EyeOff className="w-3.5 h-3.5" />
+                                  ) : (
+                                    <Eye className="w-3.5 h-3.5" />
+                                  )}
+                                </button>
+                              </div>
+                            ) : (
+                              <span className="text-xs text-gray-500">{u.notes || "—"}</span>
+                            )}
                           </div>
                         </td>
                         <td className="px-6 py-4 text-gray-600">
@@ -511,19 +515,21 @@ export default function AdminPage() {
                         <td className="px-6 py-4 text-right">
                           <div className="flex items-center justify-end gap-2">
                             {/* Copy button */}
-                            <button
-                              onClick={() => handleCopyCredentials(u)}
-                              title="O'quvchiga jo'natish uchun login va paroldan nusxa olish"
-                              className="p-2 rounded-lg text-primary hover:bg-purple-50 transition"
-                            >
-                              {copiedId === u.id ? (
-                                <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
-                                  <Check className="w-4 h-4" /> Nusxalandi!
-                                </span>
-                              ) : (
-                                <Copy className="w-4 h-4" />
-                              )}
-                            </button>
+                            {u.plainPassword && (
+                              <button
+                                onClick={() => handleCopyCredentials(u)}
+                                title="O'quvchiga jo'natish uchun login va paroldan nusxa olish"
+                                className="p-2 rounded-lg text-primary hover:bg-purple-50 transition"
+                              >
+                                {copiedId === u.id ? (
+                                  <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
+                                    <Check className="w-4 h-4" /> Nusxalandi!
+                                  </span>
+                                ) : (
+                                  <Copy className="w-4 h-4" />
+                                )}
+                              </button>
+                            )}
 
                             {u.role !== "admin" && (
                               <button

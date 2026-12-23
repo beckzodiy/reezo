@@ -128,3 +128,14 @@ body {
   to   { background-position: 0 60px; }
 }
 .animate-grid-move { animation: grid-move 2.5s linear infinite; }
+
+/* ─── Telegram Mini App (/tg) — follows the user's Telegram theme ─── */
+.tg-app {
+  min-height: 100vh;
+  background: var(--tg-theme-secondary-bg-color, #f1f5f9);
+  color: var(--tg-theme-text-color, #0f172a);
+}
+.tg-page { background: var(--tg-theme-secondary-bg-color, #f1f5f9); }
+.tg-card { background: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, #ffffff)); }
+.tg-hint { color: var(--tg-theme-hint-color, #64748b); }
+.tg-link { color: var(--tg-theme-link-color, #6C3CE1); }

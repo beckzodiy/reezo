@@ -1,68 +1,82 @@
-import { cookies } from "next/headers";
-import { getDb, User } from "./db";
-import { hashSha256, createHmacSha256, toBase64, fromBase64 } from "./crypto";
+import { cookies, headers } from "next/headers";
+import { getRequestContext } from "@cloudflare/next-on-pages";
+import { getUserById, MAIN_ADMIN_ID, User } from "./db";
+import { fromBase64, hashSha256, hmacSha256, sameBytes, toBase64, toHex } from "./crypto";
 
 const SALT = "qooduq_secret_salt";
-const JWT_SECRET = "qooduq_super_secure_jwt_token_2026";
 const COOKIE_NAME = "qooduq_auth_token";
+const SESSION_SECONDS = 60 * 60 * 24 * 30; // 30 days
+
+export function requireSecret(name: "AUTH_SECRET" | "ADMIN_PASSWORD" | "TELEGRAM_BOT_TOKEN"): string {
+  const value = getRequestContext().env[name];
+  if (!value) throw new Error(`${name} secret is not set`);
+  return value;
+}
 
 export function hashPassword(password: string): string {
   return hashSha256(password + SALT);
 }
 
-export function generateToken(user: User): string {
-  const payload = {
-    id: user.id,
-    username: user.username,
-    role: user.role,
-    name: user.name,
-    timestamp: Date.now(),
-  };
-  const str = JSON.stringify(payload);
-  const signature = createHmacSha256(str, JWT_SECRET);
-  return toBase64(str) + "." + signature;
+export async function checkPassword(user: User, password: string): Promise<boolean> {
+  if (user.id === MAIN_ADMIN_ID) {
+    // Compare digests, so timing tells nothing about the password
+    const key = requireSecret("AUTH_SECRET");
+    return sameBytes(
+      await hmacSha256(key, password),
+      await hmacSha256(key, requireSecret("ADMIN_PASSWORD"))
+    );
+  }
+  return user.passwordHash !== "" && user.passwordHash === hashPassword(password);
 }
 
-export function verifyToken(token: string): { id: string; username: string; role: string; name: string } | null {
-  try {
-    const parts = token.split(".");
-    if (parts.length !== 2) return null;
-    const [payloadB64, signature] = parts;
-    const str = fromBase64(payloadB64);
-    const expectedSig = createHmacSha256(str, JWT_SECRET);
+export async function generateToken(user: User): Promise<string> {
+  const payload = JSON.stringify({ id: user.id, timestamp: Date.now() });
+  const signature = await hmacSha256(requireSecret("AUTH_SECRET"), payload);
+  return toBase64(payload) + "." + toHex(signature);
+}
 
-    if (signature !== expectedSig) return null;
-    return JSON.parse(str);
+async function verifyToken(token: string): Promise<{ id: string } | null> {
+  const [payloadB64, signature, ...rest] = token.split(".");
+  if (!payloadB64 || !signature || rest.length > 0) return null;
+  const secret = requireSecret("AUTH_SECRET");
+  try {
+    const payload = fromBase64(payloadB64);
+    const expected = await hmacSha256(secret, payload);
+    if (!sameBytes(new TextEncoder().encode(toHex(expected)), new TextEncoder().encode(signature))) {
+      return null;
+    }
+    const data = JSON.parse(payload);
+    return Date.now() - data.timestamp < SESSION_SECONDS * 1000 ? data : null;
   } catch {
     return null;
   }
 }
 
 export async function getCurrentUser(): Promise<User | null> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(COOKIE_NAME)?.value;
+  // The Telegram Mini App sends a bearer token: cookies are blocked in Telegram Web's iframe
+  const authorization = headers().get("authorization");
+  const token = authorization?.startsWith("Bearer ")
+    ? authorization.slice(7)
+    : cookies().get(COOKIE_NAME)?.value;
   if (!token) return null;
 
-  const payload = verifyToken(token);
+  const payload = await verifyToken(token);
   if (!payload) return null;
 
-  const db = await getDb();
-  const user = db.users.find((u) => u.id === payload.id && u.status === "active");
-  return user || null;
+  const user = await getUserById(payload.id);
+  return user?.status === "active" ? user : null;
 }
 
 export async function setAuthCookie(token: string) {
-  const cookieStore = await cookies();
-  cookieStore.set(COOKIE_NAME, token, {
+  cookies().set(COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
-    maxAge: 60 * 60 * 24 * 30, // 30 days
+    maxAge: SESSION_SECONDS,
     path: "/",
   });
 }
 
 export async function removeAuthCookie() {
-  const cookieStore = await cookies();
-  cookieStore.delete(COOKIE_NAME);
+  cookies().delete(COOKIE_NAME);
 }

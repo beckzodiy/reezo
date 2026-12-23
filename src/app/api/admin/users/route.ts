@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getDb, saveDb, User } from "@/lib/db";
+import { getUserByUsername, insertUser, listUsers, User } from "@/lib/db";
 import { getCurrentUser, hashPassword } from "@/lib/auth";
 
 export const runtime = "edge";
@@ -10,13 +10,13 @@ export async function GET() {
     return NextResponse.json({ error: "Ruxsat berilmagan" }, { status: 403 });
   }
 
-  const db = await getDb();
+  const users = await listUsers();
   // Return users with passwords visible for admin to copy credentials
   return NextResponse.json({
-    users: db.users.map((u) => ({
+    users: users.map((u) => ({
       id: u.id,
       username: u.username,
-      plainPassword: u.plainPassword || "********",
+      plainPassword: u.plainPassword || "",
       name: u.name,
       phone: u.phone || "",
       role: u.role,
@@ -46,11 +46,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const db = await getDb();
     const cleanUsername = username.trim().toLowerCase();
 
     // Check if username already exists
-    const existing = db.users.find((u) => u.username.toLowerCase() === cleanUsername);
+    const existing = await getUserByUsername(cleanUsername);
     if (existing) {
       return NextResponse.json(
         { error: "Bu login bilan foydalanuvchi allaqachon mavjud" },
@@ -73,8 +72,7 @@ export async function POST(request: Request) {
       completedLessons: [],
     };
 
-    db.users.push(newUser);
-    await saveDb(db);
+    await insertUser(newUser);
 
     return NextResponse.json({
       success: true,

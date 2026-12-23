@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { fetchYouTubeLessons } from "@/lib/youtube";
-import { getDb } from "@/lib/db";
+import { getLastSync } from "@/lib/db";
 
 export const runtime = "edge";
 
@@ -13,12 +13,11 @@ export async function POST() {
 
   try {
     const lessons = await fetchYouTubeLessons(true); // Force sync from YouTube
-    const db = await getDb();
     return NextResponse.json({
       success: true,
       message: "YouTube (@MilliySfera) kanalidan darslar muvaffaqiyatli sinxronlandi!",
       count: lessons.length,
-      lastSync: db.lastSync,
+      lastSync: await getLastSync(),
       lessons,
     });
   } catch (error) {

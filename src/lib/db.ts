@@ -1,8 +1,9 @@
-import { hashSha256 } from "./crypto";
+import { getRequestContext } from "@cloudflare/next-on-pages";
 
 export interface User {
   id: string;
   username: string;
+  /** Empty for Telegram accounts and the main admin, who never log in with it */
   passwordHash: string;
   plainPassword?: string;
   name: string;
@@ -34,124 +35,146 @@ export interface Lesson {
   order: number;
 }
 
-export interface DatabaseSchema {
-  users: User[];
-  lessons: Lesson[];
-  lastSync?: string;
-  lastTelegramSync?: string;
+/** The main admin account created by the first migration. */
+export const MAIN_ADMIN_ID = "admin-1";
+
+type UserRow = Omit<User, "completedLessons"> & { completedLessons: string | null };
+type LessonRow = Omit<Lesson, "order"> & { lesson_order: number };
+
+function d1() {
+  return getRequestContext().env.DB;
 }
 
-const salt = "qooduq_secret_salt";
-const defaultPassword = "adminpassword";
-const defaultPasswordHash = hashSha256(defaultPassword + salt);
-
-const memoryDb: DatabaseSchema = {
-  users: [
-    {
-      id: "admin-1",
-      username: "admin",
-      passwordHash: defaultPasswordHash,
-      plainPassword: defaultPassword,
-      name: "Bosh Administrator",
-      phone: "+998 77 028 0039",
-      role: "admin",
-      status: "active",
-      course: "Barcha kurslar",
-      notes: "Tizim asosiy administratori",
-      createdAt: new Date().toISOString(),
-      completedLessons: [],
-    },
-  ],
-  lessons: [
-    {
-      id: "yt-ZI1frF9EpN8",
-      postId: "ZI1frF9EpN8",
-      messageId: 1,
-      videoId: "ZI1frF9EpN8",
-      title: "Qo'rquvni qo'rqitish mumkinmi? @toplesofficial",
-      description: "#Qorquv #Qorquvniqorqitish #Milliysfera #Arvohlar #horror #Milliykontent",
-      thumbSrc: "https://i3.ytimg.com/vi/ZI1frF9EpN8/hqdefault.jpg",
-      duration: "15:00",
-      views: "258+",
-      publishedAt: "2024-04-20T11:59:51+00:00",
-      youtubeUrl: "https://www.youtube.com/watch?v=ZI1frF9EpN8",
-      embedUrl: "https://www.youtube-nocookie.com/embed/ZI1frF9EpN8?autoplay=0&rel=0&modestbranding=1",
-      order: 1,
-    },
-  ],
-  lastSync: new Date().toISOString(),
-};
-
-function getFs() {
-  try {
-    return eval("require('fs')");
-  } catch {
-    return null;
-  }
+function toUser(row: UserRow): User {
+  return { ...row, completedLessons: JSON.parse(row.completedLessons || "[]") };
 }
 
-function getPath() {
-  try {
-    return eval("require('path')");
-  } catch {
-    return null;
-  }
+// ─── Users ───
+
+export async function getUserById(id: string): Promise<User | null> {
+  const row = await d1().prepare("SELECT * FROM users WHERE id = ?").bind(id).first<UserRow>();
+  return row && toUser(row);
 }
 
-export function getDb(): DatabaseSchema {
-  const fsModule = getFs();
-  const pathModule = getPath();
-
-  if (!fsModule || !pathModule) {
-    return memoryDb;
-  }
-
-  try {
-    const DB_PATH = pathModule.join(process.cwd(), "data", "db.json");
-    const dir = pathModule.dirname(DB_PATH);
-    if (!fsModule.existsSync(dir)) {
-      try {
-        fsModule.mkdirSync(dir, { recursive: true });
-      } catch {
-        // Ignored
-      }
-    }
-
-    if (!fsModule.existsSync(DB_PATH)) {
-      try {
-        fsModule.writeFileSync(DB_PATH, JSON.stringify(memoryDb, null, 2), "utf-8");
-      } catch {
-        // Ignored
-      }
-      return memoryDb;
-    }
-
-    const raw = fsModule.readFileSync(DB_PATH, "utf-8");
-    const parsed = JSON.parse(raw);
-    return parsed;
-  } catch {
-    return memoryDb;
-  }
+export async function getUserByUsername(username: string): Promise<User | null> {
+  const row = await d1()
+    .prepare("SELECT * FROM users WHERE lower(username) = lower(?)")
+    .bind(username)
+    .first<UserRow>();
+  return row && toUser(row);
 }
 
-export function saveDb(data: DatabaseSchema): void {
-  memoryDb.users = data.users;
-  memoryDb.lessons = data.lessons;
-  memoryDb.lastSync = data.lastSync;
-  memoryDb.lastTelegramSync = data.lastTelegramSync;
+export async function listUsers(): Promise<User[]> {
+  const { results } = await d1().prepare("SELECT * FROM users ORDER BY createdAt").all<UserRow>();
+  return results.map(toUser);
+}
 
-  const fsModule = getFs();
-  const pathModule = getPath();
-  if (!fsModule || !pathModule) return;
+const insertUserSql = `INSERT INTO users
+  (id, username, passwordHash, plainPassword, name, phone, role, status, course, notes, completedLessons, createdAt, lastLogin)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
-  try {
-    const DB_PATH = pathModule.join(process.cwd(), "data", "db.json");
-    const dir = pathModule.dirname(DB_PATH);
-    if (!fsModule.existsSync(dir)) {
-      fsModule.mkdirSync(dir, { recursive: true });
-    }
-    fsModule.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), "utf-8");
-  } catch {
-    // Ignore in edge
-  }
+function bindUser(statement: D1PreparedStatement, u: User) {
+  return statement.bind(
+    u.id,
+    u.username,
+    u.passwordHash,
+    u.plainPassword ?? null,
+    u.name,
+    u.phone ?? null,
+    u.role,
+    u.status,
+    u.course,
+    u.notes ?? null,
+    JSON.stringify(u.completedLessons),
+    u.createdAt,
+    u.lastLogin ?? null
+  );
+}
+
+export async function insertUser(user: User): Promise<void> {
+  await bindUser(d1().prepare(insertUserSql), user).run();
+}
+
+/** Creates the user, or only updates lastLogin if the id is already registered. */
+export async function insertOrTouchUser(user: User): Promise<User> {
+  const sql = `${insertUserSql} ON CONFLICT(id) DO UPDATE SET lastLogin = excluded.lastLogin RETURNING *`;
+  const row = await bindUser(d1().prepare(sql), user).first<UserRow>();
+  if (!row) throw new Error("User was not saved");
+  return toUser(row);
+}
+
+export async function updateUser(
+  id: string,
+  changes: Partial<
+    Pick<User, "name" | "phone" | "course" | "notes" | "status" | "passwordHash" | "plainPassword" | "lastLogin">
+  >
+): Promise<void> {
+  const entries = Object.entries(changes).filter(([, value]) => value !== undefined);
+  if (entries.length === 0) return;
+  // Column names come from the typed keys above, never from the request
+  const columns = entries.map(([column]) => `${column} = ?`).join(", ");
+  await d1()
+    .prepare(`UPDATE users SET ${columns} WHERE id = ?`)
+    .bind(...entries.map(([, value]) => value as string), id)
+    .run();
+}
+
+export async function setCompletedLessons(id: string, lessonIds: string[]): Promise<void> {
+  await d1()
+    .prepare("UPDATE users SET completedLessons = ? WHERE id = ?")
+    .bind(JSON.stringify(lessonIds), id)
+    .run();
+}
+
+/** Returns false if there was no such user. */
+export async function deleteUser(id: string): Promise<boolean> {
+  const { meta } = await d1().prepare("DELETE FROM users WHERE id = ?").bind(id).run();
+  return meta.changes > 0;
+}
+
+// ─── Lessons ───
+
+export async function getLessons(): Promise<Lesson[]> {
+  const { results } = await d1()
+    .prepare("SELECT * FROM lessons ORDER BY lesson_order")
+    .all<LessonRow>();
+  return results.map(({ lesson_order, ...lesson }) => ({ ...lesson, order: lesson_order }));
+}
+
+export async function getLastSync(): Promise<string | null> {
+  const row = await d1()
+    .prepare("SELECT value FROM meta WHERE key = 'lastSync'")
+    .first<{ value: string }>();
+  return row?.value ?? null;
+}
+
+/** Replaces the whole lesson list in one transaction. */
+export async function saveLessons(lessons: Lesson[]): Promise<void> {
+  const db = d1();
+  const insert = db.prepare(`INSERT INTO lessons
+    (id, postId, messageId, title, description, videoId, thumbSrc, duration, views, publishedAt, youtubeUrl, embedUrl, lesson_order)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+  await db.batch([
+    db.prepare("DELETE FROM lessons"),
+    ...lessons.map((l) =>
+      insert.bind(
+        l.id,
+        l.postId,
+        l.messageId,
+        l.title,
+        l.description,
+        l.videoId ?? null,
+        l.thumbSrc ?? null,
+        l.duration ?? null,
+        l.views ?? null,
+        l.publishedAt,
+        l.youtubeUrl ?? null,
+        l.embedUrl,
+        l.order
+      )
+    ),
+    db
+      .prepare("INSERT INTO meta (key, value) VALUES ('lastSync', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+      .bind(new Date().toISOString()),
+  ]);
 }

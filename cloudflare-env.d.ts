@@ -1,6 +1,24 @@
+// The parts of Cloudflare's D1 API that src/lib/db.ts uses
+interface D1Result<T> {
+  results: T[];
+  meta: { changes: number };
+}
+
+interface D1PreparedStatement {
+  bind(...values: (string | number | null)[]): D1PreparedStatement;
+  first<T>(): Promise<T | null>;
+  all<T>(): Promise<D1Result<T>>;
+  run(): Promise<D1Result<unknown>>;
+}
+
+interface D1Database {
+  prepare(sql: string): D1PreparedStatement;
+  batch(statements: D1PreparedStatement[]): Promise<D1Result<unknown>[]>;
+}
+
 interface CloudflareEnv {
   DB: D1Database;
-  ASSETS: Fetcher;
-  WORKER_SELF_REFERENCE: Fetcher;
-  NEXT_PUBLIC_APP_NAME: string;
+  AUTH_SECRET?: string;
+  ADMIN_PASSWORD?: string;
+  TELEGRAM_BOT_TOKEN?: string;
 }

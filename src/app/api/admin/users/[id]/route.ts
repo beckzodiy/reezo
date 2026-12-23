@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getDb, saveDb } from "@/lib/db";
+import { deleteUser, getUserById, MAIN_ADMIN_ID, updateUser } from "@/lib/db";
 import { getCurrentUser, hashPassword } from "@/lib/auth";
 
 export const runtime = "edge";
@@ -17,30 +17,31 @@ export async function PUT(
     const { id } = params;
     const { name, phone, course, notes, status, password } = await request.json();
 
-    const db = await getDb();
-    const userIndex = db.users.findIndex((u) => u.id === id);
+    if (id === MAIN_ADMIN_ID && (password || status === "blocked")) {
+      return NextResponse.json(
+        { error: "Bosh admin paroli ADMIN_PASSWORD orqali o'zgartiriladi, uni bloklab bo'lmaydi" },
+        { status: 400 }
+      );
+    }
 
-    if (userIndex === -1) {
+    const newPassword = password && password.trim().length > 0 ? password : undefined;
+    await updateUser(id, {
+      name,
+      phone,
+      course,
+      notes,
+      status,
+      plainPassword: newPassword,
+      passwordHash: newPassword && hashPassword(newPassword),
+    });
+
+    const user = await getUserById(id);
+    if (!user) {
       return NextResponse.json(
         { error: "Foydalanuvchi topilmadi" },
         { status: 404 }
       );
     }
-
-    const user = db.users[userIndex];
-
-    if (name !== undefined) user.name = name;
-    if (phone !== undefined) user.phone = phone;
-    if (course !== undefined) user.course = course;
-    if (notes !== undefined) user.notes = notes;
-    if (status !== undefined) user.status = status;
-
-    if (password && password.trim().length > 0) {
-      user.passwordHash = hashPassword(password);
-      user.plainPassword = password;
-    }
-
-    await saveDb(db);
 
     return NextResponse.json({
       success: true,
@@ -74,27 +75,22 @@ export async function DELETE(
 
   try {
     const { id } = params;
-    const db = await getDb();
 
     // Prevent deleting the main admin
-    if (id === "admin-1") {
+    if (id === MAIN_ADMIN_ID) {
       return NextResponse.json(
         { error: "Bosh admin hisobini o'chirish mumkin emas" },
         { status: 400 }
       );
     }
 
-    const initialLength = db.users.length;
-    db.users = db.users.filter((u) => u.id !== id);
-
-    if (db.users.length === initialLength) {
+    if (!(await deleteUser(id))) {
       return NextResponse.json(
         { error: "Foydalanuvchi topilmadi" },
         { status: 404 }
       );
     }
 
-    await saveDb(db);
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Delete user error:", error);

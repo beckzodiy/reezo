@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getDb, saveDb } from "@/lib/db";
-import { hashPassword, generateToken, setAuthCookie } from "@/lib/auth";
+import { getUserByUsername, updateUser } from "@/lib/db";
+import { checkPassword, generateToken, setAuthCookie } from "@/lib/auth";
 
 export const runtime = "edge";
 
@@ -15,17 +15,9 @@ export async function POST(request: Request) {
       );
     }
 
-    const db = await getDb();
-    const cleanUsername = username.trim().toLowerCase();
-    const passwordHash = hashPassword(password);
+    const user = await getUserByUsername(String(username).trim());
 
-    const user = db.users.find(
-      (u) =>
-        u.username.toLowerCase() === cleanUsername &&
-        (u.passwordHash === passwordHash || u.plainPassword === password)
-    );
-
-    if (!user) {
+    if (!user || !(await checkPassword(user, String(password)))) {
       return NextResponse.json(
         { error: "Login yoki parol noto'g'ri" },
         { status: 401 }
@@ -40,11 +32,9 @@ export async function POST(request: Request) {
     }
 
     // Update last login
-    user.lastLogin = new Date().toISOString();
-    await saveDb(db);
+    await updateUser(user.id, { lastLogin: new Date().toISOString() });
 
-    const token = generateToken(user);
-    await setAuthCookie(token);
+    await setAuthCookie(await generateToken(user));
 
     return NextResponse.json({
       success: true,

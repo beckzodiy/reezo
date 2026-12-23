@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import TelegramLoginButton from "@/components/TelegramLoginButton";
 import { useRouter } from "next/navigation";
 import {
   GraduationCap,
@@ -162,6 +163,8 @@ export default function LoginPage() {
               </button>
             </div>
           </form>
+
+          <TelegramLoginButton onError={setError} />
 
           {/* Footer note */}
           <div className="mt-8 pt-6 border-t border-gray-100 text-center">

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { getDb, saveDb } from "@/lib/db";
+import { setCompletedLessons } from "@/lib/db";
 
 export const runtime = "edge";
 
@@ -16,30 +16,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Dars ID talab qilinadi" }, { status: 400 });
     }
 
-    const db = await getDb();
-    const user = db.users.find((u) => u.id === currentUser.id);
-
-    if (!user) {
-      return NextResponse.json({ error: "Foydalanuvchi topilmadi" }, { status: 404 });
-    }
-
-    if (!user.completedLessons) {
-      user.completedLessons = [];
-    }
-
-    if (completed !== false) {
-      if (!user.completedLessons.includes(lessonId)) {
-        user.completedLessons.push(lessonId);
-      }
-    } else {
-      user.completedLessons = user.completedLessons.filter((id) => id !== lessonId);
-    }
-
-    await saveDb(db);
+    const others = currentUser.completedLessons.filter((id) => id !== lessonId);
+    const completedLessons = completed !== false ? [...others, lessonId] : others;
+    await setCompletedLessons(currentUser.id, completedLessons);
 
     return NextResponse.json({
       success: true,
-      completedLessons: user.completedLessons,
+      completedLessons,
     });
   } catch (error) {
     console.error("Complete lesson error:", error);

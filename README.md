@@ -39,12 +39,14 @@
 # Paketlarni o'rnatish
 npm install
 
+# Lokal sozlamalar: AUTH_SECRET, ADMIN_PASSWORD va TELEGRAM_BOT_TOKEN ni to'ldiring
+cp .dev.vars.example .dev.vars
+
+# Lokal D1 bazani yaratish
+npx wrangler d1 migrations apply qooduq-db --local
+
 # Ishga tushirish
 npm run dev
-
-# Production build
-npm run build
-npm start
 ```
 
 Brauzeringizda oching: [http://localhost:3000](http://localhost:3000)
@@ -87,6 +89,41 @@ cloudflared tunnel route dns qooduq qooduq.beckzodiy.com
 # 5. Ishga tushirish (Local port 3000 ni tunnelga yo'naltirish)
 cloudflared tunnel run --url http://localhost:3000 qooduq
 ```
+
+---
+
+## 🔑 Production sozlamalari
+
+Ma'lumotlar Cloudflare D1 bazasida (`qooduq-db`), maxfiy qiymatlar Cloudflare Pages secretlarida saqlanadi. Birinchi deploydan **oldin** bir marta:
+
+```bash
+npx wrangler d1 migrations apply qooduq-db --remote
+
+openssl rand -hex 32 | npx wrangler pages secret put AUTH_SECRET --project-name qooduq
+npx wrangler pages secret put ADMIN_PASSWORD --project-name qooduq
+npx wrangler pages secret put TELEGRAM_BOT_TOKEN --project-name qooduq
+```
+
+Admin logini `admin`, paroli — `ADMIN_PASSWORD`. Secret o'zgartirilgach, saytni qayta deploy qiling. `AUTH_SECRET` almashsa, hamma qaytadan kiradi.
+
+---
+
+## 🤖 Telegram Mini App (`/tg`) va Telegram orqali kirish
+
+Mini App sayt bilan birga deploy bo'ladi. Uni ochgan har bir kishi avtomatik kiradi: birinchi safar unga o'quvchi hisobi yaratiladi. Saytdagi "Telegram orqali kirish" tugmasi ham shu hisobni ochadi.
+
+[@BotFather](https://t.me/BotFather) da:
+
+1. `/newbot` orqali bot yarating, tokenini `TELEGRAM_BOT_TOKEN` ga yozing.
+2. **Bot Settings** → **Menu Button** → `https://qooduq.beckzodiy.com/tg`
+3. **Bot Settings** → **Configure Mini App** → **Enable Mini App** → xuddi shu URL.
+4. BotFather mini ilovasida botni tanlang → **Login Widget** → Allowed URLs: `https://qooduq.beckzodiy.com` va `https://qooduq.beckzodiy.com/login`. Imzo algoritmi `RS256` (standart) bo'lib qolsin.
+
+Havolalar:
+- Ilovani ochish: `https://t.me/<bot>?startapp`
+- Aniq darsni ochish: `https://t.me/<bot>?startapp=yt-<YouTube video ID>`
+
+O'quvchini to'xtatish uchun admin panelda uni **bloklang**: o'chirilgan Telegram hisobi keyingi kirishda qayta yaratiladi.
 
 ---
 

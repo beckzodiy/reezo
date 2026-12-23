@@ -47,8 +47,8 @@ INSERT OR IGNORE INTO users (
 ) VALUES (
   'admin-1',
   'admin',
-  '76353444468070421b06c41ade1731ca12881a4a99a152ec6cb47305eda49249',
-  'adminpassword',
+  '',
+  NULL,
   'Bosh Administrator',
   '+998 77 028 0039',
   'admin',

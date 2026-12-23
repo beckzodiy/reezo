@@ -1,4 +1,4 @@
-// Pure, zero-dependency Edge & Node compatible SHA-256 & HMAC-SHA-256
+// Pure, zero-dependency Edge & Node compatible SHA-256 (passwords), plus Web Crypto helpers
 
 function sha256Sync(ascii: string): string {
   function rightRotate(value: number, amount: number) {
@@ -95,8 +95,33 @@ export function hashSha256(str: string): string {
   return sha256Sync(str);
 }
 
-export function createHmacSha256(data: string, key: string): string {
-  return sha256Sync(key + ":" + data + ":" + key);
+export async function hmacSha256(key: string | Uint8Array<ArrayBuffer>, data: string): Promise<Uint8Array<ArrayBuffer>> {
+  const encoder = new TextEncoder();
+  const cryptoKey = await crypto.subtle.importKey(
+    "raw",
+    typeof key === "string" ? encoder.encode(key) : key,
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  return new Uint8Array(await crypto.subtle.sign("HMAC", cryptoKey, encoder.encode(data)));
+}
+
+/** Constant-time comparison. */
+export function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+
+export function toHex(bytes: Uint8Array): string {
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export function fromBase64Url(text: string): Uint8Array<ArrayBuffer> {
+  const binary = atob(text.replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(binary, (c) => c.charCodeAt(0));
 }
 
 export function toBase64(str: string): string {

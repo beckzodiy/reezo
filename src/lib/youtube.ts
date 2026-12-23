@@ -1,18 +1,41 @@
-import { getDb, saveDb, Lesson } from "./db";
+import { getLastSync, getLessons, saveLessons, Lesson } from "./db";
 
 export const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@MilliySfera";
 export const YOUTUBE_CHANNEL_ID = "UCHDYwjtQts079W2mwqcVFwA";
 export const YOUTUBE_FEED_URL = `https://www.youtube.com/feeds/videos.xml?channel_id=${YOUTUBE_CHANNEL_ID}`;
 
-export async function fetchYouTubeLessons(force = false): Promise<Lesson[]> {
-  const db = await getDb();
-  const now = Date.now();
+// Each sync rewrites every lesson row, and D1 limits writes per day
+const SYNC_INTERVAL_MS = 10 * 60 * 1000;
 
-  // If synced within last 60 seconds and not forced, return cached lessons
-  if (!force && db.lastSync) {
-    const lastSync = new Date(db.lastSync).getTime();
-    if (now - lastSync < 60 * 1000 && db.lessons && db.lessons.length > 0) {
-      return db.lessons;
+// Shown only if YouTube has not answered even once yet
+const STARTER_LESSONS: Lesson[] = [
+  {
+    id: "yt-ZI1frF9EpN8",
+    postId: "ZI1frF9EpN8",
+    messageId: 1,
+    videoId: "ZI1frF9EpN8",
+    title: "1-Dars: Ingliz tili asosiy talaffuz va kundalik so'zlar",
+    description:
+      "Ingliz tilida to'g'ri talaffuz qilish qoidalari. Harflar va ularning o'qilishini o'rganamiz.\n\nUyga vazifa:\n1. 10 ta so'zning talaffuzini mashq qiling.\n2. Lug'at tuzing.",
+    thumbSrc: "https://i3.ytimg.com/vi/ZI1frF9EpN8/hqdefault.jpg",
+    duration: "15:00",
+    views: "250+",
+    publishedAt: new Date().toISOString(),
+    youtubeUrl: "https://www.youtube.com/watch?v=ZI1frF9EpN8",
+    embedUrl: "https://www.youtube-nocookie.com/embed/ZI1frF9EpN8?autoplay=0&rel=0&modestbranding=1",
+    order: 1,
+  },
+];
+
+export async function fetchYouTubeLessons(force = false): Promise<Lesson[]> {
+  const stored = await getLessons();
+  const saved = stored.length > 0 ? stored : STARTER_LESSONS;
+
+  // Synced recently and not forced: use the saved lessons
+  if (!force && stored.length > 0) {
+    const lastSync = await getLastSync();
+    if (lastSync && Date.now() - new Date(lastSync).getTime() < SYNC_INTERVAL_MS) {
+      return saved;
     }
   }
 
@@ -28,7 +51,7 @@ export async function fetchYouTubeLessons(force = false): Promise<Lesson[]> {
 
     if (!response.ok) {
       console.warn("Failed to fetch YouTube feed:", response.status);
-      return db.lessons || [];
+      return saved;
     }
 
     const xml = await response.text();
@@ -94,36 +117,12 @@ export async function fetchYouTubeLessons(force = false): Promise<Lesson[]> {
       });
     }
 
-    if (scrapedLessons.length > 0) {
-      db.lessons = scrapedLessons;
-    } else if (!db.lessons || db.lessons.length === 0) {
-      // Fallback starter lessons
-      db.lessons = [
-        {
-          id: "yt-starter-1",
-          postId: "ZI1frF9EpN8",
-          messageId: 1,
-          videoId: "ZI1frF9EpN8",
-          title: "1-Dars: Ingliz tili asosiy talaffuz va kundalik so'zlar",
-          description:
-            "Ingliz tilida to'g'ri talaffuz qilish qoidalari. Harflar va ularning o'qilishini o'rganamiz.\n\nUyga vazifa:\n1. 10 ta so'zning talaffuzini mashq qiling.\n2. Lug'at tuzing.",
-          thumbSrc: "https://i3.ytimg.com/vi/ZI1frF9EpN8/hqdefault.jpg",
-          duration: "15:00",
-          views: "250+",
-          publishedAt: new Date().toISOString(),
-          youtubeUrl: "https://www.youtube.com/watch?v=ZI1frF9EpN8",
-          embedUrl: "https://www.youtube-nocookie.com/embed/ZI1frF9EpN8?autoplay=0&rel=0&modestbranding=1",
-          order: 1,
-        },
-      ];
-    }
+    if (scrapedLessons.length === 0) return saved;
 
-    db.lastSync = new Date().toISOString();
-    await saveDb(db);
-
-    return db.lessons;
+    await saveLessons(scrapedLessons);
+    return scrapedLessons;
   } catch (error) {
     console.error("Error fetching YouTube feed:", error);
-    return db.lessons || [];
+    return saved;
   }
 }
