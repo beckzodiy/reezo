@@ -1,18 +1,33 @@
+import { useState } from "react";
 import { ChevronLeft } from "lucide-react";
+import Mascot from "./Mascot";
 
-export function Spinner() {
+export function Loader() {
   return (
-    <div role="status" aria-label="Yuklanmoqda" className="flex min-h-[80vh] flex-col items-center justify-center gap-5">
-      <Art name="mascot" className="w-24 animate-pulse" />
-      <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#8b62ff] border-t-transparent" />
+    <div role="status" className="flex min-h-[70vh] flex-col items-center justify-center gap-6">
+      <Mascot mood="loading" className="w-36" />
+      <p className="font-heading font-bold">
+        Yuklanmoqda <Dots />
+      </p>
     </div>
+  );
+}
+
+/** Three jumping dots, for anything that waits for the server */
+export function Dots() {
+  return (
+    <span aria-hidden className="tg-dots">
+      <i />
+      <i />
+      <i />
+    </span>
   );
 }
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div className="flex min-h-[80vh] flex-col items-center justify-center gap-5 text-center">
-      <Art name="mascot" className="w-24" />
+    <div className="flex min-h-[70vh] flex-col items-center justify-center gap-5 text-center">
+      <Mascot mood="sad" className="w-36" />
       <p role="alert" className="tg-hint text-sm">
         {message || "Server bilan bog'lanib bo'lmadi. Internetni tekshiring."}
       </p>
@@ -23,10 +38,18 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry: () 
   );
 }
 
-/** Decorative picture from public/tg */
+/** Decorative picture from public/tg, which pops up once it has loaded */
 export function Art({ name, className }: { name: string; className: string }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`/tg/${name}.webp`} alt="" className={className} />;
+  const [loaded, setLoaded] = useState(false);
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`/tg/${name}.svg`}
+      alt=""
+      onLoad={() => setLoaded(true)}
+      className={`${loaded ? "tg-pop" : "opacity-0"} ${className}`}
+    />
+  );
 }
 
 export function Header({ title, onBack }: { title: string; onBack?: () => void }) {
@@ -48,11 +71,12 @@ export function Header({ title, onBack }: { title: string; onBack?: () => void }
 }
 
 export function Bar({ value, max }: { value: number; max: number }) {
+  const percent = Math.min(100, (value / max) * 100);
   return (
     <div className="h-2.5 overflow-hidden rounded-full bg-white/15">
       <div
-        className="h-full rounded-full bg-gradient-to-r from-sky-400 to-cyan-300 transition-all duration-700"
-        style={{ width: `${Math.min(100, (value / max) * 100)}%` }}
+        className="tg-fill h-full rounded-full bg-gradient-to-r from-sky-400 to-cyan-300 transition-transform duration-700"
+        style={{ transform: `translateX(${percent - 100}%)` }}
       />
     </div>
   );
@@ -65,6 +89,7 @@ export function Ring({ percent }: { percent: number }) {
       <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
         <circle cx="50" cy="50" r="42" fill="none" stroke="#3f5fe0" strokeOpacity="0.55" strokeWidth="10" />
         <circle
+          className="tg-ring"
           cx="50"
           cy="50"
           r="42"
@@ -85,9 +110,18 @@ export function Ring({ percent }: { percent: number }) {
 
 export function RewardPicture({ id, unlocked }: { id: string; unlocked: boolean }) {
   return (
-    <span className="relative block aspect-square overflow-hidden rounded-2xl border border-[#96a5ff]/30 bg-[radial-gradient(circle_at_50%_40%,#7a52f0,#1c1f6b_75%)]">
-      <Art name={id} className={`h-full w-full object-contain p-[14%] ${unlocked ? "" : "opacity-40 grayscale"}`} />
-      {!unlocked && <span className="absolute inset-0 flex items-center justify-center text-2xl">🔒</span>}
+    <span
+      className={`relative block aspect-square overflow-hidden rounded-2xl border border-[#96a5ff]/30 ${
+        unlocked ? "bg-[radial-gradient(circle_at_50%_40%,#7a52f0,#1c1f6b_75%)]" : "bg-[#151a55]"
+      }`}
+    >
+      <Art name={id} className="h-full w-full object-contain p-[12%]" />
+      {!unlocked && (
+        <>
+          <Art name="lock" className="absolute bottom-[5%] right-[5%] w-[28%]" />
+          <span className="sr-only">Qulflangan</span>
+        </>
+      )}
     </span>
   );
 }

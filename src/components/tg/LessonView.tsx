@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
-import { Header } from "./ui";
+import Mascot from "./Mascot";
+import { Dots, Header } from "./ui";
 import type { TgLesson } from "./types";
 
 export default function LessonView({
@@ -24,6 +25,7 @@ export default function LessonView({
 }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
+  const [videoLoaded, setVideoLoaded] = useState(false);
 
   const toggle = async () => {
     setSaving(true);
@@ -44,13 +46,22 @@ export default function LessonView({
     <article>
       <Header title={`${number}-dars`} onBack={onClose} />
 
-      <div className="aspect-video overflow-hidden rounded-2xl border border-[#96a5ff]/30 bg-black">
+      <div className="relative aspect-video overflow-hidden rounded-2xl border border-[#96a5ff]/30 bg-black">
+        {!videoLoaded && (
+          <div role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm font-semibold">
+            <Mascot mood="loading" className="w-24" />
+            <span>
+              Video yuklanmoqda <Dots />
+            </span>
+          </div>
+        )}
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${lesson.videoId || lesson.postId}?rel=0&playsinline=1`}
           title={lesson.title}
           allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
           allowFullScreen
-          className="h-full w-full border-0"
+          onLoad={() => setVideoLoaded(true)}
+          className="relative h-full w-full border-0"
         />
       </div>
 
@@ -65,7 +76,7 @@ export default function LessonView({
           lesson.isCompleted ? "bg-green-600" : "tg-button"
         }`}
       >
-        <CheckCircle2 className="h-5 w-5" />
+        {saving ? <Dots /> : <CheckCircle2 className="h-5 w-5" />}
         {lesson.isCompleted ? "Dars yakunlandi" : "Darsni yakunladim +50 XP"}
       </button>
       {error && (

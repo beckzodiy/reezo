@@ -12,7 +12,7 @@ import ProfileView from "@/components/tg/ProfileView";
 import RatingView from "@/components/tg/RatingView";
 import TabBar from "@/components/tg/TabBar";
 import TreeView from "@/components/tg/TreeView";
-import { ErrorState, Spinner } from "@/components/tg/ui";
+import { ErrorState, Loader } from "@/components/tg/ui";
 import type { GameState, Tab, TgLesson, TgUser, View } from "@/components/tg/types";
 
 const BACKGROUND = "#0a1040"; // same as .tg-app in globals.css
@@ -194,7 +194,7 @@ export default function TelegramMiniApp() {
   let content: React.ReactNode;
   if (status === "error")
     content = <ErrorState message={error} onRetry={() => login(getWebApp()?.initData ?? "")} />;
-  else if (status === "loading" || !user || !game) content = <Spinner />;
+  else if (status === "loading" || !user || !game) content = <Loader />;
   else if (lesson)
     content = (
       <LessonView

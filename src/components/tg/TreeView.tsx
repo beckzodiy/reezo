@@ -2,9 +2,16 @@
 
 import { useState } from "react";
 import { Check } from "lucide-react";
+import Mascot from "./Mascot";
 import { getLevel } from "./progress";
-import { Art, Bar, Header } from "./ui";
+import { Art, Bar, Dots, Header } from "./ui";
 import type { GameState } from "./types";
+
+// The level at which each picture starts: sprout, sapling, young tree, big tree, blossom, fruit
+const STAGES = [1, 2, 3, 5, 7, 9];
+
+// Where the fireflies hover, in percent from the left and the top
+const FIREFLIES = [[10, 26], [85, 16], [92, 50], [5, 54], [24, 70], [75, 71]];
 
 export default function TreeView({
   game,
@@ -16,8 +23,7 @@ export default function TreeView({
   const [claiming, setClaiming] = useState(false);
   const [error, setError] = useState(false);
   const { level, current, needed } = getLevel(game.xp);
-  // Grows from a small tree at level 1 to full size at level 10
-  const scale = Math.min(1, 0.45 + (level - 1) * 0.06);
+  const stage = STAGES.filter((firstLevel) => level >= firstLevel).length;
 
   const claim = async () => {
     setClaiming(true);
@@ -40,14 +46,19 @@ export default function TreeView({
         daraxt tezroq o&apos;sadi!
       </p>
 
-      <div className="relative mx-auto flex h-64 max-w-sm items-end justify-center">
-        <div className="absolute bottom-0 h-16 w-72 rounded-[50%] border-2 border-[#7d8cff]/60 bg-[#4a5cff]/25 shadow-[0_0_40px_rgba(110,125,255,0.6)]" />
-        <div
-          className="relative mb-5 w-56 origin-bottom transition-transform duration-1000"
-          style={{ transform: `scale(${scale})` }}
-        >
-          <Art name="tree" className="w-full" />
+      <div className="relative mx-auto aspect-square w-80 max-w-full">
+        <Art name="island" className="absolute inset-0 w-full" />
+        <div className="tg-sway absolute inset-0">
+          <Art key={stage} name={`tree${stage}`} className="w-full" />
         </div>
+        {FIREFLIES.map(([left, top], i) => (
+          <span
+            key={i}
+            aria-hidden
+            className="tg-firefly"
+            style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${i * -1.3}s` }}
+          />
+        ))}
       </div>
 
       <section className="tg-card mt-3 rounded-2xl p-4 text-center">
@@ -64,7 +75,7 @@ export default function TreeView({
         disabled={claiming || game.bonusClaimed}
         className="tg-card mt-4 flex w-full items-center gap-4 rounded-full px-5 py-3 text-left"
       >
-        <span className="text-3xl">🎁</span>
+        <Art name="gift" className="h-11 w-11" />
         <span className="flex-1">
           <span className="block text-xs">Bugungi bonus</span>
           <span className="font-heading text-lg font-bold text-lime-200">+{game.bonusXp} XP</span>
@@ -74,7 +85,7 @@ export default function TreeView({
             <Check className="h-5 w-5" />
           </span>
         ) : (
-          <span className="tg-button rounded-full px-5 py-2 text-sm font-bold">{claiming ? "..." : "Olish"}</span>
+          <span className="tg-button rounded-full px-5 py-2 text-sm font-bold">{claiming ? <Dots /> : "Olish"}</span>
         )}
       </button>
       {error && (
@@ -84,7 +95,7 @@ export default function TreeView({
       )}
 
       <div className="mt-4 flex items-center gap-3">
-        <Art name="mascot" className="w-20 flex-shrink-0" />
+        <Mascot mood={game.bonusClaimed ? "happy" : "hello"} className="w-24 flex-shrink-0" />
         <p className="tg-card flex-1 rounded-2xl p-4 text-sm font-semibold">
           {game.bonusClaimed
             ? "Ajoyib! Daraxtimiz gullayapti! 🌱"

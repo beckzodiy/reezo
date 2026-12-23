@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { BONUS_XP, PREMIUM_BONUS_XP, PREMIUM_STARS } from "@/lib/premium";
-import { Art, Header } from "./ui";
+import { Art, Dots, Header } from "./ui";
 import type { GameState } from "./types";
 
 const PERKS = [
@@ -77,7 +77,7 @@ export default function PremiumView({
             disabled={buying}
             className="tg-button-gold mt-6 w-full rounded-full py-4 font-heading font-bold disabled:opacity-60"
           >
-            {buying ? "Kuting..." : `Premium olish: ${PREMIUM_STARS} ⭐ / oy`}
+            {buying ? <>Kuting <Dots /></> : `Premium olish: ${PREMIUM_STARS} ⭐ / oy`}
           </button>
           <p className="tg-hint mt-3 text-center text-xs">
             Obuna har 30 kunda avtomatik yangilanadi. Istalgan vaqtda Telegram sozlamalarida bekor

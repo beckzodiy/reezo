@@ -46,14 +46,7 @@ export default function LessonsView({
               onClick={() => onOpen(lesson.id)}
               className="tg-card flex w-full items-center gap-3 rounded-2xl p-3 text-left active:opacity-70"
             >
-              {lesson.thumbSrc ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={lesson.thumbSrc} alt="" loading="lazy" className="h-16 w-28 flex-shrink-0 rounded-xl object-cover" />
-              ) : (
-                <span className="gradient-primary flex h-16 w-28 flex-shrink-0 items-center justify-center rounded-xl text-white">
-                  <Play className="h-6 w-6" />
-                </span>
-              )}
+              <Thumbnail src={lesson.thumbSrc} />
               <span className="min-w-0 flex-1">
                 <span className="tg-hint text-xs">{number}-dars</span>
                 <span className="line-clamp-2 text-sm font-semibold">{lesson.title}</span>
@@ -66,5 +59,32 @@ export default function LessonsView({
         ))}
       </ul>
     </>
+  );
+}
+
+/** Video picture. Shimmers while it loads, and stays a play button if there is no picture. */
+function Thumbnail({ src }: { src?: string | null }) {
+  const [status, setStatus] = useState<"loading" | "loaded" | "failed">(src ? "loading" : "failed");
+  return (
+    <span
+      className={`gradient-primary relative flex h-16 w-28 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl text-white ${
+        status === "loading" ? "tg-shimmer" : ""
+      }`}
+    >
+      <Play className="h-6 w-6" />
+      {src && status !== "failed" && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={src}
+          alt=""
+          loading="lazy"
+          onLoad={() => setStatus("loaded")}
+          onError={() => setStatus("failed")}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
+            status === "loaded" ? "" : "opacity-0"
+          }`}
+        />
+      )}
+    </span>
   );
 }

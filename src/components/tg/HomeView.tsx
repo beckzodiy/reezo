@@ -1,13 +1,14 @@
 import Avatar from "@/components/Avatar";
+import Mascot from "./Mascot";
 import { Art, Ring } from "./ui";
 import type { GameState, TgLesson, TgUser, View } from "./types";
 
 const COMING_SOON = [
-  { emoji: "📖", title: "Reading", subtitle: "Matnlar" },
-  { emoji: "🎧", title: "Listening", subtitle: "Audio" },
-  { emoji: "✏️", title: "Writing", subtitle: "Essay" },
-  { emoji: "🎙️", title: "Speaking", subtitle: "Gapirish" },
-  { emoji: "📋", title: "Mock Exam", subtitle: "To'liq sinov" },
+  { picture: "reading", title: "Reading", subtitle: "Matnlar" },
+  { picture: "listening", title: "Listening", subtitle: "Audio" },
+  { picture: "writing", title: "Writing", subtitle: "Essay" },
+  { picture: "speaking", title: "Speaking", subtitle: "Gapirish" },
+  { picture: "exam", title: "Mock Exam", subtitle: "To'liq sinov" },
 ];
 
 export default function HomeView({
@@ -26,7 +27,7 @@ export default function HomeView({
   const completed = lessons.filter((l) => l.isCompleted).length;
   const percent = lessons.length ? Math.round((completed / lessons.length) * 100) : 0;
   const next = lessons.find((l) => !l.isCompleted);
-  const tile = "tg-card flex flex-col items-center rounded-2xl px-1 py-3 text-center";
+  const tile = "tg-card flex flex-col items-center rounded-2xl px-1 pb-3 pt-4 text-center";
 
   return (
     <>
@@ -54,9 +55,9 @@ export default function HomeView({
       </section>
 
       <section className="tg-card mb-3 flex items-center gap-4 rounded-3xl px-5 py-4">
-        <Art name="mascot" className="w-20 flex-shrink-0" />
+        <Mascot mood={next ? "hello" : "happy"} className="w-24 flex-shrink-0" />
         <div>
-          <p className="font-heading font-bold">Soatxonim</p>
+          <p className="font-heading font-bold">Soniya</p>
           <p className="mt-1 text-sm">
             {next ? "Bugun ham o'rganishga tayyormisiz? 😄" : "Barakalla! Hamma darslarni yakunladingiz 🎉"}
           </p>
@@ -73,14 +74,14 @@ export default function HomeView({
       <h2 className="mb-3 font-heading text-lg font-bold">Mashqlar ro&apos;yxati</h2>
       <div className="grid grid-cols-3 gap-3">
         <button type="button" onClick={() => onNavigate("lessons")} className={`${tile} ring-1 ring-[#8b62ff]`}>
-          <span className="text-3xl">🎬</span>
+          <Art name="video" className="h-12 w-12" />
           <span className="mt-2 text-sm font-bold">Video</span>
           <span className="tg-hint text-xs">{lessons.length} ta dars</span>
         </button>
         {COMING_SOON.map((item) => (
           <div key={item.title} className={`${tile} relative`}>
-            <span className="text-3xl opacity-60">{item.emoji}</span>
-            <span className="mt-2 text-sm font-bold opacity-70">{item.title}</span>
+            <Art name={item.picture} className="h-12 w-12" />
+            <span className="mt-2 text-sm font-bold">{item.title}</span>
             <span className="tg-hint text-xs">{item.subtitle}</span>
             <span className="absolute -top-2 rounded-full bg-[#5a34e0] px-2 py-0.5 text-[10px] font-bold">Tez orada</span>
           </div>
