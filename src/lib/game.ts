@@ -3,9 +3,10 @@ import { getCoins } from "./coins";
 import { COURSE_LESSONS } from "./course";
 import { getStage, type GardenState } from "./garden";
 import { getGarden } from "./gardenStore";
+import { getIntro, type Intro } from "./gifts";
 import { FULL_HEARTS, regrow, toHearts, type HeartCount, type Hearts } from "./hearts";
 import type { LearningEvent } from "./learning";
-import { getPremiumUntil } from "./payments";
+import { getPremium, getPremiumUntil } from "./payments";
 import { BONUS_XP, PREMIUM_BONUS_XP } from "./premium";
 import type { Results } from "./rewards";
 import { EXAM, SKILL_NAMES } from "./skills";
@@ -43,6 +44,10 @@ export interface GameState {
   bonusXp: number;
   /** ISO date, or null without Premium */
   premiumUntil: string | null;
+  /** Who has given the Premium, or null if the student pays for it */
+  premiumGiver: string | null;
+  /** What the student has to see first, before anything else */
+  intro: Intro | null;
   /** Ids of the finished lessons of the course */
   courseDone: string[];
   /** Ids of the finished exercises, and of the exam if it was passed */
@@ -181,6 +186,23 @@ async function toResults(
   };
 }
 
+/** The numbers of one student for the admins. Looking at them changes nothing. */
+export async function getNumbers(userId: string) {
+  const { events, state, bestStreak } = await getProgress(userId);
+  const count = (...kinds: LearningEvent["kind"][]) => events.filter((e) => kinds.includes(e.kind)).length;
+  return {
+    xp: state.xp,
+    weekXp: state.thisWeek.xp,
+    streak: state.streak,
+    bestStreak,
+    /** Lessons of the course and videos */
+    lessons: count("course", "lesson"),
+    exercises: state.exercisesDone.length,
+    /** Old lessons and mistakes that were done again */
+    practice: count("practice", "mistakes"),
+  };
+}
+
 /** What the rewards of another student depend on */
 export async function getResults(userId: string, isPremium: boolean): Promise<Results> {
   const [progress, garden] = await Promise.all([
@@ -209,13 +231,14 @@ async function saveShields(userId: string, used: Shield[]) {
 
 export async function getGameState(userId: string): Promise<GameState> {
   const db = d1();
-  const premiumUntil = await getPremiumUntil(userId);
-  const isPremium = premiumUntil !== null;
-  const [progress, garden, hearts, coins, [mistakes, seen]] = await Promise.all([
+  const premium = await getPremium(userId);
+  const isPremium = premium !== null;
+  const [progress, garden, hearts, coins, intro, [mistakes, seen]] = await Promise.all([
     getProgress(userId),
     getGarden(userId, isPremium),
     getHeartCount(userId),
     getCoins(userId),
+    getIntro(userId),
     db.batch([
       db.prepare("SELECT item FROM mistakes WHERE userId = ? ORDER BY createdAt, item").bind(userId),
       db.prepare("SELECT reward FROM rewards_seen WHERE userId = ?").bind(userId),
@@ -228,7 +251,9 @@ export async function getGameState(userId: string): Promise<GameState> {
   return {
     ...progress.state,
     bonusXp: isPremium ? PREMIUM_BONUS_XP : BONUS_XP,
-    premiumUntil,
+    premiumUntil: premium?.until ?? null,
+    premiumGiver: premium && !premium.isPaid ? premium.giver : null,
+    intro,
     mistakes: (mistakes.results as { item: string }[]).map((r) => r.item),
     hearts: toHearts(hearts, Date.now(), isPremium),
     garden,

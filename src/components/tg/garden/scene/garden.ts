@@ -1,7 +1,8 @@
 // The garden of the life tree: the island in the sky, the tree on it, and everything that happens there.
 // The page tells it how the tree is (TreeLook); how it got there is decided by the server.
-import { DirectionalLight, Group, HemisphereLight, Vector3 } from "three";
+import { Color, DirectionalLight, Group, HemisphereLight, Vector3, type Texture } from "three";
 import type { Species, Supply, TreeLook } from "@/lib/garden";
+import type { Beat, Celebration, Hero } from "../celebration";
 import { picture } from "./assets";
 import { Basket } from "./basket";
 import { Care } from "./care";
@@ -10,6 +11,7 @@ import { BASKET, groundAt, Island } from "./island";
 import { Life } from "./life";
 import { clamp, lerp, smooth } from "./math";
 import { makeShared } from "./shaders";
+import { Show } from "./show";
 import { Sky, type Look } from "./sky";
 import { Stage, type Level } from "./stage";
 import { Tree } from "./tree";
@@ -19,6 +21,9 @@ const LIGHTS: Record<Look, { sun: string; bright: number; sky: string; earth: st
   light: { sun: "#fff0d6", bright: 3.4, sky: "#d6e8fb", earth: "#9a9068", soft: 2.7, mirror: ["#6fb0e6", "#e8f3fa", "#5a5a3c", 13] },
   dark: { sun: "#cfe0ee", bright: 2.7, sky: "#86aabf", earth: "#36453a", soft: 3, mirror: ["#20445a", "#7398a8", "#1e2a24", 8] },
 };
+
+/** The light while Premium is celebrated */
+const GOLD = new Color("#ffc13d");
 
 /** The deepest point of the island, and the space over the tree */
 const DEEP = -1.98;
@@ -52,6 +57,8 @@ export class Garden extends Stage {
   private leaving?: { tree: Tree; t: number };
   private life?: Life;
   private cares: Care[] = [];
+  /** What an introduction shows in front of the tree */
+  private stand?: Show;
   private world = new Group();
   private target?: TreeLook;
   private now?: TreeLook;
@@ -101,12 +108,13 @@ export class Garden extends Stage {
     this.scene.add(this.sun, this.sun.target, this.soft, this.world);
   }
 
-  /** Loads the garden and shows it */
-  async open(state: TreeLook) {
-    const [[clouds, grass, soil, rock, grassN, soilN, rockN], tree, basket] = await Promise.all([
+  /** Loads the garden and shows it. With `isShow` it is ready for an introduction, see `openShow`. */
+  async open(state: TreeLook, isShow = false) {
+    const [[clouds, grass, soil, rock, grassN, soilN, rockN], tree, basket, medal] = await Promise.all([
       loadGround(this.level),
       Tree.load(state.species, this.level),
       Basket.load(),
+      isShow ? Show.files() : null,
     ]);
     if (this.dead) return tree.dispose();
     this.sky = new Sky(clouds, this.look);
@@ -128,6 +136,7 @@ export class Garden extends Stage {
       this.life = new Life(this.level);
       this.world.add(this.life.group);
     }
+    if (medal) this.addShow(medal);
     await this.prepare();
     if (this.dead) return;
     this.start();
@@ -194,7 +203,9 @@ export class Garden extends Stage {
       }, 850);
       return;
     }
-    if (before && (before.growth !== state.growth || Math.abs(this.bow(before) - this.bow(state)) > 0.02)) this.tree.grow(state.growth, 2.2, this.bow(state));
+    if (before && (before.growth !== state.growth || Math.abs(this.bow(before) - this.bow(state)) > 0.02))
+      // Becoming small again is nothing to watch
+      this.tree.grow(state.growth, state.growth < before.growth ? 1 : 2.2, this.bow(state));
     const [a, b] = [before?.picked ?? 0, state.picked].map((x) => Math.round(x * this.tree!.count));
     if (b > a) this.tree.pick(b, true);
     else if (b < a) this.tree.pick(b, false);
@@ -231,6 +242,36 @@ export class Garden extends Stage {
     this.table.reset();
   }
 
+  // ─── Introductions, see components/tg/intro ───
+
+  /** From now on the island sways gently and can be told what to show. */
+  async openShow() {
+    if (this.stand) return;
+    const medal = await Show.files();
+    if (this.dead || this.stand) return;
+    this.addShow(medal);
+    await this.prepare();
+  }
+
+  private addShow(medal: Texture) {
+    this.stand = new Show(this.level, medal);
+    this.world.add(this.stand.group);
+  }
+
+  /** Turns the island to this side, slowly or at once */
+  face(yaw: number, isAtOnce = false) {
+    this.table.face(yaw, isAtOnce);
+  }
+
+  /** Something floats in front of the tree, or nothing any more */
+  present(hero: Hero | null) {
+    this.stand?.present(hero);
+  }
+
+  celebrate(kind: Celebration, onBeat: (beat: Beat) => void) {
+    this.stand?.celebrate(kind, this.table.yaw, onBeat);
+  }
+
   override start() {
     this.resting = false;
     super.start();
@@ -252,6 +293,7 @@ export class Garden extends Stage {
     const s = this.now!;
     const f = this.fresh;
     const health = clamp(s.health + f * 0.12);
+    const gold = this.stand?.gold ?? 0;
     for (const shared of [this.tree!.shared, this.ground]) {
       shared.uDull.value = smooth(0.82, 0.45, health);
       shared.uYellow.value = smooth(0.62, 0.2, health) * 0.92;
@@ -265,6 +307,7 @@ export class Garden extends Stage {
       shared.uBloom.value = s.bloom * smooth(0.3, 0.72, health);
       shared.uShrivel.value = smooth(0.55, 0.1, s.quality);
     }
+    if (gold > 0) this.tree!.shared.uYellow.value = Math.max(this.tree!.shared.uYellow.value, gold * 0.85);
     if (this.tree!.species === "sunflower") this.tree!.shared.uFall.value = Math.min(0.45, this.tree!.shared.uFall.value);
     this.tree!.setFruit(s.fruit, this.tree!.shared.uBloom.value);
   }
@@ -311,6 +354,13 @@ export class Garden extends Stage {
     // The sun gets a little softer and brighter, as if thin clouds pass
     const l = LIGHTS[this.look];
     this.sun.intensity = l.bright * (0.95 + 0.05 * Math.sin(this.time * 0.13) + 0.03 * Math.sin(this.time * 0.37));
+    if (this.stand) {
+      const { gold } = this.stand;
+      this.sun.color.set(l.sun).lerp(GOLD, gold * 0.8);
+      this.soft.color.set(l.sky).lerp(GOLD, gold * 0.6);
+      this.sun.intensity *= 1 + gold * 0.55;
+      this.stand.update(dt, { yaw: this.yaw, crown: tree.crown, spread: tree.spread, mirror: this.scene.environment });
+    }
     this.world.position.y = Math.sin(this.time * 0.5) * 0.018;
     this.cares.forEach((c) => c.update(dt));
     this.cares = this.cares.filter((c) => {
@@ -327,6 +377,11 @@ export class Garden extends Stage {
     if (this.resting && this.moving <= 0) this.stop();
   }
 
+  /** Where the camera looks from. During an introduction the island is never quite still. */
+  private get yaw() {
+    return this.table.yaw + (this.stand ? Math.sin(this.time * 0.5) * 0.13 : 0);
+  }
+
   /** Moves the camera so that the island and the tree fill the canvas */
   private frameTree(k: number) {
     const tree = this.tree!;
@@ -334,7 +389,8 @@ export class Garden extends Stage {
     // A young plant is seen from closer
     this.framed.high = lerp(this.framed.high, Math.max(tree.top + 0.15, 1.8), k);
     this.framed.wide = lerp(this.framed.wide, Math.max(4.6, tree.spread * 2 + 0.8) - small * 0.3, k);
-    const { yaw, pitch, zoom, rise } = this.table;
+    const { yaw } = this;
+    const { pitch, zoom, rise } = this.table;
     for (const side of ["top", "bottom"] as const) this.padNow[side] = lerp(this.padNow[side], this.pad[side], k === 1 ? 1 : Math.min(1, k * 2.4));
     const free = Math.max(120, this.height - this.padNow.top - this.padNow.bottom);
     const high = ((this.framed.high - DEEP) * this.height) / free;
@@ -375,6 +431,7 @@ export class Garden extends Stage {
     this.basket?.dispose();
     this.life?.dispose();
     this.cares.forEach((c) => c.dispose());
+    this.stand?.dispose();
     this.sky?.dispose();
     super.dispose();
   }

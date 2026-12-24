@@ -43,7 +43,7 @@ export async function POST(request: Request) {
     const token = await startSession(user, isMiniApp);
     if (isMiniApp) return NextResponse.json({ success: true, token });
     await setAuthCookie(token);
-    return NextResponse.json({ success: true, redirectTo: "/dashboard" });
+    return NextResponse.json({ success: true, redirectTo: user.role === "admin" ? "/admin" : "/dashboard" });
   } catch (error) {
     console.error("Telegram login error:", error);
     return NextResponse.json({ error: "Tizimda xatolik yuz berdi" }, { status: 500 });

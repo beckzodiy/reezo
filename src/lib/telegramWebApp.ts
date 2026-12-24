@@ -32,7 +32,7 @@ export interface TelegramWebApp {
     offClick(cb: () => void): void;
   };
   HapticFeedback: {
-    impactOccurred(style: "light" | "medium"): void;
+    impactOccurred(style: "light" | "medium" | "heavy"): void;
     notificationOccurred(type: "success" | "warning" | "error"): void;
     selectionChanged(): void;
   };
@@ -51,8 +51,8 @@ export function supports(version: string): TelegramWebApp | null {
   return app?.isVersionAtLeast(version) ? app : null;
 }
 
-/** "tap" for buttons, "press" for the important ones, "select" for one of several choices, and what came out of it */
-export type Vibration = "tap" | "press" | "select" | "success" | "warning" | "error";
+/** "tap" for buttons, "press" for the important ones, "heavy" for big moments, "select" for one of several choices, and what came out of it */
+export type Vibration = "tap" | "press" | "heavy" | "select" | "success" | "warning" | "error";
 
 /** Counts them, so that a tap adds nothing to something stronger */
 let vibrations = 0;
@@ -65,6 +65,7 @@ export function vibrate(kind: Vibration) {
   try {
     if (kind === "tap") haptics.impactOccurred("light");
     else if (kind === "press") haptics.impactOccurred("medium");
+    else if (kind === "heavy") haptics.impactOccurred("heavy");
     else if (kind === "select") haptics.selectionChanged();
     else haptics.notificationOccurred(kind);
   } catch {

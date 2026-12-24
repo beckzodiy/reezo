@@ -1,5 +1,5 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
-import { PHOTO_URL } from "./db";
+import { IS_SHOWN, SHOWN_PHOTO } from "./db";
 import { DEFAULT_BADGE } from "./profile";
 import { addDays, getWeekday, tashkentDay } from "./time";
 
@@ -14,6 +14,7 @@ export interface RatingEntry {
   /** Opens the profile, see /api/students. Null for somebody who has not come back since there are profiles */
   publicId: string | null;
   name: string;
+  username: string | null;
   photoUrl: string | null;
   xp: number;
   isMe: boolean;
@@ -46,14 +47,14 @@ export async function getRating(userId: string, period: Period): Promise<Rating>
                 row_number() OVER now AS place, lag(s.xp) OVER now AS nextXp,
                 row_number() OVER (ORDER BY s.before DESC, u.createdAt, u.id) AS placeBefore
          FROM sums s JOIN users u ON u.id = s.userId
-         WHERE u.role = 'student' AND u.status = 'active'
+         WHERE ${IS_SHOWN}
          WINDOW now AS (ORDER BY s.xp DESC, u.createdAt, u.id)
        )
        SELECT u.id, u.publicId, u.name, u.xp, u.place, u.nextXp,
               CASE WHEN u.before > 0 THEN u.placeBefore - u.place END AS moved,
-              CASE WHEN p.showPhoto = 0 THEN NULL ELSE ${PHOTO_URL} END AS photoUrl,
-              CASE WHEN EXISTS (SELECT 1 FROM star_payments s
-                                WHERE s.userId = u.id AND s.refunded = 0 AND s.expiresAt > ?3)
+              ${SHOWN_PHOTO} AS photoUrl,
+              (SELECT name FROM usernames WHERE userId = u.id AND isMain = 1) AS username,
+              CASE WHEN EXISTS (SELECT 1 FROM premium WHERE userId = u.id AND expiresAt > ?3)
                    THEN coalesce(p.badge, ?4) END AS badge
        FROM places u LEFT JOIN profiles p ON p.userId = u.id LEFT JOIN photos ph ON ph.userId = u.id
        WHERE u.place <= ?5 OR u.id = ?6 ORDER BY u.place`
@@ -61,10 +62,11 @@ export async function getRating(userId: string, period: Period): Promise<Rating>
     .bind(tashkentDay(), getStart(period), new Date().toISOString(), DEFAULT_BADGE, TOP_SIZE, userId)
     .all<Omit<RatingEntry, "isMe"> & { id: string; nextXp: number | null }>();
 
-  const toEntry = ({ id, publicId, name, photoUrl, xp, place, badge, moved }: (typeof results)[number]): RatingEntry => ({
+  const toEntry = ({ id, publicId, name, username, photoUrl, xp, place, badge, moved }: (typeof results)[number]): RatingEntry => ({
     place,
     publicId,
     name: name.split(" ")[0], // other students see the first name only
+    username,
     photoUrl,
     xp,
     isMe: id === userId,

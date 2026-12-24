@@ -23,6 +23,7 @@ export default function PremiumScreen() {
     { icon: "smiley", label: T.emoji, sub: T.emojiText, onClick: () => openPanel("emoji") },
     { icon: "palette", label: T.color, sub: T.colorText, onClick: () => open({ name: "look" }) },
     { icon: "leaf", label: T.pattern, sub: T.patternText, onClick: () => open({ name: "look" }) },
+    { icon: "at", label: T.names, sub: T.namesText, onClick: () => open({ name: "usernames" }) },
   ];
   return (
     <Page title={T.title} isTitleLate footer={!isPremium && <BuyPremiumButton label={T.buy} onBuy={buyPremium} className="pf-main" />}>
@@ -45,7 +46,7 @@ export default function PremiumScreen() {
         ))}
       </Group>
       {isPremium && (
-        <Group title={T.onProfile} note={T.manage}>
+        <Group title={T.onProfile} note={game.premiumGiver ? T.given(game.premiumGiver) : T.manage}>
           <SwitchRow lead={<Tile icon="trophy" />} label={T.awards} isOn={me.showAwards} onChange={(showAwards) => change({ showAwards })} />
           <SwitchRow lead={<Tile icon="gift" />} label={T.things} isOn={me.showThings} onChange={(showThings) => change({ showThings })} />
         </Group>

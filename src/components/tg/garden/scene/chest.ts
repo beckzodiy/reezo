@@ -5,15 +5,12 @@ import {
   BufferAttribute,
   BufferGeometry,
   Group,
-  LatheGeometry,
   Mesh,
   MeshBasicMaterial,
-  MeshStandardMaterial,
   PlaneGeometry,
   PointLight,
   Points,
   PointsMaterial,
-  Vector2,
   Vector3,
   ShaderMaterial,
   Color,
@@ -26,6 +23,7 @@ import { clamp, lerp, random, smooth } from "./math";
 import { makeProduct, type Product } from "./products";
 import { groundShadow, pointSize, softSpot } from "./sprites";
 import { Stage, type Level } from "./stage";
+import { makeCoin } from "./treasures";
 import { Turntable } from "./turntable";
 import { STUDIO, studioLights } from "./viewer";
 
@@ -120,12 +118,8 @@ void main() {
     this.hasp = find("treasure_chest_lock");
     this.chest.add(copy);
 
-    // The mark of QOODUQ under the lock: a gold coin with a raised rim
-    const rim = [[1, 0], [1, 0.008], [0.97, 0.013], [0.9, 0.013], [0.86, 0.008], [0, 0.008]].map(([r, y]) => new Vector2(r * 0.082, y));
-    const coin = new LatheGeometry(rim, 40).rotateX(Math.PI / 2);
-    const [p, uv] = [coin.attributes.position, coin.attributes.uv];
-    for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + p.getX(i) / 0.168, 0.5 + p.getY(i) / 0.168);
-    const mark = new Mesh(coin, new MeshStandardMaterial({ map: medal, metalness: 0.82, roughness: 0.32 }));
+    // The mark of QOODUQ under the lock
+    const mark = makeCoin(medal, 0.082);
     mark.position.set(0, 0.135, 0.262);
     mark.castShadow = true;
     this.chest.add(mark);

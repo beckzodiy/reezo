@@ -29,6 +29,9 @@ export interface Look {
 export interface MyProfile extends Look {
   publicId: string;
   name: string;
+  /** Without @, the main one first. They have nothing to do with Telegram */
+  usernames: string[];
+  isAdmin: boolean;
   course: string;
   /** Only the student sees it */
   phone: string;
@@ -53,6 +56,7 @@ export type ProfileChanges = Partial<
 export interface PublicProfile {
   /** First name only */
   name: string;
+  usernames: string[];
   photoUrl: string | null;
   bio: string;
   /** Null without Premium */

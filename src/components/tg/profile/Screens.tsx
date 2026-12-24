@@ -2,11 +2,14 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "framer-motion";
+import { A } from "@/components/admin/texts";
 import { useBackButton, useSwipeLock } from "@/lib/telegramWebApp";
+import { AccountScreen, AdminNamesScreen, AdminScreen } from "./AdminScreens";
 import AwardsScreen from "./AwardsScreen";
-import { CloseProvider, type Screen } from "./context";
+import { CloseProvider, TopProvider, type Screen } from "./context";
 import CropScreen from "./CropScreen";
 import EditScreen from "./EditScreen";
+import FindScreen from "./FindScreen";
 import LookScreen from "./LookScreen";
 import PremiumScreen from "./PremiumScreen";
 import QrScreen from "./QrScreen";
@@ -15,6 +18,8 @@ import { GoalScreen, PrivacyScreen, SessionsScreen, SoundScreen, ThemeScreen } f
 import { MineScreen, StudentScreen } from "./StudentScreen";
 import { P } from "./texts";
 import ThingsScreen from "./ThingsScreen";
+import UsernameScreen from "./UsernameScreen";
+import UsernamesScreen from "./UsernamesScreen";
 import WalletScreen from "./WalletScreen";
 
 export type OpenScreen = Screen & { key: number };
@@ -47,6 +52,12 @@ const LABELS: Record<Screen["name"], string> = {
   theme: P.theme.title,
   qr: P.qr.title,
   search: P.search,
+  usernames: P.usernames.title,
+  username: P.usernames.title,
+  find: P.find.title,
+  admin: A.title,
+  adminNames: A.names.title,
+  account: A.account.title,
   student: P.student.title,
   crop: P.photo.crop,
 };
@@ -81,6 +92,18 @@ function drawScreen(screen: Screen): ReactNode {
       return <QrScreen />;
     case "search":
       return <SearchScreen />;
+    case "usernames":
+      return <UsernamesScreen />;
+    case "username":
+      return <UsernameScreen for={screen.for} />;
+    case "find":
+      return <FindScreen />;
+    case "admin":
+      return <AdminScreen />;
+    case "adminNames":
+      return <AdminNamesScreen />;
+    case "account":
+      return <AccountScreen id={screen.id} />;
     case "student":
       return <StudentScreen publicId={screen.publicId} />;
     case "crop":
@@ -131,7 +154,9 @@ function Layer({ label, isTop, onClose, children }: { label: string; isTop: bool
       // The ones under the top just go, because nobody can see them
       exit={isTop ? { transform: "translateX(100%)", transition: { duration: isCalm ? 0 : 0.28, ease: [0.4, 0, 0.7, 0.6] } } : { opacity: 0, transition: { duration: 0 } }}
     >
-      <CloseProvider value={onClose}>{children}</CloseProvider>
+      <CloseProvider value={onClose}>
+        <TopProvider value={isTop}>{children}</TopProvider>
+      </CloseProvider>
     </motion.div>
   );
 }

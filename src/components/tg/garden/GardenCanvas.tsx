@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import type { Species, Supply, TreeLook } from "@/lib/garden";
+import type { Beat, Celebration, Hero } from "./celebration";
 import type { Garden, GardenEvents } from "./scene/garden";
 import type { Look } from "./scene/sky";
 import StagePicture from "./StagePicture";
@@ -12,6 +14,10 @@ export interface GardenHandle {
   /** Resolves when the basket is gone */
   sell(): Promise<void>;
   reset(): void;
+  /** The next three only do something with `isShow`, see scene/show.ts */
+  face(yaw: number, isAtOnce?: boolean): void;
+  present(hero: Hero | null): void;
+  celebrate(kind: Celebration, onBeat: (beat: Beat) => void): void;
 }
 
 // The garden stays ready for a moment after its screen was closed, so that it is there at once when it is opened again
@@ -42,7 +48,7 @@ export async function preloadGarden(species: Species) {
   await preload(species, guessLevel());
 }
 
-async function take(look: TreeLook, theme: Look) {
+async function take(look: TreeLook, theme: Look, isShow?: boolean) {
   window.clearTimeout(timer);
   if (kept) return kept;
   const [{ Garden }, { guessLevel }] = await loadScene();
@@ -63,7 +69,7 @@ async function take(look: TreeLook, theme: Look) {
     onTapBasket: () => listeners.onTapBasket?.(),
   });
   garden.onTooSlow = lose;
-  kept = { canvas, garden, opened: garden.open(look) };
+  kept = { canvas, garden, opened: garden.open(look, isShow) };
   return kept;
 }
 
@@ -80,6 +86,7 @@ export default function GardenCanvas({
   theme,
   pad,
   paused,
+  isShow,
   handle,
   onReady,
   ...events
@@ -92,6 +99,11 @@ export default function GardenCanvas({
   pad: { top: number; bottom: number };
   /** While something else is drawn in 3D */
   paused: boolean;
+  /**
+   * It belongs to an introduction, which draws the picture by itself. Such a garden is thrown away afterwards, so that
+   * nothing of it is left on the island.
+   */
+  isShow?: boolean;
   handle?: Ref<GardenHandle>;
   /** The garden is seen: in 3D, or as a picture only */
   onReady?: (has3D: boolean) => void;
@@ -100,10 +112,10 @@ export default function GardenCanvas({
   const garden = useRef<Garden | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const [attempt, setAttempt] = useState(1);
-  const latest = useRef({ look, theme, pad, paused, onReady });
+  const latest = useRef({ look, theme, pad, paused, isShow, onReady });
 
   useEffect(() => {
-    latest.current = { look, theme, pad, paused, onReady };
+    latest.current = { look, theme, pad, paused, isShow, onReady };
     listeners = {
       ...events,
       onLost: () => {
@@ -120,7 +132,7 @@ export default function GardenCanvas({
     const box = host.current!;
     void (async () => {
       try {
-        const { canvas, garden: scene, opened } = await take(latest.current.look, latest.current.theme);
+        const { canvas, garden: scene, opened } = await take(latest.current.look, latest.current.theme, latest.current.isShow);
         if (isGone) return dropLater();
         box.append(canvas);
         size = new ResizeObserver(() => scene.resize(box.clientWidth, box.clientHeight));
@@ -128,6 +140,8 @@ export default function GardenCanvas({
         scene.resize(box.clientWidth, box.clientHeight);
         scene.setPad(latest.current.pad.top, latest.current.pad.bottom);
         await opened;
+        // One that was kept knows nothing of the introduction yet
+        if (latest.current.isShow) await scene.openShow();
         if (isGone) return;
         garden.current = scene;
         scene.setLook(latest.current.theme);
@@ -145,6 +159,7 @@ export default function GardenCanvas({
       size?.disconnect();
       listeners = {};
       garden.current = null;
+      if (latest.current.isShow) return drop();
       kept?.garden.stop();
       kept?.canvas.remove();
       dropLater();
@@ -170,24 +185,31 @@ export default function GardenCanvas({
     care: async (item) => garden.current?.care(item),
     sell: async () => garden.current?.sell(),
     reset: () => garden.current?.reset(),
+    face: (yaw, isAtOnce) => garden.current?.face(yaw, isAtOnce),
+    present: (hero) => garden.current?.present(hero),
+    celebrate: (kind, onBeat) => garden.current?.celebrate(kind, onBeat),
   }));
 
   return (
-    <div className="tg-sky absolute inset-0" onClick={state === "ready" ? undefined : events.onTap}>
-      {state !== "ready" && (
-        <div
-          className="absolute inset-x-0 flex items-end justify-center transition-[top,bottom] duration-500"
-          style={{ top: pad.top, bottom: pad.bottom }}
-        >
-          <StagePicture
-            species={look.species}
-            stage={stage}
-            // Without 3D the colours tell how the tree is
-            style={{ filter: `saturate(${0.35 + look.health * 0.65}) sepia(${(1 - look.health) * 0.6})` }}
-            className={`max-h-full w-[min(100%,24rem)] ${state === "loading" ? "animate-pulse" : ""}`}
-          />
-        </div>
-      )}
+    <div className={`absolute inset-0 ${isShow ? "" : "tg-sky"}`} onClick={state === "ready" ? undefined : events.onTap}>
+      <AnimatePresence initial={false}>
+        {state !== "ready" && !isShow && (
+          <motion.div
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4 }}
+            className="absolute inset-x-0 flex items-end justify-center transition-[top,bottom] duration-500"
+            style={{ top: pad.top, bottom: pad.bottom }}
+          >
+            <StagePicture
+              species={look.species}
+              stage={stage}
+              // Without 3D the colours tell how the tree is
+              style={{ filter: `saturate(${0.35 + look.health * 0.65}) sepia(${(1 - look.health) * 0.6})` }}
+              className={`max-h-full w-[min(100%,24rem)] ${state === "loading" ? "animate-pulse" : ""}`}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
       <div ref={host} className={`absolute inset-0 transition-opacity duration-700 ${state === "ready" ? "" : "opacity-0"}`} />
     </div>
   );

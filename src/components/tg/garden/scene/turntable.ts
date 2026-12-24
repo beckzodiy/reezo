@@ -8,7 +8,11 @@ export class Turntable {
   /** Moves the view up and down while it is zoomed in (-1 to 1) */
   rise = 0;
   private speed = 0;
+  /** The usual side, and whether the view is on its way back to it */
+  private start: number;
   private home = false;
+  /** How quickly it goes there */
+  private pace = 6;
   private fingers = new Map<number, { x: number; y: number }>();
   private gap = 0;
   private tapped = 0;
@@ -22,7 +26,7 @@ export class Turntable {
     private element: HTMLElement,
     private options: { start?: number; maxZoom: number; tilt?: [number, number]; free?: boolean },
   ) {
-    this.yaw = options.start ?? 0;
+    this.yaw = this.start = options.start ?? 0;
     element.style.touchAction = options.free ? "none" : "pan-y";
     element.addEventListener("pointerdown", this.down);
     element.addEventListener("pointermove", this.move);
@@ -92,17 +96,27 @@ export class Turntable {
   }
 
   /** Back to the usual view, the short way round */
-  reset() {
-    const start = this.options.start ?? 0;
-    this.yaw = start + Math.atan2(Math.sin(this.yaw - start), Math.cos(this.yaw - start));
+  reset(pace = 6) {
+    this.yaw = this.start + this.turned();
     this.speed = 0;
     this.home = true;
+    this.pace = pace;
   }
 
+  /** Turns to another side, which is the usual one from now on */
+  face(yaw: number, isAtOnce: boolean) {
+    this.start = yaw;
+    if (isAtOnce) this.yaw = yaw;
+    this.reset(2.6);
+  }
+
+  /** How far it is turned away from the usual side, from half a turn to the left to half a turn to the right */
+  private turned = () => Math.atan2(Math.sin(this.yaw - this.start), Math.cos(this.yaw - this.start));
+
   update(dt: number) {
-    const start = this.options.start ?? 0;
+    const { start } = this;
     if (this.home) {
-      const k = 1 - Math.exp(-dt * 6);
+      const k = 1 - Math.exp(-dt * this.pace);
       this.yaw += (start - this.yaw) * k;
       this.pitch -= this.pitch * k;
       this.zoom += (1 - this.zoom) * k;
@@ -120,8 +134,7 @@ export class Turntable {
       this.speed *= Math.exp(-dt * 3.2);
       if (Math.abs(this.speed) < 0.01) this.speed = 0;
     } else this.speed *= Math.exp(-dt * 12);
-    const turned = Math.atan2(Math.sin(this.yaw - start), Math.cos(this.yaw - start));
-    const away = Math.abs(turned) > 0.12 || this.zoom > 1.04 || Math.abs(this.pitch) > 0.1;
+    const away = Math.abs(this.turned()) > 0.12 || this.zoom > 1.04 || Math.abs(this.pitch) > 0.1;
     if (away !== this.away) {
       this.away = away;
       this.onMoved?.(away);

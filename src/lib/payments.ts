@@ -15,23 +15,37 @@ function d1() {
 
 // ─── Premium status ───
 
-/** ISO date until which the user has Premium, or null. */
-export async function getPremiumUntil(userId: string): Promise<string | null> {
-  const row = await d1()
-    .prepare(
-      "SELECT max(expiresAt) AS until FROM star_payments WHERE userId = ? AND refunded = 0 AND expiresAt > ?"
-    )
-    .bind(userId, new Date().toISOString())
-    .first<{ until: string | null }>();
-  return row?.until ?? null;
+/** Premium that is running, bought or given by an admin (see gifts.ts) */
+export interface PremiumStatus {
+  /** ISO date */
+  until: string;
+  /** Some of it was paid with Stars, so Telegram renews it */
+  isPaid: boolean;
+  /** Who has given the part that ends last, or null if that was paid for */
+  giver: string | null;
 }
 
-export async function listPremiumUserIds(): Promise<Set<string>> {
-  const { results } = await d1()
-    .prepare("SELECT DISTINCT userId FROM star_payments WHERE refunded = 0 AND expiresAt > ?")
-    .bind(new Date().toISOString())
-    .all<{ userId: string }>();
-  return new Set(results.map((r) => r.userId));
+// `giver` belongs to the row with the biggest date: SQLite does that for a query with one max()
+const PREMIUM = `SELECT userId, max(expiresAt) AS until, count(*) > count(giver) AS isPaid, giver
+  FROM premium WHERE expiresAt > ?1`;
+type PremiumRow = Omit<PremiumStatus, "isPaid"> & { userId: string; isPaid: number };
+const toStatus = ({ until, isPaid, giver }: PremiumRow): PremiumStatus => ({ until, isPaid: isPaid === 1, giver });
+
+export async function getPremium(userId: string): Promise<PremiumStatus | null> {
+  const row = await d1()
+    .prepare(`${PREMIUM} AND userId = ?2 GROUP BY userId`)
+    .bind(new Date().toISOString(), userId)
+    .first<PremiumRow>();
+  return row && toStatus(row);
+}
+
+/** ISO date until which the user has Premium, or null. */
+export const getPremiumUntil = async (userId: string): Promise<string | null> => (await getPremium(userId))?.until ?? null;
+
+/** Everybody who has Premium, by the ids of the users */
+export async function listPremium(): Promise<Map<string, PremiumStatus>> {
+  const { results } = await d1().prepare(`${PREMIUM} GROUP BY userId`).bind(new Date().toISOString()).all<PremiumRow>();
+  return new Map(results.map((row) => [row.userId, toStatus(row)]));
 }
 
 // ─── Bot API ───
@@ -97,6 +111,8 @@ interface Update {
       invoice_payload: string;
       telegram_payment_charge_id: string;
       subscription_expiration_date?: number;
+      is_recurring?: boolean;
+      is_first_recurring?: boolean;
     };
     refunded_payment?: { telegram_payment_charge_id: string };
   };
@@ -133,10 +149,12 @@ export async function handleUpdate(update: Update): Promise<object | null> {
   const payment = message.successful_payment;
   if (payment?.invoice_payload.startsWith(PAYLOAD_PREFIX)) {
     const expires = payment.subscription_expiration_date ?? message.date + PREMIUM_PERIOD_SECONDS;
+    // Premium is celebrated when it was bought, and not when Telegram renews it
+    const isNew = !payment.is_recurring || !!payment.is_first_recurring;
     // Telegram repeats an update until it is answered, so saving it twice must be harmless
     await d1()
       .prepare(
-        `INSERT INTO star_payments (chargeId, userId, stars, expiresAt, createdAt) VALUES (?, ?, ?, ?, ?)
+        `INSERT INTO star_payments (chargeId, userId, stars, expiresAt, createdAt, isNew) VALUES (?, ?, ?, ?, ?, ?)
          ON CONFLICT(chargeId) DO UPDATE SET expiresAt = max(expiresAt, excluded.expiresAt)`
       )
       .bind(
@@ -144,7 +162,8 @@ export async function handleUpdate(update: Update): Promise<object | null> {
         payment.invoice_payload.slice(PAYLOAD_PREFIX.length),
         payment.total_amount,
         new Date(expires * 1000).toISOString(),
-        new Date(message.date * 1000).toISOString()
+        new Date(message.date * 1000).toISOString(),
+        isNew ? 1 : 0
       )
       .run();
     return null;

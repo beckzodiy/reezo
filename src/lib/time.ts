@@ -8,6 +8,9 @@ export const tashkentHour = () => tashkentTime().getUTCHours();
 /** YYYY-MM-DD in Tashkent */
 export const tashkentDay = (offsetDays = 0) => addDays(tashkentTime().toISOString().slice(0, 10), offsetDays);
 
+/** When today has begun in Tashkent, in milliseconds */
+export const tashkentMidnight = () => Date.parse(`${tashkentDay()}T00:00:00+05:00`);
+
 export const addDays = (day: string, days: number) =>
   new Date(Date.parse(day) + days * 24 * HOUR_MS).toISOString().slice(0, 10);
 

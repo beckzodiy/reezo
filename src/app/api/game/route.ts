@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getGameState, markRewards } from "@/lib/game";
+import { markIntro } from "@/lib/gifts";
 import { buyShield, claimDailyBonus } from "@/lib/learning";
 import { isRequestId, readBody, refuse, withUser } from "@/lib/respond";
 import { REWARDS } from "@/lib/rewards";
@@ -13,19 +14,22 @@ export const GET = () => withUser(async (user) => NextResponse.json(await getGam
 
 /**
  * Claims today's bonus (once a day), or does what `action` says:
- * "shield" buys a shield for the streak, and "seen" marks rewards that the student has been congratulated on.
+ * "shield" buys a shield for the streak, "seen" marks rewards that the student has been congratulated on,
+ * and "intro" does the same for an introduction (see Intro).
  */
 export const POST = (request: Request) =>
   withUser(async (user) => {
-    const { action, requestId, rewards } = await readBody(request);
+    const { action, requestId, rewards, kind, id } = await readBody(request);
     if (action === "shield") {
       if (!isRequestId(requestId)) return refuse("Noto'g'ri so'rov", 400);
       const problem = await buyShield(user.id, requestId);
       if (problem === "poor") return refuse("QCOIN yetarli emas", 409);
       if (problem === "full") return refuse(`Bir vaqtda ko'pi bilan ${MAX_SHIELDS} ta qalqon bo'ladi`, 409);
     } else if (action === "seen") {
-      const isAsked = ({ id }: { id: string }) => Array.isArray(rewards) && rewards.includes(id);
+      const isAsked = (reward: { id: string }) => Array.isArray(rewards) && rewards.includes(reward.id);
       await markRewards(user.id, REWARDS.filter(isAsked).map((r) => r.id));
+    } else if (action === "intro") {
+      await markIntro(user.id, kind, id);
     } else {
       await claimDailyBonus(user.id);
     }

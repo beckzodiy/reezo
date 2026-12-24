@@ -9,6 +9,8 @@ export interface User {
   name: string;
   phone?: string;
   role: "admin" | "student";
+  /** An admin who may appoint other admins, and whom nobody can lock out */
+  isOwner?: boolean;
   status: "active" | "blocked";
   course: string;
   notes?: string;
@@ -40,7 +42,7 @@ export interface Lesson {
 /** The main admin account created by the first migration. */
 export const MAIN_ADMIN_ID = "admin-1";
 
-export type UserRow = Omit<User, "completedLessons"> & { completedLessons: string | null };
+export type UserRow = Omit<User, "completedLessons" | "isOwner"> & { completedLessons: string | null; isOwner: number };
 type LessonRow = Omit<Lesson, "order"> & { lesson_order: number };
 
 function d1() {
@@ -48,13 +50,18 @@ function d1() {
 }
 
 export function toUser(row: UserRow): User {
-  return { ...row, completedLessons: JSON.parse(row.completedLessons || "[]") };
+  return { ...row, isOwner: row.isOwner === 1, completedLessons: JSON.parse(row.completedLessons || "[]") };
 }
 
 // ─── Users ───
 
 /** SQL for the picture of a student: the uploaded one (photos ph), or else the one of Telegram (users u) */
 export const PHOTO_URL = "coalesce('/api/photo/' || ph.id, u.photoUrl)";
+/** The same for others, if the student shows it (profiles p) */
+export const SHOWN_PHOTO = `CASE WHEN p.showPhoto = 0 THEN NULL ELSE ${PHOTO_URL} END`;
+
+/** SQL for the accounts (users u) that students can see. Admins learn here too, but the main admin is only a login */
+export const IS_SHOWN = `u.status = 'active' AND u.id <> '${MAIN_ADMIN_ID}'`;
 
 export async function getUserById(id: string): Promise<User | null> {
   const row = await d1().prepare("SELECT * FROM users WHERE id = ?").bind(id).first<UserRow>();
@@ -114,7 +121,7 @@ export async function insertOrTouchUser(user: User): Promise<User> {
 export async function updateUser(
   id: string,
   changes: Partial<
-    Pick<User, "name" | "phone" | "course" | "notes" | "status" | "passwordHash" | "plainPassword" | "lastLogin">
+    Pick<User, "name" | "phone" | "course" | "notes" | "role" | "status" | "passwordHash" | "plainPassword" | "lastLogin">
   >
 ): Promise<void> {
   const entries = Object.entries(changes).filter(([, value]) => value !== undefined);
@@ -149,6 +156,8 @@ const USER_TABLES = [
   "mistakes",
   "shields",
   "rewards_seen",
+  "premium_gifts",
+  "usernames",
 ];
 
 /** Returns false if there was no such user. */

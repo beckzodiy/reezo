@@ -19,6 +19,9 @@
   - O'quvchilarga **Login va Parol** yaratish (avtomatik parol generatori bilan).
   - O'quvchiga Telegram orqali yuborish uchun tayyor shablonli **bir bosishda nusxa olish (Copy Credentials)**.
   - O'quvchilarni bloklash / faollashtirish, tahrirlash va o'chirish.
+  - **"Boshqarish"** tugmasi: o'quvchining statistikasi, Premium sovg'a qilish yoki o'chirish, username'larini olib tashlash, yangi admin tayinlash.
+  - **"Username'lar"** bo'limi: qo'shimcha username narxi va sotuvdagi maxsus username'lar.
+  - Xuddi shu imkoniyatlar Mini App ichida ham bor: **Profil** → **Boshqaruv** (faqat adminlarga ko'rinadi).
 - **Login sahifasi** (`/login`):
   - Toza va xavfsiz (hech qanday ochiq admin parollari ko'rsatilmaydi).
 
@@ -149,6 +152,16 @@ Havolalar:
 - Reytingda (`src/lib/rating.ts`) birinchi 50 o'quvchi va o'quvchining o'z o'rni ko'rinadi. Strelka kechagi o'ringa nisbatan o'zgarishni bildiradi.
 - Telefon tebranishi butun ilovada bitta funksiya orqali ishlaydi: `src/lib/telegramWebApp.ts` faylidagi `vibrate`.
 
+### Tanishuv sahifalari
+
+Ilova uchta paytda 3D orol ustida o'zini tanishtiradi (`src/components/tg/intro` papkasi, matnlar `texts.ts` faylida):
+
+- **Birinchi kirish.** To'rtta qisqa sahifa. Ko'rilgani `users.welcomedAt` da saqlanadi, shuning uchun boshqa qurilmada takrorlanmaydi. Uni profildagi "Ilova bilan tanishuv" qatoridan qayta ochish mumkin.
+- **Premium sotib olinganda.** Har bir yangi obuna uchun bir marta (`star_payments.isNew`), oylik avtomatik to'lovda chiqmaydi.
+- **Premium sovg'a qilinganda.** O'quvchi ilovani keyingi safar ochganda sovg'a qutisi tushib ochiladi, ichida kimdan ekani va tilak yoziladi (`premium_gifts` jadvali, ko'rilgani `seenAt` da).
+
+Harakat, tebranish va tovush vaqtlari bitta joyda: `src/components/tg/garden/celebration.ts`. Animatsiya kamaytirilgan, trafik tejaladigan yoki 3D ishlamaydigan telefonda o'rniga rasmlar chiqadi (`public/garden/hero-*.webp`, `gift*.webp`), tebranish esa qoladi.
+
 ### Yuraklar
 
 Yangi darsda har bir xato bitta yurak oladi. Yurak 4 soatda qaytadi, beshtasi 20 soatda (`src/lib/hearts.ts`). Takrorlashda yurak ketmaydi, Premium bilan yuraklar cheksiz.
@@ -185,11 +198,30 @@ Do'kon "Market" bo'limida, o'quvchining o'z buyumlari esa profildagi "Kolleksiya
 - Har bir qurilma `sessions` jadvalida bitta qator. Qator o'chsa, o'sha qurilma hisobdan chiqadi.
 - Tovush, tebranish va tungi ko'rinish hisobda emas, shu qurilmaning o'zida saqlanadi (`src/lib/deviceSettings.ts`).
 
+### Username'lar
+
+- Qoidalar `src/lib/usernames.ts` faylida: 6 tadan 32 tagacha belgi, 4 va 5 belgililarini faqat Premium obunachilar oladi. Bu nomlarning Telegram username'iga aloqasi yo'q: begona odam bolani Telegramdan topa olmasligi uchun o'zining Telegram username'ini, telefon raqamni va haqoratli so'zlarni olib bo'lmaydi.
+- Birinchisi bepul va uni almashtirish mumkin. Qo'shimchalari (jami 5 tagacha) Premium obunachilarga QCOIN evaziga sotiladi, narxini admin belgilaydi. Premium tugasa ham ular o'quvchida qoladi.
+- Admin maxsus nom yaratib, uni o'z narxida sotuvga qo'yishi mumkin. Har biri bitta: birinchi olgan o'quvchiniki bo'ladi. Admin o'quvchidan sotib olingan nomni qaytarib olsa, QCOIN ham qaytadi.
+- O'quvchilar bir-birini "Reyting" sahifasida username'ning birinchi ikki harfidan boshlab qidiradi.
+
+### Adminlar
+
+- Admin barcha o'quvchilarning telefon raqami va parolini ko'radi, shuning uchun faqat ishonchli odamni tayinlang.
+- Yangi adminni faqat bosh admin (`users.isOwner = 1`) tayinlaydi yoki lavozimidan oladi. Birinchi bosh adminlar — `admin` logini va quyidagi buyruq bilan belgilangan Telegram hisobi:
+
+  ```bash
+  npx wrangler d1 execute qooduq-db --remote --command "UPDATE users SET role = 'admin', isOwner = 1 WHERE id = 'tg-<Telegram ID>'"
+  ```
+
+- Admin bo'lgan Telegram hisobi o'quvchi bo'lib ham qoladi: darslari, daraxti va reytingdagi o'rni saqlanadi.
+
 ### Premium (Telegram Stars)
 
 - Narx: `src/lib/premium.ts` faylidagi `PREMIUM_STARS` (30 kunlik obuna, avtomatik yangilanadi).
 - Birinchi marta "Premium olish" bosilganda bot webhooki (`/api/telegram/webhook`) avtomatik o'rnatiladi. Shundan keyin `/start`, `/terms` va `/paysupport` ham ishlaydi.
-- To'lovlar `star_payments` jadvalida saqlanadi.
+- To'lovlar `star_payments`, adminlar bergan sovg'alar `premium_gifts` jadvalida saqlanadi. Ikkalasini `premium` ko'rinishi (view) birlashtiradi: Premium bor-yo'qligi faqat undan o'qiladi.
+- Admin faqat sovg'a qilingan Premiumni o'chira oladi. Stars bilan to'langani o'z muddatigacha ishlaydi.
 
 O'quvchini to'xtatish uchun admin panelda uni **bloklang**: o'chirilgan Telegram hisobi keyingi kirishda qayta yaratiladi.
 

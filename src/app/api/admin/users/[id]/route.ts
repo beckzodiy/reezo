@@ -1,48 +1,51 @@
 import { NextResponse } from "next/server";
+import { canManage, getAccount, NOT_ALLOWED, withAdmin } from "@/lib/admin";
+import { hashPassword } from "@/lib/auth";
 import { deleteUser, getUserById, MAIN_ADMIN_ID, updateUser } from "@/lib/db";
-import { getCurrentUser, hashPassword } from "@/lib/auth";
+import { readBody, refuse } from "@/lib/respond";
 
 export const runtime = "edge";
 
-export async function PUT(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
-  const currentUser = await getCurrentUser();
-  if (!currentUser || currentUser.role !== "admin") {
-    return NextResponse.json({ error: "Ruxsat berilmagan" }, { status: 403 });
-  }
+const NOT_FOUND = "Foydalanuvchi topilmadi";
 
-  try {
-    const { id } = params;
-    const { name, phone, course, notes, status, password } = await request.json();
+/** Everything about one account, see AccountDetails */
+export const GET = (_request: Request, { params }: { params: { id: string } }) =>
+  withAdmin(async (admin) => {
+    const target = await getUserById(params.id);
+    return target ? NextResponse.json(await getAccount(admin, target)) : refuse(NOT_FOUND, 404);
+  });
 
-    if (id === MAIN_ADMIN_ID && (password || status === "blocked")) {
-      return NextResponse.json(
-        { error: "Bosh admin paroli ADMIN_PASSWORD orqali o'zgartiriladi, uni bloklab bo'lmaydi" },
-        { status: 400 }
-      );
+/** Body: any of name, phone, course, notes, status, password and role */
+export const PUT = (request: Request, { params }: { params: { id: string } }) =>
+  withAdmin(async (admin) => {
+    const { name, phone, course, notes, status, password, role } = await readBody(request);
+    const text = (value: unknown) => (typeof value === "string" ? value : undefined);
+    const newPassword = text(password)?.trim() ? text(password) : undefined;
+    if (status !== undefined && status !== "active" && status !== "blocked") return refuse("Noto'g'ri so'rov", 400);
+    if (role !== undefined && role !== "admin" && role !== "student") return refuse("Noto'g'ri so'rov", 400);
+
+    if (params.id === MAIN_ADMIN_ID && (newPassword || status === "blocked")) {
+      return refuse("Bosh admin paroli ADMIN_PASSWORD orqali o'zgartiriladi, uni bloklab bo'lmaydi", 400);
     }
+    const target = await getUserById(params.id);
+    if (!target) return refuse(NOT_FOUND, 404);
+    if (role !== undefined && !admin.isOwner) return refuse("Adminlarni faqat bosh admin tayinlaydi", 403);
+    // Admins can still correct their own name or phone number
+    const isHarmless = status === undefined && !newPassword && role === undefined;
+    if (!canManage(admin, target) && !(target.id === admin.id && isHarmless)) return refuse(NOT_ALLOWED, 403);
 
-    const newPassword = password && password.trim().length > 0 ? password : undefined;
-    await updateUser(id, {
-      name,
-      phone,
-      course,
-      notes,
+    await updateUser(target.id, {
+      name: text(name),
+      phone: text(phone),
+      course: text(course),
+      notes: text(notes),
       status,
+      role,
       plainPassword: newPassword,
       passwordHash: newPassword && hashPassword(newPassword),
     });
 
-    const user = await getUserById(id);
-    if (!user) {
-      return NextResponse.json(
-        { error: "Foydalanuvchi topilmadi" },
-        { status: 404 }
-      );
-    }
-
+    const user = (await getUserById(target.id)) ?? target;
     return NextResponse.json({
       success: true,
       user: {
@@ -51,52 +54,19 @@ export async function PUT(
         plainPassword: user.plainPassword,
         name: user.name,
         phone: user.phone,
+        role: user.role,
         status: user.status,
         course: user.course,
       },
     });
-  } catch (error) {
-    console.error("Update user error:", error);
-    return NextResponse.json(
-      { error: "Yangilashda xatolik yuz berdi" },
-      { status: 500 }
-    );
-  }
-}
+  });
 
-export async function DELETE(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
-  const currentUser = await getCurrentUser();
-  if (!currentUser || currentUser.role !== "admin") {
-    return NextResponse.json({ error: "Ruxsat berilmagan" }, { status: 403 });
-  }
-
-  try {
-    const { id } = params;
-
-    // Prevent deleting the main admin
-    if (id === MAIN_ADMIN_ID) {
-      return NextResponse.json(
-        { error: "Bosh admin hisobini o'chirish mumkin emas" },
-        { status: 400 }
-      );
-    }
-
-    if (!(await deleteUser(id))) {
-      return NextResponse.json(
-        { error: "Foydalanuvchi topilmadi" },
-        { status: 404 }
-      );
-    }
-
+export const DELETE = (_request: Request, { params }: { params: { id: string } }) =>
+  withAdmin(async (admin) => {
+    if (params.id === MAIN_ADMIN_ID) return refuse("Bosh admin hisobini o'chirish mumkin emas", 400);
+    const target = await getUserById(params.id);
+    if (!target) return refuse(NOT_FOUND, 404);
+    if (!canManage(admin, target)) return refuse(NOT_ALLOWED, 403);
+    await deleteUser(target.id);
     return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error("Delete user error:", error);
-    return NextResponse.json(
-      { error: "O'chirishda xatolik yuz berdi" },
-      { status: 500 }
-    );
-  }
-}
+  });

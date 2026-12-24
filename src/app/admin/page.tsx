@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -15,7 +15,6 @@ import {
   Search,
   ExternalLink,
   LogOut,
-  Sparkles,
   KeyRound,
   Eye,
   EyeOff,
@@ -23,27 +22,19 @@ import {
   CheckCircle,
   Youtube,
   UserRoundX,
+  Crown,
+  Flame,
+  SlidersHorizontal,
+  X,
 } from "lucide-react";
+import AccountPanel from "@/components/admin/AccountPanel";
+import NamesPanel from "@/components/admin/NamesPanel";
+import { A } from "@/components/admin/texts";
 import Avatar from "@/components/Avatar";
-
-interface UserItem {
-  id: string;
-  username: string;
-  plainPassword?: string;
-  name: string;
-  phone?: string;
-  role: string;
-  status: string;
-  course: string;
-  notes?: string;
-  createdAt: string;
-  completedCount: number;
-  isPremium: boolean;
-  photoUrl: string | null;
-  /** Uploaded in the Mini App, so it is not the one of Telegram */
-  hasOwnPhoto: boolean;
-  bio: string;
-}
+import Toast from "@/components/tg/profile/Toast";
+import { request, toMessage } from "@/components/tg/useApi";
+import type { Account } from "@/lib/admin";
+import "@/components/tg/profile/profile.css";
 
 interface LessonItem {
   id: string;
@@ -58,9 +49,12 @@ interface LessonItem {
   embedUrl: string;
 }
 
+/** The cookie of the website tells who asks, so there is no token */
+const send = <T,>(path: string, method?: string, body?: object) => request<T>(null, path, method, body);
+
 export default function AdminPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"users" | "lessons">("users");
+  const [activeTab, setActiveTab] = useState<"users" | "usernames" | "lessons">("users");
 
   // Stats
   const [stats, setStats] = useState({
@@ -68,10 +62,14 @@ export default function AdminPage() {
     activeStudents: 0,
     totalLessons: 0,
     lastSync: "",
+    seenToday: 0,
+    learnedToday: 0,
+    premium: 0,
+    premiumPaid: 0,
   });
 
   // Users state
-  const [users, setUsers] = useState<UserItem[]>([]);
+  const [users, setUsers] = useState<Account[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -93,6 +91,18 @@ export default function AdminPage() {
   const [syncSuccess, setSyncSuccess] = useState("");
   const [lessons, setLessons] = useState<LessonItem[]>([]);
 
+  // The account in the dialog, and what is said about a change
+  const [openAccount, setOpenAccount] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ text: string; isError?: boolean } | null>(null);
+  const say = (text: string, isError?: boolean) => {
+    setToast({ text, isError });
+    setTimeout(() => setToast((now) => (now?.text === text ? null : now)), 4000);
+  };
+  const closeAccount = () => {
+    setOpenAccount(null);
+    loadData(true);
+  };
+
   // Copied state
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [showPasswords, setShowPasswords] = useState<Record<string, boolean>>({});
@@ -101,8 +111,9 @@ export default function AdminPage() {
     loadData();
   }, []);
 
-  const loadData = async () => {
-    setLoading(true);
+  /** `isQuiet` keeps the list on the screen while it is loaded again */
+  const loadData = async (isQuiet = false) => {
+    setLoading(!isQuiet);
     try {
       // Check auth & load users
       const usersRes = await fetch("/api/admin/users");
@@ -194,50 +205,29 @@ export default function AdminPage() {
     }
   };
 
-  const handleDeleteUser = async (id: string, name: string) => {
-    if (!confirm(`${name} foydalanuvchisini o'chirmoqchimisiz?`)) return;
-
+  /** Changes an account. If the server refuses it, the admin reads why. */
+  const change = async (path: string, method: string, body?: object) => {
     try {
-      const res = await fetch(`/api/admin/users/${id}`, { method: "DELETE" });
-      if (res.ok) {
-        loadData();
-      }
-    } catch (err) {
-      console.error(err);
+      await send(`/api/admin/users/${path}`, method, body);
+      loadData(true);
+    } catch (error) {
+      say(toMessage(error), true);
     }
+  };
+
+  const handleDeleteUser = (id: string, name: string) => {
+    if (confirm(`${name} foydalanuvchisini o'chirmoqchimisiz?`)) change(id, "DELETE");
   };
 
   // For pictures and texts that other children should not see
-  const handleClearProfile = async (id: string, name: string) => {
-    if (!confirm(`${name}: yuklagan rasmi va biosi o'chirilsinmi?`)) return;
-
-    try {
-      const res = await fetch(`/api/admin/users/${id}/profile`, { method: "DELETE" });
-      if (res.ok) {
-        loadData();
-      }
-    } catch (err) {
-      console.error(err);
-    }
+  const handleClearProfile = (id: string, name: string) => {
+    if (confirm(`${name}: yuklagan rasmi va biosi o'chirilsinmi?`)) change(`${id}/profile`, "DELETE");
   };
 
-  const handleToggleStatus = async (user: UserItem) => {
-    const newStatus = user.status === "active" ? "blocked" : "active";
-    try {
-      const res = await fetch(`/api/admin/users/${user.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: newStatus }),
-      });
-      if (res.ok) {
-        loadData();
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  };
+  const handleToggleStatus = (user: Account) =>
+    change(user.id, "PUT", { status: user.status === "active" ? "blocked" : "active" });
 
-  const handleCopyCredentials = (user: UserItem) => {
+  const handleCopyCredentials = (user: Account) => {
     const text = `🎓 *Qooduq Onlayn Maktabi*ga xush kelibsiz!\n\n🌐 Sayt: https://qooduq.beckzodiy.com/login\n👤 Login: ${user.username}\n🔑 Parol: ${user.plainPassword}\n📚 Kurs: ${user.course}\n\nPlatformaga kirib video darslarni tomosha qilishingiz mumkin! 🚀`;
 
     navigator.clipboard.writeText(text);
@@ -250,12 +240,12 @@ export default function AdminPage() {
     router.push("/login");
   };
 
-  const filteredUsers = users.filter(
-    (u) =>
-      // Two first names can be kept together by a special space, see joinName() in lib/profile.ts
-      u.name.replace(/\u00a0/g, " ").toLowerCase().includes(searchQuery.toLowerCase()) ||
-      u.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (u.phone && u.phone.includes(searchQuery))
+  const sought = searchQuery.trim().toLowerCase();
+  const filteredUsers = users.filter(({ name, username, usernames, phone, notes }) =>
+    // Two first names can be kept together by a special space, see joinName() in lib/profile.ts
+    [name.replace(/\u00a0/g, " "), username, phone, notes, ...usernames.map((own) => `@${own.name}`)].some((text) =>
+      text?.toLowerCase().includes(sought)
+    )
   );
 
   return (
@@ -311,7 +301,7 @@ export default function AdminPage() {
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
           <div className="p-5 bg-white rounded-2xl shadow-sm border border-gray-100">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold text-gray-500 uppercase">Jami O&apos;quvchilar</span>
@@ -330,6 +320,32 @@ export default function AdminPage() {
               </div>
             </div>
             <p className="text-2xl font-heading font-bold text-emerald-600">{stats.activeStudents}</p>
+          </div>
+
+          <div className="p-5 bg-white rounded-2xl shadow-sm border border-gray-100">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-semibold text-gray-500 uppercase">{A.numbers.seenToday}</span>
+              <div className="w-8 h-8 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center">
+                <Flame className="w-4 h-4" />
+              </div>
+            </div>
+            <p className="text-2xl font-heading font-bold text-gray-900">{stats.seenToday}</p>
+            <p className="text-xs text-gray-500">
+              {A.numbers.learnedToday}: {stats.learnedToday}
+            </p>
+          </div>
+
+          <div className="p-5 bg-white rounded-2xl shadow-sm border border-gray-100">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-semibold text-gray-500 uppercase">{A.numbers.premium}</span>
+              <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                <Crown className="w-4 h-4" />
+              </div>
+            </div>
+            <p className="text-2xl font-heading font-bold text-gray-900">{stats.premium}</p>
+            <p className="text-xs text-gray-500">
+              {A.numbers.premiumPaid}: {stats.premiumPaid}
+            </p>
           </div>
 
           <div className="p-5 bg-white rounded-2xl shadow-sm border border-gray-100">
@@ -409,6 +425,16 @@ export default function AdminPage() {
                 O&apos;quvchilar ({users.filter((u) => u.role === "student").length})
               </button>
               <button
+                onClick={() => setActiveTab("usernames")}
+                className={`flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-sm font-bold transition ${
+                  activeTab === "usernames"
+                    ? "bg-white text-gray-900 shadow-sm"
+                    : "text-gray-500 hover:text-gray-900"
+                }`}
+              >
+                {A.names.title}
+              </button>
+              <button
                 onClick={() => setActiveTab("lessons")}
                 className={`flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-sm font-bold transition ${
                   activeTab === "lessons"
@@ -427,7 +453,7 @@ export default function AdminPage() {
                   <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                   <input
                     type="text"
-                    placeholder="Qidirish (ism, login)..."
+                    placeholder="Qidirish (ism, username, login)..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20"
@@ -474,8 +500,9 @@ export default function AdminPage() {
                             <div>
                               <p className="font-semibold text-gray-900">{u.name}</p>
                               <span className="text-xs text-gray-400">
-                                {u.role === "admin" ? "👑 Admin" : `Ko'rildi: ${u.completedCount} dars`}
+                                {u.role === "admin" ? "👑 Admin" : `Ko'rildi: ${u.completedCount} dars`} · {u.xp} XP
                               </span>
+                              {u.usernames[0] && <p className="text-xs text-gray-600">@{u.usernames[0].name}</p>}
                               {u.bio && <p className="max-w-[16rem] break-words text-xs text-gray-600">{u.bio}</p>}
                             </div>
                           </div>
@@ -535,6 +562,13 @@ export default function AdminPage() {
                         </td>
                         <td className="px-6 py-4 text-right">
                           <div className="flex items-center justify-end gap-2">
+                            <button
+                              onClick={() => setOpenAccount(u.id)}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-50 px-3 py-2 text-xs font-bold text-sky-800 transition hover:bg-sky-100"
+                            >
+                              <SlidersHorizontal className="h-4 w-4" /> {A.open}
+                            </button>
+
                             {/* Copy button */}
                             {u.plainPassword && (
                               <button
@@ -579,6 +613,13 @@ export default function AdminPage() {
                 </table>
               )}
             </div>
+          )}
+
+          {/* USERNAMES: prices and the special ones for sale */}
+          {activeTab === "usernames" && (
+            <Panel className="mx-auto max-w-xl py-6">
+              <NamesPanel send={send} say={say} />
+            </Panel>
           )}
 
           {/* TAB 2: LESSONS LIST */}
@@ -630,6 +671,39 @@ export default function AdminPage() {
           )}
         </div>
       </main>
+
+      {/* ONE ACCOUNT: Premium, numbers, usernames, role */}
+      {openAccount && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={closeAccount}
+          onKeyDown={(event) => event.key === "Escape" && closeAccount()}
+        >
+          <div
+            role="dialog"
+            aria-modal
+            aria-label={A.account.title}
+            onClick={(event) => event.stopPropagation()}
+            className="relative max-h-full w-full max-w-lg overflow-y-auto rounded-3xl bg-white shadow-2xl"
+          >
+            <button
+              type="button"
+              autoFocus
+              onClick={closeAccount}
+              aria-label="Yopish"
+              className="absolute right-3 top-3 z-10 grid h-11 w-11 place-items-center rounded-full text-gray-600 hover:bg-gray-100"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <Panel className="pt-8">
+              <AccountPanel id={openAccount} giver="Qooduq" send={send} say={say} />
+            </Panel>
+          </div>
+        </div>
+      )}
+      <Panel>
+        <Toast toast={toast} />
+      </Panel>
 
       {/* CREATE USER MODAL */}
       {isModalOpen && (
@@ -753,3 +827,10 @@ export default function AdminPage() {
     </div>
   );
 }
+
+/** The panels for admins look here like in the Mini App. */
+const Panel = ({ className = "", children }: { className?: string; children: ReactNode }) => (
+  <div className="tg-app tg-inset" data-theme="light">
+    <div className={`pf ${className}`}>{children}</div>
+  </div>
+);

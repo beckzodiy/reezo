@@ -7,8 +7,9 @@ import { T } from "./texts";
 
 export type Panel = "trees" | "warehouse";
 
-/** Diameter of the closed menu */
-const CLOSED = 72;
+/** Diameter of a closed button, and the space between the two */
+const CLOSED = 52;
+const GAP = 10;
 const WIDEST = 384;
 const SPRING = { type: "spring", stiffness: 380, damping: 34 } as const;
 
@@ -18,8 +19,8 @@ const ICONS = [
 ] as const;
 
 /**
- * One round button with two icons over the garden. A tap on an icon lets the circle grow into its
- * panel, and the panel shrinks back into the same circle.
+ * Two round buttons over the garden, one under the other. A tap lets the circle grow into its panel,
+ * and the panel shrinks back into the same circle.
  */
 export default function GardenMenu({
   open,
@@ -37,9 +38,9 @@ export default function GardenMenu({
   children: ReactNode;
 }) {
   const [width, setWidth] = useState(WIDEST);
+  /** Of the open panel */
   const [height, setHeight] = useState(CLOSED);
   const content = useRef<HTMLDivElement>(null);
-  const isOpen = open !== null;
 
   useEffect(() => {
     const measure = () => setWidth(Math.min(WIDEST, window.innerWidth - 24));
@@ -66,60 +67,61 @@ export default function GardenMenu({
 
   return (
     <div className="tg-garden-menu absolute right-3 z-20" style={{ top: "calc(var(--tg-top) + 0.75rem)" }}>
-      <motion.div
-        initial={false}
-        animate={{ width: isOpen ? width : CLOSED, height: isOpen ? height : CLOSED, borderRadius: isOpen ? 28 : CLOSED / 2 }}
-        transition={SPRING}
-        className="tg-glass tg-glass-regular relative overflow-hidden"
-      >
-        <AnimatePresence initial={false}>
-          {open ? (
-            <motion.div
-              key={open}
-              ref={content}
-              role="dialog"
-              tabIndex={-1}
-              aria-label={ICONS.find((i) => i.panel === open)!.label}
-              onKeyDown={(event) => event.key === "Escape" && onOpen(null)}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { delay: 0.08 } }}
-              exit={{ opacity: 0, transition: { duration: 0.12 } }}
-              className="absolute right-0 top-0 overflow-y-auto overscroll-contain focus:outline-none"
-              style={{ width, maxHeight: "calc(100vh - var(--tg-top) - max(0.75rem, var(--tg-bottom)) - 5.75rem)" }}
-            >
-              {children}
-            </motion.div>
-          ) : (
-            <motion.div
-              key="icons"
-              aria-hidden
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0, transition: { duration: 0.1 } }}
-              className="absolute inset-0 flex flex-col items-center justify-center gap-2"
-            >
-              {ICONS.map(({ panel, icon: Icon }) => (
-                <Icon key={panel} className="h-6 w-6" />
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
-      {!open && (
-        // A little bigger than the circle, so that each half is easy to hit
-        <div className="absolute -inset-2 flex flex-col">
-          {ICONS.map(({ panel, label }, i) => (
-            <button
-              key={panel}
-              type="button"
-              aria-label={label}
-              aria-expanded={false}
-              onClick={() => onOpen(panel)}
-              className={`flex-1 ${i ? "rounded-b-full" : "rounded-t-full"}`}
-            />
-          ))}
-        </div>
-      )}
+      {ICONS.map(({ panel, label, icon: Icon }, i) => {
+        const isOpen = open === panel;
+        // An open panel takes the place of both buttons
+        const isAway = open !== null && !isOpen;
+        return (
+          <motion.div
+            key={panel}
+            initial={false}
+            animate={{
+              top: isOpen ? 0 : i * (CLOSED + GAP),
+              width: isOpen ? width : CLOSED,
+              height: isOpen ? height : CLOSED,
+              borderRadius: isOpen ? 28 : CLOSED / 2,
+              opacity: isAway ? 0 : 1,
+            }}
+            transition={SPRING}
+            className={`tg-glass tg-glass-regular absolute right-0 overflow-hidden ${isOpen ? "z-10" : ""} ${isAway ? "pointer-events-none" : ""}`}
+          >
+            <AnimatePresence initial={false}>
+              {isOpen ? (
+                <motion.div
+                  key="panel"
+                  ref={content}
+                  role="dialog"
+                  tabIndex={-1}
+                  aria-label={label}
+                  onKeyDown={(event) => event.key === "Escape" && onOpen(null)}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1, transition: { delay: 0.08 } }}
+                  exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                  className="absolute right-0 top-0 overflow-y-auto overscroll-contain focus:outline-none"
+                  style={{ width, maxHeight: "calc(100vh - var(--tg-top) - max(0.75rem, var(--tg-bottom)) - 5.75rem)" }}
+                >
+                  {children}
+                </motion.div>
+              ) : (
+                <motion.button
+                  key="button"
+                  type="button"
+                  aria-label={label}
+                  aria-expanded={false}
+                  disabled={isAway}
+                  onClick={() => onOpen(panel)}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0, transition: { duration: 0.1 } }}
+                  className="absolute inset-0 grid place-items-center rounded-full"
+                >
+                  <Icon className="h-6 w-6" />
+                </motion.button>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        );
+      })}
     </div>
   );
 }

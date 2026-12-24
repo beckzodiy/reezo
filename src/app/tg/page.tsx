@@ -5,6 +5,7 @@ import Script from "next/script";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import { COURSE_LESSONS, type CourseLesson } from "@/lib/course";
 import { useDeviceSettings } from "@/lib/deviceSettings";
+import type { Intro } from "@/lib/gifts";
 import { PROFILE_PARAM, type MyProfile } from "@/lib/profile";
 import { EXAM, SKILL_NAMES } from "@/lib/skills";
 import { playEffect } from "@/lib/sound";
@@ -18,6 +19,7 @@ import ChestOverlay from "@/components/tg/garden/ChestOverlay";
 import { preloadGarden } from "@/components/tg/garden/GardenCanvas";
 import { BuyPremiumButton, HeartsPanel } from "@/components/tg/Hearts";
 import HomeView from "@/components/tg/HomeView";
+import Introduction from "@/components/tg/intro/Introduction";
 import StreakSheet from "@/components/tg/home/StreakSheet";
 import LessonsView from "@/components/tg/LessonsView";
 import LessonView from "@/components/tg/LessonView";
@@ -82,14 +84,18 @@ export default function TelegramMiniApp() {
   const [dialog, setDialog] = useState<"hearts" | "streak" | "chest" | null>(null);
   /** Chests before the lesson. A new one is shown when the lesson closes */
   const chestsBefore = useRef(0);
+  /** An introduction that the student wants to see again */
+  const [replay, setReplay] = useState<Intro | null>(null);
 
   const send = useApi(token);
-  const { game, hearts, setGame, ...progress } = useGame(send);
+  const { game, hearts, intro: newIntro, setGame, ...progress } = useGame(send);
+  // Premium is celebrated at once, even in the middle of a lesson. Everything else waits for its end
+  const intro = replay ?? (playing && newIntro?.kind !== "premium" ? null : newIntro);
   const say: Say = useCallback((text, isError) => {
     setToast({ text, isError });
     if (isError) vibrate("error");
   }, []);
-  const { me, setProfile, actions } = useProfile(send, say);
+  const { me, setProfile, actions } = useProfile(send, say, progress.setCoins);
   const collection = useCollection(send, token !== null, progress.addPurchase);
   useTapVibration();
 
@@ -178,6 +184,12 @@ export default function TelegramMiniApp() {
   useEffect(() => {
     if (page.current) page.current.inert = isCovered;
   }, [isCovered]);
+  // The same for everything under an introduction
+  const all = useRef<HTMLDivElement>(null);
+  const hasIntro = intro !== null;
+  useEffect(() => {
+    if (all.current) all.current.inert = hasIntro;
+  }, [hasIntro]);
 
   // The ranking and the profile need these at once, so they are loaded before
   useEffect(() => void fetch(SYMBOLS).catch(() => {}), []);
@@ -246,7 +258,7 @@ export default function TelegramMiniApp() {
 
   // Rewards that are new are celebrated as soon as nothing else is open. In the garden the basket flies away first
   const newRewards = game ? getNewRewards(game) : [];
-  const hasNews = newRewards.length > 0 && !playing && !dialog && !shown && !choosesPhoto && !panel && !isCovered;
+  const hasNews = newRewards.length > 0 && !intro && !playing && !dialog && !shown && !choosesPhoto && !panel && !isCovered;
   const [celebrates, setCelebrates] = useState(false);
   useEffect(() => {
     if (!hasNews) return setCelebrates(false);
@@ -266,16 +278,19 @@ export default function TelegramMiniApp() {
       // Telegram confirms the payment to the server separately, usually within seconds
       for (let attempt = 0; attempt < 8; attempt++) {
         const state = await progress.refresh().catch(() => null);
-        if (state?.premiumUntil) {
-          vibrate("success");
-          return null; // the screen shows it
-        }
+        // The celebration follows, see `intro`
+        if (state?.premiumUntil) return null;
         await new Promise((resolve) => setTimeout(resolve, 1500));
       }
       return "To'lov tekshirilmoqda. Ilovani birozdan so'ng qayta oching.";
     } catch (problem) {
       return toMessage(problem);
     }
+  };
+
+  const closeIntro = (wasSeen = true) => {
+    if (replay) setReplay(null);
+    else if (intro) void (wasSeen ? progress.closeIntro(intro) : progress.dropIntro(intro));
   };
 
   const claimBonus = async () => {
@@ -361,13 +376,15 @@ export default function TelegramMiniApp() {
     content = (
       <RatingView
         send={send}
+        onSearch={() => open({ name: "find" })}
         onOpen={({ isMe, publicId }) => (isMe ? navigate("profile") : publicId && open({ name: "student", publicId }))}
         onStudy={study}
       />
     );
   else if (tab === "tree") {
     isGarden = true;
-    content = (
+    // There is only one garden, and the introduction needs it
+    content = !intro && (
       <TreeView
         game={game}
         isCovered={dialog !== null || celebrates || isCovered}
@@ -418,6 +435,7 @@ export default function TelegramMiniApp() {
       openThing: setShown,
       navigate,
       buyPremium,
+      showWelcome: () => setReplay({ kind: "welcome" }),
       say,
     };
   const playerApp: PlayerApp | null =
@@ -440,90 +458,102 @@ export default function TelegramMiniApp() {
         onReady={start}
         onError={start}
       />
-      {playing && playerApp ? (
-        playing.kind === "lesson" ? (
-          <CoursePlayer
-            lesson={playing.lesson}
-            isRepeat={playing.isRepeat}
-            onFinish={({ score, mistakes }) => progress.finishLesson(playing.lesson.id, score, mistakes)}
-            onLeave={progress.saveMistakes}
-            {...playerApp}
-          />
-        ) : playing.kind === "mistakes" ? (
-          <MistakesPlayer onFinish={({ solved }) => progress.finishMistakes(solved)} {...playerApp} />
+      <div ref={all} className="contents">
+        {playing && playerApp ? (
+          playing.kind === "lesson" ? (
+            <CoursePlayer
+              lesson={playing.lesson}
+              isRepeat={playing.isRepeat}
+              onFinish={({ score, mistakes }) => progress.finishLesson(playing.lesson.id, score, mistakes)}
+              onLeave={progress.saveMistakes}
+              {...playerApp}
+            />
+          ) : playing.kind === "mistakes" ? (
+            <MistakesPlayer onFinish={({ solved }) => progress.finishMistakes(solved)} {...playerApp} />
+          ) : (
+            <LaterPlayer id={playing.id} onSave={(score) => progress.finishLesson(playing.id, score)} {...playerApp} />
+          )
         ) : (
-          <LaterPlayer id={playing.id} onSave={(score) => progress.finishLesson(playing.id, score)} {...playerApp} />
-        )
-      ) : (
-        <ProfileProvider value={profileApp}>
-          <div ref={page} className="pf-under" data-covered={isCovered || undefined}>
-            {isGarden || isProfile ? content : <main className="tg-main mx-auto max-w-xl px-4">{content}</main>}
+          <ProfileProvider value={profileApp}>
+            <div ref={page} className="pf-under" data-covered={isCovered || undefined}>
+              {isGarden || isProfile ? content : <main className="tg-main mx-auto max-w-xl px-4">{content}</main>}
 
-            {/* Keeps scrolled content from showing under Telegram's buttons in full screen */}
-            {!isProfile && <div aria-hidden className="tg-edge tg-edge-top z-40" />}
-            <TabBar active={tab} onSelect={navigate} />
-          </div>
-          {profileApp && <Screens screens={screens} onClose={closeScreen} />}
-          <AnimatePresence>
-            {choosesPhoto && profileApp && <PhotoSheet onClose={() => setChoosesPhoto(false)} />}
-          </AnimatePresence>
-          <AnimatePresence>
-            {shown && me && game && (
-              <ItemPanel
-                key="item"
-                shown={shown}
-                coins={game.coins}
-                isPremium={!!game.premiumUntil}
-                me={me}
-                collection={collection}
-                onShow={setShown}
-                onClose={() => setShown(null)}
-                onNavigate={navigate}
+              {/* Keeps scrolled content from showing under Telegram's buttons in full screen */}
+              {!isProfile && <div aria-hidden className="tg-edge tg-edge-top z-40" />}
+              <TabBar active={tab} onSelect={navigate} />
+            </div>
+            {profileApp && <Screens screens={screens} onClose={closeScreen} />}
+            <AnimatePresence>
+              {choosesPhoto && profileApp && <PhotoSheet onClose={() => setChoosesPhoto(false)} />}
+            </AnimatePresence>
+            <AnimatePresence>
+              {shown && me && game && (
+                <ItemPanel
+                  key="item"
+                  shown={shown}
+                  coins={game.coins}
+                  isPremium={!!game.premiumUntil}
+                  me={me}
+                  collection={collection}
+                  onShow={setShown}
+                  onClose={() => setShown(null)}
+                  onNavigate={navigate}
+                />
+              )}
+            </AnimatePresence>
+            {dialog === "chest" && game && (
+              <ChestOverlay
+                garden={game.garden}
+                onOpen={() => progress.actInGarden({ action: "openChest" })}
+                onTree={isGarden ? undefined : () => navigate("tree")}
+                onClose={() => setDialog(null)}
               />
             )}
-          </AnimatePresence>
-          {dialog === "chest" && game && (
-            <ChestOverlay
-              garden={game.garden}
-              onOpen={() => progress.actInGarden({ action: "openChest" })}
-              onTree={isGarden ? undefined : () => navigate("tree")}
-              onClose={() => setDialog(null)}
-            />
-          )}
-          {dialog === "streak" && game && (
-            <StreakSheet
-              game={game}
-              onBuyShield={progress.buyShield}
-              onCoins={() => navigate("coins")}
-              onClose={() => setDialog(null)}
-            />
-          )}
-          {dialog === "hearts" && hearts && (
-            <Sheet label="Yuraklar" onClose={() => setDialog(null)}>
-              <HeartsPanel hearts={hearts} />
-              <div className="h-5" />
-              {!hearts.unlimited && <BuyPremiumButton label="Cheksiz yurak" onBuy={buyPremium} />}
-              <button
-                type="button"
-                onClick={() => setDialog(null)}
-                className="mt-2 w-full rounded-full py-3 font-heading font-bold"
-              >
-                Yopish
-              </button>
-            </Sheet>
-          )}
-          {celebrates && hasNews && (
-            <RewardOverlay
-              rewards={newRewards}
-              onShowAll={() => {
-                progress.markRewards(newRewards.map((r) => r.id));
-                open({ name: "awards" });
-              }}
-              onClose={() => progress.markRewards(newRewards.map((r) => r.id))}
-            />
-          )}
-          <Toast toast={toast} />
-        </ProfileProvider>
+            {dialog === "streak" && game && (
+              <StreakSheet
+                game={game}
+                onBuyShield={progress.buyShield}
+                onCoins={() => navigate("coins")}
+                onClose={() => setDialog(null)}
+              />
+            )}
+            {dialog === "hearts" && hearts && (
+              <Sheet label="Yuraklar" onClose={() => setDialog(null)}>
+                <HeartsPanel hearts={hearts} />
+                <div className="h-5" />
+                {!hearts.unlimited && <BuyPremiumButton label="Cheksiz yurak" onBuy={buyPremium} />}
+                <button
+                  type="button"
+                  onClick={() => setDialog(null)}
+                  className="mt-2 w-full rounded-full py-3 font-heading font-bold"
+                >
+                  Yopish
+                </button>
+              </Sheet>
+            )}
+            {celebrates && hasNews && (
+              <RewardOverlay
+                rewards={newRewards}
+                onShowAll={() => {
+                  progress.markRewards(newRewards.map((r) => r.id));
+                  open({ name: "awards" });
+                }}
+                onClose={() => progress.markRewards(newRewards.map((r) => r.id))}
+              />
+            )}
+            <Toast toast={toast} />
+          </ProfileProvider>
+        )}
+      </div>
+      {intro && game && (
+        <Introduction
+          key={intro.kind === "gift" ? intro.id : intro.kind}
+          intro={intro}
+          species={game.garden.species}
+          until={game.premiumUntil}
+          onClose={closeIntro}
+          onFail={() => closeIntro(false)}
+        />
       )}
     </MotionConfig>
   );

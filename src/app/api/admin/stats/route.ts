@@ -1,25 +1,21 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { getSchoolNumbers, withAdmin } from "@/lib/admin";
 import { getLastSync, listUsers } from "@/lib/db";
 import { fetchYouTubeLessons, YOUTUBE_CHANNEL_URL } from "@/lib/youtube";
 
 export const runtime = "edge";
 
-export async function GET() {
-  const currentUser = await getCurrentUser();
-  if (!currentUser || currentUser.role !== "admin") {
-    return NextResponse.json({ error: "Ruxsat berilmagan" }, { status: 403 });
-  }
-
-  const students = (await listUsers()).filter((u) => u.role === "student");
-  const activeStudents = students.filter((u) => u.status === "active");
-  const lessons = await fetchYouTubeLessons(false);
-
-  return NextResponse.json({
-    totalStudents: students.length,
-    activeStudents: activeStudents.length,
-    totalLessons: lessons.length,
-    lastSync: (await getLastSync()) || "Hozircha yo'q",
-    videoSource: YOUTUBE_CHANNEL_URL,
+/** The numbers of the whole school */
+export const GET = () =>
+  withAdmin(async () => {
+    const [numbers, users, lessons] = await Promise.all([getSchoolNumbers(), listUsers(), fetchYouTubeLessons(false)]);
+    const students = users.filter((u) => u.role === "student");
+    return NextResponse.json({
+      ...numbers,
+      totalStudents: students.length,
+      activeStudents: students.filter((u) => u.status === "active").length,
+      totalLessons: lessons.length,
+      lastSync: (await getLastSync()) || "Hozircha yo'q",
+      videoSource: YOUTUBE_CHANNEL_URL,
+    });
   });
-}

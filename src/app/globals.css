@@ -224,14 +224,20 @@ body {
   --glass-shine: inset 1px 1px 1px rgba(255, 255, 255, 0.2), inset -1px -1px 2px rgba(255, 255, 255, 0.08);
   --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
 }
+/* A part of the Mini App on a page of the website, see app/admin */
+.tg-inset {
+  min-height: 0;
+  isolation: auto;
+  background: none;
+}
 /* Seen when the page is pulled past its end */
-body:has(.tg-app) { background: #ffffff; }
+body:has(.tg-app:not(.tg-inset)) { background: #ffffff; }
 body:has(.tg-app[data-theme="dark"]) { background: #131f24; }
 /* No scrollbars, like in other apps on a phone */
 .tg-app * { scrollbar-width: none; }
 .tg-app ::-webkit-scrollbar { display: none; }
-html:has(.tg-app) { scrollbar-width: none; }
-html:has(.tg-app)::-webkit-scrollbar { display: none; }
+html:has(.tg-app:not(.tg-inset)) { scrollbar-width: none; }
+html:has(.tg-app:not(.tg-inset))::-webkit-scrollbar { display: none; }
 
 /* Liquid Glass, see components/tg/Glass.tsx.
    Keep each -webkit-backdrop-filter last: the build drops it otherwise, and older iPhones need it */

@@ -1,12 +1,13 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
+import { A } from "@/components/admin/texts";
 import { useClose, useProfileApp, type Screen } from "./context";
 import Page from "./Page";
 import { GlassButton, Group, LinkRow, SearchField, type TileColor } from "./parts";
 import { P, simplify } from "./texts";
 
-type Simple = Exclude<Screen["name"], "student" | "crop">;
+type Simple = Exclude<Screen["name"], "student" | "crop" | "username" | "account">;
 type Target = Simple | "badge" | "emoji" | "photo";
 type Entry = [title: string, path: string, icon: string, color: TileColor, target: Target, more?: string];
 
@@ -21,6 +22,8 @@ const ENTRIES: Entry[] = [
   [`${P.editing.first}, ${P.editing.last.toLowerCase()}`, P.editing.title, "identification-card", "teal", "edit", "nik"],
   [P.editing.bio, P.editing.title, "identification-card", "teal", "edit", "o'zim haqimda"],
   [P.editing.phone, P.editing.title, "phone", "green", "edit", "raqam nomer"],
+  [P.usernames.title, P.title, "at", "blue", "usernames", "nik nom foydalanuvchi"],
+  [P.find.title, "Reyting", "users", "green", "find", "do'st username topish"],
   [P.qr.title, P.title, "identification-card", "dark", "qr", "ulashish havola"],
   [P.premium.title, P.title, "seal-check", "blue", "premium", "obuna stars"],
   [P.wallet.title, P.title, "wallet", "teal", "coins", "tanga pul coin"],
@@ -35,9 +38,14 @@ const ENTRIES: Entry[] = [
   [`${P.theme.dark} ko'rinish`, P.theme.title, "circle-half", "dark", "theme", "qorong'i tun dark"],
 ];
 
+const FOR_ADMINS: Entry[] = [
+  [A.title, P.title, "shield-star", "dark", "admin", "admin premium statistika"],
+  [A.names.title, A.title, "tag", "orange", "adminNames", "narx sotish"],
+];
+
 /** Finds a setting by its name. */
 export default function SearchScreen() {
-  const { isPremium, open, openPanel, choosePhoto } = useProfileApp();
+  const { me, isPremium, open, openPanel, choosePhoto } = useProfileApp();
   const close = useClose();
   const [query, setQuery] = useState("");
   const field = useRef<HTMLInputElement>(null);
@@ -45,7 +53,7 @@ export default function SearchScreen() {
   useLayoutEffect(() => field.current?.focus({ preventScroll: true }), []);
 
   const sought = simplify(query.trim());
-  const found = ENTRIES.filter(([title, , , , , more]) => simplify(`${title} ${more ?? ""}`).includes(sought));
+  const found = ENTRIES.concat(me.isAdmin ? FOR_ADMINS : []).filter(([title, , , , , more]) => simplify(`${title} ${more ?? ""}`).includes(sought));
 
   const go = (target: Target) => {
     if (target === "badge" || target === "emoji") return openPanel(target);

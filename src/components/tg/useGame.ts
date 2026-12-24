@@ -2,11 +2,16 @@ import { useMemo, useRef, useState } from "react";
 import type { GameState } from "@/lib/game";
 import { getStage } from "@/lib/garden";
 import type { GardenAction, GardenReply } from "@/lib/gardenStore";
+import type { Intro } from "@/lib/gifts";
 import type { Hearts } from "@/lib/hearts";
 import type { HeartState } from "./types";
 import { newRequestId, type Send } from "./useApi";
 
 type GardenChange = GardenReply & { coins: number };
+
+/** Seconds before each try to tell the server that an introduction was seen */
+const TRIES = [0, 3, 12];
+const keyOf = (intro: Intro) => (intro.kind === "gift" ? intro.id : intro.kind);
 
 /** Keeps the progress of the student as the server knows it, and sends everything that changes it. */
 export function useGame(send: Send) {
@@ -14,6 +19,8 @@ export function useGame(send: Send) {
   const lostHearts = useRef(0);
   /** Goes up with every change of the garden, so that an older answer cannot undo it */
   const gardenChanges = useRef(0);
+  /** Introductions that were seen since the app was opened, also if the server does not know it yet */
+  const [seenIntros, setSeenIntros] = useState<string[]>([]);
 
   const change = (getChanges: (old: GameState) => Partial<GameState>) =>
     setGame((old) => old && { ...old, ...getChanges(old) });
@@ -38,9 +45,13 @@ export function useGame(send: Send) {
     [fromServer]
   );
 
+  const intro = game?.intro && !seenIntros.includes(keyOf(game.intro)) ? game.intro : null;
+
   return {
     game,
     hearts,
+    /** What the student has not seen yet, see components/tg/intro */
+    intro,
     setGame,
     refresh: () => load("/api/game"),
     claimBonus: () => load("/api/game", "POST"),
@@ -54,6 +65,9 @@ export function useGame(send: Send) {
     addPurchase: (coins: number) =>
       change(({ results }) => ({ coins, results: { ...results, purchases: results.purchases + 1 } })),
 
+    /** Something else was bought. `coins` is what is left. */
+    setCoins: (coins: number) => change(() => ({ coins })),
+
     /** Remembers the mistakes of a lesson that was left. Nobody waits for it. */
     saveMistakes: (mistakes: string[]) => {
       if (mistakes.length === 0) return;
@@ -66,6 +80,20 @@ export function useGame(send: Send) {
       change((old) => ({ seenRewards: old.seenRewards.concat(rewards) }));
       send("/api/game", "POST", { action: "seen", rewards }).catch(() => {});
     },
+
+    /** An introduction was seen or skipped. The answer tells whether there is another one. */
+    closeIntro: async (closed: Intro) => {
+      setSeenIntros((all) => all.concat(keyOf(closed)));
+      for (const seconds of TRIES) {
+        await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+        const body = { action: "intro", kind: closed.kind, id: closed.kind === "gift" ? closed.id : undefined };
+        const state = await send<GameState>("/api/game", "POST", body).catch(() => null);
+        if (state) return change(() => ({ intro: state.intro }));
+      }
+    },
+
+    /** It could not be shown. The server is not told, so that it comes again next time. */
+    dropIntro: (dropped: Intro) => setSeenIntros((all) => all.concat(keyOf(dropped))),
 
     /** Shows the loss at once, and what the server says a moment later. */
     loseHeart: async () => {

@@ -51,12 +51,14 @@ export default function WalletScreen() {
   );
 }
 
-function describe({ kind, detail }: CoinEvent) {
+function describe({ kind, detail, amount }: CoinEvent) {
   switch (kind) {
     case "harvest":
       return { lead: <Tile icon="basket" color="green" />, label: W.harvest(SPECIES_TEXTS[detail as Species].name) };
     case "purchase":
       return { lead: <Tile icon="shop" color="orange" />, label: W.purchase(ITEM_TEXTS[detail]?.name ?? detail) };
+    case "username":
+      return { lead: <Tile icon="at" color="blue" />, label: (amount < 0 ? W.username : W.usernameBack)(detail) };
     case "shield":
       return { lead: <Tile icon="shield-check" color="sky" />, label: S.shield };
   }

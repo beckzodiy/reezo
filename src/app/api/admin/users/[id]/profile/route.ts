@@ -1,21 +1,18 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { canManage, NOT_ALLOWED, withAdmin } from "@/lib/admin";
 import { getUserById } from "@/lib/db";
 import { changeProfile, removePhoto } from "@/lib/profileStore";
+import { refuse } from "@/lib/respond";
 
 export const runtime = "edge";
 
 /** Removes the picture that a student has uploaded, and the bio. Other children see both. */
-export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
-  const currentUser = await getCurrentUser();
-  if (currentUser?.role !== "admin") return NextResponse.json({ error: "Ruxsat berilmagan" }, { status: 403 });
-  try {
-    if (!(await getUserById(params.id))) return NextResponse.json({ error: "Foydalanuvchi topilmadi" }, { status: 404 });
+export const DELETE = (_request: Request, { params }: { params: { id: string } }) =>
+  withAdmin(async (admin) => {
+    const target = await getUserById(params.id);
+    if (!target) return refuse("Foydalanuvchi topilmadi", 404);
+    if (!canManage(admin, target) && target.id !== admin.id) return refuse(NOT_ALLOWED, 403);
     await removePhoto(params.id);
     await changeProfile(params.id, { bio: "" });
     return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error("Admin profile error:", error);
-    return NextResponse.json({ error: "O'chirishda xatolik yuz berdi" }, { status: 500 });
-  }
-}
+  });

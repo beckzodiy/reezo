@@ -158,6 +158,13 @@ button.pf-row:active, label.pf-row:active {
   background: var(--tile, #1a7fef);
   color: #ffffff;
 }
+/* A picture of somebody instead of a symbol */
+.pf-face {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-left: -0.125rem;
+}
+.pf-row:has(> .pf-face)::after { left: 4.25rem; }
 .pf-label {
   flex: 1;
   min-width: 0;
@@ -325,6 +332,8 @@ button.pf-row:active, label.pf-row:active {
   line-height: 1.25rem;
   pointer-events: none;
 }
+/* An old message would lie over the buttons of a question */
+body:has(.tg-sheet) .pf-toast[role="status"] { display: none; }
 
 /* ─── The top of a profile ─── */
 .pf-head {

@@ -7,6 +7,7 @@ import {
   getCondition,
   getGrowthFactor,
   getLook,
+  getModelLook,
   getStage,
   getStageProgress,
   HARVEST,
@@ -16,7 +17,6 @@ import {
   type GardenState,
   type Species,
   type Supply,
-  type Tree,
 } from "@/lib/garden";
 import type { GardenAction, GardenReply } from "@/lib/gardenStore";
 import { playEffect } from "@/lib/sound";
@@ -32,9 +32,6 @@ import WarehousePanel from "./garden/WarehousePanel";
 import { Bar, Dots } from "./ui";
 import type { GameState, View } from "./types";
 
-/** Points that show each stage at its best, for the choice of a tree */
-const PREVIEW_POINTS = [0.5, 3.5, 8, 14, 18, 21, RIPE_FROM];
-const FINE = { hydration: 80, nutrition: 80, health: 100, fruit: 100, basket: 0 };
 const REFRESH_MS = 5 * 60 * 1000;
 
 const CONDITION_COLORS = {
@@ -200,11 +197,13 @@ export default function TreeView({
     element.style.pointerEvents = isFront ? "" : "none";
   }, []);
 
-  const shown = useMemo(() => {
-    if (!preview) return { look: getLook(garden, garden.species), stage: getStage(garden) };
-    const tree: Tree = { ...FINE, growth: PREVIEW_POINTS[preview.stage] };
-    return { look: getLook(tree, preview.species), stage: preview.stage };
-  }, [garden, preview]);
+  const shown = useMemo(
+    () =>
+      preview
+        ? { look: getModelLook(preview.species, preview.stage), stage: preview.stage }
+        : { look: getLook(garden, garden.species), stage: getStage(garden) },
+    [garden, preview]
+  );
 
   const stage = getStage(garden);
   const condition = getCondition(garden);

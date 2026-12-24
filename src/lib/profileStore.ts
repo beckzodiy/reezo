@@ -1,6 +1,6 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { listCollectibles } from "./collectionStore";
-import { PHOTO_URL, updateUser } from "./db";
+import { IS_SHOWN, PHOTO_URL, updateUser, type User } from "./db";
 import { getResults } from "./game";
 import { getPremiumUntil } from "./payments";
 import {
@@ -21,6 +21,8 @@ import {
 } from "./profile";
 import { isUnlocked, listRewards } from "./rewards";
 import { BADGE_GROUPS, EMOJI_GROUPS, type SignGroup } from "./symbols";
+import { cleanText } from "./text";
+import { listNames } from "./usernameStore";
 import { GOALS, type Goal } from "./xp";
 
 function d1() {
@@ -31,6 +33,7 @@ interface Row {
   id: string;
   publicId: string;
   name: string;
+  role: User["role"];
   course: string;
   phone: string | null;
   photoUrl: string | null;
@@ -50,7 +53,7 @@ interface Row {
 const findProfile = (condition: string, value: string) =>
   d1()
     .prepare(
-      `SELECT u.id, u.publicId, u.name, u.course, u.phone, ${PHOTO_URL} AS photoUrl, ph.id AS photoId,
+      `SELECT u.id, u.publicId, u.name, u.role, u.course, u.phone, ${PHOTO_URL} AS photoUrl, ph.id AS photoId,
               p.bio, p.badge, p.emoji, p.color, p.pattern, p.showPhoto, p.showAwards, p.showThings, p.goal
        FROM users u LEFT JOIN profiles p ON p.userId = u.id LEFT JOIN photos ph ON ph.userId = u.id
        WHERE ${condition}`
@@ -61,12 +64,14 @@ const findProfile = (condition: string, value: string) =>
 const toLook = ({ badge, emoji, color, pattern }: Row) => ({ badge: badge ?? DEFAULT_BADGE, emoji, color, pattern });
 
 export async function getMyProfile(userId: string): Promise<MyProfile> {
-  const row = await findProfile("u.id = ?", userId);
+  const [row, usernames] = await Promise.all([findProfile("u.id = ?", userId), listNames(userId)]);
   if (!row) throw new Error("There is no such user");
   return {
     ...toLook(row),
     publicId: row.publicId,
     name: row.name,
+    usernames,
+    isAdmin: row.role === "admin",
     course: row.course,
     phone: row.phone ?? "",
     photoUrl: row.photoUrl,
@@ -81,16 +86,18 @@ export async function getMyProfile(userId: string): Promise<MyProfile> {
 
 /** What everybody may see of a student. What the student does not show never leaves the server. */
 export async function getPublicProfile(publicId: string): Promise<PublicProfile | null> {
-  const row = await findProfile("u.publicId = ? AND u.role = 'student' AND u.status = 'active'", publicId);
+  const row = await findProfile(`u.publicId = ? AND ${IS_SHOWN}`, publicId);
   if (!row) return null;
   const isPremium = (await getPremiumUntil(row.id)) !== null;
-  const [things, results] = await Promise.all([
+  const [usernames, things, results] = await Promise.all([
+    listNames(row.id),
     row.showThings === 0 ? [] : listCollectibles(row.id),
     // Rewards on the profile belong to Premium
     isPremium && row.showAwards !== 0 ? getResults(row.id, isPremium) : null,
   ]);
   return {
     name: row.name.split(" ")[0],
+    usernames,
     photoUrl: row.showPhoto === 0 ? null : row.photoUrl,
     bio: row.bio ?? "",
     look: isPremium ? toLook(row) : null,
@@ -125,25 +132,16 @@ const CHOICES: Record<"badge" | "emoji" | "color" | "pattern", readonly unknown[
 };
 const SWITCHES = ["showPhoto", "showAwards", "showThings"] as const;
 
-/** Only the joiner may stay, because it is part of many emoji. */
-const INVISIBLE = new RegExp("(?!\\u200d)[\\p{Cc}\\p{Cf}]", "gu");
-const clean = (text: string, length: number) =>
-  text
-    .replace(/\s+/g, " ")
-    .replace(INVISIBLE, "")
-    .trim()
-    .slice(0, length);
-
 /** Takes only valid values from a request, or returns null. */
 export function toProfileChanges(body: Record<string, unknown>): ProfileChanges | null {
   const changes: Record<string, unknown> = {};
   for (const [key, allowed] of Object.entries(CHOICES)) if (allowed.includes(body[key])) changes[key] = body[key];
   for (const key of SWITCHES) if (typeof body[key] === "boolean") changes[key] = body[key];
   if (GOALS.some((goal) => goal === body.goal)) changes.goal = body.goal;
-  if (typeof body.bio === "string") changes.bio = clean(body.bio, BIO_LENGTH);
+  if (typeof body.bio === "string") changes.bio = cleanText(body.bio, BIO_LENGTH);
   if (typeof body.name === "string") {
     const { first, last } = splitName(body.name);
-    if (clean(first, NAME_LENGTH)) changes.name = joinName(clean(first, NAME_LENGTH), clean(last, NAME_LENGTH));
+    if (cleanText(first, NAME_LENGTH)) changes.name = joinName(cleanText(first, NAME_LENGTH), cleanText(last, NAME_LENGTH));
   }
   return Object.keys(changes).length > 0 ? changes : null;
 }

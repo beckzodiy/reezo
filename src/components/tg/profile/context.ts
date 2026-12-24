@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { MyProfile, ProfileChanges } from "@/lib/profile";
 import type { Session } from "@/lib/sessions";
+import type { UsernameOffer, UsernameShop } from "@/lib/usernames";
 import type { Shown } from "../collection/ItemPanel";
 import type { Collection } from "../collection/useCollection";
 import type { BuyPremium, GameState, View } from "../types";
@@ -23,8 +24,16 @@ export type Screen =
         | "sound"
         | "theme"
         | "qr"
-        | "search";
+        | "search"
+        | "usernames"
+        | "find"
+        | "admin"
+        | "adminNames";
     }
+  /** Takes or changes the free username, or buys another one: any, or a special one that is offered */
+  | { name: "username"; for: "free" | "extra" | UsernameOffer }
+  /** An account as admins see it */
+  | { name: "account"; id: string }
   /** Another student */
   | { name: "student"; publicId: string }
   /** A new profile picture, before it is uploaded */
@@ -46,6 +55,11 @@ export interface ProfileActions {
   sessions: Session[] | null;
   loadSessions: () => Promise<void>;
   endOtherSessions: () => Promise<void>;
+  /** The own usernames and what can be bought. Null until it is loaded */
+  shop: UsernameShop | null;
+  loadShop: () => Promise<void>;
+  /** Sends what /api/usernames can do. Resolves to whether it is done. */
+  changeUsernames: (body: { action: "take" | "main" | "drop" | "buy"; name?: string; price?: number; requestId?: string }) => Promise<boolean>;
 }
 
 /** What the profile and its screens share */
@@ -62,6 +76,8 @@ export interface ProfileApp extends ProfileActions {
   /** Asks where a new profile picture should come from */
   choosePhoto: () => void;
   openThing: (shown: Shown) => void;
+  /** Opens the introduction to the app again */
+  showWelcome: () => void;
   navigate: (view: View) => void;
   buyPremium: BuyPremium;
   say: Say;
@@ -81,6 +97,23 @@ export const CloseProvider = CloseContext.Provider;
 
 /** Closes the screen that asks. Does nothing if the student has closed it already, for example while it was saving. */
 export const useClose = () => useContext(CloseContext);
+
+const TopContext = createContext(true);
+export const TopProvider = TopContext.Provider;
+
+/** Runs something each time the student comes back to this screen from one that was over it. */
+export function useReturn(run: () => void) {
+  const isTop = useContext(TopContext);
+  const wasTop = useRef(isTop);
+  const latest = useRef(run);
+  useEffect(() => {
+    latest.current = run;
+  });
+  useEffect(() => {
+    if (isTop && !wasTop.current) latest.current();
+    wasTop.current = isTop;
+  }, [isTop]);
+}
 
 /** Loads something once for every visit of a screen. */
 export function useLoaded<T>(load: () => Promise<T>) {

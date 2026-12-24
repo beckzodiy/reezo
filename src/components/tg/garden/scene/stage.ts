@@ -131,9 +131,20 @@ export abstract class Stage {
     if (!this.request) this.draw(0);
   }
 
-  /** Lets the graphics chip prepare everything in the scene while the page goes on */
+  /**
+   * Lets the graphics chip prepare everything in the scene while the page goes on. `compileAsync` of three.js does the
+   * same, but throws an error that nobody can catch if the scene is thrown away in the meantime.
+   */
   protected async prepare() {
-    await this.renderer.compileAsync(this.scene, this.camera).catch(() => {}); // then the first picture does it
+    const { properties } = this.renderer;
+    const waiting = this.renderer.compile(this.scene, this.camera);
+    while (waiting.size) {
+      waiting.forEach((material) => {
+        const { currentProgram: program } = properties.get(material) as { currentProgram?: { isReady(): boolean } };
+        if (!program || program.isReady()) waiting.delete(material);
+      });
+      if (waiting.size) await new Promise((resolve) => setTimeout(resolve, 10));
+    }
   }
 
   start() {

@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, Search } from "lucide-react";
 import Avatar from "@/components/Avatar";
 import type { Period, Rating, RatingEntry } from "@/lib/rating";
 import Mascot from "./Mascot";
 import { Badge } from "./profile/parts";
+import { P } from "./profile/texts";
 import { formatXp } from "./progress";
 import { Art, ErrorState, Header } from "./ui";
 import type { Send } from "./useApi";
@@ -38,10 +39,13 @@ const RISE = { type: "spring", stiffness: 260, damping: 22 } as const;
 /** The students with the most XP */
 export default function RatingView({
   send,
+  onSearch,
   onOpen,
   onStudy,
 }: {
   send: Send;
+  /** Opens the search for a student */
+  onSearch: () => void;
   onOpen: (entry: RatingEntry) => void;
   /** Opens the next lesson */
   onStudy: () => void;
@@ -72,6 +76,14 @@ export default function RatingView({
   return (
     <>
       <Header title="Reyting" />
+      <button
+        type="button"
+        onClick={onSearch}
+        className="tg-hint mx-auto mb-3 flex w-full max-w-sm items-center gap-2 rounded-full bg-tg-soft px-4 py-3 text-left text-sm font-semibold"
+      >
+        <Search aria-hidden className="h-4 w-4 flex-shrink-0" strokeWidth={2.5} />
+        {P.find.field}
+      </button>
       <div className="tg-card relative mx-auto grid w-full max-w-sm grid-cols-3 rounded-full p-1">
         <span
           aria-hidden
@@ -187,6 +199,7 @@ function Places({ rating: { top, me }, onOpen, onStudy }: { rating: Rating; onOp
 const describe = (entry: RatingEntry) => `${entry.place}-o'rin: ${entry.isMe ? "Siz" : entry.name}, ${entry.xp} XP`;
 
 function Line({ entry, note, onOpen }: { entry: RatingEntry; note?: string; onOpen: (entry: RatingEntry) => void }) {
+  const small = note ?? (entry.username && `@${entry.username}`);
   return (
     <button
       type="button"
@@ -199,7 +212,7 @@ function Line({ entry, note, onOpen }: { entry: RatingEntry; note?: string; onOp
       <Avatar name={entry.name} photoUrl={entry.photoUrl} className="h-10 w-10" />
       <span className="min-w-0 flex-1 leading-tight">
         <Name entry={entry} className="font-bold" />
-        {note && <span className="tg-hint block text-xs">{note}</span>}
+        {small && <span className="tg-hint block truncate text-xs">{small}</span>}
       </span>
       {/* On narrow phones the note needs the room */}
       <span className={note && "max-[359px]:hidden"}>

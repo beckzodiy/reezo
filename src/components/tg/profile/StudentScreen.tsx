@@ -12,7 +12,7 @@ import { useLoaded, useProfileApp } from "./context";
 import Page from "./Page";
 import { Badge, GlassButton, Group, Row, Tile, Waiting } from "./parts";
 import ProfileHeader from "./ProfileHeader";
-import { formatPhone, P } from "./texts";
+import { formatNames, formatPhone, P } from "./texts";
 
 /** The own profile. Others see the same, but without the phone number and only with the first name. */
 export function MineScreen() {
@@ -22,7 +22,7 @@ export function MineScreen() {
   const things = (me.showThings && collection.items?.filter((c) => c.onProfile && !c.hidden)) || [];
   return (
     <ProfilePage
-      profile={{ name: me.name, photoUrl: me.photoUrl, bio: me.bio, look: isPremium ? me : null, awards: rewards.map((r) => r.id), items: things.map(({ hidden, ...thing }) => thing) }}
+      profile={{ name: me.name, usernames: me.usernames, photoUrl: me.photoUrl, bio: me.bio, look: isPremium ? me : null, awards: rewards.map((r) => r.id), items: things.map(({ hidden, ...thing }) => thing) }}
       line={formatPhone(me.phone) || me.course}
       phone={formatPhone(me.phone)}
       toShown={(thing) => ({ from: "mine", thing: things.find((c) => c.id === thing.id)! })}
@@ -44,7 +44,7 @@ export function StudentScreen({ publicId }: { publicId: string }) {
       </Page>
     );
   const { profile } = data;
-  const isEmpty = !profile.bio && profile.awards.length + profile.items.length === 0;
+  const isEmpty = !profile.bio && profile.usernames.length + profile.awards.length + profile.items.length === 0;
   return (
     <ProfilePage profile={profile} line={P.student.title} toShown={(thing) => ({ from: "student", thing, owner: profile.name })}>
       {isEmpty && <p className="px-10 py-6 text-center text-[var(--pf-soft)]">{P.student.nothing(profile.name)}</p>}
@@ -53,7 +53,7 @@ export function StudentScreen({ publicId }: { publicId: string }) {
 }
 
 function ProfilePage({
-  profile: { name, photoUrl, bio, look, awards, items },
+  profile: { name, usernames, photoUrl, bio, look, awards, items },
   line,
   phone,
   toShown,
@@ -84,8 +84,9 @@ function ProfilePage({
       <ProfileHeader name={name} photoUrl={photoUrl} look={look}>
         {line}
       </ProfileHeader>
-      {(phone || bio) && (
+      {(usernames.length > 0 || phone || bio) && (
         <Group>
+          {usernames.length > 0 && <Detail label={P.mine.username}>{formatNames(usernames)}</Detail>}
           {phone && <Detail label={P.mine.phone}>{phone}</Detail>}
           {bio && <Detail label={P.mine.bio}>{bio}</Detail>}
         </Group>

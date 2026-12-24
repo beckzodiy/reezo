@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
+import { A as ADMIN } from "@/components/admin/texts";
 import { useDeviceSettings } from "@/lib/deviceSettings";
 import { openTelegramLink, useSwipeLock } from "@/lib/telegramWebApp";
 import { useProfileApp, type PanelKind } from "./context";
@@ -13,7 +14,7 @@ import { formatPhone, P } from "./texts";
 
 /** The profile tab. Everything on it opens a screen, the floating panel or a sheet. */
 export default function ProfileView({ panel, onClosePanel }: { panel: PanelKind | null; onClosePanel: () => void }) {
-  const { me, isPremium, game, sessions, change, open, openPanel, choosePhoto, loadSessions } = useProfileApp();
+  const { me, isPremium, game, sessions, change, open, openPanel, choosePhoto, showWelcome, loadSessions } = useProfileApp();
   const { theme } = useDeviceSettings();
   const page = useRef<HTMLElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -67,7 +68,7 @@ export default function ProfileView({ panel, onClosePanel }: { panel: PanelKind 
             nameRef={name}
             onBadge={() => openPanel("badge")}
           >
-            {formatPhone(me.phone) || me.course}
+            {me.usernames.length > 0 ? `@${me.usernames[0]}` : formatPhone(me.phone) || me.course}
           </ProfileHeader>
           <Group>
             <ActionRow icon="smiley" label={isPremium && me.emoji ? A.changeEmoji : A.setEmoji} isLocked={!isPremium} onClick={() => openPanel("emoji")} />
@@ -77,8 +78,14 @@ export default function ProfileView({ panel, onClosePanel }: { panel: PanelKind 
           </Group>
           <Group>
             <LinkRow icon="user" color="sky" label={P.mine.title} onClick={() => open({ name: "mine" })} />
+            <LinkRow icon="at" label={P.usernames.title} value={me.usernames.length === 0 ? P.usernames.choose : me.usernames.length > 1 ? me.usernames.length : undefined} onClick={() => open({ name: "usernames" })} />
             <LinkRow icon="target" color="green" label={P.goal.title} value={`${me.goal} XP`} onClick={() => open({ name: "goal" })} />
           </Group>
+          {me.isAdmin && (
+            <Group>
+              <LinkRow icon="shield-star" color="dark" label={ADMIN.title} onClick={() => open({ name: "admin" })} />
+            </Group>
+          )}
           <Group>
             <LinkRow icon="seal-check" label={P.premium.title} onClick={() => open({ name: "premium" })} />
             <LinkRow icon="wallet" color="teal" label={P.wallet.title} value={game.coins.toLocaleString("ru-RU")} onClick={() => open({ name: "coins" })} />
@@ -92,6 +99,7 @@ export default function ProfileView({ panel, onClosePanel }: { panel: PanelKind 
             <LinkRow icon="circle-half" color="dark" label={P.theme.title} value={P.theme[theme]} onClick={() => open({ name: "theme" })} />
           </Group>
           <Group>
+            <LinkRow icon="tree" color="green" label={A.welcome} onClick={showWelcome} />
             <LinkRow icon="plane" color="sky" label={A.channel} onClick={() => openTelegramLink("https://t.me/qooduq")} />
           </Group>
           {/* Room for the tab bar */}

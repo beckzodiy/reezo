@@ -43,6 +43,7 @@ export const P = {
     changePhoto: "Profil rasmini o'zgartirish",
     badge: "Premium belgisini o'zgartirish",
     channel: "@qooduq kanali",
+    welcome: "Ilova bilan tanishuv",
   },
   panel: {
     badge: "Premium belgisi",
@@ -87,8 +88,52 @@ export const P = {
     save: "Saqlash",
     saved: "Profil ko'rinishi saqlandi",
   },
+  usernames: {
+    title: "Username",
+    choose: "Tanlash",
+    choosing: "Username tanlang",
+    text: "Do'stlaringiz sizni «Reyting» sahifasida shu nom bo'yicha topadi. Telegram username'ingizga aloqasi yo'q.",
+    rules: "6 tadan 32 tagacha belgi: lotin harflari, raqamlar va _. Premium bilan 4 va 5 belgili username ham olish mumkin.",
+    field: "username",
+    checking: "Tekshirilmoqda...",
+    isFree: (name: string) => `@${name} bo'sh`,
+    save: "Saqlash",
+    saved: "Username saqlandi",
+    mine: "Username'laringiz",
+    main: "Asosiy",
+    mainNote: "Asosiysi reytingda ismingiz ostida turadi. Uni tanlash uchun qatorni bosing.",
+    change: "Bepul username'ni o'zgartirish",
+    takeFree: "Bepul username tanlash",
+    drop: "Bepul username'ni o'chirish",
+    dropAsk: (name: string) => `@${name} o'chirilsinmi?`,
+    dropText: "Sizni bu nom bilan topib bo'lmaydi, uni boshqa o'quvchi olishi mumkin.",
+    dropYes: "Ha, o'chirilsin",
+    dropped: "Username o'chirildi",
+    more: "Qo'shimcha username",
+    nth: ["Birinchi username", "Ikkinchi username", "Uchinchi username", "To'rtinchi username", "Beshinchi username"],
+    moreNote: (most: number) => `Premium obunachilar QCOIN evaziga ko'pi bilan ${most} ta username oladi. Ular Premium tugasa ham sizda qoladi.`,
+    full: (most: number) => `Sizda ${most} ta username bor, bu eng ko'pi.`,
+    offers: "Maxsus username'lar",
+    offersNote: "Har biri bitta: birinchi olgan o'quvchiniki bo'ladi.",
+    buy: (price: number) => `${price} QCOIN ga olish`,
+    buyAsk: (name: string) => `@${name} sizniki bo'lsinmi?`,
+    buyText: (price: number, left: number) => `${price} QCOIN to'laysiz, hisobingizda ${left} QCOIN qoladi.`,
+    buyYes: "Ha, olaman",
+    bought: (name: string) => `@${name} endi sizniki!`,
+    poor: (missing: number) => `Yana ${missing} QCOIN kerak`,
+    toCoins: "QCOIN qanday yig'iladi?",
+  },
+  find: {
+    title: "O'quvchi qidirish",
+    field: "Username bo'yicha qidirish",
+    hint: "Do'stingizning username'ini yozing. Uning kamida birinchi ikki harfi kerak.",
+    own: "Do'stlaringiz sizni ham topishi uchun username tanlang",
+    nobody: (name: string) => `@${name} bilan boshlanadigan username yo'q`,
+    results: "Topildi",
+  },
   mine: {
     title: "Mening profilim",
+    username: "username",
     phone: "telefon",
     bio: "bio",
     awards: "Mukofotlar",
@@ -126,6 +171,9 @@ export const P = {
     awards: "Mukofotlarni ko'rsatish",
     things: "Kolleksiyani ko'rsatish",
     manage: "Obunani Telegram sozlamalaridagi «Stars» bo'limida boshqarasiz.",
+    given: (giver: string) => `Bu Premium sizga sovg'a qilingan. Sovg'a egasi: ${giver}.`,
+    names: "Qisqa va qo'shimcha username",
+    namesText: "4 belgidan boshlab, 5 tagacha",
     buy: "Premium olish",
   },
   wallet: {
@@ -142,6 +190,8 @@ export const P = {
     noHistory: "Hali harakatlar yo'q. Birinchi hosilingizni kutib qolamiz!",
     harvest: (name: string) => `${name} savati sotildi`,
     purchase: (name: string) => `Market: ${name}`,
+    username: (name: string) => `Username: @${name}`,
+    usernameBack: (name: string) => `Username qaytarildi: @${name}`,
   },
   awards: { title: "Mukofotlarim", got: "Olingan" },
   things: { title: "Kolleksiyam" },
@@ -215,6 +265,9 @@ export function formatMoment(time: number): string {
   if (days > 1 || days < 0) return formatDate(time);
   return `${days === 0 ? "Bugun" : "Kecha"}, ${pad(moment.getHours())}:${pad(moment.getMinutes())}`;
 }
+
+/** "@one, @two" */
+export const formatNames = (usernames: string[]) => usernames.map((name) => `@${name}`).join(", ");
 
 /** +998 90 123 45 67 */
 export const formatPhone = (phone: string) => phone.replace(/^\+?998(\d{2})(\d{3})(\d{2})(\d{2})$/, "+998 $1 $2 $3 $4");

@@ -155,9 +155,14 @@ const EFFECTS = {
   bells: { notes: Array.from({ length: 16 }, (_, i) => (i % 2 ? 1760 : 2217)), step: 0.045, volume: 0.05 },
 };
 
+/** Before the first tap nothing may be heard. Notes from before would all be played at once with it. */
+let isTouched = false;
+if (typeof window !== "undefined") window.addEventListener("pointerdown", () => (isTouched = true), { once: true, capture: true });
+
 /** Plays a short effect. A pitch above 1 makes it higher. */
 export function playEffect(name: keyof typeof EFFECTS, pitch = 1) {
-  if (!getDeviceSettings().sound) return;
+  // Older iPhones do not know `userActivation`
+  if (!getDeviceSettings().sound || !(navigator.userActivation?.hasBeenActive ?? isTouched)) return;
   const { notes, step = 0.1, volume: loudness = 0.14 }: { notes: number[]; step?: number; volume?: number } = EFFECTS[name];
   try {
     const audio = (context ??= new AudioContext());

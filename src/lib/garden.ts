@@ -276,3 +276,10 @@ export function getLook(tree: Tree, species: Species): TreeLook {
     quality: tree.fruit / 100,
   };
 }
+
+/** Points that show each stage at its best */
+const MODEL_POINTS = [0.5, 3.5, 8, 14, 18, 21, RIPE_FROM];
+
+/** A healthy tree in one of the seven stages, which shows what can become of it */
+export const getModelLook = (species: Species, stage: number, basket = 0): TreeLook =>
+  getLook({ hydration: 80, nutrition: 80, health: 100, fruit: 100, growth: MODEL_POINTS[stage], basket }, species);
