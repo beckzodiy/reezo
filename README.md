@@ -130,6 +130,17 @@ Havolalar:
 - Yangi darsni bo'lim oxiriga, yangi bo'limni kurs oxiriga qo'shing: o'quvchining natijasi darsning tartib raqami bilan saqlanadi.
 - Har bir so'z va gapning ovozi `public/course` papkasida, Soniyaning gaplari (`src/lib/soniya.ts`) esa `public/soniya` papkasida. Yetishmayotganlarini `uv run scripts/record-course.py` buyrug'i bepul yozib beradi (`uv`, Node.js 23.6+ va `ffmpeg` kerak). Matnni o'zgartirsangiz, avval uning eski yozuvini o'chiring.
 
+### XP, kunlik maqsad va seriya
+
+- Nima uchun qancha XP berilishi `src/lib/xp.ts` faylida: yangi dars yoki video 50 XP, xatolar ustida ishlash 20 XP (kuniga 3 martagacha), tugatilgan darsni takrorlash 10 XP (har bir dars uchun kuniga bir marta).
+- Kunlik maqsadni (50, 100, 150 yoki 250 XP) o'quvchi profilda tanlaydi. Kunlik bonus reytingga qo'shiladi, maqsadga esa qo'shilmaydi.
+- Seriya — ketma-ket o'rganilgan kunlar. Kun hisobga o'tishi uchun bitta tugatilgan mashg'ulot yoki olingan kunlik bonus kifoya. Kun Toshkent vaqti bilan almashadi.
+- "Muz qalqon" (`src/lib/streak.ts`) 10 QCOIN turadi, ko'pi bilan 2 tasini saqlash mumkin. O'quvchi bir kun kelmasa, qalqon o'zi ishlaydi va seriya uzilmaydi. O'tib ketgan kunni keyin sotib olingan qalqon bilan yopib bo'lmaydi.
+- Xato javob berilgan so'z va gaplar `mistakes` jadvalida yig'iladi va "Xatolar ustida ishlash" mashqida qayta so'raladi. To'g'ri javobdan keyin ro'yxatdan chiqadi.
+- Mukofotlar va ularning shartlari `src/lib/rewards.ts` faylida.
+- Reytingda (`src/lib/rating.ts`) birinchi 50 o'quvchi va o'quvchining o'z o'rni ko'rinadi. Strelka kechagi o'ringa nisbatan o'zgarishni bildiradi.
+- Telefon tebranishi butun ilovada bitta funksiya orqali ishlaydi: `src/lib/telegramWebApp.ts` faylidagi `vibrate`.
+
 ### Yuraklar
 
 Yangi darsda har bir xato bitta yurak oladi. Yurak 4 soatda qaytadi, beshtasi 20 soatda (`src/lib/hearts.ts`). Takrorlashda yurak ketmaydi, Premium bilan yuraklar cheksiz.

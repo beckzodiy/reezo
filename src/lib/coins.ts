@@ -2,9 +2,9 @@ import { getRequestContext } from "@cloudflare/next-on-pages";
 
 /** One change of a QCOIN balance. There is no coin without a record of where it came from. */
 export interface CoinEvent {
-  kind: "harvest" | "purchase";
+  kind: "harvest" | "purchase" | "shield";
   amount: number;
-  /** The kind of tree that was harvested, or the item that was bought */
+  /** The kind of tree that was harvested, or the item that was bought. Empty for a shield */
   detail: string;
   /** In milliseconds */
   createdAt: number;

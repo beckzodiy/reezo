@@ -16,7 +16,7 @@ interface AnswerProps {
   verdict: Verdict | null;
 }
 
-const tap = () => vibrate("tap");
+const select = () => vibrate("select");
 
 function getTitle(exercise: Exercise): string {
   switch (exercise.kind) {
@@ -96,7 +96,7 @@ function Option({
       aria-pressed={isPicked}
       data-state={state}
       onClick={() => {
-        tap();
+        select();
         onAnswer(value);
       }}
       className={`tg-option tg-press ${className}`}
@@ -198,7 +198,7 @@ function Pairs({ exercise, onAnswer }: AnswerProps & { exercise: Of<"pairs"> }) 
     setMismatch([]);
     if (side === "en") void say(text);
     if (!picked || picked.side === side) {
-      tap();
+      select();
       setPicked({ side, text });
       return;
     }
@@ -338,7 +338,7 @@ function Tiles({ tiles, onAnswer, verdict }: AnswerProps & { tiles: string[] }) 
   const locked = verdict !== null;
 
   const change = (next: number[]) => {
-    tap();
+    select();
     setPicked(next);
     onAnswer(next.map((i) => tiles[i]).join(" "));
   };

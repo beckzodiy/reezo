@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getCoins } from "@/lib/coins";
 import { getItem } from "@/lib/collectibles";
 import { buy, countSold, listCollectibles, type BuyRefusal } from "@/lib/collectionStore";
+import { isRequestId } from "@/lib/respond";
 
 export const dynamic = "force-dynamic";
 export const runtime = "edge";
@@ -35,7 +36,7 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) ?? {};
   const item = getItem(body.item);
   const variant = item?.variants.find((v) => v.id === body.variant);
-  if (!item || !variant || typeof body.requestId !== "string" || !/^[\w-]{8,64}$/.test(body.requestId)) {
+  if (!item || !variant || !isRequestId(body.requestId)) {
     return NextResponse.json({ error: "Noto'g'ri so'rov" }, { status: 400 });
   }
   try {

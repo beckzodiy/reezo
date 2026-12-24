@@ -3,11 +3,10 @@
 import type { ReactNode } from "react";
 import { getItem, type PublicCollectible } from "@/lib/collectibles";
 import type { PublicProfile } from "@/lib/profile";
-import { isUnlocked, REWARDS } from "@/lib/rewards";
+import { isUnlocked, listRewards, REWARDS } from "@/lib/rewards";
 import { OwnedCard } from "../collection/Card";
 import type { Shown } from "../collection/ItemPanel";
 import Shelf from "../collection/Shelf";
-import { getRewards } from "../progress";
 import { REWARD_ICONS } from "./AwardsScreen";
 import { useLoaded, useProfileApp } from "./context";
 import Page from "./Page";
@@ -17,8 +16,8 @@ import { formatPhone, P } from "./texts";
 
 /** The own profile. Others see the same, but without the phone number and only with the first name. */
 export function MineScreen() {
-  const { me, isPremium, game, lessons, collection, open } = useProfileApp();
-  const rewards = isPremium && me.showAwards ? getRewards(game, lessons).filter(isUnlocked) : [];
+  const { me, isPremium, game, collection, open } = useProfileApp();
+  const rewards = isPremium && me.showAwards ? listRewards(game.results).filter(isUnlocked) : [];
   // Without `hidden` they have no marks for the owner
   const things = (me.showThings && collection.items?.filter((c) => c.onProfile && !c.hidden)) || [];
   return (

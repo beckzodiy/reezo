@@ -21,6 +21,7 @@ import {
 } from "./profile";
 import { isUnlocked, listRewards } from "./rewards";
 import { BADGE_GROUPS, EMOJI_GROUPS, type SignGroup } from "./symbols";
+import { GOALS, type Goal } from "./xp";
 
 function d1() {
   return getRequestContext().env.DB;
@@ -32,7 +33,6 @@ interface Row {
   name: string;
   course: string;
   phone: string | null;
-  completedLessons: string | null;
   photoUrl: string | null;
   photoId: string | null;
   // Null for somebody who has not changed anything yet
@@ -44,13 +44,14 @@ interface Row {
   showPhoto: number | null;
   showAwards: number | null;
   showThings: number | null;
+  goal: Goal | null;
 }
 
 const findProfile = (condition: string, value: string) =>
   d1()
     .prepare(
-      `SELECT u.id, u.publicId, u.name, u.course, u.phone, u.completedLessons, ${PHOTO_URL} AS photoUrl, ph.id AS photoId,
-              p.bio, p.badge, p.emoji, p.color, p.pattern, p.showPhoto, p.showAwards, p.showThings
+      `SELECT u.id, u.publicId, u.name, u.course, u.phone, ${PHOTO_URL} AS photoUrl, ph.id AS photoId,
+              p.bio, p.badge, p.emoji, p.color, p.pattern, p.showPhoto, p.showAwards, p.showThings, p.goal
        FROM users u LEFT JOIN profiles p ON p.userId = u.id LEFT JOIN photos ph ON ph.userId = u.id
        WHERE ${condition}`
     )
@@ -74,6 +75,7 @@ export async function getMyProfile(userId: string): Promise<MyProfile> {
     showPhoto: row.showPhoto !== 0,
     showAwards: row.showAwards !== 0,
     showThings: row.showThings !== 0,
+    goal: row.goal ?? GOALS[0],
   };
 }
 
@@ -85,19 +87,14 @@ export async function getPublicProfile(publicId: string): Promise<PublicProfile 
   const [things, results] = await Promise.all([
     row.showThings === 0 ? [] : listCollectibles(row.id),
     // Rewards on the profile belong to Premium
-    isPremium && row.showAwards !== 0 ? getResults(row.id) : null,
+    isPremium && row.showAwards !== 0 ? getResults(row.id, isPremium) : null,
   ]);
-  const watched: string[] = JSON.parse(row.completedLessons || "[]");
   return {
     name: row.name.split(" ")[0],
     photoUrl: row.showPhoto === 0 ? null : row.photoUrl,
     bio: row.bio ?? "",
     look: isPremium ? toLook(row) : null,
-    awards: results
-      ? listRewards({ ...results, lessons: results.lessons + watched.length, isPremium })
-          .filter(isUnlocked)
-          .map((r) => r.id)
-      : [],
+    awards: results ? listRewards(results).filter(isUnlocked).map((r) => r.id) : [],
     items: things
       .filter((c) => c.onProfile && !c.hidden)
       .map(({ id, item, variant, number, quantity, createdAt }) => ({ id, item, variant, number, quantity, createdAt })),
@@ -142,6 +139,7 @@ export function toProfileChanges(body: Record<string, unknown>): ProfileChanges 
   const changes: Record<string, unknown> = {};
   for (const [key, allowed] of Object.entries(CHOICES)) if (allowed.includes(body[key])) changes[key] = body[key];
   for (const key of SWITCHES) if (typeof body[key] === "boolean") changes[key] = body[key];
+  if (GOALS.some((goal) => goal === body.goal)) changes.goal = body.goal;
   if (typeof body.bio === "string") changes.bio = clean(body.bio, BIO_LENGTH);
   if (typeof body.name === "string") {
     const { first, last } = splitName(body.name);

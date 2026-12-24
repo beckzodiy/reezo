@@ -1,24 +1,33 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
-import { claimDailyBonus, getGameState } from "@/lib/game";
+import { getGameState, markRewards } from "@/lib/game";
+import { buyShield, claimDailyBonus } from "@/lib/learning";
+import { isRequestId, readBody, refuse, withUser } from "@/lib/respond";
+import { REWARDS } from "@/lib/rewards";
+import { MAX_SHIELDS } from "@/lib/streak";
 
 export const dynamic = "force-dynamic";
 export const runtime = "edge";
 
-async function respond(claimBonus: boolean) {
-  const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ error: "Avval tizimga kiring" }, { status: 401 });
-  try {
-    if (claimBonus) await claimDailyBonus(user.id);
+/** XP, streak, hearts, garden and everything else that the Mini App shows of the current user */
+export const GET = () => withUser(async (user) => NextResponse.json(await getGameState(user.id)));
+
+/**
+ * Claims today's bonus (once a day), or does what `action` says:
+ * "shield" buys a shield for the streak, and "seen" marks rewards that the student has been congratulated on.
+ */
+export const POST = (request: Request) =>
+  withUser(async (user) => {
+    const { action, requestId, rewards } = await readBody(request);
+    if (action === "shield") {
+      if (!isRequestId(requestId)) return refuse("Noto'g'ri so'rov", 400);
+      const problem = await buyShield(user.id, requestId);
+      if (problem === "poor") return refuse("QCOIN yetarli emas", 409);
+      if (problem === "full") return refuse(`Bir vaqtda ko'pi bilan ${MAX_SHIELDS} ta qalqon bo'ladi`, 409);
+    } else if (action === "seen") {
+      const isAsked = ({ id }: { id: string }) => Array.isArray(rewards) && rewards.includes(id);
+      await markRewards(user.id, REWARDS.filter(isAsked).map((r) => r.id));
+    } else {
+      await claimDailyBonus(user.id);
+    }
     return NextResponse.json(await getGameState(user.id));
-  } catch (error) {
-    console.error("Game state error:", error);
-    return NextResponse.json({ error: "Tizimda xatolik yuz berdi" }, { status: 500 });
-  }
-}
-
-/** XP, streak and leaderboards of the current user. */
-export const GET = () => respond(false);
-
-/** Claims today's bonus (once a day) and returns the new state. */
-export const POST = () => respond(true);
+  });

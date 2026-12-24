@@ -145,6 +145,10 @@ const USER_TABLES = [
   "profiles",
   "photos",
   "sessions",
+  "scores",
+  "mistakes",
+  "shields",
+  "rewards_seen",
 ];
 
 /** Returns false if there was no such user. */

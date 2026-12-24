@@ -77,6 +77,7 @@ export default function ProfileView({ panel, onClosePanel }: { panel: PanelKind 
           </Group>
           <Group>
             <LinkRow icon="user" color="sky" label={P.mine.title} onClick={() => open({ name: "mine" })} />
+            <LinkRow icon="target" color="green" label={P.goal.title} value={`${me.goal} XP`} onClick={() => open({ name: "goal" })} />
           </Group>
           <Group>
             <LinkRow icon="seal-check" label={P.premium.title} onClick={() => open({ name: "premium" })} />

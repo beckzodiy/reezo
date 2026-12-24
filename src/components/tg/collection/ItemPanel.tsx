@@ -82,7 +82,6 @@ export default function ItemPanel({ shown, coins, isPremium, me, collection, onS
     setBusy(what);
     try {
       await collection.change(mine.id, changes);
-      vibrate("tap");
       setToast({ text: done });
       setEditing(false);
     } catch (error) {

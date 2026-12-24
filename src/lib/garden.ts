@@ -1,6 +1,8 @@
 // The garden of the life tree: how lessons, care and time change it, and what a harvest is worth.
 // Shared by the server and the Mini App, so keep it free of server imports.
 
+import type { Learning } from "./xp";
+
 export const SPECIES = ["apple", "cherry", "pomegranate", "apricot", "peach", "pear", "lemon", "mandarin", "sunflower"] as const;
 export type Species = (typeof SPECIES)[number];
 /** The tree that everybody has. All others need Premium. */
@@ -26,8 +28,8 @@ export const HARVEST: Record<Species, { fruits: number; price: number }> = {
 /** Everything that decides how fast the garden changes. Values of the tree go from 0 to 100. */
 export const RULES = {
   growth: {
-    /** Points for a video lesson, a new lesson of the course, and one that is repeated */
-    points: { lesson: 1, course: 1, practice: 0.5 },
+    /** Points for everything that can be finished */
+    points: { lesson: 1, course: 1, practice: 0.5, mistakes: 0.5 } satisfies Record<Learning, number>,
     /** More for the first lesson of a day, if there was one on the day before too */
     habit: 0.5,
     /** A tree needs days to grow, not hours */
@@ -65,7 +67,7 @@ export const RULES = {
   },
   start: { hydration: 80, nutrition: 70, supplies: { water: 2, food: 1, medicine: 0 } },
   chests: {
-    /** Most chests in one day, and how many of them for repeated lessons */
+    /** Most chests in one day, and how many of them for what was only practiced */
     perDay: 3,
     practicePerDay: 1,
     /** Chances before the needs of the tree are looked at */
@@ -109,7 +111,7 @@ const FRUITS_FROM = stages[5];
 export const RIPE_FROM = stages[6];
 
 /** From 0 (seedling) to 6 (ready for the harvest) */
-export const getStage = ({ growth }: Tree) => stages.filter((from) => growth >= from).length - 1;
+export const getStage = ({ growth }: Pick<Tree, "growth">) => stages.filter((from) => growth >= from).length - 1;
 
 /** How far it is on the way to the next stage, from 0 to 1 */
 export function getStageProgress(tree: Tree): number {

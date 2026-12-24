@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { setCompletedLessons } from "@/lib/db";
-import { awardLesson } from "@/lib/game";
+import { awardLesson } from "@/lib/learning";
 import { fetchYouTubeLessons } from "@/lib/youtube";
 
 export const runtime = "edge";

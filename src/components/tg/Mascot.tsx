@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useIsTalking } from "@/lib/sound";
 
 /** "cheer" is for five right answers in a row, "star" for ten, and "dance" for a finished lesson. */
-export type Mood = "hello" | "happy" | "cheer" | "star" | "dance" | "sad" | "cry" | "loading";
+export type Mood = "hello" | "happy" | "cheer" | "star" | "dance" | "sad" | "cry" | "sleepy" | "loading";
 
 const INK = "#2b3a42";
 const CREAM = "#fff1d8";
@@ -26,6 +26,12 @@ const TICKS = Array.from({ length: 12 }, (_, hour) => {
 
 const HANDS_UP: Mood[] = ["cheer", "star", "dance"];
 
+/** Where stars light up around her */
+const SPARKS: Partial<Record<Mood, [x: number, y: number][]>> = {
+  happy: [[16, 62], [226, 74], [232, 158]],
+  star: [[8, 104], [232, 96], [-4, 176], [244, 170], [120, -8]],
+};
+
 /**
  * Soniya, the alarm clock lady ("soniya" also means "second"). Drawn in code and not in a picture
  * file, so that she can jump, dance and talk. The movements are in globals.css.
@@ -33,7 +39,7 @@ const HANDS_UP: Mood[] = ["cheer", "star", "dance"];
 export default function Mascot({ mood = "hello", className }: { mood?: Mood; className: string }) {
   const isTalking = useIsTalking();
   const handsUp = HANDS_UP.includes(mood);
-  const armsDown = mood === "sad" || mood === "cry";
+  const armsDown = mood === "sad" || mood === "cry" || mood === "sleepy";
   return (
     <svg
       viewBox="0 0 240 258"
@@ -112,10 +118,24 @@ export default function Mascot({ mood = "hello", className }: { mood?: Mood; cla
           fill="none"
         />
       )}
-      {mood === "star" &&
-        [[8, 104], [232, 96], [-4, 176], [244, 170], [120, -8]].map(([x, y], i) => (
-          <g key={i} transform={`translate(${x} ${y})`}>
-            <path className="mascot-spark" style={{ animationDelay: `${i * -0.35}s` }} d={STAR} fill={GOLD} />
+      {SPARKS[mood]?.map(([x, y], i) => (
+        <g key={i} transform={`translate(${x} ${y})`}>
+          <path className="mascot-spark" style={{ animationDelay: `${i * -0.35}s` }} d={STAR} fill={GOLD} />
+        </g>
+      ))}
+      {mood === "sleepy" &&
+        [[204, 52, 0.8], [220, 26, 1.1], [240, -6, 1.45]].map(([x, y, size], i) => (
+          <g key={i} transform={`translate(${x} ${y}) scale(${size})`}>
+            <path
+              className="mascot-zzz"
+              style={{ animationDelay: `${i * 0.5}s` }}
+              d="M-7-8H7L-7 8H7"
+              stroke={BLUE}
+              strokeWidth="5.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+            />
           </g>
         ))}
       {mood === "dance" && (
@@ -231,6 +251,13 @@ function Eye({ mood, side }: { mood: Mood; side: -1 | 1 }) {
         <path d="M-13 6C-9-9 9-9 13 6" strokeWidth="6.5" {...line} />
       ) : mood === "cry" ? (
         <path d="M-13 0C-8 9 8 9 13 0" strokeWidth="6.5" {...line} />
+      ) : mood === "sleepy" ? (
+        <>
+          {/* The lid has come down half of the way, and hangs on the outer side */}
+          <path d="M-11.5-1Q0-1 11.5 3a11.5 13 0 0 1-23-4z" fill={INK} />
+          <path d="M-13-1.5Q0-2 13 3.5M9 2l4 6" strokeWidth="4.5" {...line} />
+          <path d="M-9-16q9-2 17 3" strokeWidth="3.5" {...line} />
+        </>
       ) : (
         <>
           <ellipse rx="11.5" ry="15" fill={INK} />
@@ -248,7 +275,7 @@ function Mouth({ mood }: { mood: Mood }) {
   if (mood === "sad")
     return <path d="M108 173q12-11 24 0" stroke={MAROON} strokeWidth="5.5" strokeLinecap="round" fill="none" />;
   if (mood === "cry") return <path d="M102 180c0-13 8-20 18-20s18 7 18 20c-11-5-25-5-36 0z" fill={MAROON} />;
-  if (mood === "loading") return <ellipse cx="120" cy="165" rx="7.5" ry="8.5" fill={MAROON} />;
+  if (mood === "loading" || mood === "sleepy") return <ellipse cx="120" cy="165" rx="7.5" ry="8.5" fill={MAROON} />;
   return (
     <>
       <path d="M103 157q17 4 34 0c1.5 13-6 22-17 22s-18.5-9-17-22z" fill={MAROON} />

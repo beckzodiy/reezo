@@ -51,6 +51,7 @@ export default function ChestOverlay({
       vibrate("success");
     } catch (problem) {
       scene.current?.shake(false);
+      vibrate("error");
       setError(problem instanceof Error ? problem.message : T.failed);
       setState("closed");
     }

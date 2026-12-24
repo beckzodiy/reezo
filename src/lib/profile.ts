@@ -2,6 +2,7 @@
 // Shared by the server and the Mini App, so keep it free of server imports.
 
 import type { PublicCollectible } from "./collectibles";
+import type { Goal } from "./xp";
 
 export const NAME_LENGTH = 32; // each of the two names
 export const BIO_LENGTH = 70;
@@ -39,11 +40,13 @@ export interface MyProfile extends Look {
   showPhoto: boolean;
   showAwards: boolean;
   showThings: boolean;
+  /** XP that the student wants to earn every day */
+  goal: Goal;
 }
 
 /** What students can change themselves */
 export type ProfileChanges = Partial<
-  Look & Pick<MyProfile, "name" | "bio" | "showPhoto" | "showAwards" | "showThings">
+  Look & Pick<MyProfile, "name" | "bio" | "showPhoto" | "showAwards" | "showThings" | "goal">
 >;
 
 /** The profile of a student as other students see it */

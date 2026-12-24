@@ -11,7 +11,7 @@ import LookScreen from "./LookScreen";
 import PremiumScreen from "./PremiumScreen";
 import QrScreen from "./QrScreen";
 import SearchScreen from "./SearchScreen";
-import { PrivacyScreen, SessionsScreen, SoundScreen, ThemeScreen } from "./settings";
+import { GoalScreen, PrivacyScreen, SessionsScreen, SoundScreen, ThemeScreen } from "./settings";
 import { MineScreen, StudentScreen } from "./StudentScreen";
 import { P } from "./texts";
 import ThingsScreen from "./ThingsScreen";
@@ -40,6 +40,7 @@ const LABELS: Record<Screen["name"], string> = {
   coins: P.wallet.title,
   awards: P.awards.title,
   things: P.things.title,
+  goal: P.goal.title,
   sessions: P.sessions.title,
   privacy: P.privacy.title,
   sound: P.sound.title,
@@ -66,6 +67,8 @@ function drawScreen(screen: Screen): ReactNode {
       return <AwardsScreen />;
     case "things":
       return <ThingsScreen />;
+    case "goal":
+      return <GoalScreen />;
     case "sessions":
       return <SessionsScreen />;
     case "privacy":

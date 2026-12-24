@@ -4,13 +4,12 @@ import { useCallback, useRef, useState } from "react";
 import type { MyProfile } from "@/lib/profile";
 import type { Session } from "@/lib/sessions";
 import { supports } from "@/lib/telegramWebApp";
+import { toMessage, type Send } from "../useApi";
 import type { ProfileActions, Say } from "./context";
 import { P } from "./texts";
 
-const toMessage = (error: unknown) => (error instanceof Error ? error.message : P.failed);
-
 /** Keeps the own profile and sends every change to the server. `say` tells the student what went wrong. */
-export function useProfile(token: string | null, say: Say) {
+export function useProfile(send: Send, say: Say) {
   const [me, setMe] = useState<MyProfile | null>(null);
   const [sessions, setSessions] = useState<Session[] | null>(null);
   /** The profile as the server knows it */
@@ -22,23 +21,6 @@ export function useProfile(token: string | null, say: Say) {
     saved.current = profile;
     setMe(profile);
   }, []);
-
-  /** Throws with a message for the student. */
-  const send = useCallback(
-    async <T>(path: string, method = "GET", body?: object): Promise<T> => {
-      const isFile = body instanceof Blob;
-      const res = await fetch(path, {
-        method,
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": isFile ? body.type : "application/json" },
-        body: isFile ? body : body && JSON.stringify(body),
-        cache: "no-store",
-      }).catch(() => null);
-      const reply = await res?.json().catch(() => null);
-      if (!res?.ok || !reply) throw new Error(reply?.error ?? P.failed);
-      return reply;
-    },
-    [token]
-  );
 
   /** Resolves to whether it is saved. Until then the profile already looks as `expected`. */
   const save = async (path: string, method: string, body?: object, expected?: Partial<MyProfile>): Promise<boolean> => {
@@ -87,5 +69,5 @@ export function useProfile(token: string | null, say: Say) {
     },
   };
 
-  return { me, setProfile, load: send as <T>(path: string) => Promise<T>, actions };
+  return { me, setProfile, actions };
 }

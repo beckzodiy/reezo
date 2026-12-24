@@ -117,6 +117,7 @@ export default function TreesPanel({
               type="button"
               disabled={busy}
               onClick={() => (isLocked ? onPremium() : onChoose(shown.species))}
+              data-vibrate="press"
               className={`mt-2 w-full rounded-full py-3 font-heading font-bold ${isLocked ? "tg-button-gold" : "tg-button"}`}
             >
               {busy ? <Dots /> : isLocked ? T.trees.locked : T.trees.choose}

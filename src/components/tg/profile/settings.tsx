@@ -7,6 +7,7 @@ import { changeDeviceSettings, useDeviceSettings, type DeviceSettings } from "@/
 import type { Session } from "@/lib/sessions";
 import { playEffect } from "@/lib/sound";
 import { vibrate } from "@/lib/telegramWebApp";
+import { GOALS, XP } from "@/lib/xp";
 import { useLoaded, useProfileApp } from "./context";
 import Page from "./Page";
 import { Group, Icon, Row, SwitchRow, Tile, Waiting } from "./parts";
@@ -58,6 +59,32 @@ const Device = ({ session: { device, inTelegram, lastSeen, isCurrent } }: { sess
     sub={`${inTelegram ? P.sessions.inTelegram : P.sessions.onWeb}, ${isCurrent ? P.sessions.online : formatMoment(lastSeen).toLowerCase()}`}
   />
 );
+
+export function GoalScreen() {
+  const { me, change } = useProfileApp();
+  const G = P.goal;
+  return (
+    <Page title={G.title}>
+      <Group note={G.note}>
+        <div role="radiogroup" aria-label={G.title}>
+          {GOALS.map((goal) => (
+            <Row
+              key={goal}
+              role="radio"
+              aria-checked={me.goal === goal}
+              label={G.names[goal]}
+              sub={G.lessons(goal / XP.course)}
+              onClick={() => change({ goal })}
+            >
+              <span className="pf-value">{goal} XP</span>
+              <span className="h-6 w-6 text-[var(--pf-blue)]">{me.goal === goal && <Icon name="check-circle" size={24} />}</span>
+            </Row>
+          ))}
+        </div>
+      </Group>
+    </Page>
+  );
+}
 
 export function PrivacyScreen() {
   const { me, isPremium, change } = useProfileApp();

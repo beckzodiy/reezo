@@ -57,24 +57,28 @@ export default function CourseView({
         </button>
       </Header>
       {COURSE.map((unit, i) => (
-        <UnitRoad key={unit.title} unit={unit} index={i} done={done} currentId={current?.id} onOpen={onOpen} />
+        <UnitRoad key={unit.title} unit={unit} index={i} done={done} currentId={current?.id} onOpen={onOpen} isWholeCourse />
       ))}
     </>
   );
 }
 
-function UnitRoad({
+/** The lessons of one unit. */
+export function UnitRoad({
   unit,
   index,
   done,
   currentId,
   onOpen,
+  isWholeCourse,
 }: {
   unit: Unit;
   index: number;
   done: string[];
   currentId?: string;
   onOpen: (lessonId: string) => void;
+  /** With all units on the page, Soniya stands beside the open one, which is scrolled to */
+  isWholeCourse?: boolean;
 }) {
   const currentRef = useRef<HTMLLIElement>(null);
   const color = COLORS[index % COLORS.length];
@@ -89,11 +93,12 @@ function UnitRoad({
 
   // After the page's own jump to the top
   useEffect(() => {
+    if (!isWholeCourse) return;
     const frame = requestAnimationFrame(() =>
       currentRef.current?.scrollIntoView({ block: "center", behavior: "instant" })
     );
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [isWholeCourse]);
 
   return (
     <section className="mb-6">
@@ -131,7 +136,7 @@ function UnitRoad({
           className="absolute"
           style={{ top: TOP + (last / 2) * ROW - 72, [side > 0 ? "left" : "right"]: 6 }}
         >
-          {isCurrent ? (
+          {isWholeCourse && isCurrent ? (
             <Mascot mood="hello" className="w-28" />
           ) : (
             <UnitTree finished={finished} isDone={finished === unit.lessons.length} />
@@ -155,6 +160,7 @@ function UnitRoad({
                 type="button"
                 disabled={isLocked}
                 onClick={() => onOpen(lesson.id)}
+                data-vibrate="press"
                 className="flex w-full flex-col items-center gap-1.5"
               >
                 <span

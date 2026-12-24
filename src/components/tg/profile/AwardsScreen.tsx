@@ -1,7 +1,6 @@
 "use client";
 
-import { isUnlocked } from "@/lib/rewards";
-import { getRewards } from "../progress";
+import { isUnlocked, listRewards } from "@/lib/rewards";
 import { useProfileApp } from "./context";
 import Page from "./Page";
 import { Group, Icon, Row, SwitchRow, Tile, type TileColor } from "./parts";
@@ -10,14 +9,20 @@ import { P } from "./texts";
 /** The symbol of each reward, see lib/rewards.ts */
 export const REWARD_ICONS: Record<string, { icon: string; color: TileColor }> = {
   roses: { icon: "flower", color: "pink" },
+  target: { icon: "target", color: "red" },
+  sprout: { icon: "leaf", color: "green" },
+  flag: { icon: "flag", color: "teal" },
   gem: { icon: "diamond", color: "sky" },
   crown: { icon: "crown", color: "orange" },
-  car: { icon: "car", color: "green" },
+  harvest: { icon: "basket", color: "green" },
+  bag: { icon: "shop", color: "pink" },
+  car: { icon: "car", color: "blue" },
+  flame: { icon: "flame", color: "orange" },
   trophy: { icon: "trophy", color: "blue" },
 };
 
 export default function AwardsScreen() {
-  const { me, game, lessons, isPremium, change } = useProfileApp();
+  const { me, game, isPremium, change } = useProfileApp();
   return (
     <Page title={P.awards.title}>
       {isPremium && (
@@ -26,7 +31,7 @@ export default function AwardsScreen() {
         </Group>
       )}
       <Group>
-        {getRewards(game, lessons).map((reward) => (
+        {listRewards(game.results).map((reward) => (
           <Row key={reward.id} lead={<Tile {...REWARD_ICONS[reward.id]} {...(!isUnlocked(reward) && { color: "grey" })} />} label={reward.name} sub={reward.goal}>
             {isUnlocked(reward) ? (
               <span className="text-[var(--pf-blue)]">

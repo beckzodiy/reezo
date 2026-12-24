@@ -32,7 +32,8 @@ export interface TelegramWebApp {
     offClick(cb: () => void): void;
   };
   HapticFeedback: {
-    notificationOccurred(type: "success" | "error"): void;
+    impactOccurred(style: "light" | "medium"): void;
+    notificationOccurred(type: "success" | "warning" | "error"): void;
     selectionChanged(): void;
   };
 }
@@ -50,12 +51,44 @@ export function supports(version: string): TelegramWebApp | null {
   return app?.isVersionAtLeast(version) ? app : null;
 }
 
+/** "tap" for buttons, "press" for the important ones, "select" for one of several choices, and what came out of it */
+export type Vibration = "tap" | "press" | "select" | "success" | "warning" | "error";
+
+/** Counts them, so that a tap adds nothing to something stronger */
+let vibrations = 0;
+
 /** Lets the phone vibrate shortly, unless the student has switched that off. */
-export function vibrate(kind: "tap" | "success" | "error") {
+export function vibrate(kind: Vibration) {
+  vibrations++;
   const haptics = getDeviceSettings().vibration && supports("6.1")?.HapticFeedback;
   if (!haptics) return;
-  if (kind === "tap") haptics.selectionChanged();
-  else haptics.notificationOccurred(kind);
+  try {
+    if (kind === "tap") haptics.impactOccurred("light");
+    else if (kind === "press") haptics.impactOccurred("medium");
+    else if (kind === "select") haptics.selectionChanged();
+    else haptics.notificationOccurred(kind);
+  } catch {
+    // Everything also works without it
+  }
+}
+
+/** Every button answers with a light vibration, or with the one in its attribute data-vibrate. A choice ticks. */
+export function useTapVibration() {
+  useEffect(() => {
+    const onClick = ({ target }: MouseEvent) => {
+      const button = target instanceof Element && target.closest<HTMLElement>("button, a");
+      if (!button) return;
+      const isChoice = button.matches("[aria-pressed], [role=radio]");
+      const kind = (button.dataset.vibrate ?? (isChoice ? "select" : "tap")) as Vibration;
+      const before = vibrations;
+      // After the click itself, which may have caused another vibration
+      setTimeout(() => {
+        if (vibrations === before) vibrate(kind);
+      });
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
 }
 
 let swipeLocks = 0;

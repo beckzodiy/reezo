@@ -2,10 +2,19 @@
 
 /** What the rewards depend on */
 export interface Results {
-  /** Finished lessons, of the course and videos */
+  /** Finished lessons of the course and videos */
   lessons: number;
+  /** Lessons of the course without a mistake */
+  perfect: number;
+  /** Finished units of the course */
+  units: number;
   bestStreak: number;
   xp: number;
+  /** Stage of the tree, from 0 to 6 */
+  stage: number;
+  harvests: number;
+  /** Things from the shop */
+  purchases: number;
   isPremium: boolean;
 }
 
@@ -20,6 +29,7 @@ export interface Reward {
   current: number;
 }
 
+/** Their pictures are in public/tg. The ids are in the database, so they must never change. */
 export const REWARDS: readonly (Omit<Reward, "current"> & { count: (results: Results) => number })[] = [
   {
     id: "roses",
@@ -30,12 +40,36 @@ export const REWARDS: readonly (Omit<Reward, "current"> & { count: (results: Res
     count: (r) => r.lessons,
   },
   {
+    id: "target",
+    name: "Aniq nishon",
+    goal: "Kursdagi bitta darsni xatosiz tugating",
+    done: "Darsni xatosiz tugatgan",
+    target: 1,
+    count: (r) => r.perfect,
+  },
+  {
+    id: "sprout",
+    name: "Yashil barg",
+    goal: "Daraxtingizni 2-bosqichga yetkazing",
+    done: "Hayot daraxtini o'stirgan",
+    target: 1,
+    count: (r) => r.stage,
+  },
+  {
+    id: "flag",
+    name: "Birinchi cho'qqi",
+    goal: "Kursning bitta bo'limini yakunlang",
+    done: "Kursning birinchi bo'limini yakunlagan",
+    target: 1,
+    count: (r) => r.units,
+  },
+  {
     id: "gem",
     name: "Olmos",
-    goal: "7 kun ketma-ket bonus oling",
-    done: "7 kun ketma-ket bonus olgan",
+    goal: "7 kun ketma-ket o'rganing",
+    done: "7 kun ketma-ket o'rgangan",
     target: 7,
-    count: (r) => Math.min(7, r.bestStreak),
+    count: (r) => r.bestStreak,
   },
   {
     id: "crown",
@@ -46,12 +80,36 @@ export const REWARDS: readonly (Omit<Reward, "current"> & { count: (results: Res
     count: (r) => r.xp,
   },
   {
+    id: "harvest",
+    name: "Usta bog'bon",
+    goal: "Birinchi hosilni soting",
+    done: "Birinchi hosilini sotgan",
+    target: 1,
+    count: (r) => r.harvests,
+  },
+  {
+    id: "bag",
+    name: "Birinchi xarid",
+    goal: "Marketdan biror narsa oling",
+    done: "Marketdan birinchi buyumini olgan",
+    target: 1,
+    count: (r) => r.purchases,
+  },
+  {
     id: "car",
     name: "Orzu mashinasi",
     goal: "5000 XP to'plang",
     done: "5000 XP to'plagan",
     target: 5000,
     count: (r) => r.xp,
+  },
+  {
+    id: "flame",
+    name: "So'nmas olov",
+    goal: "30 kun ketma-ket o'rganing",
+    done: "30 kun ketma-ket o'rgangan",
+    target: 30,
+    count: (r) => r.bestStreak,
   },
   {
     id: "trophy",
@@ -64,6 +122,6 @@ export const REWARDS: readonly (Omit<Reward, "current"> & { count: (results: Res
 ];
 
 export const listRewards = (results: Results): Reward[] =>
-  REWARDS.map(({ count, ...reward }) => ({ ...reward, current: count(results) }));
+  REWARDS.map(({ count, ...reward }) => ({ ...reward, current: Math.min(reward.target, count(results)) }));
 
 export const isUnlocked = (r: Reward) => r.current >= r.target;

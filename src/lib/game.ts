@@ -1,40 +1,42 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { getCoins } from "./coins";
 import { COURSE_LESSONS } from "./course";
-import { PHOTO_URL } from "./db";
-import type { GardenState } from "./garden";
+import { getStage, type GardenState } from "./garden";
 import { getGarden } from "./gardenStore";
 import { FULL_HEARTS, regrow, toHearts, type HeartCount, type Hearts } from "./hearts";
+import type { LearningEvent } from "./learning";
 import { getPremiumUntil } from "./payments";
 import { BONUS_XP, PREMIUM_BONUS_XP } from "./premium";
-import { DEFAULT_BADGE } from "./profile";
 import type { Results } from "./rewards";
-import { tashkentDay } from "./time";
+import { assignShields, countBestStreak, countStreak, type Shield } from "./streak";
+import { addDays, getWeekday, tashkentDay } from "./time";
+import { MISTAKES_PER_DAY, XP } from "./xp";
 
-export const LESSON_XP = 50;
-const LEADERBOARD_SIZE = 20;
-
-export interface LeaderboardEntry {
-  /** Opens the profile, see /api/profile. Null for somebody who has not come back since there are profiles */
-  publicId: string | null;
-  name: string;
-  photoUrl: string | null;
+/** What was done in one week */
+export interface Week {
+  lessons: number;
   xp: number;
-  isMe: boolean;
-  /** The badge next to the name, or null without Premium */
-  badge: string | null;
-}
-
-export interface Leaderboard {
-  top: LeaderboardEntry[];
-  myRank: number | null;
+  /** Days on which something was done */
+  days: number;
 }
 
 export interface GameState {
   xp: number;
+  /** XP for learning today. The daily bonus does not count for the goal of the day */
+  todayXp: number;
   streak: number;
-  /** Longest streak ever, so an earned reward is never lost */
-  bestStreak: number;
+  /** Something was done today, so the streak goes on */
+  isTodayDone: boolean;
+  /** This week from Monday to Sunday: something was done, a shield has saved the day, or neither */
+  calendar: ("done" | "saved" | null)[];
+  /** Today's place in the calendar */
+  weekday: number;
+  thisWeek: Week;
+  lastWeek: Week;
+  /** Shields that are not used yet */
+  shields: number;
+  /** A shield has saved the streak yesterday */
+  wasSaved: boolean;
   bonusClaimed: boolean;
   /** What today's bonus is worth for this user */
   bonusXp: number;
@@ -42,53 +44,22 @@ export interface GameState {
   premiumUntil: string | null;
   /** Ids of the finished lessons of the course */
   courseDone: string[];
+  /** Names of the words and sentences that were answered wrong, the oldest first */
+  mistakes: string[];
+  /** What a session with them is worth now, because only the first ones of a day count */
+  mistakesXp: number;
   hearts: Hearts;
   garden: GardenState;
   /** QCOIN */
   coins: number;
-  month: Leaderboard;
-  year: Leaderboard;
+  /** What the rewards depend on */
+  results: Results;
+  /** Ids of the rewards that the student has been congratulated on */
+  seenRewards: string[];
 }
 
 function d1() {
   return getRequestContext().env.DB;
-}
-
-/** "lesson" is a video, "course" a lesson of the course, and "practice" one that was done again. */
-type EventKind = "lesson" | "bonus" | "course" | "practice";
-
-async function award(userId: string, kind: EventKind, ref: string, xp: number) {
-  await d1()
-    .prepare("INSERT OR IGNORE INTO xp_events (userId, kind, ref, xp, day) VALUES (?, ?, ?, ?, ?)")
-    .bind(userId, kind, ref, xp, tashkentDay())
-    .run();
-}
-
-export const awardLesson = (userId: string, lessonId: string) =>
-  award(userId, "lesson", lessonId, LESSON_XP);
-
-export async function claimDailyBonus(userId: string) {
-  const isPremium = (await getPremiumUntil(userId)) !== null;
-  await award(userId, "bonus", tashkentDay(), isPremium ? PREMIUM_BONUS_XP : BONUS_XP);
-}
-
-/**
- * Rewards a lesson of the course. One that was finished before gives no XP, but waters the tree.
- * Returns false if a lesson before it is not finished yet.
- */
-export async function finishCourseLesson(userId: string, lessonId: unknown): Promise<boolean> {
-  const index = COURSE_LESSONS.findIndex((l) => l.id === lessonId);
-  if (index === -1) return false;
-  const { id } = COURSE_LESSONS[index];
-  const { results } = await d1()
-    .prepare("SELECT ref FROM xp_events WHERE userId = ? AND kind = 'course'")
-    .bind(userId)
-    .all<{ ref: string }>();
-  const done = new Set(results.map((r) => r.ref));
-  if (done.has(id)) await award(userId, "practice", `${id} ${tashkentDay()}`, 0);
-  else if (COURSE_LESSONS.slice(0, index).every((l) => done.has(l.id))) await award(userId, "course", id, LESSON_XP);
-  else return false;
-  return true;
 }
 
 // ─── Hearts ───
@@ -118,119 +89,142 @@ export async function loseHeart(userId: string): Promise<Hearts> {
   return toHearts(left, now, false);
 }
 
-// ─── The whole state ───
+// ─── Progress ───
 
-async function getLeaderboard(userId: string, since: string): Promise<Leaderboard> {
-  const { results } = await d1()
-    .prepare(
-      `WITH scores AS (
-         SELECT u.id, u.publicId, u.name, sum(e.xp) AS xp,
-                row_number() OVER (ORDER BY sum(e.xp) DESC, u.createdAt) AS place,
-                CASE WHEN p.showPhoto = 0 THEN NULL ELSE ${PHOTO_URL} END AS photoUrl,
-                CASE WHEN EXISTS (SELECT 1 FROM star_payments s
-                                  WHERE s.userId = u.id AND s.refunded = 0 AND s.expiresAt > ?)
-                     THEN coalesce(p.badge, ?) END AS badge
-         FROM xp_events e JOIN users u ON u.id = e.userId
-         LEFT JOIN profiles p ON p.userId = u.id LEFT JOIN photos ph ON ph.userId = u.id
-         WHERE e.day >= ? AND e.xp > 0 AND u.role = 'student' AND u.status = 'active'
-         GROUP BY u.id
-       )
-       SELECT * FROM scores WHERE place <= ? OR id = ? ORDER BY place`
-    )
-    .bind(new Date().toISOString(), DEFAULT_BADGE, since, LEADERBOARD_SIZE, userId)
-    .all<{
-      id: string;
-      publicId: string | null;
-      name: string;
-      photoUrl: string | null;
-      xp: number;
-      place: number;
-      badge: string | null;
-    }>();
-
-  return {
-    // Other students see the first name only
-    top: results
-      .filter((r) => r.place <= LEADERBOARD_SIZE)
-      .map((r) => ({
-        publicId: r.publicId,
-        name: r.name.split(" ")[0],
-        photoUrl: r.photoUrl,
-        xp: r.xp,
-        isMe: r.id === userId,
-        badge: r.badge,
-      })),
-    myRank: results.find((r) => r.id === userId)?.place ?? null,
-  };
-}
-
-/** Consecutive days with a claimed bonus, ending today or yesterday. */
-function countStreak(days: Set<string>): number {
-  let streak = 0;
-  let offset = days.has(tashkentDay()) ? 0 : -1;
-  while (days.has(tashkentDay(offset))) {
-    streak++;
-    offset--;
-  }
-  return streak;
-}
-
-function countBestStreak(days: Set<string>): number {
-  let best = 0;
-  let run = 0;
-  let previous = 0;
-  for (const day of Array.from(days).sort()) {
-    const time = Date.parse(day);
-    run = time - previous === 24 * 60 * 60 * 1000 ? run + 1 : 1;
-    best = Math.max(best, run);
-    previous = time;
-  }
-  return best;
-}
-
-/** Everything a student has done, the oldest first */
+/** Everything a student has done, and the streak that comes from it */
 async function getProgress(userId: string) {
-  const { results: events } = await d1()
-    .prepare("SELECT kind, ref, xp, day FROM xp_events WHERE userId = ? ORDER BY day")
-    .bind(userId)
-    .all<{ kind: EventKind; ref: string; xp: number; day: string }>();
-  const refs = (kind: EventKind) => events.filter((e) => e.kind === kind).map((e) => e.ref);
-  const bonusDays = new Set(refs("bonus"));
+  const db = d1();
+  const [eventRows, shieldRows] = await db.batch([
+    db.prepare("SELECT kind, ref, xp, day FROM xp_events WHERE userId = ? ORDER BY day").bind(userId),
+    db.prepare("SELECT id, day, usedFor FROM shields WHERE userId = ?").bind(userId),
+  ]);
+  const events = eventRows.results as LearningEvent[];
+  const today = tashkentDay();
+  const active = new Set(events.map((e) => e.day));
+
+  const old = shieldRows.results as Shield[];
+  const newlyUsed = assignShields(active, old, today);
+  const shields = old.map((shield) => newlyUsed.find((s) => s.id === shield.id) ?? shield);
+  const saved = new Set(shields.flatMap((s) => s.usedFor ?? []));
+
+  const getWeek = (monday: string): Week => {
+    const inWeek = events.filter((e) => e.day >= monday && e.day < addDays(monday, 7));
+    return {
+      lessons: inWeek.filter((e) => e.kind !== "bonus").length,
+      xp: inWeek.reduce((sum, e) => sum + e.xp, 0),
+      days: new Set(inWeek.map((e) => e.day)).size,
+    };
+  };
+  const weekday = getWeekday(today);
+  const monday = addDays(today, -weekday);
+  const mistakesToday = events.filter((e) => e.kind === "mistakes" && e.day === today).length;
+
   return {
-    xp: events.reduce((sum, e) => sum + e.xp, 0),
-    streak: countStreak(bonusDays),
-    bestStreak: countBestStreak(bonusDays),
-    bonusClaimed: bonusDays.has(tashkentDay()),
-    courseDone: refs("course"),
+    events,
+    newlyUsed,
+    state: {
+      xp: events.reduce((sum, e) => sum + e.xp, 0),
+      todayXp: events.filter((e) => e.day === today && e.kind !== "bonus").reduce((sum, e) => sum + e.xp, 0),
+      streak: countStreak(active, saved, today),
+      isTodayDone: active.has(today),
+      calendar: Array.from({ length: 7 }, (_, i) => {
+        const day = addDays(monday, i);
+        return active.has(day) ? "done" : saved.has(day) ? "saved" : null;
+      }),
+      weekday,
+      thisWeek: getWeek(monday),
+      lastWeek: getWeek(addDays(monday, -7)),
+      shields: shields.filter((s) => !s.usedFor).length,
+      wasSaved: saved.has(addDays(today, -1)),
+      bonusClaimed: events.some((e) => e.kind === "bonus" && e.day === today),
+      courseDone: events.filter((e) => e.kind === "course").map((e) => e.ref),
+      mistakesXp: mistakesToday < MISTAKES_PER_DAY ? XP.mistakes : 0,
+    } satisfies Partial<GameState>,
+    bestStreak: countBestStreak(active, saved),
   };
 }
 
-/** What the rewards depend on. The videos are not in it, because they belong to the user. */
-export async function getResults(userId: string): Promise<Omit<Results, "isPremium">> {
-  const { xp, bestStreak, courseDone } = await getProgress(userId);
-  return { xp, bestStreak, lessons: courseDone.length };
-}
+const COURSE_IDS = COURSE_LESSONS.map((l) => l.id);
+const REVIEW_IDS = COURSE_LESSONS.filter((l) => l.isReview).map((l) => l.id);
 
-export async function getGameState(userId: string): Promise<GameState> {
-  const today = tashkentDay();
-  const premium = getPremiumUntil(userId);
-  const [progress, hearts, premiumUntil, garden, coins, month, year] = await Promise.all([
-    getProgress(userId),
-    getHeartCount(userId),
-    premium,
-    premium.then((until) => getGarden(userId, until !== null)),
-    getCoins(userId),
-    getLeaderboard(userId, `${today.slice(0, 7)}-01`),
-    getLeaderboard(userId, `${today.slice(0, 4)}-01-01`),
+/** What the rewards depend on, from the numbers that belong to it */
+async function toResults(
+  userId: string,
+  { events, state, bestStreak }: Awaited<ReturnType<typeof getProgress>>,
+  garden: Pick<GardenState, "growth" | "harvests">,
+  isPremium: boolean
+): Promise<Results> {
+  const db = d1();
+  const [scores, purchases] = await db.batch([
+    db.prepare("SELECT ref FROM scores WHERE userId = ? AND score = 100").bind(userId),
+    db.prepare("SELECT count(*) AS n FROM coin_events WHERE userId = ? AND kind = 'purchase'").bind(userId),
   ]);
   return {
-    ...progress,
-    bonusXp: premiumUntil ? PREMIUM_BONUS_XP : BONUS_XP,
+    lessons: events.filter((e) => e.kind === "lesson" || e.kind === "course").length,
+    perfect: (scores.results as { ref: string }[]).filter(({ ref }) => COURSE_IDS.includes(ref)).length,
+    units: state.courseDone.filter((id) => REVIEW_IDS.includes(id)).length,
+    bestStreak,
+    xp: state.xp,
+    stage: getStage(garden),
+    harvests: garden.harvests,
+    purchases: (purchases.results[0] as { n: number }).n,
+    isPremium,
+  };
+}
+
+/** What the rewards of another student depend on */
+export async function getResults(userId: string, isPremium: boolean): Promise<Results> {
+  const [progress, garden] = await Promise.all([
+    getProgress(userId),
+    d1()
+      .prepare("SELECT growth, harvests FROM gardens WHERE userId = ?")
+      .bind(userId)
+      .first<Pick<GardenState, "growth" | "harvests">>(),
+  ]);
+  return toResults(userId, progress, garden ?? { growth: 0, harvests: 0 }, isPremium);
+}
+
+/** Marks rewards for which the student has been congratulated. */
+export async function markRewards(userId: string, ids: string[]) {
+  const insert = d1().prepare("INSERT OR IGNORE INTO rewards_seen (userId, reward, createdAt) VALUES (?, ?, ?)");
+  if (ids.length > 0) await d1().batch(ids.map((id) => insert.bind(userId, id, Date.now())));
+}
+
+/** The shields that have saved a day since the last visit */
+async function saveShields(userId: string, used: Shield[]) {
+  const update = d1().prepare("UPDATE shields SET usedFor = ? WHERE userId = ? AND id = ? AND usedFor IS NULL");
+  if (used.length > 0) await d1().batch(used.map((s) => update.bind(s.usedFor, userId, s.id)));
+}
+
+// ─── The whole state ───
+
+export async function getGameState(userId: string): Promise<GameState> {
+  const db = d1();
+  const premiumUntil = await getPremiumUntil(userId);
+  const isPremium = premiumUntil !== null;
+  const [progress, garden, hearts, coins, [mistakes, seen]] = await Promise.all([
+    getProgress(userId),
+    getGarden(userId, isPremium),
+    getHeartCount(userId),
+    getCoins(userId),
+    db.batch([
+      db.prepare("SELECT item FROM mistakes WHERE userId = ? ORDER BY createdAt, item").bind(userId),
+      db.prepare("SELECT reward FROM rewards_seen WHERE userId = ?").bind(userId),
+    ]),
+  ]);
+  const [results] = await Promise.all([
+    toResults(userId, progress, garden, isPremium),
+    saveShields(userId, progress.newlyUsed),
+  ]);
+  return {
+    ...progress.state,
+    bonusXp: isPremium ? PREMIUM_BONUS_XP : BONUS_XP,
     premiumUntil,
-    hearts: toHearts(hearts, Date.now(), premiumUntil !== null),
+    mistakes: (mistakes.results as { item: string }[]).map((r) => r.item),
+    hearts: toHearts(hearts, Date.now(), isPremium),
     garden,
     coins,
-    month,
-    year,
+    results,
+    seenRewards: (seen.results as { reward: string }[]).map((r) => r.reward),
   };
 }

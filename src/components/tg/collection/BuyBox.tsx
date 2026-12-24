@@ -2,7 +2,9 @@
 
 import { useRef, useState } from "react";
 import { isOnSale, type CatalogItem, type Collectible } from "@/lib/collectibles";
+import { vibrate } from "@/lib/telegramWebApp";
 import { Dots } from "../ui";
+import { newRequestId, toMessage } from "../useApi";
 import { Coin } from "./Card";
 import { C, ITEM_TEXTS } from "./texts";
 import type { Collection } from "./useCollection";
@@ -40,7 +42,7 @@ export default function BuyBox({
   const requestId = useRef("");
 
   const ask = () => {
-    requestId.current ||= `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    requestId.current ||= newRequestId();
     setAsking(true);
   };
 
@@ -51,7 +53,8 @@ export default function BuyBox({
     try {
       onBought(await onBuy(item, variant, requestId.current));
     } catch (problem) {
-      setError(problem instanceof Error ? problem.message : C.failed);
+      setError(toMessage(problem));
+      vibrate("error");
       setBusy(false);
     }
   };
@@ -89,7 +92,7 @@ export default function BuyBox({
     );
   else if (!isAsking)
     content = (
-      <button type="button" onClick={ask} className={`tg-button flex items-center justify-center gap-1.5 ${wide}`}>
+      <button type="button" onClick={ask} data-vibrate="press" className={`tg-button flex items-center justify-center gap-1.5 ${wide}`}>
         {isAgain ? B.again(price) : B.button(price)} <Coin className="h-5 w-5" />
       </button>
     );
@@ -115,7 +118,7 @@ export default function BuyBox({
           <button type="button" disabled={busy} onClick={() => setAsking(false)} className={`tg-card ${wide} !py-3`}>
             {B.no}
           </button>
-          <button type="button" disabled={busy} onClick={buy} className={`tg-button ${wide}`}>
+          <button type="button" disabled={busy} onClick={buy} data-vibrate="press" className={`tg-button ${wide}`}>
             {busy ? <Dots /> : B.yes}
           </button>
         </div>

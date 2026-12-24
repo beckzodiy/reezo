@@ -3,7 +3,8 @@ import type { MyProfile, ProfileChanges } from "@/lib/profile";
 import type { Session } from "@/lib/sessions";
 import type { Shown } from "../collection/ItemPanel";
 import type { Collection } from "../collection/useCollection";
-import type { BuyPremium, GameState, TgLesson, View } from "../types";
+import type { BuyPremium, GameState, View } from "../types";
+import type { Send } from "../useApi";
 
 /** A screen that slides in over the tabs */
 export type Screen =
@@ -16,6 +17,7 @@ export type Screen =
         | "coins"
         | "awards"
         | "things"
+        | "goal"
         | "sessions"
         | "privacy"
         | "sound"
@@ -51,10 +53,9 @@ export interface ProfileApp extends ProfileActions {
   me: MyProfile;
   isPremium: boolean;
   game: GameState;
-  lessons: TgLesson[];
   collection: Collection;
   /** Loads something as this student. Throws if that is not possible. */
-  load: <T>(path: string) => Promise<T>;
+  load: Send;
   open: (screen: Screen) => void;
   /** Goes to the profile and opens the floating panel there. Without Premium it opens the screen of Premium. */
   openPanel: (kind: PanelKind) => void;

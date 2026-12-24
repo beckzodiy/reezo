@@ -1,0 +1,181 @@
+"use client";
+
+// What every lesson and exercise is made of
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { motion } from "framer-motion";
+import { X } from "lucide-react";
+import { stopTalking } from "@/lib/sound";
+import { useBackButton, useSwipeLock } from "@/lib/telegramWebApp";
+import Mascot from "../Mascot";
+import Sheet from "../Sheet";
+import { Bar } from "../ui";
+
+export const BUTTON = "tg-button w-full rounded-full py-3.5 font-heading font-bold";
+export const QUIET_BUTTON = "mt-2 w-full rounded-full py-3 font-heading font-bold";
+/** Size of the picture in the middle of a screen. Small phones need the room for the words */
+export const PICTURE = "w-[clamp(5.5rem,44vh_-_10.5rem,13rem)]";
+export const SPRING = { type: "spring", stiffness: 420, damping: 36 } as const;
+
+const PRAISE = ["Barakalla!", "Zo'r!", "Ajoyib!", "To'g'ri!", "Qoyil!"];
+const COMFORT = ["Hechqisi yo'q!", "Xato qilib o'rganamiz!", "Keyingi safar chiqadi!", "Bo'sh kelmang!", "Yana urinib ko'ramiz!"];
+const CONFETTI = ["#ffc800", "#ff6b93", "#1cb0f6", "#58cc02", "#ffa033"];
+
+/** Covers the whole screen, even the tab bar: how far the student is, and what there is to do. */
+export function Player({
+  progress,
+  above,
+  right,
+  canClose = true,
+  isFree,
+  onClose,
+  children,
+}: {
+  /** Null before the start and after the end */
+  progress: { value: number; max: number } | null;
+  /** A few words over the progress bar */
+  above?: ReactNode;
+  right?: ReactNode;
+  /** False while something is being saved */
+  canClose?: boolean;
+  /** Nothing gets lost now, so it closes without a question */
+  isFree: boolean;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const [isLeaving, setLeaving] = useState(false);
+  const leave = () => (isFree ? onClose() : setLeaving((leaving) => !leaving));
+  useBackButton(canClose ? leave : null);
+  useSwipeLock();
+  useEffect(() => stopTalking, []);
+  return (
+    <>
+      <main className="tg-player mx-auto flex max-w-xl flex-col">
+        <header className="flex h-14 flex-shrink-0 items-center gap-2 px-3">
+          {canClose && (
+            <button type="button" onClick={leave} aria-label="Darsdan chiqish" className="tg-press flex h-11 w-11 flex-shrink-0 items-center justify-center">
+              <X className="h-6 w-6" />
+            </button>
+          )}
+          {progress && (
+            <>
+              <div className="relative flex-1">
+                {above}
+                <div role="progressbar" aria-label="Dars" aria-valuemin={0} aria-valuemax={progress.max} aria-valuenow={progress.value}>
+                  <Bar {...progress} />
+                </div>
+              </div>
+              <div className="flex min-w-[2rem] justify-end pl-1 pr-1">{right}</div>
+            </>
+          )}
+        </header>
+        {children}
+      </main>
+      {isLeaving && (
+        <Sheet label="Darsdan chiqasizmi?" onClose={() => setLeaving(false)}>
+          <Mascot mood="sad" className="mx-auto w-24" />
+          <h2 className="mt-3 font-heading text-xl font-bold">Darsdan chiqasizmi?</h2>
+          <p className="mb-5 mt-1">Bu darsdagi natijangiz saqlanmaydi.</p>
+          <button type="button" onClick={() => setLeaving(false)} className={BUTTON}>
+            Darsda qolish
+          </button>
+          <button type="button" onClick={onClose} className={QUIET_BUTTON}>
+            Chiqish
+          </button>
+        </Sheet>
+      )}
+    </>
+  );
+}
+
+/** What scrolls, and the buttons under it */
+export function Screen({ children, footer }: { children: ReactNode; footer: ReactNode }) {
+  return (
+    <>
+      <motion.div layoutScroll className="tg-player-content min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-6 pt-2">
+        {children}
+      </motion.div>
+      <div className="tg-player-footer flex-shrink-0 px-4 pt-3">{footer}</div>
+    </>
+  );
+}
+
+/** A picture with a few words, in the middle of the screen */
+export function Message({
+  picture,
+  title,
+  text,
+  children,
+}: {
+  picture: ReactNode;
+  title: string;
+  text: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="flex min-h-full flex-col items-center justify-center pt-6 text-center">
+      {picture}
+      <h1 className="mt-6 font-heading text-2xl font-bold">{title}</h1>
+      <p className="mt-2 max-w-xs">{text}</p>
+      {children}
+    </div>
+  );
+}
+
+export function Confetti() {
+  return (
+    <div aria-hidden className="tg-confetti">
+      {Array.from({ length: 24 }, (_, i) => (
+        <i
+          key={i}
+          style={{
+            left: `${(i * 37) % 100}%`,
+            background: CONFETTI[i % CONFETTI.length],
+            animationDelay: `${((i * 7) % 24) * 0.06}s`,
+            animationDuration: `${1.8 + ((i * 5) % 7) * 0.2}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Slides up over the check button and says whether the answer was right. Its button submits the form around it. */
+export function Feedback({
+  isWrong,
+  number,
+  hasSoniya,
+  children,
+}: {
+  isWrong: boolean;
+  /** Counts the exercises, so that the words change */
+  number: number;
+  hasSoniya: boolean;
+  children?: ReactNode;
+}) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => buttonRef.current?.focus({ preventScroll: true }), []); // also closes the keyboard
+  const words = isWrong ? COMFORT : PRAISE;
+  return (
+    <motion.div
+      initial={{ y: "110%" }}
+      animate={{ y: 0 }}
+      transition={SPRING}
+      data-state={isWrong ? "wrong" : "right"}
+      className="tg-feedback tg-player-footer absolute inset-x-0 bottom-0 z-10 rounded-t-3xl px-5 pt-5"
+    >
+      {hasSoniya && <Mascot mood={isWrong ? "sad" : "happy"} className="absolute -top-10 right-5 w-20" />}
+      <div role="status" className={hasSoniya ? "min-h-[2rem] pr-24" : ""}>
+        <p className="font-heading text-xl font-bold">{words[number % words.length]}</p>
+        {children}
+      </div>
+      <button
+        ref={buttonRef}
+        type="submit"
+        className="tg-button mt-4 w-full rounded-full py-3.5 font-heading font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-tg-text"
+      >
+        Davom etish
+      </button>
+    </motion.div>
+  );
+}

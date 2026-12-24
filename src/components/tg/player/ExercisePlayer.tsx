@@ -1,0 +1,316 @@
+"use client";
+
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { motion } from "framer-motion";
+import { checkAnswer, getItemName, spokenText, type Exercise, type Verdict } from "@/lib/exercises";
+import { LINES, type LineId } from "@/lib/soniya";
+import { playEffect, preload, preloadLine, say, speak, stopTalking } from "@/lib/sound";
+import { vibrate } from "@/lib/telegramWebApp";
+import ExerciseView from "../ExerciseView";
+import { BuyPremiumButton, HeartCount, HeartsPanel } from "../Hearts";
+import Mascot, { type Mood } from "../Mascot";
+import { Caption } from "../Soniya";
+import type { BuyPremium, GameState, HeartState } from "../types";
+import Finish from "./Finish";
+import { BUTTON, Confetti, Feedback, Message, PICTURE, Player, QUIET_BUTTON, Screen, SPRING } from "./parts";
+
+/** Soniya celebrates when this many answers in a row are right. */
+const COMBOS: Record<number, { mood: Mood; line: LineId }> = {
+  5: { mood: "cheer", line: "five" },
+  10: { mood: "star", line: "ten" },
+};
+const LINES_NEEDED: LineId[] = ["five", "ten", "done", "perfect", "noHearts"];
+
+interface Run {
+  /** A wrong answer puts its exercise at the end once more */
+  queue: Exercise[];
+  total: number;
+  /** -1 while Soniya explains what comes */
+  position: number;
+  /** Names of the words and sentences that were answered wrong, one for each wrong answer */
+  mistakes: string[];
+  /** Right answers since the last mistake */
+  inRow: number;
+}
+
+/** What came out of the exercises */
+export interface Outcome {
+  /** Right answers in percent */
+  score: number;
+  /** Names of the words and sentences that were answered wrong, and of all the others */
+  mistakes: string[];
+  solved: string[];
+}
+
+/** What all exercises get from the app */
+export interface PlayerApp {
+  game: GameState;
+  /** XP for one day */
+  goal: number;
+  hearts: HeartState;
+  onLoseHeart: () => void;
+  onBuyPremium: BuyPremium;
+  onClose: () => void;
+}
+
+/** Exercises one after another, from the introduction to the result */
+export default function ExercisePlayer({
+  build,
+  costsHearts,
+  startLabel,
+  startLine,
+  intro,
+  title,
+  picture,
+  game,
+  goal,
+  hearts,
+  onLoseHeart,
+  onBuyPremium,
+  onFinish,
+  onLeave,
+  onClose,
+}: PlayerApp & {
+  /** Makes the exercises, once at the start */
+  build: () => Exercise[];
+  costsHearts: boolean;
+  startLabel: string;
+  /** What Soniya says at the start */
+  startLine: LineId;
+  intro: ReactNode;
+  /** The result, and what stands beside Soniya there */
+  title: string;
+  picture?: ReactNode;
+  /** Saves the result, throws if that did not work */
+  onFinish: (outcome: Outcome) => Promise<unknown>;
+  /** Called with the mistakes so far if the student leaves early */
+  onLeave?: (mistakes: string[]) => void;
+}) {
+  const [run, setRun] = useState<Run>(() => {
+    const queue = build();
+    return { queue, total: queue.length, position: -1, mistakes: [], inRow: 0 };
+  });
+  const [answer, setAnswer] = useState("");
+  const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [combo, setCombo] = useState<number | null>(null);
+  const [cannotListen, setCannotListen] = useState(false);
+  // How things were at the start, because they change once the lesson has been saved
+  const [before] = useState(game);
+
+  const { queue, total, position, mistakes, inRow } = run;
+  const planned: Exercise | undefined = queue[position];
+  const exercise: Exercise | undefined =
+    cannotListen && planned?.kind === "listen" ? { ...planned, kind: "build", from: "uz" } : planned;
+  const isOut = costsHearts && hearts.left === 0;
+  const solved = total - (queue.length - Math.max(position, 0)) + (verdict ? 1 : 0);
+
+  useEffect(() => {
+    [startLine, ...LINES_NEEDED].forEach((line) => void preloadLine(line));
+  }, [startLine]);
+  useEffect(() => {
+    new Set(queue.map(spokenText)).forEach((text) => {
+      if (text) void preload(text);
+    });
+  }, [queue]);
+
+  const leave = () => {
+    onLeave?.(mistakes);
+    onClose();
+  };
+
+  const check = (given: string) => {
+    if (!planned || !exercise) return;
+    const result = checkAnswer(exercise, given);
+    const isWrong = result === "wrong";
+    setVerdict(result);
+    if (isWrong) {
+      setRun({ ...run, mistakes: mistakes.concat(getItemName(planned) ?? []), inRow: 0, queue: [...queue, planned] });
+      if (costsHearts) onLoseHeart();
+    } else setRun({ ...run, inRow: inRow + 1 });
+    vibrate(isWrong ? "error" : "success");
+    // The more right answers in a row, the higher the notes
+    playEffect(isWrong ? "wrong" : "right", isWrong ? 1 : 2 ** (Math.min(inRow, 9) / 12));
+    // Only what the student has not just heard
+    const isUnheard =
+      exercise.kind === "gap" || exercise.kind === "type" || (exercise.kind === "build" && exercise.from === "uz");
+    const text = spokenText(exercise);
+    if (text && (isUnheard || isWrong)) void say(text, { delay: 350 }); // after the effect
+  };
+
+  const next = () => {
+    stopTalking();
+    setVerdict(null);
+    setAnswer("");
+    setRun({ ...run, position: position + 1 });
+    if (position + 1 === queue.length) return; // the result speaks for itself
+    if (isOut) {
+      vibrate("warning");
+      void speak("noHearts");
+    } else if (verdict !== "wrong" && COMBOS[inRow]) {
+      setCombo(inRow);
+      playEffect("bells");
+      vibrate("success");
+      void speak(COMBOS[inRow].line, { delay: 800 }); // after the bells
+    }
+  };
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (verdict) next();
+    else if (answer.trim()) check(answer);
+  };
+
+  if (position === queue.length) {
+    const names = new Set(queue.map(getItemName).filter((name) => name !== null));
+    const outcome: Outcome = {
+      score: Math.round((total / (total + mistakes.length)) * 100),
+      mistakes,
+      solved: Array.from(names).filter((name) => !mistakes.includes(name)),
+    };
+    return (
+      <Finish
+        title={title}
+        line={mistakes.length ? "done" : "perfect"}
+        accuracy={outcome.score}
+        picture={picture}
+        before={before}
+        game={game}
+        goal={goal}
+        onSave={() => onFinish(outcome)}
+        onClose={onClose}
+      />
+    );
+  }
+
+  let screen: ReactNode;
+  if (position < 0)
+    screen = (
+      <Screen
+        footer={
+          <button
+            type="button"
+            data-vibrate="press"
+            onClick={() => {
+              setRun({ ...run, position: 0 });
+              void speak(startLine);
+            }}
+            className={BUTTON}
+          >
+            {startLabel}
+          </button>
+        }
+      >
+        {intro}
+      </Screen>
+    );
+  else if (combo)
+    screen = (
+      <Screen
+        footer={
+          <button
+            type="button"
+            onClick={() => {
+              stopTalking();
+              setCombo(null);
+            }}
+            className={BUTTON}
+          >
+            Davom etish
+          </button>
+        }
+      >
+        <Confetti />
+        <Message
+          picture={<Mascot mood={COMBOS[combo].mood} className={PICTURE} />}
+          title={`${combo} ta ketma-ket! 🔥`}
+          text={<Caption line={LINES[COMBOS[combo].line]} />}
+        />
+      </Screen>
+    );
+  else if (isOut && !verdict)
+    // Goes on by itself as soon as a heart is back or Premium has been bought
+    screen = (
+      <Screen
+        footer={
+          <>
+            <BuyPremiumButton label="Cheksiz yurak" onBuy={onBuyPremium} />
+            <button type="button" onClick={leave} className={QUIET_BUTTON}>
+              Chiqish
+            </button>
+          </>
+        }
+      >
+        <div className="flex min-h-full flex-col justify-center text-center">
+          <HeartsPanel hearts={hearts} />
+        </div>
+      </Screen>
+    );
+  else if (exercise)
+    screen = (
+      <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
+        <Screen
+          footer={
+            <button type="submit" disabled={!answer.trim() || verdict !== null} className={`${BUTTON} ${exercise.kind === "pairs" ? "invisible" : ""}`}>
+              Tekshirish
+            </button>
+          }
+        >
+          <motion.div key={position} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={SPRING}>
+            {position >= total && <p className="mb-2 text-sm font-bold text-tg-gold-text">🔁 Xatoni tuzatamiz</p>}
+            <ExerciseView
+              exercise={exercise}
+              answer={answer}
+              onAnswer={(given) => {
+                setAnswer(given);
+                if (exercise.kind === "pairs") check(given); // only ends when everything matches
+              }}
+              verdict={verdict}
+              onCannotListen={() => {
+                stopTalking();
+                setAnswer("");
+                setCannotListen(true);
+              }}
+            />
+          </motion.div>
+        </Screen>
+        {verdict && <Solution exercise={exercise} verdict={verdict} number={position} />}
+      </form>
+    );
+
+  const isPlaying = !!exercise && !(isOut && !verdict);
+  return (
+    <Player
+      progress={isPlaying ? { value: solved, max: total } : null}
+      above={
+        inRow >= 3 && (
+          <p key={inRow} className="tg-pop absolute bottom-full left-1 pb-0.5 text-xs font-bold leading-none text-tg-gold-text">
+            {inRow} ta ketma-ket 🔥
+          </p>
+        )
+      }
+      right={costsHearts && <HeartCount hearts={hearts} />}
+      isFree={position < 0 || (isOut && !verdict)}
+      onClose={leave}
+    >
+      {screen}
+    </Player>
+  );
+}
+
+/** Says whether the answer was right, and what would have been. */
+function Solution({ exercise, verdict, number }: { exercise: Exercise; verdict: Verdict; number: number }) {
+  const isWrong = verdict === "wrong";
+  const isSentence = exercise.kind === "gap" || exercise.kind === "listen";
+  // In the others she is already on the screen, beside her speech bubble
+  const hasSoniya = isSentence || exercise.kind === "picture" || exercise.kind === "pairs";
+  return (
+    <Feedback isWrong={isWrong} number={number} hasSoniya={hasSoniya}>
+      {isWrong && <p className="mt-1">To&apos;g&apos;ri javob:</p>}
+      {verdict === "typo" && <p className="mt-1">Yozilishiga e&apos;tibor bering:</p>}
+      {(isWrong || verdict === "typo" || exercise.kind === "listen") && (
+        <p className="mt-0.5 text-lg font-bold text-tg-text">{isSentence ? exercise.sentence.en : exercise.answer}</p>
+      )}
+      {exercise.kind === "listen" && <p className="mt-0.5">{exercise.sentence.uz}</p>}
+    </Feedback>
+  );
+}

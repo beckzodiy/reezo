@@ -1,13 +1,22 @@
+"use client";
+
+import { useEffect } from "react";
 import { ChevronRight } from "lucide-react";
 import Avatar from "@/components/Avatar";
-import { COURSE, COURSE_LESSONS } from "@/lib/course";
-import { getCondition, isBasketFull } from "@/lib/garden";
-import type { MyProfile } from "@/lib/profile";
-import { describeGarden, T } from "./garden/texts";
+import { COURSE } from "@/lib/course";
+import { splitName, type MyProfile } from "@/lib/profile";
+import { vibrate } from "@/lib/telegramWebApp";
+import { tashkentHour } from "@/lib/time";
+import { XP } from "@/lib/xp";
+import { UnitRoad } from "./CourseView";
 import { HeartCount } from "./Hearts";
+import DayCard, { Flame } from "./home/DayCard";
+import { greet } from "./home/greeting";
+import { H } from "./home/texts";
+import WeekCard from "./home/WeekCard";
 import { formatXp, getNextLesson } from "./progress";
 import Soniya from "./Soniya";
-import { Art, Bar, Ring } from "./ui";
+import { Art } from "./ui";
 import type { GameState, HeartState, TgLesson, View } from "./types";
 
 const COMING_SOON = [
@@ -18,13 +27,28 @@ const COMING_SOON = [
   { picture: "exam", title: "Mock Exam", subtitle: "To'liq sinov" },
 ];
 
+/** Only once until the app is opened again */
+let hasWarned = false;
+
+/** The last unit in which something is still open */
+const findUnit = (lessonId?: string) => {
+  const index = COURSE.findIndex((unit) => unit.lessons.some((l) => l.id === lessonId));
+  return index === -1 ? COURSE.length - 1 : index;
+};
+
 export default function HomeView({
   me,
   game,
   hearts,
   lessons,
   onStudy,
+  onOpenLesson,
+  onPractice,
+  onBonus,
+  onShowGoal,
+  onShowStreak,
   onShowHearts,
+  onShowChest,
   onNavigate,
 }: {
   me: MyProfile;
@@ -33,115 +57,133 @@ export default function HomeView({
   lessons: TgLesson[];
   /** Opens the next lesson */
   onStudy: () => void;
+  /** Opens a lesson of the course */
+  onOpenLesson: (id: string) => void;
+  /** Starts a session with old mistakes */
+  onPractice: () => void;
+  onBonus: () => Promise<void>;
+  onShowGoal: () => void;
+  onShowStreak: () => void;
   onShowHearts: () => void;
+  onShowChest: () => void;
   onNavigate: (view: View) => void;
 }) {
-  const total = COURSE_LESSONS.length + lessons.length;
-  const completed = game.courseDone.length + lessons.filter((l) => l.isCompleted).length;
   const { inCourse, video } = getNextLesson(game, lessons);
   const next = inCourse ?? video;
-  const unit = COURSE.findIndex((u) => u.lessons.some((l) => l.id === inCourse?.id));
-  const tree = describeGarden(game.garden);
-  const treeCalls = getCondition(game.garden) !== "healthy" || isBasketFull(game.garden);
+  const unit = findUnit(inCourse?.id);
+  const greeting = greet(game, splitName(me.name).first, me.goal, !!next, tashkentHour());
   const tile = "tg-card flex flex-col items-center rounded-2xl px-1 pb-3 pt-4 text-center";
+  const stat = "flex h-11 items-center gap-1 rounded-full px-1 font-heading font-bold";
+
+  // When she is worried about the streak
+  const isWorried = greeting.line === "streak" && !game.wasSaved;
+  useEffect(() => {
+    if (!isWorried || hasWarned) return;
+    hasWarned = true;
+    vibrate("warning");
+  }, [isWorried]);
 
   return (
     <>
-      <header className="mb-4 flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="truncate font-heading text-2xl font-bold">Salom, {me.name.split(" ")[0]}! 👋</h1>
-          <p className="tg-hint mt-1 text-sm">
-            {game.bonusClaimed ? "Bugungi bonus olindi. Davom eting!" : "Bugungi bonusingiz kutmoqda 🎁"}
-          </p>
-        </div>
-        <button type="button" onClick={() => onNavigate("profile")} aria-label="Profil">
-          <Avatar name={me.name} photoUrl={me.photoUrl} className="h-12 w-12 text-lg" />
+      <header className="mb-3 flex items-center justify-between">
+        <h1 className="sr-only">QOODUQ</h1>
+        <button type="button" onClick={() => onNavigate("profile")} aria-label={H.profile} className="rounded-full">
+          <Avatar name={me.name} photoUrl={me.photoUrl} className="h-11 w-11 text-lg" />
+        </button>
+        <button type="button" onClick={onShowStreak} aria-label={H.streakOf(game.streak)} className={stat}>
+          <Flame isLit={game.isTodayDone} className="h-7 w-7" /> {game.streak}
+        </button>
+        <button type="button" onClick={() => onNavigate("rating")} aria-label={H.xpOf(game.xp)} className={stat}>
+          <Art name="gem" className="h-7 w-7" /> {formatXp(game.xp)}
+        </button>
+        <button type="button" onClick={onShowHearts} className={stat}>
+          <HeartCount hearts={hearts} />
         </button>
       </header>
 
-      <section className="tg-card mb-4 flex items-center gap-4 rounded-3xl p-5">
-        <Ring percent={Math.round((completed / total) * 100)} />
-        <div className="grid flex-1 grid-cols-[auto_auto] justify-around gap-x-2 gap-y-3 font-heading text-lg font-bold leading-tight">
-          <p className="text-tg-green-text">
-            {completed}/{total} <Unit>dars</Unit>
+      <section className="tg-card mb-4 rounded-3xl p-4">
+        <Soniya mood={greeting.mood} line={greeting.line}>
+          {greeting.text}
+        </Soniya>
+        {next && (
+          <p className="mt-4 px-1 leading-tight">
+            <span className="tg-hint block text-sm font-semibold">
+              {H.next} · {inCourse ? H.unit(unit + 1) : H.video}
+            </span>
+            <span className="line-clamp-2 font-heading text-xl font-bold">{next.title}</span>
           </p>
-          <p>
-            🔥 {game.streak} <Unit>kun ketma-ket</Unit>
-          </p>
-          <p>
-            💎 {formatXp(game.xp)} <Unit>ball</Unit>
-          </p>
-          <button type="button" onClick={onShowHearts} className="text-left">
-            <HeartCount hearts={hearts} /> <Unit>yurak</Unit>
+        )}
+        <button
+          type="button"
+          onClick={onStudy}
+          data-vibrate="press"
+          className="tg-button mt-4 flex w-full items-center justify-center gap-2 rounded-full py-4 font-heading text-lg font-bold"
+        >
+          {next ? (game.results.lessons ? H.go : H.start) : H.repeat}
+          {next && <span className="text-sm">+{XP.course} XP</span>}
+        </button>
+      </section>
+
+      <DayCard
+        game={game}
+        goal={me.goal}
+        onGoal={onShowGoal}
+        onStreak={onShowStreak}
+        onBonus={onBonus}
+        onChest={onShowChest}
+        onTree={() => onNavigate("tree")}
+      />
+
+      <div className="mb-7">
+        <UnitRoad unit={COURSE[unit]} index={unit} done={game.courseDone} currentId={inCourse?.id} onOpen={onOpenLesson} />
+        <button
+          type="button"
+          onClick={() => onNavigate("course")}
+          className="flex w-full items-center justify-center gap-1 rounded-full border-2 border-tg-line py-3 font-heading font-bold"
+        >
+          {H.course} <ChevronRight className="h-5 w-5" />
+        </button>
+      </div>
+
+      <section className="mb-7">
+        <h2 className="mb-3 font-heading text-lg font-bold">{H.exercises}</h2>
+        {game.mistakes.length > 0 && (
+          <button
+            type="button"
+            onClick={onPractice}
+            data-vibrate="press"
+            className="tg-card tg-press mb-4 flex w-full items-center gap-3 rounded-2xl p-3 text-left"
+          >
+            <Art name="mistakes" className="h-12 w-12 flex-shrink-0" />
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block font-heading font-bold">{H.mistakes.title}</span>
+              <span className="tg-hint mt-0.5 block text-xs">{H.mistakes.text(game.mistakes.length)}</span>
+            </span>
+            {game.mistakesXp > 0 && (
+              <span className="flex-shrink-0 text-sm font-bold text-tg-green-text">+{game.mistakesXp} XP</span>
+            )}
           </button>
+        )}
+        <div className="grid grid-cols-3 gap-3">
+          <button type="button" onClick={() => onNavigate("lessons")} className={`${tile} tg-press`}>
+            <Art name="video" className="h-12 w-12" />
+            <span className="mt-2 text-sm font-bold">Video</span>
+            <span className="tg-hint text-xs">{lessons.length} ta dars</span>
+          </button>
+          {COMING_SOON.map((item) => (
+            <div key={item.title} className={`${tile} relative`}>
+              <Art name={item.picture} className="h-12 w-12" />
+              <span className="mt-2 text-sm font-bold">{item.title}</span>
+              <span className="tg-hint text-xs">{item.subtitle}</span>
+              <span className="absolute -top-2.5 rounded-full bg-tg-gold px-2 py-0.5 text-[10px] font-bold text-tg-gold-ink">
+                {H.soon}
+              </span>
+            </div>
+          ))}
         </div>
       </section>
 
-      <section className="tg-card mb-7 rounded-3xl p-5">
-        <Soniya mood={next || treeCalls ? tree.mood : "happy"} line={treeCalls ? tree.line : undefined}>
-          {treeCalls ? (
-            <>
-              <b className="block">{tree.title}</b> {tree.text}
-            </>
-          ) : next ? (
-            <>
-              Keyingi dars: <b>“{next.title}”</b>. Boshladikmi? 😄
-            </>
-          ) : (
-            "Barakalla! Hamma darslarni yakunladingiz 🎉"
-          )}
-        </Soniya>
-        <button type="button" onClick={onStudy} className="tg-button mt-5 w-full rounded-full py-3.5 font-heading font-bold">
-          {next ? "Davom etish" : "Darslarni takrorlash"}
-        </button>
-        {treeCalls && (
-          <button
-            type="button"
-            onClick={() => onNavigate("tree")}
-            className="mt-2 w-full rounded-full border-2 border-tg-line py-3 font-heading font-bold"
-          >
-            {T.chest.toTree}
-          </button>
-        )}
-      </section>
-
-      <h2 className="mb-3 font-heading text-lg font-bold">Mashqlar ro&apos;yxati</h2>
-      <button
-        type="button"
-        onClick={() => onNavigate("course")}
-        className="tg-card tg-press mb-4 flex w-full items-center gap-4 rounded-3xl p-4 text-left"
-      >
-        <Art name="course" className="h-16 w-16 flex-shrink-0" />
-        <span className="min-w-0 flex-1">
-          <span className="block font-heading font-bold">Ingliz tili kursi</span>
-          <span className="tg-hint mb-2 block text-sm">
-            {inCourse ? `${unit + 1}-bo'lim: ${COURSE[unit].title}` : "Kurs yakunlandi 🎉"}
-          </span>
-          <Bar value={game.courseDone.length} max={COURSE_LESSONS.length} />
-        </span>
-        <ChevronRight className="h-5 w-5 flex-shrink-0" />
-      </button>
-      <div className="grid grid-cols-3 gap-3">
-        <button type="button" onClick={() => onNavigate("lessons")} className={`${tile} tg-press`}>
-          <Art name="video" className="h-12 w-12" />
-          <span className="mt-2 text-sm font-bold">Video</span>
-          <span className="tg-hint text-xs">{lessons.length} ta dars</span>
-        </button>
-        {COMING_SOON.map((item) => (
-          <div key={item.title} className={`${tile} relative`}>
-            <Art name={item.picture} className="h-12 w-12" />
-            <span className="mt-2 text-sm font-bold">{item.title}</span>
-            <span className="tg-hint text-xs">{item.subtitle}</span>
-            <span className="absolute -top-2.5 rounded-full bg-tg-gold px-2 py-0.5 text-[10px] font-bold text-tg-gold-ink">
-              Tez orada
-            </span>
-          </div>
-        ))}
-      </div>
+      <WeekCard thisWeek={game.thisWeek} lastWeek={game.lastWeek} />
     </>
   );
 }
-
-const Unit = ({ children }: { children: string }) => (
-  <span className="tg-hint block font-sans text-xs font-medium">{children}</span>
-);

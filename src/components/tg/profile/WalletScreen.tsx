@@ -4,6 +4,7 @@ import type { CoinEvent } from "@/lib/coins";
 import { FREE_SPECIES, HARVEST, type Species } from "@/lib/garden";
 import { ITEM_TEXTS } from "../collection/texts";
 import { SPECIES_TEXTS } from "../garden/texts";
+import { S } from "../home/texts";
 import { useLoaded, useProfileApp } from "./context";
 import Page from "./Page";
 import { ActionRow, Group, Row, Tile, Waiting } from "./parts";
@@ -50,7 +51,13 @@ export default function WalletScreen() {
   );
 }
 
-const describe = ({ kind, detail }: CoinEvent) =>
-  kind === "harvest"
-    ? { lead: <Tile icon="basket" color="green" />, label: W.harvest(SPECIES_TEXTS[detail as Species].name) }
-    : { lead: <Tile icon="shop" color="orange" />, label: W.purchase(ITEM_TEXTS[detail]?.name ?? detail) };
+function describe({ kind, detail }: CoinEvent) {
+  switch (kind) {
+    case "harvest":
+      return { lead: <Tile icon="basket" color="green" />, label: W.harvest(SPECIES_TEXTS[detail as Species].name) };
+    case "purchase":
+      return { lead: <Tile icon="shop" color="orange" />, label: W.purchase(ITEM_TEXTS[detail]?.name ?? detail) };
+    case "shield":
+      return { lead: <Tile icon="shield-check" color="sky" />, label: S.shield };
+  }
+}

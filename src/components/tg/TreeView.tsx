@@ -116,6 +116,7 @@ export default function TreeView({
       return effect;
     } catch (error) {
       setToast({ text: error instanceof Error ? error.message : T.failed, isError: true });
+      vibrate("error");
       setBefore(null);
       return null;
     } finally {
@@ -156,7 +157,6 @@ export default function TreeView({
     try {
       await onClaimBonus();
       setToast({ text: T.bonusTaken(game.bonusXp) });
-      playEffect("done");
     } catch {
       setToast({ text: T.bonusFailed, isError: true });
     } finally {
@@ -352,7 +352,7 @@ export default function TreeView({
               <Gauge icon={Droplet} color="var(--tg-blue)" value={garden.hydration} label={T.state.values.hydration} onClick={() => setPanel("warehouse")} />
               <Gauge icon={Leaf} color="var(--tg-gold)" value={garden.nutrition} label={T.state.values.nutrition} onClick={() => setPanel("warehouse")} />
               <Gauge icon={HeartPulse} color="var(--tg-red)" value={garden.health} label={T.state.values.health} onClick={() => setPanel("warehouse")} />
-              <button type="button" onClick={onStudy} className="tg-button ml-1 flex-1 rounded-full py-3 font-heading font-bold">
+              <button type="button" onClick={onStudy} data-vibrate="press" className="tg-button ml-1 flex-1 rounded-full py-3 font-heading font-bold">
                 {T.study}
               </button>
             </div>

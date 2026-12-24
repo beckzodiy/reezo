@@ -4,6 +4,7 @@ import { getCoins } from "@/lib/coins";
 import { SPECIES, SUPPLIES } from "@/lib/garden";
 import { actInGarden, getGarden, type GardenAction, type Refusal } from "@/lib/gardenStore";
 import { getPremiumUntil } from "@/lib/payments";
+import { isRequestId } from "@/lib/respond";
 
 export const dynamic = "force-dynamic";
 export const runtime = "edge";
@@ -50,7 +51,7 @@ export const POST = (request: Request) =>
     const body = (await request.json().catch(() => null)) ?? {};
     const command = toAction(body);
     const { requestId } = body;
-    if (!command || typeof requestId !== "string" || !/^[\w-]{8,64}$/.test(requestId)) {
+    if (!command || !isRequestId(requestId)) {
       return NextResponse.json({ error: "Noto'g'ri so'rov" }, { status: 400 });
     }
     const reply = await actInGarden(userId, isPremium, requestId, command);

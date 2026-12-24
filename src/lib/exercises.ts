@@ -71,12 +71,15 @@ function addWrongTiles(tiles: string[], candidates: string[], count: number, ran
   return shuffle([...tiles, ...wrong], random);
 }
 
-export function buildExercises(lesson: CourseLesson, random: Random = Math.random): Exercise[] {
+const isSingle = (text: string) => !text.includes(" ");
+const canWrite = (word: Word) => isSingle(word.en) && word.en.length > 2;
+
+/** Everything that makes exercises from the words and sentences of a lesson */
+function getMakers(lesson: CourseLesson, random: Random) {
   // Wrong answers come only from words the student has already met
   const known = COURSE_LESSONS.slice(0, COURSE_LESSONS.indexOf(lesson) + 1).filter((l) => !l.isReview);
   const recent = known.slice(-4);
   const words = [...shuffle(lesson.words, random), ...shuffle(recent.flatMap((l) => l.words), random)];
-  const isSingle = (text: string) => !text.includes(" ");
   const englishTiles = recent.flatMap((l) => l.words.map((word) => word.en)).filter(isSingle);
   const uzbekTiles = recent
     .flatMap((l) => l.sentences.flatMap((sentence) => toTiles(sentence.uz)))
@@ -127,14 +130,18 @@ export function buildExercises(lesson: CourseLesson, random: Random = Math.rando
     answer: sentence.gap![0],
   });
   const type = (word: Word): Exercise => ({ kind: "type", word, answer: word.en });
+  return { picture, choose, pairs, build, listen, gap, type };
+}
 
+export function buildExercises(lesson: CourseLesson, random: Random = Math.random): Exercise[] {
+  const { picture, choose, pairs, build, listen, gap, type } = getMakers(lesson, random);
   const withGap = lesson.sentences.filter((sentence) => sentence.gap);
 
   if (lesson.isReview) {
     const w = shuffle(lesson.words, random);
     const s = shuffle(lesson.sentences, random);
     const gaps = shuffle(withGap, random).filter((sentence) => !s.slice(0, 7).includes(sentence));
-    const toWrite = w.slice(10).filter((word) => isSingle(word.en) && word.en.length > 2);
+    const toWrite = w.slice(10).filter(canWrite);
     return [
       pairs(w.slice(0, 5)),
       build(s[0], "uz"),
@@ -211,6 +218,50 @@ export function spokenText(exercise: Exercise): string | null {
   return "sentence" in exercise ? exercise.sentence.en : exercise.word.en;
 }
 
+/** "I am ten." is recorded in i-am-ten.mp3 */
+export const toFileName = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
 /** Recording of an English word or sentence of the course */
-export const audioUrl = (text: string) =>
-  `/course/${text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.mp3`;
+export const audioUrl = (text: string) => `/course/${toFileName(text)}.mp3`;
+
+// ─── Old mistakes ───
+
+/** A word or sentence that was answered wrong, and the lesson that teaches it */
+export type Item = { lesson: CourseLesson } & ({ word: Word } | { sentence: Sentence });
+
+const ITEMS = new Map<string, Item>();
+for (const lesson of COURSE_LESSONS) {
+  if (lesson.isReview) continue;
+  for (const word of lesson.words) ITEMS.set(toFileName(word.en), { lesson, word });
+  for (const sentence of lesson.sentences) ITEMS.set(toFileName(sentence.en), { lesson, sentence });
+}
+
+/** Finds a word or sentence by the name of its recording, which is also its name in the database. */
+export const getItem = (name: string) => ITEMS.get(name);
+
+/** What an exercise is about. Pairs only end when everything matches, so they have no mistakes. */
+export function getItemName(exercise: Exercise): string | null {
+  const text = spokenText(exercise);
+  return text && toFileName(text);
+}
+
+const PRACTICE_ITEMS = 8;
+/** Fewer items than this are practiced in two ways, so that the session is not over at once */
+const FEW_ITEMS = 5;
+
+/** A short session with old mistakes, the oldest first */
+export function buildPractice(names: string[], random: Random = Math.random): Exercise[] {
+  const items = names.map(getItem).filter((item) => item !== undefined).slice(0, PRACTICE_ITEMS);
+  const ways = items.map((item) => {
+    const { picture, choose, build, listen, gap, type } = getMakers(item.lesson, random);
+    if ("word" in item) {
+      const { word } = item;
+      return shuffle([choose(word, "uz"), canWrite(word) ? type(word) : choose(word, "en"), picture(word)], random);
+    }
+    const { sentence } = item;
+    return shuffle([build(sentence, "uz"), listen(sentence), sentence.gap ? gap(sentence) : build(sentence, "en")], random);
+  });
+  const first = ways.map((exercises) => exercises[0]);
+  const second = items.length < FEW_ITEMS ? ways.map((exercises) => exercises[1]) : [];
+  return [...shuffle(first, random), ...shuffle(second, random)];
+}

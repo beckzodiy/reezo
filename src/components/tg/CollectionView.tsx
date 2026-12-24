@@ -2,28 +2,25 @@
 
 import { useState } from "react";
 import { CATALOG, getItem, isOnSale } from "@/lib/collectibles";
-import { isUnlocked } from "@/lib/rewards";
+import { isUnlocked, listRewards } from "@/lib/rewards";
 import { Coin, OwnedCard, ShopCard } from "./collection/Card";
 import type { Shown } from "./collection/ItemPanel";
 import Shelf from "./collection/Shelf";
 import { C } from "./collection/texts";
 import type { Collection } from "./collection/useCollection";
-import { getRewards } from "./progress";
 import { Bar, Dots, Header, RewardPicture } from "./ui";
-import type { GameState, TgLesson } from "./types";
+import type { GameState } from "./types";
 
 const SHELVES = ["shop", "mine", "rewards"] as const;
 
 /** The shop, what the student has bought there, and the rewards for learning */
 export default function CollectionView({
   game,
-  lessons,
   collection,
   onOpen,
   onCoins,
 }: {
   game: GameState;
-  lessons: TgLesson[];
   collection: Collection;
   onOpen: (shown: Shown) => void;
   onCoins: () => void;
@@ -55,7 +52,7 @@ export default function CollectionView({
         ))}
       </div>
       {shelf === "rewards" ? (
-        <Rewards game={game} lessons={lessons} />
+        <Rewards game={game} />
       ) : !collection.items ? (
         <div className="tg-hint py-16 text-center text-sm">
           {collection.failed ? (
@@ -118,8 +115,8 @@ function Mine({ collection, onOpen, onShop }: { collection: Collection; onOpen: 
   );
 }
 
-function Rewards({ game, lessons }: { game: GameState; lessons: TgLesson[] }) {
-  const rewards = getRewards(game, lessons);
+function Rewards({ game }: { game: GameState }) {
+  const rewards = listRewards(game.results);
   return (
     <>
       <p className="tg-hint mb-5 text-center text-sm">

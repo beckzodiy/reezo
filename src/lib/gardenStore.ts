@@ -19,7 +19,9 @@ import {
   type Supply,
   type Tree,
 } from "./garden";
+import type { LearningEvent } from "./learning";
 import { tashkentDay } from "./time";
+import { XP, type Learning } from "./xp";
 
 /** The numbers of a garden at the moment `updatedAt`. What has happened since then is worked out when it is read. */
 interface GardenRow extends Tree, Supplies {
@@ -33,11 +35,7 @@ interface GardenRow extends Tree, Supplies {
   updatedAt: number;
 }
 
-interface FinishedLesson {
-  kind: "lesson" | "course" | "practice";
-  ref: string;
-  day: string;
-}
+type FinishedLesson = Pick<LearningEvent, "ref" | "day"> & { kind: Learning };
 
 interface Chest {
   source: string;
@@ -57,6 +55,10 @@ const COLUMNS = [
 
 const toValues = (g: GardenRow) => COLUMNS.map((column) => g[column]);
 
+const LEARNING_KINDS = Object.keys(XP).map((kind) => `'${kind}'`).join(", ");
+/** Old lessons and mistakes */
+const isPractice = (kind: string) => kind === "practice" || kind === "mistakes";
+
 /** Lessons, chests and the garden as they are stored, all from the same moment */
 async function read(userId: string) {
   const db = d1();
@@ -66,7 +68,7 @@ async function read(userId: string) {
     db
       .prepare(
         `SELECT kind, ref, day FROM xp_events
-         WHERE userId = ? AND kind IN ('lesson', 'course', 'practice')
+         WHERE userId = ? AND kind IN (${LEARNING_KINDS})
          ORDER BY rowid LIMIT -1 OFFSET coalesce((SELECT counted FROM gardens WHERE userId = ?), 0)`
       )
       .bind(userId, userId),
@@ -88,7 +90,7 @@ async function plant(userId: string, lessons: FinishedLesson[]) {
     ...start,
     ...supplies,
     species: FREE_SPECIES,
-    growth: Math.min(RIPE_FROM, lessons.filter((l) => l.kind !== "practice").length),
+    growth: Math.min(RIPE_FROM, lessons.filter((l) => !isPractice(l.kind)).length),
     health: 100,
     fruit: 100,
     basket: 0,
@@ -124,10 +126,10 @@ function count(g: GardenRow, lesson: FinishedLesson, chests: Chest[]): boolean {
   Object.assign(g, grow(g, earned));
 
   const today = chests.filter((c) => c.day === lesson.day);
-  const forPractice = today.filter((c) => c.source.startsWith("practice"));
+  const forPractice = today.filter((c) => isPractice(c.source.split(" ")[0]));
   return (
     today.length < RULES.chests.perDay &&
-    (lesson.kind !== "practice" || forPractice.length < RULES.chests.practicePerDay) &&
+    (!isPractice(lesson.kind) || forPractice.length < RULES.chests.practicePerDay) &&
     getChances(g, g) !== null
   );
 }

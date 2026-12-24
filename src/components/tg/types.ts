@@ -1,6 +1,6 @@
 import type { Lesson } from "@/lib/db";
 
-export type { GameState, Leaderboard } from "@/lib/game";
+export type { GameState } from "@/lib/game";
 
 export type TgLesson = Lesson & { isCompleted: boolean };
 

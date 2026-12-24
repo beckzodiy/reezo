@@ -83,12 +83,13 @@ export function Bar({ value, max }: { value: number; max: number }) {
   );
 }
 
-export function Ring({ percent }: { percent: number }) {
+/** A round gauge with something in its middle */
+export function Ring({ percent, children }: { percent: number; children: ReactNode }) {
   const length = 2 * Math.PI * 42;
   return (
-    <div className="relative h-24 w-24 flex-shrink-0">
+    <span className="relative block h-20 w-20 flex-shrink-0">
       <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
-        <circle cx="50" cy="50" r="42" fill="none" stroke="var(--tg-line)" strokeWidth="12" />
+        <circle cx="50" cy="50" r="42" fill="none" stroke="var(--tg-line)" strokeWidth="13" />
         <circle
           className="tg-ring"
           cx="50"
@@ -96,16 +97,14 @@ export function Ring({ percent }: { percent: number }) {
           r="42"
           fill="none"
           stroke="var(--tg-green)"
-          strokeWidth="12"
+          strokeWidth="13"
           strokeLinecap="round"
-          strokeDasharray={`${(length * percent) / 100} ${length}`}
+          strokeDasharray={`${(length * Math.min(100, percent)) / 100} ${length}`}
           strokeOpacity={percent ? 1 : 0}
         />
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center font-heading text-lg font-bold">
-        {percent}%
-      </span>
-    </div>
+      <span className="absolute inset-0 flex items-center justify-center">{children}</span>
+    </span>
   );
 }
 
