@@ -3,9 +3,10 @@ import { COURSE_LESSONS } from "./course";
 import { getItem } from "./exercises";
 import { getPremiumUntil } from "./payments";
 import { BONUS_XP, PREMIUM_BONUS_XP } from "./premium";
+import { EXAM, getSkill } from "./skills";
 import { MAX_SHIELDS, SHIELD_PRICE } from "./streak";
 import { tashkentDay } from "./time";
-import { MISTAKES_PER_DAY, XP, type Learning } from "./xp";
+import { EXAM_PASS, MISTAKES_PER_DAY, XP, type Learning } from "./xp";
 
 /** One thing that a student has done. The row in the database makes sure that nothing counts twice. */
 export interface LearningEvent {
@@ -36,39 +37,48 @@ export async function claimDailyBonus(userId: string) {
 }
 
 /**
- * Rewards a lesson of the course. Returns false if a lesson before it is not finished yet.
+ * Rewards a lesson of the course, an exercise or the exam. Returns false if a lesson before it is not finished yet.
  * `score` is in percent, and `mistakes` are the names of what was answered wrong.
  */
-export async function finishLesson(userId: string, lessonId: unknown, score: unknown, mistakes: unknown): Promise<boolean> {
-  const index = COURSE_LESSONS.findIndex((l) => l.id === lessonId);
-  if (index === -1) return false;
-  const { id } = COURSE_LESSONS[index];
+export async function finishLesson(userId: string, id: unknown, score: unknown, mistakes: unknown): Promise<boolean> {
+  if (typeof id !== "string") return false;
+  const index = COURSE_LESSONS.findIndex((l) => l.id === id);
+  const kind = index !== -1 ? "course" : id === EXAM ? "exam" : getSkill(id);
+  if (!kind) return false;
   const { results } = await d1()
-    .prepare("SELECT ref FROM xp_events WHERE userId = ? AND kind = 'course'")
-    .bind(userId)
+    .prepare("SELECT ref FROM xp_events WHERE userId = ? AND kind = ?")
+    .bind(userId, kind)
     .all<{ ref: string }>();
   const done = new Set(results.map((r) => r.ref));
   const isRepeat = done.has(id);
-  if (!isRepeat && !COURSE_LESSONS.slice(0, index).every((l) => done.has(l.id))) return false;
+  if (kind === "course" && !isRepeat && !COURSE_LESSONS.slice(0, index).every((l) => done.has(l.id))) return false;
 
+  const percent = toPercent(score);
+  const isFailed = kind === "exam" && !(percent !== null && percent >= EXAM_PASS);
   await d1().batch([
-    isRepeat ? award(userId, "practice", `${id} ${tashkentDay()}`, XP.practice) : award(userId, "course", id, XP.course),
-    ...saveScore(userId, id, score),
+    isRepeat || isFailed
+      ? award(userId, "practice", `${id} ${tashkentDay()}`, XP.practice)
+      : award(userId, kind, id, XP[kind]),
+    ...saveScore(userId, id, percent),
     ...rememberMistakes(userId, mistakes),
   ]);
   return true;
 }
 
+/** A result as it comes from the app, or null if it is not one */
+const toPercent = (score: unknown) =>
+  typeof score === "number" && score >= 0 && score <= 100 ? Math.round(score) : null;
+
 /** Keeps the best score */
-function saveScore(userId: string, ref: string, score: unknown): D1PreparedStatement[] {
-  if (typeof score !== "number" || !(score >= 0 && score <= 100)) return [];
+function saveScore(userId: string, ref: string, percent: number | null): D1PreparedStatement[] {
+  if (percent === null) return [];
   return [
     d1()
       .prepare(
         `INSERT INTO scores (userId, ref, score) VALUES (?, ?, ?)
          ON CONFLICT(userId, ref) DO UPDATE SET score = max(score, excluded.score)`
       )
-      .bind(userId, ref, Math.round(score)),
+      .bind(userId, ref, percent),
   ];
 }
 

@@ -34,6 +34,8 @@ function getTitle(exercise: Exercise): string {
       return "Bo'sh joyni to'ldiring";
     case "type":
       return "Inglizchasini yozing";
+    case "question":
+      return exercise.isClaim ? "To'g'rimi yoki noto'g'ri?" : exercise.ask;
   }
 }
 
@@ -52,6 +54,7 @@ export default function ExerciseView({
       {exercise.kind === "listen" && <Listen exercise={exercise} {...props} onCannotListen={onCannotListen} />}
       {exercise.kind === "gap" && <Gap exercise={exercise} {...props} />}
       {exercise.kind === "type" && <Type exercise={exercise} {...props} />}
+      {exercise.kind === "question" && <Question exercise={exercise} {...props} />}
     </>
   );
 }
@@ -316,6 +319,27 @@ function Type({ exercise, answer, onAnswer, verdict }: AnswerProps & { exercise:
       <p className="tg-hint mt-2 px-1 text-sm">
         Birinchi harfi “{exercise.answer[0]}”, jami {exercise.answer.length} ta harf
       </p>
+    </>
+  );
+}
+
+function Question({ exercise, ...props }: AnswerProps & { exercise: Of<"question"> }) {
+  return (
+    <>
+      {exercise.isClaim && <Bubble mood={props.verdict}>{exercise.ask}</Bubble>}
+      <div className={exercise.isClaim ? "mt-6 grid grid-cols-2 gap-3" : "grid gap-2.5"}>
+        {exercise.options.map((option) => (
+          <Option
+            key={option}
+            value={option}
+            exercise={exercise}
+            {...props}
+            className={`px-4 py-3.5 ${exercise.isClaim ? "" : "text-left"}`}
+          >
+            {option}
+          </Option>
+        ))}
+      </div>
     </>
   );
 }

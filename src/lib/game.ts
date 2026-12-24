@@ -8,6 +8,7 @@ import type { LearningEvent } from "./learning";
 import { getPremiumUntil } from "./payments";
 import { BONUS_XP, PREMIUM_BONUS_XP } from "./premium";
 import type { Results } from "./rewards";
+import { EXAM, SKILL_NAMES } from "./skills";
 import { assignShields, countBestStreak, countStreak, type Shield } from "./streak";
 import { addDays, getWeekday, tashkentDay } from "./time";
 import { MISTAKES_PER_DAY, XP } from "./xp";
@@ -44,6 +45,10 @@ export interface GameState {
   premiumUntil: string | null;
   /** Ids of the finished lessons of the course */
   courseDone: string[];
+  /** Ids of the finished exercises, and of the exam if it was passed */
+  exercisesDone: string[];
+  /** The best results of lessons, exercises and the exam in percent, by their ids */
+  scores: Record<string, number>;
   /** Names of the words and sentences that were answered wrong, the oldest first */
   mistakes: string[];
   /** What a session with them is worth now, because only the first ones of a day count */
@@ -91,12 +96,15 @@ export async function loseHeart(userId: string): Promise<Hearts> {
 
 // ─── Progress ───
 
+const EXERCISE_KINDS: string[] = [...SKILL_NAMES, EXAM];
+
 /** Everything a student has done, and the streak that comes from it */
 async function getProgress(userId: string) {
   const db = d1();
-  const [eventRows, shieldRows] = await db.batch([
+  const [eventRows, shieldRows, scoreRows] = await db.batch([
     db.prepare("SELECT kind, ref, xp, day FROM xp_events WHERE userId = ? ORDER BY day").bind(userId),
     db.prepare("SELECT id, day, usedFor FROM shields WHERE userId = ?").bind(userId),
+    db.prepare("SELECT ref, score FROM scores WHERE userId = ?").bind(userId),
   ]);
   const events = eventRows.results as LearningEvent[];
   const today = tashkentDay();
@@ -138,14 +146,13 @@ async function getProgress(userId: string) {
       wasSaved: saved.has(addDays(today, -1)),
       bonusClaimed: events.some((e) => e.kind === "bonus" && e.day === today),
       courseDone: events.filter((e) => e.kind === "course").map((e) => e.ref),
+      exercisesDone: events.filter((e) => EXERCISE_KINDS.includes(e.kind)).map((e) => e.ref),
+      scores: Object.fromEntries((scoreRows.results as { ref: string; score: number }[]).map((r) => [r.ref, r.score])),
       mistakesXp: mistakesToday < MISTAKES_PER_DAY ? XP.mistakes : 0,
     } satisfies Partial<GameState>,
     bestStreak: countBestStreak(active, saved),
   };
 }
-
-const COURSE_IDS = COURSE_LESSONS.map((l) => l.id);
-const REVIEW_IDS = COURSE_LESSONS.filter((l) => l.isReview).map((l) => l.id);
 
 /** What the rewards depend on, from the numbers that belong to it */
 async function toResults(
@@ -154,20 +161,22 @@ async function toResults(
   garden: Pick<GardenState, "growth" | "harvests">,
   isPremium: boolean
 ): Promise<Results> {
-  const db = d1();
-  const [scores, purchases] = await db.batch([
-    db.prepare("SELECT ref FROM scores WHERE userId = ? AND score = 100").bind(userId),
-    db.prepare("SELECT count(*) AS n FROM coin_events WHERE userId = ? AND kind = 'purchase'").bind(userId),
-  ]);
+  const purchases = await d1()
+    .prepare("SELECT count(*) AS n FROM coin_events WHERE userId = ? AND kind = 'purchase'")
+    .bind(userId)
+    .first<{ n: number }>();
+  const kinds = new Set<string>(events.map((e) => e.kind));
   return {
     lessons: events.filter((e) => e.kind === "lesson" || e.kind === "course").length,
-    perfect: (scores.results as { ref: string }[]).filter(({ ref }) => COURSE_IDS.includes(ref)).length,
-    units: state.courseDone.filter((id) => REVIEW_IDS.includes(id)).length,
+    perfect: COURSE_LESSONS.filter((l) => state.scores[l.id] === 100).length,
+    units: COURSE_LESSONS.filter((l) => l.isReview && state.courseDone.includes(l.id)).length,
+    skills: SKILL_NAMES.filter((skill) => kinds.has(skill)).length,
+    isExamPassed: kinds.has(EXAM),
     bestStreak,
     xp: state.xp,
     stage: getStage(garden),
     harvests: garden.harvests,
-    purchases: (purchases.results[0] as { n: number }).n,
+    purchases: purchases?.n ?? 0,
     isPremium,
   };
 }

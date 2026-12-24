@@ -75,9 +75,7 @@
   inset: 0;
   overflow: hidden auto;
   overscroll-behavior: contain;
-  scrollbar-width: none;
 }
-.pf-scroll::-webkit-scrollbar { display: none; }
 .pf-content {
   position: relative;
   display: flex;
@@ -434,9 +432,7 @@ button.pf-badge::before {
   flex: none;
   overflow: auto hidden;
   padding: 3px 0.5rem;
-  scrollbar-width: none;
 }
-.pf-kinds::-webkit-scrollbar, .pf-cells::-webkit-scrollbar { display: none; }
 .pf-kind {
   position: relative;
   display: grid;
@@ -489,7 +485,6 @@ button.pf-badge::before {
   overflow: hidden auto;
   padding: 2px 0.625rem 0.75rem;
   overscroll-behavior: contain;
-  scrollbar-width: none;
 }
 .pf-cells h3 {
   padding: 0.5625rem 0.5rem 0.1875rem;

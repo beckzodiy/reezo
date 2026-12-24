@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { checkAnswer, getItemName, spokenText, type Exercise, type Verdict } from "@/lib/exercises";
 import { LINES, type LineId } from "@/lib/soniya";
@@ -27,6 +27,8 @@ interface Run {
   total: number;
   /** -1 while Soniya explains what comes */
   position: number;
+  /** Wrong answers */
+  errors: number;
   /** Names of the words and sentences that were answered wrong, one for each wrong answer */
   mistakes: string[];
   /** Right answers since the last mistake */
@@ -60,6 +62,9 @@ export default function ExercisePlayer({
   startLabel,
   startLine,
   intro,
+  help,
+  outro,
+  thing,
   title,
   picture,
   game,
@@ -78,6 +83,11 @@ export default function ExercisePlayer({
   /** What Soniya says at the start */
   startLine: LineId;
   intro: ReactNode;
+  /** Stands above every question */
+  help?: ReactNode;
+  /** A page between the last exercise and the result */
+  outro?: ReactNode;
+  thing?: ComponentProps<typeof Player>["thing"];
   /** The result, and what stands beside Soniya there */
   title: string;
   picture?: ReactNode;
@@ -88,16 +98,17 @@ export default function ExercisePlayer({
 }) {
   const [run, setRun] = useState<Run>(() => {
     const queue = build();
-    return { queue, total: queue.length, position: -1, mistakes: [], inRow: 0 };
+    return { queue, total: queue.length, position: -1, errors: 0, mistakes: [], inRow: 0 };
   });
   const [answer, setAnswer] = useState("");
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [combo, setCombo] = useState<number | null>(null);
   const [cannotListen, setCannotListen] = useState(false);
+  const [showsOutro, setShowsOutro] = useState(!!outro);
   // How things were at the start, because they change once the lesson has been saved
   const [before] = useState(game);
 
-  const { queue, total, position, mistakes, inRow } = run;
+  const { queue, total, position, errors, mistakes, inRow } = run;
   const planned: Exercise | undefined = queue[position];
   const exercise: Exercise | undefined =
     cannotListen && planned?.kind === "listen" ? { ...planned, kind: "build", from: "uz" } : planned;
@@ -124,7 +135,13 @@ export default function ExercisePlayer({
     const isWrong = result === "wrong";
     setVerdict(result);
     if (isWrong) {
-      setRun({ ...run, mistakes: mistakes.concat(getItemName(planned) ?? []), inRow: 0, queue: [...queue, planned] });
+      setRun({
+        ...run,
+        queue: [...queue, planned],
+        errors: errors + 1,
+        mistakes: mistakes.concat(getItemName(planned) ?? []),
+        inRow: 0,
+      });
       if (costsHearts) onLoseHeart();
     } else setRun({ ...run, inRow: inRow + 1 });
     vibrate(isWrong ? "error" : "success");
@@ -160,17 +177,17 @@ export default function ExercisePlayer({
     else if (answer.trim()) check(answer);
   };
 
-  if (position === queue.length) {
+  if (position === queue.length && !showsOutro) {
     const names = new Set(queue.map(getItemName).filter((name) => name !== null));
     const outcome: Outcome = {
-      score: Math.round((total / (total + mistakes.length)) * 100),
+      score: Math.round((total / (total + errors)) * 100),
       mistakes,
       solved: Array.from(names).filter((name) => !mistakes.includes(name)),
     };
     return (
       <Finish
         title={title}
-        line={mistakes.length ? "done" : "perfect"}
+        line={errors ? "done" : "perfect"}
         accuracy={outcome.score}
         picture={picture}
         before={before}
@@ -191,6 +208,7 @@ export default function ExercisePlayer({
             type="button"
             data-vibrate="press"
             onClick={() => {
+              stopTalking();
               setRun({ ...run, position: 0 });
               void speak(startLine);
             }}
@@ -201,6 +219,18 @@ export default function ExercisePlayer({
         }
       >
         {intro}
+      </Screen>
+    );
+  else if (position === queue.length)
+    screen = (
+      <Screen
+        footer={
+          <button type="button" onClick={() => setShowsOutro(false)} className={BUTTON}>
+            Davom etish
+          </button>
+        }
+      >
+        {outro}
       </Screen>
     );
   else if (combo)
@@ -255,6 +285,7 @@ export default function ExercisePlayer({
             </button>
           }
         >
+          {exercise.kind === "question" && help}
           <motion.div key={position} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={SPRING}>
             {position >= total && <p className="mb-2 text-sm font-bold text-tg-gold-text">🔁 Xatoni tuzatamiz</p>}
             <ExerciseView
@@ -290,6 +321,7 @@ export default function ExercisePlayer({
       }
       right={costsHearts && <HeartCount hearts={hearts} />}
       isFree={position < 0 || (isOut && !verdict)}
+      thing={thing}
       onClose={leave}
     >
       {screen}
@@ -302,7 +334,8 @@ function Solution({ exercise, verdict, number }: { exercise: Exercise; verdict: 
   const isWrong = verdict === "wrong";
   const isSentence = exercise.kind === "gap" || exercise.kind === "listen";
   // In the others she is already on the screen, beside her speech bubble
-  const hasSoniya = isSentence || exercise.kind === "picture" || exercise.kind === "pairs";
+  const hasSoniya =
+    isSentence || exercise.kind === "picture" || exercise.kind === "pairs" || (exercise.kind === "question" && !exercise.isClaim);
   return (
     <Feedback isWrong={isWrong} number={number} hasSoniya={hasSoniya}>
       {isWrong && <p className="mt-1">To&apos;g&apos;ri javob:</p>}
@@ -311,6 +344,11 @@ function Solution({ exercise, verdict, number }: { exercise: Exercise; verdict: 
         <p className="mt-0.5 text-lg font-bold text-tg-text">{isSentence ? exercise.sentence.en : exercise.answer}</p>
       )}
       {exercise.kind === "listen" && <p className="mt-0.5">{exercise.sentence.uz}</p>}
+      {exercise.kind === "question" && isWrong && (
+        <p lang="en" className="mt-2 border-l-4 border-current pl-2.5 text-sm">
+          {exercise.proof}
+        </p>
+      )}
     </Feedback>
   );
 }

@@ -23,6 +23,7 @@ export default function Finish({
   line,
   accuracy,
   picture,
+  isWon = true,
   before,
   game,
   goal,
@@ -36,6 +37,8 @@ export default function Finish({
   accuracy?: number;
   /** Stands beside Soniya */
   picture?: ReactNode;
+  /** False for an exam that was not passed, which is nothing to celebrate */
+  isWon?: boolean;
   /** How things were at the start */
   before: GameState;
   /** How they are now, after the lesson has been saved */
@@ -71,8 +74,8 @@ export default function Finish({
     hasStarted.current = true;
     void save();
     void preloadLine("treeGrows");
-    playEffect("done");
-    vibrate("success");
+    playEffect(isWon ? "done" : "match");
+    vibrate(isWon ? "success" : "warning");
     void speak(line, { delay: 600 });
   });
 
@@ -125,11 +128,11 @@ export default function Finish({
           </>
         }
       >
-        <Confetti />
+        {isWon && <Confetti />}
         <Message
           picture={
             <div className="relative">
-              <Mascot mood="dance" className={PICTURE} />
+              <Mascot mood={isWon ? "dance" : "cheer"} className={PICTURE} />
               {picture}
             </div>
           }

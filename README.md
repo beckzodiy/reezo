@@ -130,9 +130,17 @@ Havolalar:
 - Yangi darsni bo'lim oxiriga, yangi bo'limni kurs oxiriga qo'shing: o'quvchining natijasi darsning tartib raqami bilan saqlanadi.
 - Har bir so'z va gapning ovozi `public/course` papkasida, Soniyaning gaplari (`src/lib/soniya.ts`) esa `public/soniya` papkasida. Yetishmayotganlarini `uv run scripts/record-course.py` buyrug'i bepul yozib beradi (`uv`, Node.js 23.6+ va `ffmpeg` kerak). Matnni o'zgartirsangiz, avval uning eski yozuvini o'chiring.
 
+### Reading, Listening, Writing, Speaking va Mock Exam
+
+- Matnlar `src/lib/skills` papkasida, har bir bo'lim alohida faylda. Yangi mashqni ro'yxat oxiriga qo'shing (natija uning tartib raqami bilan saqlanadi) va `index.ts` faylidagi sonini oshiring.
+- Reading matnidagi so'z bosilganda chiqadigan tarjimalar `dictionary.ts` faylida.
+- Ovozlar `public/skills` papkasida. Ularni ham `record-course.py` yozadi, har bir qism qaysi soniyada boshlanishini esa `times.json` fayliga qo'yadi.
+- Mashqlar boshidan ochiq va yurak olmaydi. Mock Exam 15 daqiqa davom etadi, undan o'tish uchun 70% kerak (`EXAM_PASS`).
+- Yozma matnda faqat uzunlik, bosh harflar va tinish belgilari tekshiriladi (`check.ts`), talaffuzga baho qo'yilmaydi. O'quvchining matni ham, ovozi ham telefondan chiqmaydi.
+
 ### XP, kunlik maqsad va seriya
 
-- Nima uchun qancha XP berilishi `src/lib/xp.ts` faylida: yangi dars yoki video 50 XP, xatolar ustida ishlash 20 XP (kuniga 3 martagacha), tugatilgan darsni takrorlash 10 XP (har bir dars uchun kuniga bir marta).
+- Nima uchun qancha XP berilishi `src/lib/xp.ts` faylida: yangi dars yoki video 50 XP, Reading, Listening, Writing va Speaking mashqlari 30 XP, sinovdan o'tish 100 XP, xatolar ustida ishlash 20 XP (kuniga 3 martagacha), tugatilgan darsni takrorlash 10 XP (har bir dars uchun kuniga bir marta).
 - Kunlik maqsadni (50, 100, 150 yoki 250 XP) o'quvchi profilda tanlaydi. Kunlik bonus reytingga qo'shiladi, maqsadga esa qo'shilmaydi.
 - Seriya — ketma-ket o'rganilgan kunlar. Kun hisobga o'tishi uchun bitta tugatilgan mashg'ulot yoki olingan kunlik bonus kifoya. Kun Toshkent vaqti bilan almashadi.
 - "Muz qalqon" (`src/lib/streak.ts`) 10 QCOIN turadi, ko'pi bilan 2 tasini saqlash mumkin. O'quvchi bir kun kelmasa, qalqon o'zi ishlaydi va seriya uzilmaydi. O'tib ketgan kunni keyin sotib olingan qalqon bilan yopib bo'lmaydi.
@@ -147,7 +155,7 @@ Yangi darsda har bir xato bitta yurak oladi. Yurak 4 soatda qaytadi, beshtasi 20
 
 ### Hayot daraxti
 
-- Hamma qoidalar bitta joyda: `src/lib/garden.ts` faylidagi `RULES` va `HARVEST`. Yangi dars daraxtga 1 ball beradi, 24 ballda hosil pishadi. Hosil sotilgach, daraxt yana gullaydi.
+- Hamma qoidalar bitta joyda: `src/lib/garden.ts` faylidagi `RULES` va `HARVEST`. Yangi dars yoki mashq daraxtga 1 ball, sinovdan o'tish 2 ball beradi, 24 ballda hosil pishadi. Hosil sotilgach, daraxt yana gullaydi.
 - Daraxt suv, o'g'it va dori bilan parvarish qilinadi. Qarovsiz qolsa so'lib boradi, lekin hech qachon butunlay o'lmaydi.
 - Darsdan keyin sandiq ochiladi (kuniga 3 tagacha). Undan daraxtga eng kerakli mahsulot ko'proq chiqadi, QCOIN chiqmaydi.
 - Olma daraxti hammaga, qolgan sakkiztasi Premium bilan. Premium tugasa, yana olma daraxti ko'rinadi: o'sish, ombor va QCOIN saqlanadi.

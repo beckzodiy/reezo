@@ -1,5 +1,7 @@
 // The rewards for learning. Shared by the server and the Mini App, so keep it free of server imports.
 
+import { EXAM_PASS } from "./xp";
+
 /** What the rewards depend on */
 export interface Results {
   /** Finished lessons of the course and videos */
@@ -8,6 +10,9 @@ export interface Results {
   perfect: number;
   /** Finished units of the course */
   units: number;
+  /** How many of the four skills have been practiced */
+  skills: number;
+  isExamPassed: boolean;
   bestStreak: number;
   xp: number;
   /** Stage of the tree, from 0 to 6 */
@@ -64,6 +69,14 @@ export const REWARDS: readonly (Omit<Reward, "current"> & { count: (results: Res
     count: (r) => r.units,
   },
   {
+    id: "compass",
+    name: "Kashfiyotchi",
+    goal: "To'rt xil mashqning har biridan bittadan bajaring",
+    done: "To'rt xil mashqni ham sinab ko'rgan",
+    target: 4,
+    count: (r) => r.skills,
+  },
+  {
     id: "gem",
     name: "Olmos",
     goal: "7 kun ketma-ket o'rganing",
@@ -94,6 +107,14 @@ export const REWARDS: readonly (Omit<Reward, "current"> & { count: (results: Res
     done: "Marketdan birinchi buyumini olgan",
     target: 1,
     count: (r) => r.purchases,
+  },
+  {
+    id: "diploma",
+    name: "Diplom",
+    goal: `To'liq sinovdan kamida ${EXAM_PASS}% oling`,
+    done: "To'liq sinovdan o'tgan",
+    target: 1,
+    count: (r) => (r.isExamPassed ? 1 : 0),
   },
   {
     id: "car",

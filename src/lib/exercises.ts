@@ -1,6 +1,7 @@
-// Turns a lesson of course.ts into exercises, and checks the answers.
+// Turns a lesson of course.ts, or the questions of a skill, into exercises, and checks the answers.
 
 import { COURSE_LESSONS, type CourseLesson, type Sentence, type Word } from "./course";
+import type { Question } from "./skills/types";
 
 export type Exercise =
   /** Pick the picture of an Uzbek word */
@@ -16,7 +17,9 @@ export type Exercise =
   /** Pick the missing word */
   | { kind: "gap"; sentence: Sentence; options: string[]; answer: string }
   /** Write an English word on the keyboard */
-  | { kind: "type"; word: Word; answer: string };
+  | { kind: "type"; word: Word; answer: string }
+  /** Answer a question about a text or a recording, or say whether a claim is true. The proof is the place where it is said */
+  | { kind: "question"; ask: string; isClaim: boolean; options: string[]; answer: string; proof: string };
 
 type Random = () => number;
 
@@ -27,6 +30,8 @@ const LOOKALIKES = [
   ["mother", "woman"],
   ["father", "man"],
   ["morning", "evening"],
+  ["near", "next", "next to"],
+  ["wear", "put on"],
   ["opam", "singlim", "opamning"],
   ["onam", "ayol"],
   ["otam", "erkak"],
@@ -35,7 +40,7 @@ const LOOKALIKES = [
 // Uzbek sentences are complete without these: "Men non yeyman" and "Non yeyman" are both right
 const UZBEK_PRONOUNS = ["men", "biz", "siz", "mening", "sizning"];
 
-const NAMES = /^(I|Ali|Laylo|English|Sunday|TV)$|^(Ali|Laylo)/;
+const NAMES = /^(I|English|Sunday|TV|Samarkand)$|^(Ali|Laylo|Samarqand)/;
 
 export const normalize = (text: string) =>
   text.toLowerCase().replace(/[‘’ʻ`]/g, "'").replace(/[.,!?]/g, "").replace(/\s+/g, " ").trim();
@@ -71,6 +76,14 @@ function addWrongTiles(tiles: string[], candidates: string[], count: number, ran
   return shuffle([...tiles, ...wrong], random);
 }
 
+const toPairs = (words: Word[], random: Random): Exercise => ({
+  kind: "pairs",
+  words,
+  left: shuffle(words.map((word) => word.en), random),
+  right: shuffle(words.map((word) => word.uz), random),
+  answer: "",
+});
+
 const isSingle = (text: string) => !text.includes(" ");
 const canWrite = (word: Word) => isSingle(word.en) && word.en.length > 2;
 
@@ -105,13 +118,7 @@ function getMakers(lesson: CourseLesson, random: Random) {
     const options = shuffle([word, ...others(word, () => true)], random).map((option) => option[to]);
     return { kind: "choose", word, from, options, answer: word[to] };
   };
-  const pairs = (group: Word[]): Exercise => ({
-    kind: "pairs",
-    words: group,
-    left: shuffle(group.map((word) => word.en), random),
-    right: shuffle(group.map((word) => word.uz), random),
-    answer: "",
-  });
+  const pairs = (group: Word[]) => toPairs(group, random);
   const build = (sentence: Sentence, from: "en" | "uz"): Exercise => {
     const answer = from === "en" ? sentence.uz : sentence.en;
     const tiles = addWrongTiles(toTiles(answer), from === "en" ? uzbekTiles : englishTiles, 3, random);
@@ -179,6 +186,19 @@ export function buildExercises(lesson: CourseLesson, random: Random = Math.rando
   ];
 }
 
+const [TRUE, FALSE] = ["To'g'ri", "Noto'g'ri"];
+
+/** The questions about a text or a recording, in the same order, because the answers come one after another in it */
+export const buildQuestions = (questions: Question[], random: Random = Math.random): Exercise[] =>
+  questions.map((question) => {
+    if (question.kind === "match") return toPairs(question.words, random);
+    const { ask, proof } = question;
+    if (question.kind === "truth")
+      return { kind: "question", ask, isClaim: true, options: [TRUE, FALSE], answer: question.isTrue ? TRUE : FALSE, proof };
+    const { options } = question;
+    return { kind: "question", ask, isClaim: false, options: shuffle(options, random), answer: options[0], proof };
+  });
+
 export type Verdict = "right" | "typo" | "wrong";
 
 export function checkAnswer(exercise: Exercise, given: string): Verdict {
@@ -214,7 +234,7 @@ function isOneSlip(a: string, b: string): boolean {
 
 /** The whole English text of an exercise, said aloud once it is solved */
 export function spokenText(exercise: Exercise): string | null {
-  if (exercise.kind === "pairs") return null;
+  if (exercise.kind === "pairs" || exercise.kind === "question") return null;
   return "sentence" in exercise ? exercise.sentence.en : exercise.word.en;
 }
 
@@ -239,7 +259,7 @@ for (const lesson of COURSE_LESSONS) {
 /** Finds a word or sentence by the name of its recording, which is also its name in the database. */
 export const getItem = (name: string) => ITEMS.get(name);
 
-/** What an exercise is about. Pairs only end when everything matches, so they have no mistakes. */
+/** The word or sentence of the course that an exercise is about, if it is only about one */
 export function getItemName(exercise: Exercise): string | null {
   const text = spokenText(exercise);
   return text && toFileName(text);

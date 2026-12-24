@@ -42,7 +42,7 @@ export default function TreesPanel({
   return (
     <>
       <PanelHeader title={T.trees.title} onClose={onClose} />
-      <ul className="flex snap-x gap-2 overflow-x-auto overscroll-contain px-4 pb-1 [scrollbar-width:none]">
+      <ul className="flex snap-x gap-2 overflow-x-auto overscroll-contain px-4 pb-1">
         {SPECIES.map((species) => {
           const isShown = species === shown.species;
           const needsPremium = species !== FREE_SPECIES;

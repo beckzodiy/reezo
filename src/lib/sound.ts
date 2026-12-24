@@ -1,14 +1,16 @@
 // Sounds of the Mini App. The voices are recordings, because Telegram for Android has no
 // text-to-speech. The short effects are made from notes, so they need no files.
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { getDeviceSettings } from "./deviceSettings";
 import { audioUrl } from "./exercises";
 import type { LineId } from "./soniya";
 
 const clips = new Map<string, string>(); // address of a recording, and of its loaded copy
+const loading = new Map<string, Promise<void>>();
 const listeners = new Set<() => void>();
 let player: HTMLAudioElement | undefined;
+let playing = ""; // address of what is in the player
 let context: AudioContext | undefined;
 let latest = 0; // number of the newest request, to which older ones give way
 
@@ -21,27 +23,43 @@ function getPlayer(): HTMLAudioElement {
   return player;
 }
 
-async function load(url: string) {
-  if (clips.has(url)) return;
-  try {
-    const res = await fetch(url);
-    if (res.ok) clips.set(url, URL.createObjectURL(await res.blob()));
-  } catch {
-    // No connection: play() tries again
+function load(url: string): Promise<void> {
+  if (clips.has(url)) return Promise.resolve();
+  let request = loading.get(url);
+  if (!request) {
+    request = fetch(url)
+      .then(async (res) => {
+        if (res.ok) clips.set(url, URL.createObjectURL(await res.blob()));
+      })
+      .catch(() => {}) // no connection: play() tries again
+      .finally(() => loading.delete(url));
+    loading.set(url, request);
   }
+  return request;
 }
 
-async function play(url: string, { speed = 1, delay = 0 } = {}) {
+/** Returns false if there is no recording, or no connection to load it. */
+async function play(url: string, { speed = 1, delay = 0, from = 0 } = {}): Promise<boolean> {
   const request = ++latest;
   const audio = getPlayer();
   if (!audio.src) audio.load(); // iPhones allow sound from the first tap on, but only if it loads something
   if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
-  if (!clips.has(url)) await load(url);
-  const clip = clips.get(url);
-  if (!clip || request !== latest) return;
+  const isOwn = url.startsWith("blob:"); // what the student has recorded
+  if (!isOwn && !clips.has(url)) await load(url);
+  const clip = isOwn ? url : clips.get(url);
+  if (!clip) return false;
+  if (request !== latest) return true;
   audio.src = clip;
   audio.playbackRate = speed;
+  playing = url;
+  if (from) {
+    const jump = () => {
+      if (request === latest) audio.currentTime = from;
+    };
+    audio.addEventListener("loadedmetadata", jump, { once: true });
+  }
   audio.play().catch(() => {}); // everything also works without sound
+  return true;
 }
 
 const lineUrl = (line: LineId) => `/soniya/${line}.mp3`;
@@ -51,6 +69,9 @@ export const preload = (text: string) => load(audioUrl(text));
 
 /** Reads an English word or sentence of the course aloud. */
 export const say = (text: string, options?: { speed?: number; delay?: number }) => play(audioUrl(text), options);
+
+/** Plays what the student has just recorded. It never leaves the phone. */
+export const playVoice = (url: string) => play(url);
 
 export const preloadLine = (line: LineId) => load(lineUrl(line));
 
@@ -69,9 +90,59 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
+const isHeard = () => !!player && !player.paused && !player.ended;
+
 /** Whether a voice is heard right now, so that Soniya can move her mouth. */
-export const useIsTalking = () =>
-  useSyncExternalStore(subscribe, () => !!player && !player.paused && !player.ended, () => false);
+export const useIsTalking = () => useSyncExternalStore(subscribe, isHeard, () => false);
+
+// ─── Long recordings of texts and conversations ───
+
+const SLOW = 0.75;
+
+/** A recording that can be heard from any second on, and more slowly */
+export function useClip(url: string) {
+  const [place, setPlace] = useState({ time: 0, isPlaying: false });
+  const [status, setStatus] = useState<"ready" | "loading" | "failed">("ready");
+  const [isSlow, setSlow] = useState(false);
+
+  useEffect(() => {
+    const audio = getPlayer();
+    const follow = () =>
+      setPlace((old) =>
+        playing === url ? { time: audio.currentTime, isPlaying: isHeard() } : { ...old, isPlaying: false }
+      );
+    const events = ["timeupdate", "playing", "pause", "ended"];
+    events.forEach((event) => audio.addEventListener(event, follow));
+    void load(url);
+    return () => events.forEach((event) => audio.removeEventListener(event, follow));
+  }, [url]);
+
+  /** Goes to this second and starts there */
+  const playFrom = async (from: number) => {
+    const speed = isSlow ? SLOW : 1;
+    if (playing === url) {
+      latest++;
+      const audio = getPlayer();
+      audio.currentTime = from;
+      audio.playbackRate = speed;
+      return void audio.play().catch(() => {});
+    }
+    setStatus("loading");
+    setStatus((await play(url, { from, speed })) ? "ready" : "failed");
+  };
+  return {
+    ...place,
+    status,
+    isSlow,
+    playFrom,
+    toggleSpeed: () => {
+      setSlow(!isSlow);
+      if (place.isPlaying) getPlayer().playbackRate = isSlow ? 1 : SLOW;
+    },
+  };
+}
+
+// ─── Effects ───
 
 /** Frequencies in hertz, played one after another */
 const EFFECTS = {

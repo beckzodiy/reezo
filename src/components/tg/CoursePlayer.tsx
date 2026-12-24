@@ -7,7 +7,7 @@ import { SayButton } from "./ExerciseView";
 import Mascot from "./Mascot";
 import ExercisePlayer, { type Outcome, type PlayerApp } from "./player/ExercisePlayer";
 import { Message, PICTURE } from "./player/parts";
-import { Art } from "./ui";
+import { Art, Marked } from "./ui";
 
 /** One lesson of the course: new words, exercises and the result. */
 export default function CoursePlayer({
@@ -40,8 +40,6 @@ function Intro({ lesson, unit, isRepeat }: { lesson: CourseLesson; unit: number;
   if (lesson.isReview)
     return <Message picture={<Art name="trophy" className={PICTURE} />} title={`${unit + 1}-${lesson.title.toLowerCase()}`} text={lesson.tip} />;
 
-  // English stands in quotation marks
-  const parts = lesson.tip.split(/“([^”]+)”/);
   return (
     <>
       <div className="mb-5 flex items-center gap-4">
@@ -59,15 +57,7 @@ function Intro({ lesson, unit, isRepeat }: { lesson: CourseLesson; unit: number;
         </p>
       )}
       <p className="tg-card mb-4 rounded-2xl p-4 leading-relaxed">
-        {parts.map((part, i) =>
-          i % 2 ? (
-            <b key={i} className="text-tg-blue-text">
-              {part}
-            </b>
-          ) : (
-            part
-          )
-        )}
+        <Marked text={lesson.tip} />
       </p>
       <section className="tg-card rounded-2xl px-4 py-3">
         <h2 className="font-heading font-bold">Yangi so&apos;zlar</h2>

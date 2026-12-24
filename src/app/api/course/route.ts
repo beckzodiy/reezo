@@ -5,7 +5,7 @@ import { readBody, refuse, withUser } from "@/lib/respond";
 
 export const runtime = "edge";
 
-/** Marks a lesson of the course as finished and returns the new XP and progress. */
+/** Marks a lesson of the course, an exercise or the exam as finished and returns the new XP and progress. */
 export const POST = (request: Request) =>
   withUser(async (user) => {
     const { lessonId, score, mistakes } = await readBody(request);

@@ -45,7 +45,8 @@ export function useGame(send: Send) {
     refresh: () => load("/api/game"),
     claimBonus: () => load("/api/game", "POST"),
     buyShield: (requestId: string) => load("/api/game", "POST", { action: "shield", requestId }),
-    finishLesson: (lessonId: string, score: number, mistakes: string[]) =>
+    /** Also saves an exercise or the exam. The score is in percent, if something was right or wrong. */
+    finishLesson: (lessonId: string, score?: number, mistakes?: string[]) =>
       load("/api/course", "POST", { lessonId, score, mistakes }),
     finishMistakes: (solved: string[]) => load("/api/mistakes", "POST", { solved }),
 

@@ -10,9 +10,19 @@ export const XP = {
   practice: 10,
   /** A session with old mistakes */
   mistakes: 20,
+  // Exercises for the four skills, see skills/index.ts
+  reading: 30,
+  listening: 30,
+  writing: 30,
+  speaking: 30,
+  /** The exam, once it is passed */
+  exam: 100,
 } as const;
 
 export type Learning = keyof typeof XP;
+
+/** Percent that are needed to pass the exam */
+export const EXAM_PASS = 70;
 
 /** Sessions with old mistakes that give XP on one day */
 export const MISTAKES_PER_DAY = 3;

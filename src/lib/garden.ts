@@ -29,7 +29,17 @@ export const HARVEST: Record<Species, { fruits: number; price: number }> = {
 export const RULES = {
   growth: {
     /** Points for everything that can be finished */
-    points: { lesson: 1, course: 1, practice: 0.5, mistakes: 0.5 } satisfies Record<Learning, number>,
+    points: {
+      lesson: 1,
+      course: 1,
+      practice: 0.5,
+      mistakes: 0.5,
+      reading: 1,
+      listening: 1,
+      writing: 1,
+      speaking: 1,
+      exam: 2,
+    } satisfies Record<Learning, number>,
     /** More for the first lesson of a day, if there was one on the day before too */
     habit: 0.5,
     /** A tree needs days to grow, not hours */

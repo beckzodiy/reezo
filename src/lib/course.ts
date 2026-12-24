@@ -178,7 +178,7 @@ export const COURSE: Unit[] = [
     },
     {
       title: "Buvi va bobo",
-      tip: "Kimnidir ta'riflaganda sifat “is” dan keyin keladi: “My grandmother is kind” — Mening buvim mehribon.",
+      tip: "Kimnidir ta'riflaganda sifat “is”dan keyin keladi: “My grandmother is kind” — Mening buvim mehribon.",
       words: [
         w("grandmother", "buvi", "👵"),
         w("grandfather", "bobo", "👴"),
@@ -195,7 +195,7 @@ export const COURSE: Unit[] = [
     },
     {
       title: "U kim?",
-      tip: "O'zbekchada bitta “u” bor, inglizchada esa ikkita: o'g'il bola yoki erkak haqida “he”, qiz bola yoki ayol haqida “she” deymiz.",
+      tip: "O'zbekchada bitta «u» bor, inglizchada esa ikkita: o'g'il bola yoki erkak haqida “he”, qiz bola yoki ayol haqida “she” deymiz.",
       words: [
         w("man", "erkak", "👨"),
         w("woman", "ayol", "👩"),
@@ -249,7 +249,7 @@ export const COURSE: Unit[] = [
     },
     {
       title: "Ranglar",
-      tip: "Savol berish uchun “is” ni oldinga olamiz: “The fish is red” — Baliq qizil, “Is the fish red?” — Baliq qizilmi?",
+      tip: "Savol berish uchun “is”ni oldinga olamiz: “The fish is red” — Baliq qizil, “Is the fish red?” — Baliq qizilmi?",
       words: [
         w("red", "qizil", "❤️"),
         w("blue", "ko'k", "💙"),
@@ -497,6 +497,295 @@ export const COURSE: Unit[] = [
         s("We go to the park.", "Biz parkka boramiz.", "to", "at", "on"),
         s("Today is Sunday.", "Bugun yakshanba.", "Today", "Tomorrow", "Morning"),
         s("See you tomorrow!", "Ertaga ko'rishamiz!"),
+      ],
+    },
+  ]),
+
+  unit(7, "🏙️", "Shaharda", "Joylar, transport va yo'l so'rash", [
+    {
+      title: "Shaharda nima bor?",
+      tip: "“There is …” — … bor. Bitta narsa haqida shunday deymiz: “There is a shop on my street” — Mening ko'chamda do'kon bor.",
+      words: [
+        w("city", "shahar", "🏙️"),
+        w("shop", "do'kon", "🏪"),
+        w("hospital", "shifoxona", "🏥"),
+        w("street", "ko'cha", "🛣️"),
+        w("live", "yashamoq"),
+      ],
+      sentences: [
+        s("I live in a big city.", "Men katta shaharda yashayman.", "in", "on", "under"),
+        s("There is a park in my city.", "Mening shahrimda park bor.", "is", "are", "am"),
+        s("There is a shop on my street.", "Mening ko'chamda do'kon bor."),
+        s("She works in a hospital.", "U shifoxonada ishlaydi.", "works", "work", "am"),
+      ],
+    },
+    {
+      title: "Qayerda joylashgan?",
+      tip: "Joyni uch xil aytishni o'rganamiz: “next to” — yonida, “behind” — orqasida, “near” — yaqinida. “The bank is next to the shop” — Bank do'konning yonida.",
+      words: [
+        w("bank", "bank", "🏦"),
+        w("museum", "muzey", "🏛️"),
+        w("library", "kutubxona", "📚"),
+        w("near", "yaqinida"),
+        w("behind", "orqasida"),
+        w("next to", "yonida"),
+      ],
+      sentences: [
+        s("The bank is next to the shop.", "Bank do'konning yonida.", "next", "behind", "under"),
+        s("Where is the library?", "Kutubxona qayerda?", "Where", "What", "Who"),
+        s("The library is behind the school.", "Kutubxona maktabning orqasida."),
+        s("The museum is near the park.", "Muzey parkning yaqinida.", "near", "behind", "and"),
+      ],
+    },
+    {
+      title: "Transport",
+      tip: "Nimada borishimizni “by” bilan aytamiz: “by bus” — avtobusda, “by train” — poyezdda. Piyoda yursak: “I walk” — Men piyoda yuraman.",
+      words: [
+        w("bus", "avtobus", "🚌"),
+        w("car", "mashina", "🚗"),
+        w("train", "poyezd", "🚆"),
+        w("plane", "samolyot", "✈️"),
+        w("walk", "piyoda yurmoq", "🚶"),
+      ],
+      sentences: [
+        s("I go to school by bus.", "Men maktabga avtobusda boraman.", "by", "in", "on"),
+        s("My father has a car.", "Otamning mashinasi bor.", "has", "have", "is"),
+        s("We go to Samarkand by train.", "Biz Samarqandga poyezdda boramiz."),
+        s("I walk to the park.", "Men parkka piyoda boraman.", "walk", "swim", "sleep"),
+      ],
+    },
+    {
+      title: "Yo'l so'raymiz",
+      tip: "Notanish odamga “Excuse me” deb murojaat qilamiz. “Turn left” — chapga buriling, “turn right” — o'ngga buriling, “on the left” — chap tomonda.",
+      words: [
+        w("left", "chapga", "⬅️"),
+        w("right", "o'ngga", "➡️"),
+        w("go straight", "to'g'ri yurmoq", "⬆️"),
+        w("turn", "burilmoq"),
+        w("excuse me", "uzr"),
+      ],
+      sentences: [
+        s("Excuse me, where is the bank?", "Uzr, bank qayerda?", "where", "what", "who"),
+        or(s("Turn left, please.", "Chapga buriling, iltimos."), "Please turn left.", "Iltimos, chapga buriling."),
+        s("Go straight and turn right.", "To'g'ri yuring va o'ngga buriling.", "right", "left", "behind"),
+        s("The museum is on the left.", "Muzey chap tomonda.", "on", "by", "under"),
+      ],
+    },
+  ]),
+
+  unit(8, "🧥", "Kiyim va ob-havo", "Fasllar, ob-havo va kiyimlar", [
+    {
+      title: "Bugun havo qanday?",
+      tip: "Ob-havo haqidagi gapni “it” bilan boshlaymiz: “It is sunny” — Havo quyoshli, “It is cold” — Havo sovuq.",
+      words: [
+        w("sunny", "quyoshli", "☀️"),
+        w("rainy", "yomg'irli", "🌧️"),
+        w("cold", "sovuq", "🥶"),
+        w("windy", "shamolli", "💨"),
+        w("warm", "iliq"),
+      ],
+      sentences: [
+        or(s("It is sunny today.", "Bugun havo quyoshli.", "is", "are", "am"), "Today it is sunny.", "Havo bugun quyoshli."),
+        s("Is it cold?", "Havo sovuqmi?", "Is", "Are", "Do"),
+        or(s("It is rainy and windy.", "Havo yomg'irli va shamolli.", "and", "in", "with"), "It is windy and rainy.", "Havo shamolli va yomg'irli."),
+        s("I like warm days.", "Men iliq kunlarni yoqtiraman."),
+      ],
+    },
+    {
+      title: "To'rt fasl",
+      tip: "Fasl oldida “in” turadi: “in summer” — yozda, “in winter” — qishda.",
+      words: [
+        w("spring", "bahor", "🌷"),
+        w("summer", "yoz", "🏖️"),
+        w("autumn", "kuz", "🍂"),
+        w("winter", "qish", "⛄"),
+        w("snow", "qor"),
+      ],
+      sentences: [
+        or(s("It is cold in winter.", "Qishda havo sovuq bo'ladi.", "in", "at", "on"), "In winter it is cold.", "Havo qishda sovuq bo'ladi."),
+        s("I like spring.", "Men bahorni yoqtiraman."),
+        or(s("We swim in summer.", "Biz yozda suzamiz.", "summer", "winter", "autumn"), "In summer we swim.", "Yozda biz suzamiz."),
+        s("There is snow in the park.", "Parkda qor bor.", "is", "are", "am"),
+      ],
+    },
+    {
+      title: "Kiyimlar",
+      tip: "Bitta narsaga “this is”, ko'p narsaga “these are” deymiz: “This is my hat”, “These are my shoes”. “Shoes” va “jeans” — ko'plikdagi so'zlar.",
+      words: [
+        w("dress", "ko'ylak", "👗"),
+        w("shoes", "poyabzal", "👟"),
+        w("hat", "shlyapa", "👒"),
+        w("coat", "palto", "🧥"),
+        w("jeans", "jinsi shim", "👖"),
+        w("these", "bular"),
+      ],
+      sentences: [
+        s("This is my coat.", "Bu mening paltom.", "is", "are", "am"),
+        s("These are my shoes.", "Bular mening poyabzallarim.", "These", "This", "There"),
+        s("My shoes are black.", "Mening poyabzalim qora."),
+        s("I want a red hat.", "Men qizil shlyapa xohlayman.", "want", "wants", "am"),
+      ],
+    },
+    {
+      title: "Nima kiyamiz?",
+      tip: "“Wear” — kiymoq: “I wear a coat” — Men palto kiyaman. Kiyib olishni so'rasak, “put on” deymiz: “Put on your coat!” — Paltongizni kiying!",
+      words: [
+        w("umbrella", "soyabon", "☂️"),
+        w("socks", "paypoq", "🧦"),
+        w("scarf", "sharf", "🧣"),
+        w("gloves", "qo'lqop", "🧤"),
+        w("wear", "kiymoq"),
+        w("put on", "kiyib olmoq"),
+      ],
+      sentences: [
+        or(s("I wear a coat in winter.", "Men qishda palto kiyaman.", "wear", "wears", "am"), "In winter I wear a coat.", "Qishda men palto kiyaman."),
+        s("She wears red socks.", "U qizil paypoq kiyadi.", "wears", "wear", "is"),
+        s("Put on your coat!", "Paltongizni kiying!", "on", "in", "at"),
+        s("Where is my umbrella?", "Mening soyabonim qayerda?"),
+      ],
+    },
+  ]),
+
+  unit(9, "💪", "Tana va kayfiyat", "Tana a'zolari, his-tuyg'ular va sog'liq", [
+    {
+      title: "Boshdan oyoqqacha",
+      tip: "Ikkita yoki undan ko'p bo'lsa, oxiriga “s” qo'shamiz: “one hand” — bitta qo'l, “two hands” — ikkita qo'l.",
+      words: [
+        w("eye", "ko'z", "👁️"),
+        w("ear", "quloq", "👂"),
+        w("hand", "qo'l", "✋"),
+        w("nose", "burun", "👃"),
+        w("leg", "oyoq", "🦵"),
+        w("head", "bosh"),
+      ],
+      sentences: [
+        s("I have two hands.", "Mening ikkita qo'lim bor.", "hands", "hand", "head"),
+        s("She has blue eyes.", "Uning ko'zlari ko'k.", "has", "have", "is"),
+        s("A cat has four legs.", "Mushukning to'rtta oyog'i bor.", "four", "two", "ten"),
+        s("This is my nose.", "Bu mening burnim."),
+      ],
+    },
+    {
+      title: "Shifokorda",
+      tip: "Og'riqni “hurts” bilan aytamiz: “My head hurts” — Boshim og'riyapti. Dori ichish esa inglizchada “take”: “Take your medicine” — Doringizni iching.",
+      words: [
+        w("doctor", "shifokor", "🧑‍⚕️"),
+        w("medicine", "dori", "💊"),
+        w("tooth", "tish", "🦷"),
+        w("sick", "kasal", "🤒"),
+        w("hurt", "og'rimoq"),
+      ],
+      sentences: [
+        s("My head hurts.", "Boshim og'riyapti.", "hurts", "hurt", "is"),
+        or(s("He is sick today.", "U bugun kasal.", "is", "has", "am"), "Today he is sick.", "Bugun u kasal."),
+        s("Go to the doctor!", "Shifokorga boring!", "to", "at", "on"),
+        or(s("Take your medicine, please.", "Doringizni iching, iltimos."), "Please take your medicine.", "Iltimos, doringizni iching."),
+      ],
+    },
+    {
+      title: "Kayfiyatingiz qanday?",
+      tip: "His-tuyg'ularni “am”, “is”, “are” bilan aytamiz: “I am tired” — Men charchadim, “She is sad” — U xafa.",
+      words: [
+        w("sad", "xafa", "😢"),
+        w("angry", "jahli chiqqan", "😠"),
+        w("tired", "charchagan", "🥱"),
+        w("hungry", "qorni och"),
+        w("thirsty", "chanqagan"),
+      ],
+      sentences: [
+        s("Are you tired?", "Siz charchadingizmi?", "Are", "Is", "Do"),
+        s("I am hungry.", "Mening qornim och.", "am", "have", "is"),
+        or(s("My friend is sad today.", "Do'stim bugun xafa.", "sad", "red", "ten"), "Today my friend is sad.", "Bugun do'stim xafa."),
+        s("The dog is thirsty.", "It chanqagan."),
+      ],
+    },
+    {
+      title: "Sog'lom bo'lamiz",
+      tip: "“Must” — kerak: “You must sleep” — Siz uxlashingiz kerak. “Must”dan keyin fe'l o'zgarmaydi: “I must run”, “he must run”.",
+      words: [
+        w("run", "yugurmoq", "🏃"),
+        w("jump", "sakramoq", "🤸"),
+        w("wash", "yuvmoq", "🧼"),
+        w("strong", "kuchli", "💪"),
+        w("must", "kerak"),
+      ],
+      sentences: [
+        s("I can run and jump.", "Men yugura va sakray olaman.", "can", "am", "is"),
+        s("Wash your hands!", "Qo'lingizni yuving!", "Wash", "Watch", "Read"),
+        or(s("You must sleep at nine.", "Siz soat to'qqizda uxlashingiz kerak.", "must", "are", "is"), "At nine you must sleep."),
+        s("My father is strong.", "Otam kuchli."),
+      ],
+    },
+  ]),
+
+  unit(10, "📅", "Kecha nima bo'ldi?", "O'tgan zamonda gapirish", [
+    {
+      title: "Kecha qayerda edingiz?",
+      tip: "“Am” va “is”ning o'tgan zamoni — “was”, “are”niki esa “were”: “I was at home” — Men uyda edim, “We were at school” — Biz maktabda edik.",
+      words: [
+        w("at home", "uyda", "🏠"),
+        w("party", "bazm", "🎉"),
+        w("zoo", "hayvonot bog'i", "🦓"),
+        w("yesterday", "kecha"),
+        w("was", "edi"),
+      ],
+      sentences: [
+        or(s("I was at home yesterday.", "Men kecha uyda edim.", "was", "is", "were"), "Yesterday I was at home.", "Kecha men uyda edim."),
+        s("We were at the zoo.", "Biz hayvonot bog'ida edik.", "were", "was", "are"),
+        s("Were you at the party?", "Siz bazmda edingizmi?", "Were", "Was", "Are"),
+        s("Yesterday was Sunday.", "Kecha yakshanba edi."),
+      ],
+    },
+    {
+      title: "O'ynadik, tomosha qildik",
+      tip: "O'tgan zamonda fe'l oxiriga “ed” qo'shamiz: “play” — “played”, “watch” — “watched”. Bu hamma uchun bir xil: “I played”, “she played”.",
+      words: [
+        w("cook", "pishirmoq", "👩‍🍳"),
+        w("film", "film", "🎬"),
+        w("game", "o'yin", "🎮"),
+        w("help", "yordam bermoq", "🤝"),
+        w("visit", "mehmonga bormoq"),
+      ],
+      sentences: [
+        s("We played a game.", "Biz o'yin o'ynadik.", "played", "play", "plays"),
+        or(s("She watched a film yesterday.", "U kecha film tomosha qildi.", "watched", "watch", "watches"), "Yesterday she watched a film.", "Kecha u film tomosha qildi."),
+        s("My mother cooked soup.", "Onam sho'rva pishirdi.", "cooked", "cook", "is"),
+        s("I helped my grandmother.", "Men buvimga yordam berdim."),
+      ],
+    },
+    {
+      title: "Bordik, ko'rdik, yedik",
+      tip: "Ba'zi fe'llar o'tgan zamonda butunlay o'zgaradi: “go” — “went”, “see” — “saw”, “eat” — “ate”, “buy” — “bought”. Ularni yodlab olamiz.",
+      words: [
+        w("mountain", "tog'", "⛰️"),
+        w("sea", "dengiz", "🌊"),
+        w("gift", "sovg'a", "🎁"),
+        w("went", "bordi"),
+        w("saw", "ko'rdi"),
+        w("bought", "sotib oldi"),
+      ],
+      sentences: [
+        s("We went to the sea.", "Biz dengizga bordik.", "went", "go", "goes"),
+        s("I saw a big horse.", "Men katta ot ko'rdim.", "saw", "see", "sees"),
+        s("She bought a gift.", "U sovg'a sotib oldi.", "bought", "buy", "buys"),
+        or(s("Yesterday we ate ice cream.", "Kecha biz muzqaymoq yedik."), "We ate ice cream yesterday.", "Biz kecha muzqaymoq yedik."),
+      ],
+    },
+    {
+      title: "Bordingizmi? Bormadim",
+      tip: "Savolda “did”, inkorda “didn't” ishlatamiz. Ulardan keyin fe'l o'zgarmaydi: “Did you go?” — Bordingizmi?, “I didn't go” — Bormadim.",
+      words: [
+        w("homework", "uy vazifasi", "📝"),
+        w("photo", "surat", "📷"),
+        w("letter", "xat", "✉️"),
+        w("call", "qo'ng'iroq qilmoq", "📞"),
+        w("last week", "o'tgan hafta"),
+      ],
+      sentences: [
+        s("Did you see the photo?", "Siz suratni ko'rdingizmi?", "Did", "Do", "Are"),
+        s("I didn't watch TV.", "Men televizor tomosha qilmadim.", "didn't", "don't", "not"),
+        or(s("He didn't go to school last week.", "U o'tgan hafta maktabga bormadi.", "go", "went", "goes"), "Last week he didn't go to school.", "O'tgan hafta u maktabga bormadi."),
+        s("Did you do your homework?", "Siz uy vazifangizni qildingizmi?"),
       ],
     },
   ]),

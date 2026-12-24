@@ -6,6 +6,7 @@ import { AnimatePresence, MotionConfig } from "framer-motion";
 import { COURSE_LESSONS, type CourseLesson } from "@/lib/course";
 import { useDeviceSettings } from "@/lib/deviceSettings";
 import { PROFILE_PARAM, type MyProfile } from "@/lib/profile";
+import { EXAM, SKILL_NAMES } from "@/lib/skills";
 import { playEffect } from "@/lib/sound";
 import { getWebApp, supports, useBackButton, useTapVibration, vibrate, type InvoiceStatus } from "@/lib/telegramWebApp";
 import CollectionView from "@/components/tg/CollectionView";
@@ -33,6 +34,7 @@ import { getNewRewards, getNextLesson } from "@/components/tg/progress";
 import RatingView from "@/components/tg/RatingView";
 import RewardOverlay from "@/components/tg/RewardOverlay";
 import Sheet from "@/components/tg/Sheet";
+import { LaterPage, LaterPlayer, preloadSkills } from "@/components/tg/skills/Later";
 import TabBar from "@/components/tg/TabBar";
 import TreeView from "@/components/tg/TreeView";
 import { ErrorState, Loader } from "@/components/tg/ui";
@@ -47,7 +49,14 @@ const PROFILE_COLORS = { light: "#ffffff", dark: "#0a0a0c" }; // --pf-page in pr
 const LEAVE_MS = 300;
 
 /** What is being done. It covers everything, even the tab bar */
-type Playing = { kind: "lesson"; lesson: CourseLesson; isRepeat: boolean } | { kind: "mistakes" };
+type Playing =
+  | { kind: "lesson"; lesson: CourseLesson; isRepeat: boolean }
+  | { kind: "mistakes" }
+  /** An exercise for one of the four skills, or the exam */
+  | { kind: "exercise"; id: string };
+
+const OVERLAYS: readonly string[] = ["course", "lessons", ...SKILL_NAMES, EXAM] satisfies Overlay[];
+const isOverlay = (view: View): view is Overlay => OVERLAYS.includes(view);
 
 export default function TelegramMiniApp() {
   const [status, setStatus] = useState<"loading" | "error" | "ready">("loading");
@@ -173,12 +182,15 @@ export default function TelegramMiniApp() {
   // The ranking and the profile need these at once, so they are loaded before
   useEffect(() => void fetch(SYMBOLS).catch(() => {}), []);
 
-  // The garden is big, so it is loaded before somebody opens it, unless the phone saves data
+  // The garden and the exercises are big, so they are loaded before somebody opens them, unless the phone saves data
   const species = game?.garden.species;
   useEffect(() => {
     const { connection } = navigator as { connection?: { saveData?: boolean } };
     if (!species || connection?.saveData) return;
-    const timer = setTimeout(() => preloadGarden(species).catch(() => {}), 2000);
+    const timer = setTimeout(() => {
+      preloadSkills().catch(() => {});
+      preloadGarden(species).catch(() => {});
+    }, 2000);
     return () => clearTimeout(timer);
   }, [species]);
 
@@ -204,7 +216,7 @@ export default function TelegramMiniApp() {
     setLessonId(null);
     setScreens([]);
     setPanel(null);
-    if (view === "course" || view === "lessons") {
+    if (isOverlay(view)) {
       setOverlay(view);
     } else {
       setOverlay(null);
@@ -343,6 +355,8 @@ export default function TelegramMiniApp() {
     );
   else if (overlay === "lessons")
     content = <LessonsView lessons={lessons} onOpen={setLessonId} onBack={goBack} />;
+  else if (overlay)
+    content = <LaterPage skill={overlay} game={game} onOpen={(id) => play({ kind: "exercise", id })} onBack={goBack} />;
   else if (tab === "rating")
     content = (
       <RatingView
@@ -435,8 +449,10 @@ export default function TelegramMiniApp() {
             onLeave={progress.saveMistakes}
             {...playerApp}
           />
-        ) : (
+        ) : playing.kind === "mistakes" ? (
           <MistakesPlayer onFinish={({ solved }) => progress.finishMistakes(solved)} {...playerApp} />
+        ) : (
+          <LaterPlayer id={playing.id} onSave={(score) => progress.finishLesson(playing.id, score)} {...playerApp} />
         )
       ) : (
         <ProfileProvider value={profileApp}>

@@ -71,6 +71,21 @@ export function Header({ title, onBack, children }: { title: string; onBack?: ()
   );
 }
 
+/** Uzbek text with English in “quotation marks”, which stands out */
+export const Marked = ({ text }: { text: string }) => (
+  <>
+    {text.split(/“([^”]+)”/).map((part, i) =>
+      i % 2 ? (
+        <b key={i} lang="en" className="text-tg-blue-text">
+          {part}
+        </b>
+      ) : (
+        part
+      )
+    )}
+  </>
+);
+
 export function Bar({ value, max }: { value: number; max: number }) {
   const percent = Math.min(100, (value / max) * 100);
   return (

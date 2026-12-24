@@ -1,0 +1,18 @@
+// The exercises for the four skills, and the exam. This file only knows how many there are, because the server
+// and the first page need no more. The texts are in the other files, which are loaded when somebody opens them.
+
+/** Number of exercises. The ids are reading-1, reading-2 and so on, so new ones go to the end. */
+export const SKILLS = { reading: 8, listening: 8, writing: 8, speaking: 8 } as const;
+
+export type Skill = keyof typeof SKILLS;
+
+export const SKILL_NAMES = Object.keys(SKILLS) as Skill[];
+
+export const EXAM = "exam";
+
+/** "reading-3" belongs to reading. Undefined if there is no such exercise. */
+export const getSkill = (id: string): Skill | undefined =>
+  SKILL_NAMES.find((skill) => {
+    const number = Number(id.slice(skill.length + 1));
+    return id === `${skill}-${number}` && Number.isInteger(number) && number >= 1 && number <= SKILLS[skill];
+  });

@@ -5,6 +5,7 @@ import { ChevronRight } from "lucide-react";
 import Avatar from "@/components/Avatar";
 import { COURSE } from "@/lib/course";
 import { splitName, type MyProfile } from "@/lib/profile";
+import { EXAM, SKILL_NAMES, SKILLS } from "@/lib/skills";
 import { vibrate } from "@/lib/telegramWebApp";
 import { tashkentHour } from "@/lib/time";
 import { XP } from "@/lib/xp";
@@ -15,17 +16,10 @@ import { greet } from "./home/greeting";
 import { H } from "./home/texts";
 import WeekCard from "./home/WeekCard";
 import { formatXp, getNextLesson } from "./progress";
+import { SKILL_TEXTS } from "./skills/texts";
 import Soniya from "./Soniya";
 import { Art } from "./ui";
 import type { GameState, HeartState, TgLesson, View } from "./types";
-
-const COMING_SOON = [
-  { picture: "reading", title: "Reading", subtitle: "Matnlar" },
-  { picture: "listening", title: "Listening", subtitle: "Audio" },
-  { picture: "writing", title: "Writing", subtitle: "Essay" },
-  { picture: "speaking", title: "Speaking", subtitle: "Gapirish" },
-  { picture: "exam", title: "Mock Exam", subtitle: "To'liq sinov" },
-];
 
 /** Only once until the app is opened again */
 let hasWarned = false;
@@ -72,7 +66,22 @@ export default function HomeView({
   const next = inCourse ?? video;
   const unit = findUnit(inCourse?.id);
   const greeting = greet(game, splitName(me.name).first, me.goal, !!next, tashkentHour());
-  const tile = "tg-card flex flex-col items-center rounded-2xl px-1 pb-3 pt-4 text-center";
+  const count = (skill: string) => game.exercisesDone.filter((id) => id.startsWith(`${skill}-`)).length;
+  const tiles = [
+    { view: "lessons", picture: "video", title: "Video", subtitle: H.videos(lessons.length) },
+    ...SKILL_NAMES.map((skill) => ({
+      view: skill,
+      picture: skill,
+      title: SKILL_TEXTS[skill].title,
+      subtitle: `${SKILL_TEXTS[skill].subtitle} · ${count(skill)}/${SKILLS[skill]}`,
+    })),
+    {
+      view: EXAM,
+      picture: EXAM,
+      title: SKILL_TEXTS.exam.title,
+      subtitle: game.scores[EXAM] === undefined ? SKILL_TEXTS.exam.subtitle : H.best(game.scores[EXAM]),
+    },
+  ] as const;
   const stat = "flex h-11 items-center gap-1 rounded-full px-1 font-heading font-bold";
 
   // When she is worried about the streak
@@ -165,20 +174,17 @@ export default function HomeView({
           </button>
         )}
         <div className="grid grid-cols-3 gap-3">
-          <button type="button" onClick={() => onNavigate("lessons")} className={`${tile} tg-press`}>
-            <Art name="video" className="h-12 w-12" />
-            <span className="mt-2 text-sm font-bold">Video</span>
-            <span className="tg-hint text-xs">{lessons.length} ta dars</span>
-          </button>
-          {COMING_SOON.map((item) => (
-            <div key={item.title} className={`${tile} relative`}>
-              <Art name={item.picture} className="h-12 w-12" />
-              <span className="mt-2 text-sm font-bold">{item.title}</span>
-              <span className="tg-hint text-xs">{item.subtitle}</span>
-              <span className="absolute -top-2.5 rounded-full bg-tg-gold px-2 py-0.5 text-[10px] font-bold text-tg-gold-ink">
-                {H.soon}
-              </span>
-            </div>
+          {tiles.map(({ view, picture, title, subtitle }) => (
+            <button
+              key={view}
+              type="button"
+              onClick={() => onNavigate(view)}
+              className="tg-card tg-press flex flex-col items-center rounded-2xl px-1 pb-3 pt-4 text-center"
+            >
+              <Art name={picture} className="h-12 w-12" />
+              <span className="mt-2 text-sm font-bold">{title}</span>
+              <span className="tg-hint text-xs">{subtitle}</span>
+            </button>
           ))}
         </div>
       </section>

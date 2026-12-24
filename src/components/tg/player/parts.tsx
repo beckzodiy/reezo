@@ -28,6 +28,7 @@ export function Player({
   right,
   canClose = true,
   isFree,
+  thing = "dars",
   onClose,
   children,
 }: {
@@ -40,11 +41,14 @@ export function Player({
   canClose?: boolean;
   /** Nothing gets lost now, so it closes without a question */
   isFree: boolean;
+  /** What is left with the button */
+  thing?: "dars" | "mashq" | "sinov";
   onClose: () => void;
   children: ReactNode;
 }) {
   const [isLeaving, setLeaving] = useState(false);
   const leave = () => (isFree ? onClose() : setLeaving((leaving) => !leaving));
+  const name = thing[0].toUpperCase() + thing.slice(1);
   useBackButton(canClose ? leave : null);
   useSwipeLock();
   useEffect(() => stopTalking, []);
@@ -53,7 +57,7 @@ export function Player({
       <main className="tg-player mx-auto flex max-w-xl flex-col">
         <header className="flex h-14 flex-shrink-0 items-center gap-2 px-3">
           {canClose && (
-            <button type="button" onClick={leave} aria-label="Darsdan chiqish" className="tg-press flex h-11 w-11 flex-shrink-0 items-center justify-center">
+            <button type="button" onClick={leave} aria-label={`${name}dan chiqish`} className="tg-press flex h-11 w-11 flex-shrink-0 items-center justify-center">
               <X className="h-6 w-6" />
             </button>
           )}
@@ -61,7 +65,7 @@ export function Player({
             <>
               <div className="relative flex-1">
                 {above}
-                <div role="progressbar" aria-label="Dars" aria-valuemin={0} aria-valuemax={progress.max} aria-valuenow={progress.value}>
+                <div role="progressbar" aria-label={name} aria-valuemin={0} aria-valuemax={progress.max} aria-valuenow={progress.value}>
                   <Bar {...progress} />
                 </div>
               </div>
@@ -72,12 +76,12 @@ export function Player({
         {children}
       </main>
       {isLeaving && (
-        <Sheet label="Darsdan chiqasizmi?" onClose={() => setLeaving(false)}>
+        <Sheet label={`${name}dan chiqasizmi?`} onClose={() => setLeaving(false)}>
           <Mascot mood="sad" className="mx-auto w-24" />
-          <h2 className="mt-3 font-heading text-xl font-bold">Darsdan chiqasizmi?</h2>
-          <p className="mb-5 mt-1">Bu darsdagi natijangiz saqlanmaydi.</p>
+          <h2 className="mt-3 font-heading text-xl font-bold">{name}dan chiqasizmi?</h2>
+          <p className="mb-5 mt-1">Bu {thing}dagi natijangiz saqlanmaydi.</p>
           <button type="button" onClick={() => setLeaving(false)} className={BUTTON}>
-            Darsda qolish
+            {name}da qolish
           </button>
           <button type="button" onClick={onClose} className={QUIET_BUTTON}>
             Chiqish
@@ -91,12 +95,12 @@ export function Player({
 /** What scrolls, and the buttons under it */
 export function Screen({ children, footer }: { children: ReactNode; footer: ReactNode }) {
   return (
-    <>
+    <div className="tg-player-screen flex min-h-0 flex-1 flex-col">
       <motion.div layoutScroll className="tg-player-content min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-6 pt-2">
         {children}
       </motion.div>
       <div className="tg-player-footer flex-shrink-0 px-4 pt-3">{footer}</div>
-    </>
+    </div>
   );
 }
 
