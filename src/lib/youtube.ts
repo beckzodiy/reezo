@@ -7,32 +7,11 @@ export const YOUTUBE_FEED_URL = `https://www.youtube.com/feeds/videos.xml?channe
 // Each sync rewrites every lesson row, and D1 limits writes per day
 const SYNC_INTERVAL_MS = 10 * 60 * 1000;
 
-// Shown only if YouTube has not answered even once yet
-const STARTER_LESSONS: Lesson[] = [
-  {
-    id: "yt-ZI1frF9EpN8",
-    postId: "ZI1frF9EpN8",
-    messageId: 1,
-    videoId: "ZI1frF9EpN8",
-    title: "1-Dars: Ingliz tili asosiy talaffuz va kundalik so'zlar",
-    description:
-      "Ingliz tilida to'g'ri talaffuz qilish qoidalari. Harflar va ularning o'qilishini o'rganamiz.\n\nUyga vazifa:\n1. 10 ta so'zning talaffuzini mashq qiling.\n2. Lug'at tuzing.",
-    thumbSrc: "https://i3.ytimg.com/vi/ZI1frF9EpN8/hqdefault.jpg",
-    duration: "15:00",
-    views: "250+",
-    publishedAt: new Date().toISOString(),
-    youtubeUrl: "https://www.youtube.com/watch?v=ZI1frF9EpN8",
-    embedUrl: "https://www.youtube-nocookie.com/embed/ZI1frF9EpN8?autoplay=0&rel=0&modestbranding=1",
-    order: 1,
-  },
-];
-
 export async function fetchYouTubeLessons(force = false): Promise<Lesson[]> {
-  const stored = await getLessons();
-  const saved = stored.length > 0 ? stored : STARTER_LESSONS;
+  const saved = await getLessons();
 
   // Synced recently and not forced: use the saved lessons
-  if (!force && stored.length > 0) {
+  if (!force) {
     const lastSync = await getLastSync();
     if (lastSync && Date.now() - new Date(lastSync).getTime() < SYNC_INTERVAL_MS) {
       return saved;
@@ -117,7 +96,10 @@ export async function fetchYouTubeLessons(force = false): Promise<Lesson[]> {
       });
     }
 
-    if (scrapedLessons.length === 0) return saved;
+    // A channel without videos has no lessons, so what was deleted on YouTube goes here too. Any other answer without
+    // videos, such as a page that asks for consent, says nothing about them.
+    const isEmptyChannel = xml.includes(YOUTUBE_CHANNEL_ID) && xml.trimEnd().endsWith("</feed>") && entryBlocks.length === 1;
+    if (scrapedLessons.length === 0 && !isEmptyChannel) return saved;
 
     await saveLessons(scrapedLessons);
     return scrapedLessons;

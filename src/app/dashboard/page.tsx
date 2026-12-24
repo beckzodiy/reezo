@@ -161,7 +161,9 @@ export default function DashboardPage() {
       ) : filteredLessons.length === 0 ? (
         <div className="py-20 text-center bg-white rounded-3xl border border-gray-100">
           <BookOpen className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-          <p className="text-gray-600 font-semibold">Darslar topilmadi</p>
+          <p className="text-gray-600 font-semibold">
+            {lessons.length ? "Darslar topilmadi" : "Hozircha video darslar yo'q"}
+          </p>
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">

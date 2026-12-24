@@ -625,6 +625,9 @@ export default function AdminPage() {
           {/* TAB 2: LESSONS LIST */}
           {activeTab === "lessons" && (
             <div className="p-6">
+              {!loading && lessons.length === 0 && (
+                <p className="py-10 text-center text-sm text-gray-500">YouTube kanalida hozircha video yo&apos;q</p>
+              )}
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {lessons.map((lesson) => (
                   <div

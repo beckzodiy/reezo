@@ -24,19 +24,25 @@ export default function LessonsView({
     <>
       <Header title="Video darslar" onBack={onBack} />
 
-      <div className="relative mb-4">
-        <Search className="tg-hint absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" />
-        <input
-          type="search"
-          aria-label="Darsni qidirish"
-          placeholder="Darsni qidirish..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="tg-card w-full rounded-xl py-3 pl-10 pr-4 text-base focus:!border-tg-blue focus:outline-none placeholder:text-tg-hint"
-        />
-      </div>
+      {lessons.length > 0 && (
+        <div className="relative mb-4">
+          <Search className="tg-hint absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" />
+          <input
+            type="search"
+            aria-label="Darsni qidirish"
+            placeholder="Darsni qidirish..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="tg-card w-full rounded-xl py-3 pl-10 pr-4 text-base focus:!border-tg-blue focus:outline-none placeholder:text-tg-hint"
+          />
+        </div>
+      )}
 
-      {visible.length === 0 && <p className="tg-hint py-12 text-center text-sm">Darslar topilmadi</p>}
+      {visible.length === 0 && (
+        <p className="tg-hint py-12 text-center text-sm">
+          {lessons.length ? "Darslar topilmadi" : "Hozircha video darslar yo'q. Yangi video chiqsa, shu yerda ko'rinadi."}
+        </p>
+      )}
 
       <ul className="space-y-3">
         {visible.map(({ lesson, number }) => (

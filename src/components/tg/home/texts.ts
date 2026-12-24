@@ -34,7 +34,7 @@ export const H = {
 
   course: "Butun kursni ko'rish",
   exercises: "Mashqlar",
-  videos: (n: number) => `${n} ta dars`,
+  videos: (n: number) => (n ? `${n} ta dars` : "Hozircha yo'q"),
   best: (score: number) => `Natija: ${score}%`,
   mistakes: {
     title: "Xatolar ustida ishlash",
