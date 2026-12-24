@@ -1,13 +1,5 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
-import {
-  getItem,
-  isOnSale,
-  NOTE_LENGTH,
-  type CatalogItem,
-  type Collectible,
-  type PublicCollectible,
-  type PublicProfile,
-} from "./collectibles";
+import { getItem, isOnSale, NOTE_LENGTH, type CatalogItem, type Collectible } from "./collectibles";
 import { getPremiumUntil } from "./payments";
 
 function d1() {
@@ -158,31 +150,4 @@ export async function changeCollectible(
     .bind(onProfile === undefined ? null : +onProfile, hidden === undefined ? null : +hidden, note ?? null, id, userId)
     .first<Row>();
   return row && toCollectible(row);
-}
-
-/** What everybody may see of a student. What the student does not show never leaves the server, not even how much it is. */
-export async function getPublicProfile(publicId: string): Promise<PublicProfile | null> {
-  const user = await d1()
-    .prepare("SELECT id, name, photoUrl FROM users WHERE publicId = ? AND role = 'student' AND status = 'active'")
-    .bind(publicId)
-    .first<{ id: string; name: string; photoUrl: string | null }>();
-  if (!user) return null;
-  const [collectibles, premiumUntil] = await Promise.all([listCollectibles(user.id), getPremiumUntil(user.id)]);
-  return {
-    name: user.name.split(" ")[0],
-    photoUrl: user.photoUrl,
-    isPremium: premiumUntil !== null,
-    items: collectibles
-      .filter((c) => c.onProfile && !c.hidden)
-      .map(
-        ({ id, item, variant, number, quantity, createdAt }): PublicCollectible => ({
-          id,
-          item,
-          variant,
-          number,
-          quantity,
-          createdAt,
-        })
-      ),
-  };
 }

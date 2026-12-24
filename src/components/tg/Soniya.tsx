@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LINES, type Line, type LineId } from "@/lib/soniya";
 import { speak } from "@/lib/sound";
-import { supports } from "@/lib/telegramWebApp";
+import { vibrate } from "@/lib/telegramWebApp";
 import Mascot, { type Mood } from "./Mascot";
 
 const ACTS: { mood: Mood; line: LineId }[] = [
@@ -45,7 +45,7 @@ export default function Soniya({
   const perform = () => {
     const acts = line ? [{ mood: mood === "hello" ? "cheer" : mood, line }, ...ACTS] : ACTS;
     const next = acts[taps.current++ % acts.length];
-    supports("6.1")?.HapticFeedback.selectionChanged();
+    vibrate("tap");
     setAct({ ...next });
     void speak(next.line);
   };

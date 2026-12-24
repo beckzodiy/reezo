@@ -1,0 +1,73 @@
+"use client";
+
+import { useLayoutEffect, useRef, useState } from "react";
+import { useClose, useProfileApp, type Screen } from "./context";
+import Page from "./Page";
+import { GlassButton, Group, LinkRow, SearchField, type TileColor } from "./parts";
+import { P, simplify } from "./texts";
+
+type Simple = Exclude<Screen["name"], "student" | "crop">;
+type Target = Simple | "badge" | "emoji" | "photo";
+type Entry = [title: string, path: string, icon: string, color: TileColor, target: Target, more?: string];
+
+const ENTRIES: Entry[] = [
+  [P.mine.title, P.title, "user", "sky", "mine"],
+  [P.premium.emoji, P.title, "smiley", "blue", "emoji", "status kayfiyat"],
+  [P.premium.badge, P.title, "seal-check", "blue", "badge", "badge"],
+  [P.look.title, P.title, "palette", "sky", "look"],
+  [P.look.color, P.look.title, "palette", "sky", "look", "rang"],
+  [P.look.pattern, P.look.title, "palette", "sky", "look"],
+  [P.photo.title, P.title, "camera", "green", "photo", "surat foto avatar"],
+  [`${P.editing.first}, ${P.editing.last.toLowerCase()}`, P.editing.title, "identification-card", "teal", "edit", "nik"],
+  [P.editing.bio, P.editing.title, "identification-card", "teal", "edit", "o'zim haqimda"],
+  [P.editing.phone, P.editing.title, "phone", "green", "edit", "raqam nomer"],
+  [P.qr.title, P.title, "identification-card", "dark", "qr", "ulashish havola"],
+  [P.premium.title, P.title, "seal-check", "blue", "premium", "obuna stars"],
+  [P.wallet.title, P.title, "wallet", "teal", "coins", "tanga pul coin"],
+  [P.awards.title, P.title, "trophy", "orange", "awards", "yutuqlar"],
+  [P.things.title, P.title, "gift", "pink", "things", "buyumlar market"],
+  [P.sessions.title, P.title, "devices", "green", "sessions", "qurilmalar chiqish"],
+  [P.privacy.title, P.title, "lock", "grey", "privacy", "parol"],
+  [P.sound.title, P.title, "speaker", "red", "sound"],
+  [P.sound.vibration, P.sound.title, "speaker", "red", "sound"],
+  [P.theme.title, P.title, "circle-half", "dark", "theme"],
+  [`${P.theme.dark} ko'rinish`, P.theme.title, "circle-half", "dark", "theme", "qorong'i tun dark"],
+];
+
+/** Finds a setting by its name. */
+export default function SearchScreen() {
+  const { isPremium, open, openPanel, choosePhoto } = useProfileApp();
+  const close = useClose();
+  const [query, setQuery] = useState("");
+  const field = useRef<HTMLInputElement>(null);
+  // At once, because iPhones show the keyboard only as an answer to a tap
+  useLayoutEffect(() => field.current?.focus({ preventScroll: true }), []);
+
+  const sought = simplify(query.trim());
+  const found = ENTRIES.filter(([title, , , , , more]) => simplify(`${title} ${more ?? ""}`).includes(sought));
+
+  const go = (target: Target) => {
+    if (target === "badge" || target === "emoji") return openPanel(target);
+    if (target === "photo") return choosePhoto();
+    open({ name: target === "look" && !isPremium ? "premium" : target });
+  };
+
+  return (
+    <Page
+      // The field takes the place of the title
+      left={<SearchField inputRef={field} value={query} label={P.search} onChange={setQuery} className="pf-glass !mx-0 h-11 min-w-0 !flex-1 !bg-[var(--pf-glass)] !px-3.5" />}
+      title={null}
+      right={<GlassButton onClick={close}>{P.cancel}</GlassButton>}
+    >
+      {found.length > 0 ? (
+        <Group title={sought ? P.finder.results : P.finder.all}>
+          {found.map(([title, path, icon, color, target]) => (
+            <LinkRow key={title} icon={icon} color={color} label={title} sub={path} onClick={() => go(target)} />
+          ))}
+        </Group>
+      ) : (
+        <p className="px-8 py-10 text-center text-[var(--pf-soft)]">{P.nothingFound}</p>
+      )}
+    </Page>
+  );
+}

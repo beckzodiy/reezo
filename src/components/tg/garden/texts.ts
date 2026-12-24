@@ -169,17 +169,4 @@ export const T = {
     done: "Davom etish",
     waiting: (n: number) => `${n} ta ochilmagan sandiq`,
   },
-
-  wallet: {
-    title: "QCOIN",
-    balance: "Hisobingizda",
-    how: "Qanday ishlanadi?",
-    steps: ["Dars qiling: daraxt o'sadi", "Uni sug'oring va o'g'itlang", "Hosil pishgach, savatni soting"],
-    prices: (apple: number, other: number) => `Olma savati ${apple} QCOIN, Premium daraxtlar savati ${other} QCOIN.`,
-    history: "Tarix",
-    noHistory: "Hali harakatlar yo'q. Birinchi hosilingizni kutib qolamiz!",
-    harvest: (name: string) => `${name} savati sotildi`,
-    purchase: (name: string) => `${name} olindi`,
-    toTree: "Daraxtga o'tish",
-  },
 };

@@ -1,11 +1,14 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { getCoins } from "./coins";
 import { COURSE_LESSONS } from "./course";
+import { PHOTO_URL } from "./db";
 import type { GardenState } from "./garden";
 import { getGarden } from "./gardenStore";
 import { FULL_HEARTS, regrow, toHearts, type HeartCount, type Hearts } from "./hearts";
 import { getPremiumUntil } from "./payments";
 import { BONUS_XP, PREMIUM_BONUS_XP } from "./premium";
+import { DEFAULT_BADGE } from "./profile";
+import type { Results } from "./rewards";
 import { tashkentDay } from "./time";
 
 export const LESSON_XP = 50;
@@ -18,7 +21,8 @@ export interface LeaderboardEntry {
   photoUrl: string | null;
   xp: number;
   isMe: boolean;
-  isPremium: boolean;
+  /** The badge next to the name, or null without Premium */
+  badge: string | null;
 }
 
 export interface Leaderboard {
@@ -120,17 +124,20 @@ async function getLeaderboard(userId: string, since: string): Promise<Leaderboar
   const { results } = await d1()
     .prepare(
       `WITH scores AS (
-         SELECT u.id, u.publicId, u.name, u.photoUrl, sum(e.xp) AS xp,
+         SELECT u.id, u.publicId, u.name, sum(e.xp) AS xp,
                 row_number() OVER (ORDER BY sum(e.xp) DESC, u.createdAt) AS place,
-                EXISTS (SELECT 1 FROM star_payments p
-                        WHERE p.userId = u.id AND p.refunded = 0 AND p.expiresAt > ?) AS isPremium
+                CASE WHEN p.showPhoto = 0 THEN NULL ELSE ${PHOTO_URL} END AS photoUrl,
+                CASE WHEN EXISTS (SELECT 1 FROM star_payments s
+                                  WHERE s.userId = u.id AND s.refunded = 0 AND s.expiresAt > ?)
+                     THEN coalesce(p.badge, ?) END AS badge
          FROM xp_events e JOIN users u ON u.id = e.userId
+         LEFT JOIN profiles p ON p.userId = u.id LEFT JOIN photos ph ON ph.userId = u.id
          WHERE e.day >= ? AND e.xp > 0 AND u.role = 'student' AND u.status = 'active'
          GROUP BY u.id
        )
        SELECT * FROM scores WHERE place <= ? OR id = ? ORDER BY place`
     )
-    .bind(new Date().toISOString(), since, LEADERBOARD_SIZE, userId)
+    .bind(new Date().toISOString(), DEFAULT_BADGE, since, LEADERBOARD_SIZE, userId)
     .all<{
       id: string;
       publicId: string | null;
@@ -138,7 +145,7 @@ async function getLeaderboard(userId: string, since: string): Promise<Leaderboar
       photoUrl: string | null;
       xp: number;
       place: number;
-      isPremium: number;
+      badge: string | null;
     }>();
 
   return {
@@ -151,7 +158,7 @@ async function getLeaderboard(userId: string, since: string): Promise<Leaderboar
         photoUrl: r.photoUrl,
         xp: r.xp,
         isMe: r.id === userId,
-        isPremium: r.isPremium === 1,
+        badge: r.badge,
       })),
     myRank: results.find((r) => r.id === userId)?.place ?? null,
   };
@@ -181,14 +188,34 @@ function countBestStreak(days: Set<string>): number {
   return best;
 }
 
+/** Everything a student has done, the oldest first */
+async function getProgress(userId: string) {
+  const { results: events } = await d1()
+    .prepare("SELECT kind, ref, xp, day FROM xp_events WHERE userId = ? ORDER BY day")
+    .bind(userId)
+    .all<{ kind: EventKind; ref: string; xp: number; day: string }>();
+  const refs = (kind: EventKind) => events.filter((e) => e.kind === kind).map((e) => e.ref);
+  const bonusDays = new Set(refs("bonus"));
+  return {
+    xp: events.reduce((sum, e) => sum + e.xp, 0),
+    streak: countStreak(bonusDays),
+    bestStreak: countBestStreak(bonusDays),
+    bonusClaimed: bonusDays.has(tashkentDay()),
+    courseDone: refs("course"),
+  };
+}
+
+/** What the rewards depend on. The videos are not in it, because they belong to the user. */
+export async function getResults(userId: string): Promise<Omit<Results, "isPremium">> {
+  const { xp, bestStreak, courseDone } = await getProgress(userId);
+  return { xp, bestStreak, lessons: courseDone.length };
+}
+
 export async function getGameState(userId: string): Promise<GameState> {
   const today = tashkentDay();
   const premium = getPremiumUntil(userId);
-  const [{ results: events }, hearts, premiumUntil, garden, coins, month, year] = await Promise.all([
-    d1()
-      .prepare("SELECT kind, ref, xp, day FROM xp_events WHERE userId = ? ORDER BY day")
-      .bind(userId)
-      .all<{ kind: EventKind; ref: string; xp: number; day: string }>(),
+  const [progress, hearts, premiumUntil, garden, coins, month, year] = await Promise.all([
+    getProgress(userId),
     getHeartCount(userId),
     premium,
     premium.then((until) => getGarden(userId, until !== null)),
@@ -196,17 +223,10 @@ export async function getGameState(userId: string): Promise<GameState> {
     getLeaderboard(userId, `${today.slice(0, 7)}-01`),
     getLeaderboard(userId, `${today.slice(0, 4)}-01-01`),
   ]);
-  const refs = (kind: EventKind) => events.filter((e) => e.kind === kind).map((e) => e.ref);
-  const bonusDays = new Set(refs("bonus"));
-  const courseDone = refs("course");
   return {
-    xp: events.reduce((sum, e) => sum + e.xp, 0),
-    streak: countStreak(bonusDays),
-    bestStreak: countBestStreak(bonusDays),
-    bonusClaimed: bonusDays.has(today),
+    ...progress,
     bonusXp: premiumUntil ? PREMIUM_BONUS_XP : BONUS_XP,
     premiumUntil,
-    courseDone,
     hearts: toHearts(hearts, Date.now(), premiumUntil !== null),
     garden,
     coins,

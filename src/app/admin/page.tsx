@@ -22,7 +22,9 @@ import {
   UserCheck,
   CheckCircle,
   Youtube,
+  UserRoundX,
 } from "lucide-react";
+import Avatar from "@/components/Avatar";
 
 interface UserItem {
   id: string;
@@ -37,6 +39,10 @@ interface UserItem {
   createdAt: string;
   completedCount: number;
   isPremium: boolean;
+  photoUrl: string | null;
+  /** Uploaded in the Mini App, so it is not the one of Telegram */
+  hasOwnPhoto: boolean;
+  bio: string;
 }
 
 interface LessonItem {
@@ -201,6 +207,20 @@ export default function AdminPage() {
     }
   };
 
+  // For pictures and texts that other children should not see
+  const handleClearProfile = async (id: string, name: string) => {
+    if (!confirm(`${name}: yuklagan rasmi va biosi o'chirilsinmi?`)) return;
+
+    try {
+      const res = await fetch(`/api/admin/users/${id}/profile`, { method: "DELETE" });
+      if (res.ok) {
+        loadData();
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   const handleToggleStatus = async (user: UserItem) => {
     const newStatus = user.status === "active" ? "blocked" : "active";
     try {
@@ -232,7 +252,8 @@ export default function AdminPage() {
 
   const filteredUsers = users.filter(
     (u) =>
-      u.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      // Two first names can be kept together by a special space, see joinName() in lib/profile.ts
+      u.name.replace(/\u00a0/g, " ").toLowerCase().includes(searchQuery.toLowerCase()) ||
       u.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (u.phone && u.phone.includes(searchQuery))
   );
@@ -449,14 +470,13 @@ export default function AdminPage() {
                       <tr key={u.id} className="hover:bg-gray-50/50 transition">
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-full bg-purple-100 text-primary font-bold flex items-center justify-center text-sm">
-                              {u.name.charAt(0).toUpperCase()}
-                            </div>
+                            <Avatar name={u.name} photoUrl={u.photoUrl} className="w-9 h-9 text-sm" />
                             <div>
                               <p className="font-semibold text-gray-900">{u.name}</p>
                               <span className="text-xs text-gray-400">
                                 {u.role === "admin" ? "👑 Admin" : `Ko'rildi: ${u.completedCount} dars`}
                               </span>
+                              {u.bio && <p className="max-w-[16rem] break-words text-xs text-gray-600">{u.bio}</p>}
                             </div>
                           </div>
                         </td>
@@ -529,6 +549,16 @@ export default function AdminPage() {
                                 ) : (
                                   <Copy className="w-4 h-4" />
                                 )}
+                              </button>
+                            )}
+
+                            {(u.hasOwnPhoto || u.bio) && (
+                              <button
+                                onClick={() => handleClearProfile(u.id, u.name)}
+                                title="Yuklagan rasmi va biosini o'chirish"
+                                className="p-2 rounded-lg text-amber-600 hover:bg-amber-50 transition"
+                              >
+                                <UserRoundX className="w-4 h-4" />
                               </button>
                             )}
 

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { generateToken, setAuthCookie } from "@/lib/auth";
+import { setAuthCookie, startSession } from "@/lib/auth";
 import { getBotId, loginTelegramUser, verifyIdToken, verifyInitData } from "@/lib/telegramAuth";
 
 export const dynamic = "force-dynamic";
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const token = await generateToken(user);
+    const token = await startSession(user, isMiniApp);
     if (isMiniApp) return NextResponse.json({ success: true, token });
     await setAuthCookie(token);
     return NextResponse.json({ success: true, redirectTo: "/dashboard" });

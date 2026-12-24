@@ -4,12 +4,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Script from "next/script";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import { COURSE_LESSONS } from "@/lib/course";
-import type { CoinEvent } from "@/lib/coins";
-import type { PublicProfile } from "@/lib/collectibles";
+import { useDeviceSettings } from "@/lib/deviceSettings";
 import type { GardenAction, GardenReply } from "@/lib/gardenStore";
 import type { Hearts } from "@/lib/hearts";
-import { getWebApp, supports, useBackButton, type InvoiceStatus } from "@/lib/telegramWebApp";
-import CoinsView from "@/components/tg/CoinsView";
+import { PROFILE_PARAM, type MyProfile } from "@/lib/profile";
+import { getWebApp, supports, useBackButton, vibrate, type InvoiceStatus } from "@/lib/telegramWebApp";
 import CollectionView from "@/components/tg/CollectionView";
 import ItemPanel, { type Shown } from "@/components/tg/collection/ItemPanel";
 import { useCollection } from "@/components/tg/collection/useCollection";
@@ -22,40 +21,44 @@ import { BuyPremiumButton, HeartsPanel } from "@/components/tg/Hearts";
 import HomeView from "@/components/tg/HomeView";
 import LessonsView from "@/components/tg/LessonsView";
 import LessonView from "@/components/tg/LessonView";
-import PremiumView from "@/components/tg/PremiumView";
-import ProfileView from "@/components/tg/ProfileView";
+import { ProfileProvider, type PanelKind, type ProfileApp, type Say, type Screen } from "@/components/tg/profile/context";
+import { SYMBOLS } from "@/components/tg/profile/parts";
+import PhotoSheet from "@/components/tg/profile/PhotoSheet";
+import ProfileView from "@/components/tg/profile/ProfileView";
+import Screens, { type OpenScreen } from "@/components/tg/profile/Screens";
+import Toast from "@/components/tg/profile/Toast";
+import { useProfile } from "@/components/tg/profile/useProfile";
 import { getNextLesson } from "@/components/tg/progress";
 import RatingView from "@/components/tg/RatingView";
 import Sheet from "@/components/tg/Sheet";
-import StudentView from "@/components/tg/StudentView";
 import TabBar from "@/components/tg/TabBar";
 import TreeView from "@/components/tg/TreeView";
 import { ErrorState, Loader } from "@/components/tg/ui";
-import type { GameState, HeartState, Overlay, ShelfName, Tab, TgLesson, TgUser, View } from "@/components/tg/types";
+import type { GameState, HeartState, Overlay, Tab, TgLesson, View } from "@/components/tg/types";
+import "@/components/tg/profile/profile.css";
 
 const PAGE_COLORS = { light: "#ffffff", dark: "#131f24" }; // --tg-page in globals.css
-
-/** Light or dark like the rest of Telegram, also around the page. */
-function followTheme() {
-  const theme = getWebApp()?.colorScheme ?? "light";
-  document.querySelector<HTMLElement>(".tg-app")!.dataset.theme = theme;
-  supports("6.9")?.setHeaderColor(PAGE_COLORS[theme]);
-  supports("6.1")?.setBackgroundColor(PAGE_COLORS[theme]);
-  supports("7.10")?.setBottomBarColor(PAGE_COLORS[theme]);
-}
+const PROFILE_COLORS = { light: "#ffffff", dark: "#0a0a0c" }; // --pf-page in profile.css
+/** How long a screen takes to slide away */
+const LEAVE_MS = 300;
 
 export default function TelegramMiniApp() {
   const [status, setStatus] = useState<"loading" | "error" | "ready">("loading");
   const [error, setError] = useState("");
   const [token, setToken] = useState<string | null>(null);
-  const [user, setUser] = useState<TgUser | null>(null);
+  /** Null until the SDK of Telegram is there */
+  const [telegramTheme, setTelegramTheme] = useState<"light" | "dark" | null>(null);
   const [lessons, setLessons] = useState<TgLesson[]>([]);
   const [game, setGame] = useState<GameState | null>(null);
   const [tab, setTab] = useState<Tab>("home");
   const [overlay, setOverlay] = useState<Overlay | null>(null);
-  /** Public id of the student whose profile is open */
-  const [studentId, setStudentId] = useState<string | null>(null);
-  const [shelf, setShelf] = useState<ShelfName>("shop");
+  /** What has slid in over all that, the last one on top */
+  const [screens, setScreens] = useState<OpenScreen[]>([]);
+  const screenCount = useRef(0);
+  /** The floating panel on the profile */
+  const [panel, setPanel] = useState<PanelKind | null>(null);
+  const [choosesPhoto, setChoosesPhoto] = useState(false);
+  const [toast, setToast] = useState<{ text: string; isError?: boolean } | null>(null);
   /** The thing of a collection that is open in the big panel */
   const [shown, setShown] = useState<Shown | null>(null);
   const [lessonId, setLessonId] = useState<string | null>(null);
@@ -68,6 +71,21 @@ export default function TelegramMiniApp() {
   const hasNewChest = useRef(false);
   /** Goes up with every change of the garden, so that an older answer cannot undo it */
   const gardenChanges = useRef(0);
+
+  const say: Say = useCallback((text, isError) => setToast({ text, isError }), []);
+  const { me, setProfile, load, actions } = useProfile(token, say);
+
+  const open = useCallback((screen: Screen) => {
+    const key = ++screenCount.current;
+    setPanel(null);
+    // A second tap on the same row does not open it twice
+    setScreens((all) => (all[all.length - 1]?.name === screen.name ? all : [...all, { ...screen, key }]));
+  }, []);
+
+  const closeScreen = (key: number) => {
+    setToast(null); // what it says belongs to that screen
+    setScreens((all) => all.filter((screen) => screen.key !== key));
+  };
 
   // Logs in with the data Telegram signed for this user, then loads the lessons.
   const login = useCallback(async (initData: string) => {
@@ -89,21 +107,28 @@ export default function TelegramMiniApp() {
         headers: { Authorization: `Bearer ${session.token}` },
         cache: "no-store",
       };
-      const [meRes, lessonsRes, gameRes] = await Promise.all([
-        fetch("/api/auth/me", init),
+      const [profileRes, lessonsRes, gameRes] = await Promise.all([
+        fetch("/api/profile", init),
         fetch("/api/lessons", init),
         fetch("/api/game", init),
       ]);
-      if (!meRes.ok || !lessonsRes.ok || !gameRes.ok) throw new Error("Session request failed");
-      setUser((await meRes.json()).user);
+      if (!profileRes.ok || !lessonsRes.ok || !gameRes.ok) throw new Error("Session request failed");
+      const { profile }: { profile: MyProfile } = await profileRes.json();
+      setProfile(profile);
       setLessons((await lessonsRes.json()).lessons || []);
       setGame(await gameRes.json());
       setToken(session.token);
       setStatus("ready");
+      // The QR code of a student opens the profile
+      const param = getWebApp()?.initDataUnsafe.start_param;
+      if (param?.startsWith(PROFILE_PARAM)) {
+        const publicId = param.slice(PROFILE_PARAM.length);
+        open(publicId === profile.publicId ? { name: "mine" } : { name: "student", publicId });
+      }
     } catch {
       setStatus("error");
     }
-  }, []);
+  }, [setProfile, open]);
 
   // Runs once the Telegram SDK has loaded, or failed to load.
   const start = useCallback(() => {
@@ -118,12 +143,42 @@ export default function TelegramMiniApp() {
     // Phones only: on a computer it would cover the whole monitor
     const isPhone = app.platform === "ios" || app.platform === "android";
     if (isPhone && !app.isFullscreen) supports("8.0")?.requestFullscreen();
-    followTheme();
-    app.onEvent("themeChanged", followTheme);
+    const followTelegram = () => setTelegramTheme(app.colorScheme);
+    followTelegram();
+    app.onEvent("themeChanged", followTelegram);
     // t.me/<bot>?startapp=<lesson id> opens that lesson directly
     if (app.initDataUnsafe.start_param) setLessonId(app.initDataUnsafe.start_param);
     void login(app.initData);
   }, [login]);
+
+  // Light or dark, also for what Telegram draws around the page
+  const { theme: chosenTheme } = useDeviceSettings();
+  const isOnProfile = tab === "profile" || screens.length > 0;
+  useEffect(() => {
+    if (!telegramTheme) return;
+    const theme = chosenTheme === "auto" ? telegramTheme : chosenTheme;
+    const color = (isOnProfile ? PROFILE_COLORS : PAGE_COLORS)[theme];
+    document.querySelector<HTMLElement>(".tg-app")!.dataset.theme = theme;
+    supports("6.9")?.setHeaderColor(color);
+    supports("6.1")?.setBackgroundColor(color);
+    supports("7.10")?.setBottomBarColor(color);
+  }, [telegramTheme, chosenTheme, isOnProfile]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), Math.max(2600, toast.text.length * 60));
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  // Nobody can press or read what lies under a screen
+  const page = useRef<HTMLDivElement>(null);
+  const isCovered = screens.length > 0;
+  useEffect(() => {
+    if (page.current) page.current.inert = isCovered;
+  }, [isCovered]);
+
+  // The ranking and the profile need these at once, so they are loaded before
+  useEffect(() => void fetch(SYMBOLS).catch(() => {}), []);
 
   // The garden is big, so it is loaded before somebody opens it, unless the phone saves data
   const species = game?.garden.species;
@@ -147,10 +202,9 @@ export default function TelegramMiniApp() {
     if (showsHearts) setShowsHearts(false);
     else if (showsChest) setShowsChest(false);
     else if (lessonOpen) setLessonId(null);
-    else if (studentId) setStudentId(null);
     else setOverlay(null);
   };
-  useBackButton(!courseLesson && (showsHearts || showsChest || lessonOpen || studentId || overlay) ? goBack : null);
+  useBackButton(!courseLesson && (showsHearts || showsChest || lessonOpen || overlay) ? goBack : null);
 
   // Counted from now, because the clock of a phone can be wrong
   const fromServer = game?.hearts;
@@ -161,14 +215,16 @@ export default function TelegramMiniApp() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
-  }, [tab, overlay, lessonId, studentId]);
+  }, [tab, overlay, lessonId]);
 
   const navigate = (view: View) => {
-    setLessonId(null);
-    setStudentId(null);
     setShown(null);
     setShowsChest(false);
-    if (view === "course" || view === "lessons" || view === "premium" || view === "coins") {
+    if (view === "premium" || view === "coins") return open({ name: view });
+    setLessonId(null);
+    setScreens([]);
+    setPanel(null);
+    if (view === "course" || view === "lessons") {
       setOverlay(view);
     } else {
       setOverlay(null);
@@ -177,19 +233,15 @@ export default function TelegramMiniApp() {
   };
 
   const selectTab = (next: Tab) => {
-    if (next !== tab) supports("6.1")?.HapticFeedback.selectionChanged();
+    if (next !== tab) vibrate("tap");
     navigate(next);
   };
 
-  const openShelf = (name: ShelfName) => {
-    setShelf(name);
-    navigate("collection");
-  };
-
-  const loadStudent = async (): Promise<PublicProfile> => {
-    const res = await fetch(`/api/profile/${studentId}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
-    if (!res.ok) throw new Error("Could not load the profile");
-    return (await res.json()).profile;
+  const openPanel = (kind: PanelKind) => {
+    if (!game?.premiumUntil) return open({ name: "premium" });
+    navigate("profile");
+    // After the screens over the profile have gone
+    setTimeout(() => setPanel(kind), isCovered ? LEAVE_MS : 0);
   };
 
   const refreshGame = async (method: "GET" | "POST") => {
@@ -233,12 +285,6 @@ export default function TelegramMiniApp() {
     gardenChanges.current++;
     setGame((state) => state && { ...state, garden, coins });
     return reply;
-  };
-
-  const loadCoinEvents = async (): Promise<CoinEvent[]> => {
-    const res = await fetch("/api/coins", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
-    if (!res.ok) throw new Error("Could not load the QCOIN history");
-    return (await res.json()).events;
   };
 
   // Asks the server as soon as the next heart is back, and again if there was no connection
@@ -297,7 +343,7 @@ export default function TelegramMiniApp() {
       for (let attempt = 0; attempt < 8; attempt++) {
         const state = await refreshGame("GET").catch(() => null);
         if (state?.premiumUntil) {
-          app.HapticFeedback.notificationOccurred("success");
+          vibrate("success");
           return null; // the screen shows it
         }
         await new Promise((resolve) => setTimeout(resolve, 1500));
@@ -310,7 +356,7 @@ export default function TelegramMiniApp() {
 
   const claimBonus = async () => {
     await refreshGame("POST");
-    supports("6.1")?.HapticFeedback.notificationOccurred("success");
+    vibrate("success");
   };
 
   const setCompleted = async (id: string, completed: boolean) => {
@@ -322,7 +368,7 @@ export default function TelegramMiniApp() {
     if (!res.ok) throw new Error("Could not save progress");
     setLessons((all) => all.map((l) => (l.id === id ? { ...l, isCompleted: completed } : l)));
     if (completed) {
-      supports("6.1")?.HapticFeedback.notificationOccurred("success");
+      vibrate("success");
       const chests = game?.garden.chests ?? 0;
       refreshGame("GET").then(
         (state) => setShowsChest(state.garden.chests > chests),
@@ -361,10 +407,12 @@ export default function TelegramMiniApp() {
   };
 
   let content: React.ReactNode;
-  let isGarden = false; // it covers the whole screen, and has no margins
+  // These two cover the whole screen and scroll by themselves
+  let isGarden = false;
+  let isProfile = false;
   if (status === "error")
     content = <ErrorState message={error} onRetry={() => login(getWebApp()?.initData ?? "")} />;
-  else if (status === "loading" || !user || !game || !hearts) content = <Loader />;
+  else if (status === "loading" || !me || !game || !hearts) content = <Loader />;
   else if (lesson)
     content = (
       <LessonView
@@ -378,8 +426,6 @@ export default function TelegramMiniApp() {
         onComplete={setCompleted}
       />
     );
-  else if (studentId)
-    content = <StudentView key={studentId} load={loadStudent} onOpen={setShown} onBack={goBack} />;
   else if (overlay === "course")
     content = (
       <CourseView
@@ -392,14 +438,11 @@ export default function TelegramMiniApp() {
     );
   else if (overlay === "lessons")
     content = <LessonsView lessons={lessons} onOpen={setLessonId} onBack={goBack} />;
-  else if (overlay === "premium") content = <PremiumView game={game} onBuy={buyPremium} onBack={goBack} />;
-  else if (overlay === "coins")
-    content = <CoinsView coins={game.coins} load={loadCoinEvents} onTree={() => navigate("tree")} onBack={goBack} />;
   else if (tab === "rating")
     content = (
       <RatingView
         game={game}
-        onOpen={({ isMe, publicId }) => (isMe ? navigate("profile") : setStudentId(publicId))}
+        onOpen={({ isMe, publicId }) => (isMe ? navigate("profile") : publicId && open({ name: "student", publicId }))}
       />
     );
   else if (tab === "tree") {
@@ -407,7 +450,7 @@ export default function TelegramMiniApp() {
     content = (
       <TreeView
         game={game}
-        isCovered={showsChest || showsHearts}
+        isCovered={showsChest || showsHearts || isCovered}
         onAct={actInGarden}
         onRefresh={() => void refreshGarden().catch(() => {})}
         onStudy={study}
@@ -423,28 +466,17 @@ export default function TelegramMiniApp() {
         game={game}
         lessons={lessons}
         collection={collection}
-        shelf={shelf}
-        onShelf={setShelf}
         onOpen={setShown}
         onCoins={() => navigate("coins")}
       />
     );
-  else if (tab === "profile")
-    content = (
-      <ProfileView
-        user={user}
-        game={game}
-        lessons={lessons}
-        collection={collection}
-        onNavigate={navigate}
-        onShelf={openShelf}
-        onOpen={setShown}
-      />
-    );
-  else
+  else if (tab === "profile") {
+    isProfile = true;
+    content = <ProfileView panel={panel} onClosePanel={() => setPanel(null)} />;
+  } else
     content = (
       <HomeView
-        user={user}
+        me={me}
         game={game}
         hearts={hearts}
         lessons={lessons}
@@ -453,6 +485,24 @@ export default function TelegramMiniApp() {
         onNavigate={navigate}
       />
     );
+
+  const profileApp: ProfileApp | null = me &&
+    game && {
+      ...actions,
+      me,
+      isPremium: !!game.premiumUntil,
+      game,
+      lessons,
+      collection,
+      load,
+      open,
+      openPanel,
+      choosePhoto: () => setChoosesPhoto(true),
+      openThing: setShown,
+      navigate,
+      buyPremium,
+      say,
+    };
 
   return (
     <MotionConfig reducedMotion="user">
@@ -475,20 +525,26 @@ export default function TelegramMiniApp() {
           onClose={closeCourseLesson}
         />
       ) : (
-        <>
-          {isGarden ? content : <main className="tg-main mx-auto max-w-xl px-4">{content}</main>}
+        <ProfileProvider value={profileApp}>
+          <div ref={page} className="pf-under" data-covered={isCovered || undefined}>
+            {isGarden || isProfile ? content : <main className="tg-main mx-auto max-w-xl px-4">{content}</main>}
 
-          {/* Keeps scrolled content from showing under Telegram's buttons in full screen */}
-          <div aria-hidden className="tg-edge tg-edge-top z-40" />
-          <TabBar active={tab} onSelect={selectTab} />
+            {/* Keeps scrolled content from showing under Telegram's buttons in full screen */}
+            {!isProfile && <div aria-hidden className="tg-edge tg-edge-top z-40" />}
+            <TabBar active={tab} onSelect={selectTab} />
+          </div>
+          {profileApp && <Screens screens={screens} onClose={closeScreen} />}
           <AnimatePresence>
-            {shown && user && game && (
+            {choosesPhoto && profileApp && <PhotoSheet onClose={() => setChoosesPhoto(false)} />}
+          </AnimatePresence>
+          <AnimatePresence>
+            {shown && me && game && (
               <ItemPanel
                 key="item"
                 shown={shown}
                 coins={game.coins}
                 isPremium={!!game.premiumUntil}
-                me={user.name.split(" ")[0]}
+                me={me}
                 collection={collection}
                 onShow={setShown}
                 onClose={() => setShown(null)}
@@ -518,7 +574,8 @@ export default function TelegramMiniApp() {
               </button>
             </Sheet>
           )}
-        </>
+          <Toast toast={toast} />
+        </ProfileProvider>
       )}
     </MotionConfig>
   );

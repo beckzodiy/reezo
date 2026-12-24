@@ -9,7 +9,7 @@ export interface TelegramProfile {
   photoUrl?: string;
 }
 
-const MAX_INIT_DATA_AGE = 60 * 60 * 24; // seconds
+const MAX_DATA_AGE = 60 * 60 * 24; // seconds
 const ISSUER = "https://oauth.telegram.org";
 
 /** The Client ID of Telegram Login is the bot's id: the part of its token before the colon. */
@@ -17,9 +17,12 @@ export function getBotId(): string {
   return requireSecret("TELEGRAM_BOT_TOKEN").split(":")[0];
 }
 
-/** https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app */
-export async function verifyInitData(initData: string): Promise<TelegramProfile | null> {
-  const params = new URLSearchParams(initData);
+/**
+ * Reads data that Telegram gave to the Mini App. Returns null if Telegram has not signed it, or long ago.
+ * https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app
+ */
+async function readSignedData(data: string): Promise<URLSearchParams | null> {
+  const params = new URLSearchParams(data);
   const hash = params.get("hash");
   params.delete("hash");
   if (!hash) return null;
@@ -31,9 +34,12 @@ export async function verifyInitData(initData: string): Promise<TelegramProfile 
   if (!sameBytes(encoder.encode(expected), encoder.encode(hash))) return null;
 
   const age = Date.now() / 1000 - Number(params.get("auth_date"));
-  if (!(age < MAX_INIT_DATA_AGE)) return null;
+  return age < MAX_DATA_AGE ? params : null;
+}
 
-  const user = JSON.parse(params.get("user") || "null");
+export async function verifyInitData(initData: string): Promise<TelegramProfile | null> {
+  const params = await readSignedData(initData);
+  const user = JSON.parse(params?.get("user") || "null");
   if (!Number.isSafeInteger(user?.id)) return null;
   return {
     id: user.id,
@@ -41,6 +47,14 @@ export async function verifyInitData(initData: string): Promise<TelegramProfile 
     username: user.username,
     photoUrl: user.photo_url,
   };
+}
+
+/** The phone number that a student has shared in Telegram, or null if it belongs to somebody else. */
+export async function verifyContact(userId: string, response: string): Promise<string | null> {
+  const params = await readSignedData(response);
+  const contact = JSON.parse(params?.get("contact") || "null");
+  const digits = String(contact?.phone_number ?? "").replace(/\D/g, "");
+  return digits && toUserId(contact.user_id) === userId ? `+${digits}` : null;
 }
 
 /** https://core.telegram.org/bots/telegram-login#validating-id-tokens */
@@ -93,11 +107,13 @@ export async function verifyIdToken(idToken: string): Promise<TelegramProfile | 
   };
 }
 
+const toUserId = (telegramId: number) => `tg-${telegramId}`;
+
 /** Finds the account of a verified Telegram user, creating it on the first visit. */
 export function loginTelegramUser(profile: TelegramProfile): Promise<User> {
   const now = new Date().toISOString();
   return insertOrTouchUser({
-    id: `tg-${profile.id}`,
+    id: toUserId(profile.id),
     username: `tg_${profile.id}`,
     passwordHash: "",
     name: profile.name || "O'quvchi",

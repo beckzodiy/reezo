@@ -8,7 +8,7 @@ import { buildExercises, checkAnswer, spokenText, type Exercise, type Verdict } 
 import { getGrowthFactor, getLook, getStage, getStageProgress, RIPE_FROM, RULES, type GardenState } from "@/lib/garden";
 import { LINES, type LineId } from "@/lib/soniya";
 import { playEffect, preload, preloadLine, say, speak, stopTalking } from "@/lib/sound";
-import { supports, useBackButton } from "@/lib/telegramWebApp";
+import { useBackButton, useSwipeLock, vibrate } from "@/lib/telegramWebApp";
 import ExerciseView, { SayButton } from "./ExerciseView";
 import GardenCanvas from "./garden/GardenCanvas";
 import { getStageName, T } from "./garden/texts";
@@ -99,14 +99,9 @@ export default function CoursePlayer({
   };
   useBackButton(saving === "yes" ? null : leave);
 
-  useEffect(() => {
-    // Otherwise a swipe down closes the whole app in the middle of a lesson
-    supports("7.7")?.disableVerticalSwipes();
-    return () => {
-      supports("7.7")?.enableVerticalSwipes();
-      stopTalking();
-    };
-  }, []);
+  useSwipeLock();
+
+  useEffect(() => stopTalking, []);
 
   useEffect(() => {
     LINES_NEEDED.forEach((line) => void preloadLine(line));
@@ -136,7 +131,7 @@ export default function CoursePlayer({
       setRun({ ...run, mistakes: mistakes + 1, inRow: 0, queue: [...queue, planned] });
       if (isNew) onLoseHeart();
     } else setRun({ ...run, inRow: inRow + 1 });
-    supports("6.1")?.HapticFeedback.notificationOccurred(isWrong ? "error" : "success");
+    vibrate(isWrong ? "error" : "success");
     // The more right answers in a row, the higher the notes
     playEffect(isWrong ? "wrong" : "right", isWrong ? 1 : 2 ** (Math.min(inRow, 9) / 12));
     // Only what the student has not just heard
@@ -153,7 +148,7 @@ export default function CoursePlayer({
     setRun({ ...run, position: position + 1 });
     if (position + 1 === queue.length) {
       playEffect("done");
-      supports("6.1")?.HapticFeedback.notificationOccurred("success");
+      vibrate("success");
       void speak(mistakes ? "done" : "perfect", { delay: 600 });
       void save();
     } else if (isOut) {
@@ -161,7 +156,7 @@ export default function CoursePlayer({
     } else if (verdict !== "wrong" && COMBOS[inRow]) {
       setCombo(inRow);
       playEffect("bells");
-      supports("6.1")?.HapticFeedback.notificationOccurred("success");
+      vibrate("success");
       void speak(COMBOS[inRow].line, { delay: 800 }); // after the bells
     }
   };
@@ -548,7 +543,7 @@ function Growth({ before, after }: { before: GardenState; after: GardenState }) 
     const timer = setTimeout(() => {
       setGarden(after);
       playEffect("grow");
-      supports("6.1")?.HapticFeedback.notificationOccurred("success");
+      vibrate("success");
       void speak("treeGrows", { delay: 900 });
     }, 700);
     return () => clearTimeout(timer);

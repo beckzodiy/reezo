@@ -1,0 +1,71 @@
+// How students present themselves, see components/tg/profile.
+// Shared by the server and the Mini App, so keep it free of server imports.
+
+import type { PublicCollectible } from "./collectibles";
+
+export const NAME_LENGTH = 32; // each of the two names
+export const BIO_LENGTH = 70;
+/** Uploaded pictures are square JPEGs of this size in pixels */
+export const PHOTO_SIZE = 320;
+export const PHOTO_BYTES = 100_000;
+
+/** The badge of everybody who has Premium and has not chosen another one */
+export const DEFAULT_BADGE = "seal-check";
+export const COLORS = ["blue", "aqua", "green", "peach", "rose", "slate"] as const;
+export const PATTERNS = ["star", "leaf", "book-open", "moon", "tree-palm", "globe", "snowflake"] as const;
+
+export type Color = (typeof COLORS)[number];
+export type Pattern = (typeof PATTERNS)[number];
+
+/** What Premium adds to a profile. The choice is kept, but not shown, when Premium has ended. */
+export interface Look {
+  badge: string;
+  emoji: string | null;
+  color: Color | null;
+  pattern: Pattern | null;
+}
+
+export interface MyProfile extends Look {
+  publicId: string;
+  name: string;
+  course: string;
+  /** Only the student sees it */
+  phone: string;
+  photoUrl: string | null;
+  /** The picture was uploaded here, so it is not the one of Telegram */
+  hasOwnPhoto: boolean;
+  bio: string;
+  // Whether other students see it
+  showPhoto: boolean;
+  showAwards: boolean;
+  showThings: boolean;
+}
+
+/** What students can change themselves */
+export type ProfileChanges = Partial<
+  Look & Pick<MyProfile, "name" | "bio" | "showPhoto" | "showAwards" | "showThings">
+>;
+
+/** The profile of a student as other students see it */
+export interface PublicProfile {
+  /** First name only */
+  name: string;
+  photoUrl: string | null;
+  bio: string;
+  /** Null without Premium */
+  look: Look | null;
+  /** Ids of the rewards */
+  awards: string[];
+  items: PublicCollectible[];
+}
+
+/** Other students see only the first name, which ends at the first space. This keeps two first names together. */
+export const joinName = (first: string, last: string) => `${first.replace(/ /g, "\u00a0")} ${last}`.trim();
+
+export function splitName(name: string): { first: string; last: string } {
+  const [first, ...rest] = name.split(" ");
+  return { first: first.replace(/\u00a0/g, " "), last: rest.join(" ") };
+}
+
+/** t.me/<bot>?startapp=u_<public id> opens a profile */
+export const PROFILE_PARAM = "u_";

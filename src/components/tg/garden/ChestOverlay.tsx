@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { getChances, SUPPLIES, type GardenState, type Supply } from "@/lib/garden";
 import type { GardenReply } from "@/lib/gardenStore";
 import { playEffect } from "@/lib/sound";
-import { supports } from "@/lib/telegramWebApp";
+import { vibrate } from "@/lib/telegramWebApp";
 import { Dots } from "../ui";
 import type { ChestScene } from "./scene/chest";
 import { SUPPLY_TEXTS, T } from "./texts";
@@ -48,7 +48,7 @@ export default function ChestOverlay({
       setItem(found ?? null);
       setState("open");
       playEffect("done");
-      supports("6.1")?.HapticFeedback.notificationOccurred("success");
+      vibrate("success");
     } catch (problem) {
       scene.current?.shake(false);
       setError(problem instanceof Error ? problem.message : T.failed);

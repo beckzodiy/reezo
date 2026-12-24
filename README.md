@@ -122,6 +122,7 @@ Mini App sayt bilan birga deploy bo'ladi. Uni ochgan har bir kishi avtomatik kir
 Havolalar:
 - Ilovani ochish: `https://t.me/<bot>?startapp`
 - Aniq darsni ochish: `https://t.me/<bot>?startapp=yt-<YouTube video ID>`
+- O'quvchi profilini ochish (profildagi QR kod): `https://t.me/<bot>?startapp=u_<ochiq ID>`
 
 ### Ingliz tili kursi
 
@@ -147,11 +148,23 @@ To'la savat olma 10 QCOIN, Premium daraxtlar savati 12 QCOIN. Hisob — `coin_ev
 
 ### Kolleksiya
 
+Do'kon "Market" bo'limida, o'quvchining o'z buyumlari esa profildagi "Kolleksiyam" sahifasida ham turadi.
+
 - Buyumlar, narxlar va kimga sotilishi `src/lib/collectibles.ts` faylida, nomlari va matnlari `src/components/tg/collection/texts.ts` faylida.
 - Sotilgan buyumning `id` si va ranglarini o'zgartirmang: o'quvchilar kolleksiyasi ular bilan saqlanadi.
 - Boshqalar faqat egasi profiliga qo'ygan buyumlarni ko'radi. Izoh, narx va yashirilgan buyumlar serverdan chiqmaydi.
 - Rasmlar `public/collection` papkasida: `<buyum>-<rang>.webp`, kartochka uchun `-small`, yongan faralar `-lights`.
 - Mashina rasmlari Wikimedia Commons fotolaridan tayyorlangan, mualliflar va litsenziyalar `src/components/tg/collection/credits.ts` faylida. CC BY-SA fotodan olingan rasm ham shu litsenziyada. Chevrolet va Dyson — o'z egalarining tovar belgilari.
+
+### Profil
+
+- Boshqa o'quvchilar faqat ism, rasm, bio, ko'rinish, buyumlar va (Premium bilan) mukofotlarni ko'radi. Familiya va telefon serverdan chiqmaydi. Rasm, mukofot va buyumlarni o'quvchi "Maxfiylik" bo'limida yashira oladi.
+- Ism va bioga havola, @username yoki telefon raqam yozib bo'lmaydi (`src/lib/profile.ts`). Baribir nomaqbul narsa paydo bo'lsa, admin panelda o'quvchi yonidagi tugma yuklangan rasm va bioni o'chiradi.
+- Belgi va emojilar ro'yxati `src/lib/symbols.ts` faylida, fon ranglari va naqshlar `src/lib/profile.ts` faylida, ularning tuslari `src/components/tg/profile/profile.css` faylida. Tanlangan `id` lar bazada saqlanadi, shuning uchun ularni o'zgartirmang.
+- Belgilarning o'zi `src/components/tg/profile/symbols.svg` faylida ([Phosphor Icons](https://phosphoricons.com), MIT). Matnlar `src/components/tg/profile/texts.ts` faylida.
+- Yuklangan rasm telefonning o'zida 320×320 JPEG qilinadi va `photos` jadvalida saqlanadi. Rasm yuklanmagan bo'lsa, Telegramdagi rasm ko'rinadi.
+- Har bir qurilma `sessions` jadvalida bitta qator. Qator o'chsa, o'sha qurilma hisobdan chiqadi.
+- Tovush, tebranish va tungi ko'rinish hisobda emas, shu qurilmaning o'zida saqlanadi (`src/lib/deviceSettings.ts`).
 
 ### Premium (Telegram Stars)
 

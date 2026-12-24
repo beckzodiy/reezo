@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getUserByUsername, updateUser } from "@/lib/db";
-import { checkPassword, generateToken, setAuthCookie } from "@/lib/auth";
+import { checkPassword, setAuthCookie, startSession } from "@/lib/auth";
 
 export const runtime = "edge";
 
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     // Update last login
     await updateUser(user.id, { lastLogin: new Date().toISOString() });
 
-    await setAuthCookie(await generateToken(user));
+    await setAuthCookie(await startSession(user, false));
 
     return NextResponse.json({
       success: true,

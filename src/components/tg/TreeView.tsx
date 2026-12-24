@@ -20,7 +20,7 @@ import {
 } from "@/lib/garden";
 import type { GardenAction, GardenReply } from "@/lib/gardenStore";
 import { playEffect } from "@/lib/sound";
-import { supports, useBackButton } from "@/lib/telegramWebApp";
+import { useBackButton, useSwipeLock, vibrate } from "@/lib/telegramWebApp";
 import BasketSheet from "./garden/BasketSheet";
 import GardenCanvas, { type GardenHandle } from "./garden/GardenCanvas";
 import GardenMenu, { type Panel } from "./garden/GardenMenu";
@@ -86,6 +86,7 @@ export default function TreeView({
     setItem(null);
     setPreview(null);
   }, []);
+  useSwipeLock();
   useBackButton(sheet ? () => setSheet(null) : item ? () => setItem(null) : panel ? closePanel : null);
 
   // The basket fills and the soil dries, also while the app is open
@@ -111,7 +112,7 @@ export default function TreeView({
     if (effect) setBefore(game.garden);
     try {
       await onAct(command);
-      supports("6.1")?.HapticFeedback.notificationOccurred("success");
+      vibrate("success");
       return effect;
     } catch (error) {
       setToast({ text: error instanceof Error ? error.message : T.failed, isError: true });

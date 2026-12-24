@@ -49,6 +49,12 @@ async function callBotApi<T>(method: string, params: object = {}): Promise<T> {
   return data.result;
 }
 
+/** A link that opens the Mini App in Telegram and gives it a parameter */
+export async function getMiniAppLink(param: string): Promise<string> {
+  const { username } = await callBotApi<{ username: string }>("getMe");
+  return `https://t.me/${username}?startapp=${param}`;
+}
+
 /** Telegram sends this back in a header, which proves that an update is from Telegram. */
 export async function getWebhookSecret(): Promise<string> {
   return toHex(await hmacSha256(requireSecret("AUTH_SECRET"), "telegram-webhook"));

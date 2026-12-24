@@ -82,7 +82,15 @@ export function HeartsPanel({ hearts: { left, nextAt, unlimited } }: { hearts: H
 }
 
 /** Buys Premium, with everything that must be known before that. */
-export function BuyPremiumButton({ label, onBuy }: { label: string; onBuy: BuyPremium }) {
+export function BuyPremiumButton({
+  label,
+  onBuy,
+  className = "tg-button-gold w-full rounded-full px-4 py-3.5 font-heading font-bold",
+}: {
+  label: string;
+  onBuy: BuyPremium;
+  className?: string;
+}) {
   const [buying, setBuying] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -99,7 +107,7 @@ export function BuyPremiumButton({ label, onBuy }: { label: string; onBuy: BuyPr
         type="button"
         onClick={buy}
         disabled={buying}
-        className="tg-button-gold w-full rounded-full px-4 py-3.5 font-heading font-bold"
+        className={className}
       >
         {buying ? (
           <>

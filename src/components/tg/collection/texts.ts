@@ -178,7 +178,7 @@ export const ITEM_TEXTS: Record<string, ItemTexts> = {
 };
 
 export const C = {
-  title: "Kolleksiya",
+  title: "Market",
   shelves: { shop: "Do'kon", mine: "Meniki", rewards: "Mukofotlar" },
   categories: "Turlari",
   coins: (n: number) => `${n} QCOIN, hisobni ochish`,
@@ -205,6 +205,7 @@ export const C = {
   state: {
     private: "Faqat o'zingizga ko'rinadi",
     profile: "Profilingizda: hamma ko'radi",
+    off: "Profilingizda, lekin kolleksiyani boshqalardan yashirgansiz",
     hidden: "Yashirilgan: hech kim ko'rmaydi",
   },
 
@@ -272,17 +273,5 @@ export const C = {
     soldOut: "Hammasi sotib bo'lingan",
     event: (until: string) => `Sotuv ${until} kuni tugaydi`,
     ended: "Hozir sotuvda emas",
-  },
-
-  profile: {
-    title: "Kolleksiyam",
-    all: "Hammasi",
-    empty: "Profilingizga hali buyum qo'ymadingiz.",
-    emptyText: "Kolleksiyangizdagi buyumni ochib, «Profilga qo'shish» tugmasini bosing.",
-    toMine: "Kolleksiyani ochish",
-    student: "O'quvchi",
-    count: (n: number) => `${n} ta buyum`,
-    nothing: (name: string) => `${name} hali profiliga buyum qo'ymagan`,
-    loadFailed: "Profilni ochib bo'lmadi.",
   },
 };

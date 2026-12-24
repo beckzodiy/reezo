@@ -4,12 +4,6 @@ export type { GameState, Leaderboard } from "@/lib/game";
 
 export type TgLesson = Lesson & { isCompleted: boolean };
 
-export interface TgUser {
-  name: string;
-  course: string;
-  photoUrl: string | null;
-}
-
 export interface HeartState {
   left: number;
   /** When the next heart is back, by the clock of this phone. 0 if none is missing */
@@ -22,8 +16,7 @@ export interface HeartState {
 export type BuyPremium = () => Promise<string | null>;
 
 export type Tab = "home" | "rating" | "tree" | "collection" | "profile";
-/** Parts of the collection tab */
-export type ShelfName = "shop" | "mine" | "rewards";
-/** A screen opened on top of the tab */
-export type Overlay = "course" | "lessons" | "premium" | "coins";
-export type View = Tab | Overlay;
+/** A page opened instead of the tab */
+export type Overlay = "course" | "lessons";
+/** Everything that a button can lead to. The last two slide in over what is open, see profile/Screens.tsx */
+export type View = Tab | Overlay | "premium" | "coins";

@@ -14,8 +14,9 @@ import {
   type PublicCollectible,
 } from "@/lib/collectibles";
 import type { CollectibleChanges } from "@/lib/collectionStore";
+import type { MyProfile } from "@/lib/profile";
 import { playEffect } from "@/lib/sound";
-import { supports, useBackButton } from "@/lib/telegramWebApp";
+import { useBackButton, useSwipeLock, vibrate } from "@/lib/telegramWebApp";
 import { Dots } from "../ui";
 import Artwork from "./Artwork";
 import BuyBox from "./BuyBox";
@@ -36,8 +37,7 @@ interface PanelProps {
   shown: Shown;
   coins: number;
   isPremium: boolean;
-  /** First name of the student */
-  me: string;
+  me: MyProfile;
   collection: Collection;
   onShow: (shown: Shown) => void;
   onClose: () => void;
@@ -69,6 +69,7 @@ export default function ItemPanel({ shown, coins, isPremium, me, collection, onS
   const [bought, setBought] = useState(0);
 
   useBackButton(menuOpen ? () => setMenuOpen(false) : isEditing ? () => setEditing(false) : onClose);
+  useSwipeLock();
   useEffect(() => panel.current?.focus({ preventScroll: true }), []);
   useEffect(() => {
     if (!toast) return;
@@ -81,7 +82,7 @@ export default function ItemPanel({ shown, coins, isPremium, me, collection, onS
     setBusy(what);
     try {
       await collection.change(mine.id, changes);
-      supports("6.1")?.HapticFeedback.selectionChanged();
+      vibrate("tap");
       setToast({ text: done });
       setEditing(false);
     } catch (error) {
@@ -93,7 +94,7 @@ export default function ItemPanel({ shown, coins, isPremium, me, collection, onS
 
   const celebrate = (collectible: Collectible) => {
     playEffect("done");
-    supports("6.1")?.HapticFeedback.notificationOccurred("success");
+    vibrate("success");
     setBought((n) => n + 1);
     setFlashes((n) => n + 1);
     onShow({ from: "mine", thing: collectible });
@@ -205,7 +206,7 @@ export default function ItemPanel({ shown, coins, isPremium, me, collection, onS
                   <Action icon={MessageSquareText} label={I.edit} isOn={isEditing} onClick={() => setEditing(!isEditing)} />
                 </div>
                 <p className="tg-hint mt-2.5 text-xs font-semibold">
-                  {C.state[mine.hidden ? "hidden" : mine.onProfile ? "profile" : "private"]}
+                  {C.state[mine.hidden ? "hidden" : !mine.onProfile ? "private" : me.showThings ? "profile" : "off"]}
                 </p>
               </>
             )}
@@ -234,7 +235,7 @@ export default function ItemPanel({ shown, coins, isPremium, me, collection, onS
 
             <h3 className="sr-only">{I.details}</h3>
             <dl className="tg-card mt-4 divide-y-2 divide-tg-line rounded-2xl px-4 text-left text-sm">
-              {thing && <Row label={I.owner}>{shown.from === "student" ? shown.owner : I.me(me)}</Row>}
+              {thing && <Row label={I.owner}>{shown.from === "student" ? shown.owner : I.me(me.name.split(" ")[0])}</Row>}
               {thing && <Row label={I.id}>{formatId(thing.id)}</Row>}
               {thing && <Row label={I.order}>{I.number(thing.number)}</Row>}
               <Row label={I.category}>{CATEGORY_NAMES[item.category]}</Row>

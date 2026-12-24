@@ -5,7 +5,7 @@ interface D1Result<T> {
 }
 
 interface D1PreparedStatement {
-  bind(...values: (string | number | null)[]): D1PreparedStatement;
+  bind(...values: (string | number | ArrayBuffer | null)[]): D1PreparedStatement;
   first<T>(): Promise<T | null>;
   all<T>(): Promise<D1Result<T>>;
   run(): Promise<D1Result<unknown>>;

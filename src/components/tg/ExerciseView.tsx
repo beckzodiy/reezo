@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Volume2 } from "lucide-react";
 import type { Exercise, Verdict } from "@/lib/exercises";
 import { playEffect, say } from "@/lib/sound";
-import { supports } from "@/lib/telegramWebApp";
+import { vibrate } from "@/lib/telegramWebApp";
 import Mascot from "./Mascot";
 
 type Of<Kind extends Exercise["kind"]> = Extract<Exercise, { kind: Kind }>;
@@ -16,7 +16,7 @@ interface AnswerProps {
   verdict: Verdict | null;
 }
 
-const tap = () => supports("6.1")?.HapticFeedback.selectionChanged();
+const tap = () => vibrate("tap");
 
 function getTitle(exercise: Exercise): string {
   switch (exercise.kind) {
@@ -210,7 +210,7 @@ function Pairs({ exercise, onAnswer }: AnswerProps & { exercise: Of<"pairs"> }) 
       if (all.length === exercise.words.length * 2) onAnswer("done");
       else playEffect("match");
     } else {
-      supports("6.1")?.HapticFeedback.notificationOccurred("error");
+      vibrate("error");
       setMismatch(pair);
     }
   };

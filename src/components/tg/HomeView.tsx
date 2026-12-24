@@ -2,12 +2,13 @@ import { ChevronRight } from "lucide-react";
 import Avatar from "@/components/Avatar";
 import { COURSE, COURSE_LESSONS } from "@/lib/course";
 import { getCondition, isBasketFull } from "@/lib/garden";
+import type { MyProfile } from "@/lib/profile";
 import { describeGarden, T } from "./garden/texts";
 import { HeartCount } from "./Hearts";
 import { formatXp, getNextLesson } from "./progress";
 import Soniya from "./Soniya";
 import { Art, Bar, Ring } from "./ui";
-import type { GameState, HeartState, TgLesson, TgUser, View } from "./types";
+import type { GameState, HeartState, TgLesson, View } from "./types";
 
 const COMING_SOON = [
   { picture: "reading", title: "Reading", subtitle: "Matnlar" },
@@ -18,7 +19,7 @@ const COMING_SOON = [
 ];
 
 export default function HomeView({
-  user,
+  me,
   game,
   hearts,
   lessons,
@@ -26,7 +27,7 @@ export default function HomeView({
   onShowHearts,
   onNavigate,
 }: {
-  user: TgUser;
+  me: MyProfile;
   game: GameState;
   hearts: HeartState;
   lessons: TgLesson[];
@@ -48,13 +49,13 @@ export default function HomeView({
     <>
       <header className="mb-4 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="truncate font-heading text-2xl font-bold">Salom, {user.name.split(" ")[0]}! 👋</h1>
+          <h1 className="truncate font-heading text-2xl font-bold">Salom, {me.name.split(" ")[0]}! 👋</h1>
           <p className="tg-hint mt-1 text-sm">
             {game.bonusClaimed ? "Bugungi bonus olindi. Davom eting!" : "Bugungi bonusingiz kutmoqda 🎁"}
           </p>
         </div>
         <button type="button" onClick={() => onNavigate("profile")} aria-label="Profil">
-          <Avatar name={user.name} photoUrl={user.photoUrl} isPremium={!!game.premiumUntil} className="h-12 w-12 text-lg" />
+          <Avatar name={me.name} photoUrl={me.photoUrl} className="h-12 w-12 text-lg" />
         </button>
       </header>
 
@@ -99,7 +100,7 @@ export default function HomeView({
             onClick={() => onNavigate("tree")}
             className="mt-2 w-full rounded-full border-2 border-tg-line py-3 font-heading font-bold"
           >
-            {T.wallet.toTree}
+            {T.chest.toTree}
           </button>
         )}
       </section>

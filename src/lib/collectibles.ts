@@ -146,15 +146,6 @@ export interface Collectible {
 /** What others may know about it */
 export type PublicCollectible = Pick<Collectible, "id" | "item" | "variant" | "number" | "quantity" | "createdAt">;
 
-export interface PublicProfile {
-  /** First name only */
-  name: string;
-  photoUrl: string | null;
-  isPremium: boolean;
-  /** Only what the student shows to others */
-  items: PublicCollectible[];
-}
-
 export const NOTE_LENGTH = 120;
 
 /** QD-7K3M-9XQ2-B4TN is easier to read and to say than twelve signs in a row */

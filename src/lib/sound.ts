@@ -2,6 +2,7 @@
 // text-to-speech. The short effects are made from notes, so they need no files.
 
 import { useSyncExternalStore } from "react";
+import { getDeviceSettings } from "./deviceSettings";
 import { audioUrl } from "./exercises";
 import type { LineId } from "./soniya";
 
@@ -53,8 +54,10 @@ export const say = (text: string, options?: { speed?: number; delay?: number }) 
 
 export const preloadLine = (line: LineId) => load(lineUrl(line));
 
-/** Lets Soniya say one of her lines. */
-export const speak = (line: LineId, options?: { delay?: number }) => play(lineUrl(line), options);
+/** Lets Soniya say one of her lines, unless the student has switched the sound off. */
+export async function speak(line: LineId, options?: { delay?: number }) {
+  if (getDeviceSettings().sound) await play(lineUrl(line), options);
+}
 
 export function stopTalking() {
   latest++;
@@ -83,6 +86,7 @@ const EFFECTS = {
 
 /** Plays a short effect. A pitch above 1 makes it higher. */
 export function playEffect(name: keyof typeof EFFECTS, pitch = 1) {
+  if (!getDeviceSettings().sound) return;
   const { notes, step = 0.1, volume: loudness = 0.14 }: { notes: number[]; step?: number; volume?: number } = EFFECTS[name];
   try {
     const audio = (context ??= new AudioContext());

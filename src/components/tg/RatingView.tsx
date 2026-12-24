@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Avatar from "@/components/Avatar";
+import { Badge } from "./profile/parts";
 import { formatXp } from "./progress";
 import { Art, Header } from "./ui";
 import type { GameState, Leaderboard } from "./types";
@@ -13,7 +14,9 @@ const PODIUM = [
   { place: 3, medal: "w-14", box: "pt-3 pb-3" },
 ];
 
-export default function RatingView({ game, onOpen }: { game: GameState; onOpen: (entry: Leaderboard["top"][number]) => void }) {
+type Entry = Leaderboard["top"][number];
+
+export default function RatingView({ game, onOpen }: { game: GameState; onOpen: (entry: Entry) => void }) {
   const [period, setPeriod] = useState<"month" | "year">("month");
   const { top, myRank } = game[period];
 
@@ -53,10 +56,8 @@ export default function RatingView({ game, onOpen }: { game: GameState; onOpen: 
               >
                 <Art name={`medal${place}`} className={`${medal} relative z-10 -mb-2`} />
                 <span className={`tg-card flex w-full flex-col items-center rounded-2xl px-2 ${box}`}>
-                  <Avatar name={entry.name} photoUrl={entry.photoUrl} isPremium={entry.isPremium} className="h-10 w-10" />
-                  <span className="mt-1.5 w-full truncate text-center text-sm font-bold">
-                    {entry.isMe ? "Siz" : entry.name}
-                  </span>
+                  <Avatar name={entry.name} photoUrl={entry.photoUrl} className="h-10 w-10" />
+                  <Name entry={entry} className="mt-1.5 max-w-full text-sm font-bold" />
                   <span className="font-heading font-bold text-tg-gold-text">{formatXp(entry.xp)}</span>
                 </span>
               </button>
@@ -76,8 +77,8 @@ export default function RatingView({ game, onOpen }: { game: GameState; onOpen: 
                 className={`flex w-full items-center gap-3 py-3 text-left text-sm ${entry.isMe ? "text-tg-gold-text" : ""}`}
               >
                 <span className="w-6 font-bold">{i + 4}</span>
-                <Avatar name={entry.name} photoUrl={entry.photoUrl} isPremium={entry.isPremium} className="h-8 w-8 text-xs" />
-                <span className="min-w-0 flex-1 truncate font-semibold">{entry.isMe ? "Siz" : entry.name}</span>
+                <Avatar name={entry.name} photoUrl={entry.photoUrl} className="h-8 w-8 text-xs" />
+                <Name entry={entry} className="min-w-0 flex-1 font-semibold" />
                 <span className="font-heading font-bold">{formatXp(entry.xp)}</span>
               </button>
             </li>
@@ -90,3 +91,11 @@ export default function RatingView({ game, onOpen }: { game: GameState; onOpen: 
     </>
   );
 }
+
+/** A name with the badge of Premium next to it */
+const Name = ({ entry, className }: { entry: Entry; className: string }) => (
+  <span className={`flex items-center gap-1 ${className}`}>
+    <span className="truncate">{entry.isMe ? "Siz" : entry.name}</span>
+    {entry.badge && <Badge id={entry.badge} size={17} />}
+  </span>
+);

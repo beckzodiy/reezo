@@ -1,35 +1,34 @@
 "use client";
 
+import { useState } from "react";
 import { CATALOG, getItem, isOnSale } from "@/lib/collectibles";
+import { isUnlocked } from "@/lib/rewards";
 import { Coin, OwnedCard, ShopCard } from "./collection/Card";
 import type { Shown } from "./collection/ItemPanel";
 import Shelf from "./collection/Shelf";
 import { C } from "./collection/texts";
 import type { Collection } from "./collection/useCollection";
-import { getRewards, isUnlocked } from "./progress";
+import { getRewards } from "./progress";
 import { Bar, Dots, Header, RewardPicture } from "./ui";
-import type { GameState, ShelfName, TgLesson } from "./types";
+import type { GameState, TgLesson } from "./types";
 
-const SHELVES: ShelfName[] = ["shop", "mine", "rewards"];
+const SHELVES = ["shop", "mine", "rewards"] as const;
 
 /** The shop, what the student has bought there, and the rewards for learning */
 export default function CollectionView({
   game,
   lessons,
   collection,
-  shelf,
-  onShelf,
   onOpen,
   onCoins,
 }: {
   game: GameState;
   lessons: TgLesson[];
   collection: Collection;
-  shelf: ShelfName;
-  onShelf: (shelf: ShelfName) => void;
   onOpen: (shown: Shown) => void;
   onCoins: () => void;
 }) {
+  const [shelf, setShelf] = useState<(typeof SHELVES)[number]>("shop");
   return (
     <>
       <Header title={C.title}>
@@ -48,7 +47,7 @@ export default function CollectionView({
             key={name}
             type="button"
             aria-pressed={shelf === name}
-            onClick={() => onShelf(name)}
+            onClick={() => setShelf(name)}
             className={`rounded-full py-2 text-sm font-bold ${shelf === name ? "bg-tg-green text-tg-green-ink" : "tg-hint"}`}
           >
             {C.shelves[name]}
@@ -73,7 +72,7 @@ export default function CollectionView({
       ) : shelf === "shop" ? (
         <Shop collection={collection} onOpen={onOpen} />
       ) : (
-        <Mine collection={collection} onOpen={onOpen} onShop={() => onShelf("shop")} />
+        <Mine collection={collection} onOpen={onOpen} onShop={() => setShelf("shop")} />
       )}
     </>
   );

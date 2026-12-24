@@ -2,17 +2,17 @@
 
 import { useEffect } from "react";
 import { motion, useReducedMotion, useSpring, useTransform, useVelocity } from "framer-motion";
-import { Gift, Home, Star, TreePine, User } from "lucide-react";
 import Glass from "./Glass";
+import { TAB_ICONS } from "./tabIcons";
 import type { Tab } from "./types";
 
 // Short names, so that they fit inside the pill on small phones
-const TABS: { id: Tab; label: string; icon: typeof Home }[] = [
-  { id: "home", label: "Asosiy", icon: Home },
-  { id: "rating", label: "Reyting", icon: Star },
-  { id: "tree", label: "Daraxt", icon: TreePine },
-  { id: "collection", label: "Kolleksiya", icon: Gift },
-  { id: "profile", label: "Profil", icon: User },
+const TABS: { id: Tab; label: string }[] = [
+  { id: "home", label: "Asosiy" },
+  { id: "rating", label: "Reyting" },
+  { id: "tree", label: "Daraxt" },
+  { id: "collection", label: "Market" },
+  { id: "profile", label: "Profil" },
 ];
 
 /** Floating capsule with a pill that slides to the open tab. */
@@ -33,7 +33,7 @@ export default function TabBar({ active, onSelect }: { active: Tab; onSelect: (t
 
   return (
     <>
-      <div aria-hidden className="tg-edge tg-edge-bottom z-30" />
+      <div aria-hidden className={`tg-edge tg-edge-bottom z-30 ${active === "profile" ? "pf" : ""}`} />
       <Glass as="nav" variant="clear" aria-label="Bo'limlar" className="tg-tabbar z-40 rounded-full p-1">
         <div className="relative grid h-full grid-cols-5">
           {/* Not blurred itself, because glass must not lie on glass */}
@@ -42,15 +42,18 @@ export default function TabBar({ active, onSelect }: { active: Tab; onSelect: (t
             style={{ x, scaleX, scaleY }}
             className="tg-glass-pill absolute inset-y-0 left-0 w-1/5 rounded-full"
           />
-          {TABS.map(({ id, label, icon: Icon }) => (
+          {TABS.map(({ id, label }) => (
             <button
               key={id}
               type="button"
               aria-current={id === active ? "page" : undefined}
               onClick={() => onSelect(id)}
-              className="tg-press relative flex flex-col items-center justify-center gap-1 rounded-full text-[10px] font-semibold leading-none"
+              className="tg-press relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium leading-[14px]"
             >
-              <Icon className="h-5 w-5" /> {label}
+              <svg aria-hidden viewBox="0 0 256 256" fill="currentColor" className="h-[26px] w-[26px]">
+                <path d={TAB_ICONS[id][id === active ? 1 : 0]} />
+              </svg>
+              {label}
             </button>
           ))}
         </div>

@@ -1,0 +1,98 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import type { MyProfile, ProfileChanges } from "@/lib/profile";
+import type { Session } from "@/lib/sessions";
+import type { Shown } from "../collection/ItemPanel";
+import type { Collection } from "../collection/useCollection";
+import type { BuyPremium, GameState, TgLesson, View } from "../types";
+
+/** A screen that slides in over the tabs */
+export type Screen =
+  | {
+      name:
+        | "mine"
+        | "edit"
+        | "look"
+        | "premium"
+        | "coins"
+        | "awards"
+        | "things"
+        | "sessions"
+        | "privacy"
+        | "sound"
+        | "theme"
+        | "qr"
+        | "search";
+    }
+  /** Another student */
+  | { name: "student"; publicId: string }
+  /** A new profile picture, before it is uploaded */
+  | { name: "crop"; file: Blob };
+
+export type PanelKind = "badge" | "emoji";
+
+/** Shows a short message at the bottom */
+export type Say = (text: string, isError?: boolean) => void;
+
+/** What can be done with the own profile. The student is told right away if something fails. */
+export interface ProfileActions {
+  /** Shown at once, and taken back if the server refuses it. Resolves to whether it is saved. */
+  change: (changes: ProfileChanges) => Promise<boolean>;
+  setPhoto: (photo: Blob | null) => Promise<boolean>;
+  addPhone: () => Promise<void>;
+  removePhone: () => Promise<void>;
+  /** Null until they are loaded */
+  sessions: Session[] | null;
+  loadSessions: () => Promise<void>;
+  endOtherSessions: () => Promise<void>;
+}
+
+/** What the profile and its screens share */
+export interface ProfileApp extends ProfileActions {
+  me: MyProfile;
+  isPremium: boolean;
+  game: GameState;
+  lessons: TgLesson[];
+  collection: Collection;
+  /** Loads something as this student. Throws if that is not possible. */
+  load: <T>(path: string) => Promise<T>;
+  open: (screen: Screen) => void;
+  /** Goes to the profile and opens the floating panel there. Without Premium it opens the screen of Premium. */
+  openPanel: (kind: PanelKind) => void;
+  /** Asks where a new profile picture should come from */
+  choosePhoto: () => void;
+  openThing: (shown: Shown) => void;
+  navigate: (view: View) => void;
+  buyPremium: BuyPremium;
+  say: Say;
+}
+
+const Context = createContext<ProfileApp | null>(null);
+export const ProfileProvider = Context.Provider;
+
+export function useProfileApp(): ProfileApp {
+  const app = useContext(Context);
+  if (!app) throw new Error("The profile is not loaded yet");
+  return app;
+}
+
+const CloseContext = createContext<() => void>(() => {});
+export const CloseProvider = CloseContext.Provider;
+
+/** Closes the screen that asks. Does nothing if the student has closed it already, for example while it was saving. */
+export const useClose = () => useContext(CloseContext);
+
+/** Loads something once for every visit of a screen. */
+export function useLoaded<T>(load: () => Promise<T>) {
+  const [data, setData] = useState<T | null>(null);
+  const [failed, setFailed] = useState(false);
+  const latest = useRef(load);
+  useEffect(() => {
+    latest.current = load;
+  });
+  const start = useCallback(() => {
+    setFailed(false);
+    latest.current().then(setData, () => setFailed(true));
+  }, []);
+  useEffect(start, [start]);
+  return { data, failed, retry: start };
+}

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { getMyProfile } from "@/lib/profileStore";
 
 export const runtime = "edge";
 
@@ -18,7 +19,7 @@ export async function GET() {
       phone: user.phone,
       role: user.role,
       course: user.course,
-      photoUrl: user.photoUrl ?? null,
+      photoUrl: (await getMyProfile(user.id)).photoUrl,
       completedLessons: user.completedLessons || [],
       createdAt: user.createdAt,
     },

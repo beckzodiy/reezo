@@ -40,18 +40,21 @@ export interface Lesson {
 /** The main admin account created by the first migration. */
 export const MAIN_ADMIN_ID = "admin-1";
 
-type UserRow = Omit<User, "completedLessons"> & { completedLessons: string | null };
+export type UserRow = Omit<User, "completedLessons"> & { completedLessons: string | null };
 type LessonRow = Omit<Lesson, "order"> & { lesson_order: number };
 
 function d1() {
   return getRequestContext().env.DB;
 }
 
-function toUser(row: UserRow): User {
+export function toUser(row: UserRow): User {
   return { ...row, completedLessons: JSON.parse(row.completedLessons || "[]") };
 }
 
 // ─── Users ───
+
+/** SQL for the picture of a student: the uploaded one (photos ph), or else the one of Telegram (users u) */
+export const PHOTO_URL = "coalesce('/api/photo/' || ph.id, u.photoUrl)";
 
 export async function getUserById(id: string): Promise<User | null> {
   const row = await d1().prepare("SELECT * FROM users WHERE id = ?").bind(id).first<UserRow>();
@@ -132,7 +135,17 @@ export async function setCompletedLessons(id: string, lessonIds: string[]): Prom
 }
 
 /** Tables with rows of single users, apart from the payments, which are kept for the accounts */
-const USER_TABLES = ["xp_events", "hearts", "gardens", "chests", "coin_events", "collectibles"];
+const USER_TABLES = [
+  "xp_events",
+  "hearts",
+  "gardens",
+  "chests",
+  "coin_events",
+  "collectibles",
+  "profiles",
+  "photos",
+  "sessions",
+];
 
 /** Returns false if there was no such user. */
 export async function deleteUser(id: string): Promise<boolean> {

@@ -168,13 +168,14 @@ body {
   --tg-gold-text: #855600;
   --tg-gold-tint: #fff3c4;
   --tg-gold-border: #f2c94c;
+  --tg-accent: #006ddd; /* the open tab, like everything that can be pressed on the profile */
   --tg-dim: rgba(20, 30, 35, 0.3);
   --tg-over: rgba(255, 255, 255, 0.92);
 
   --glass-clear: rgba(255, 255, 255, 0.15);
   --glass-regular: rgba(255, 255, 255, 0.88); /* its text lies over all kinds of colors */
   --glass-solid: #ffffff;
-  --glass-pill: rgba(88, 204, 2, 0.16);
+  --glass-pill: rgba(15, 25, 45, 0.08);
   /* The light comes from the top left */
   --glass-rim: linear-gradient(135deg, #ffffff, rgba(160, 178, 186, 0.55) 45%, rgba(130, 150, 160, 0.6));
   --glass-shine: inset 1px 1px 1px rgba(255, 255, 255, 0.9), inset -1px -1px 2px rgba(120, 145, 155, 0.18);
@@ -205,13 +206,14 @@ body {
   --tg-gold-text: #ffd54a;
   --tg-gold-tint: #3b3214;
   --tg-gold-border: #8f741c;
+  --tg-accent: #4da3ff;
   --tg-dim: rgba(0, 0, 0, 0.5);
   --tg-over: rgba(19, 31, 36, 0.9);
 
   --glass-clear: rgba(255, 255, 255, 0.06);
   --glass-regular: rgba(26, 40, 47, 0.88);
   --glass-solid: #202f36;
-  --glass-pill: rgba(155, 220, 63, 0.16);
+  --glass-pill: rgba(255, 255, 255, 0.13);
   --glass-rim: linear-gradient(
     135deg,
     rgba(255, 255, 255, 0.6),
@@ -284,8 +286,8 @@ body:has(.tg-app[data-theme="dark"]) { background: #131f24; }
   height: 4rem;
   margin-inline: auto;
 }
-.tg-tabbar button { color: var(--tg-hint); }
-.tg-tabbar button[aria-current] { color: var(--tg-green-text); }
+.tg-tabbar button { color: var(--tg-text); }
+.tg-tabbar button[aria-current] { color: var(--tg-accent); }
 /* The page color over the content, so that content fades out behind floating controls */
 .tg-edge {
   position: fixed;
@@ -443,8 +445,8 @@ body:has(.tg-app[data-theme="dark"]) { background: #131f24; }
 }
 /* A picture or letter of a student, also used on the website */
 .tg-app .gradient-primary {
-  background: var(--tg-blue);
-  color: var(--tg-blue-ink);
+  background: #0f6f99;
+  color: #ffffff;
 }
 .tg-main {
   padding-top: calc(var(--tg-top) + 1rem);

@@ -1,0 +1,134 @@
+"use client";
+
+import { useEffect, useRef, type ReactNode } from "react";
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "framer-motion";
+import { useBackButton, useSwipeLock } from "@/lib/telegramWebApp";
+import AwardsScreen from "./AwardsScreen";
+import { CloseProvider, type Screen } from "./context";
+import CropScreen from "./CropScreen";
+import EditScreen from "./EditScreen";
+import LookScreen from "./LookScreen";
+import PremiumScreen from "./PremiumScreen";
+import QrScreen from "./QrScreen";
+import SearchScreen from "./SearchScreen";
+import { PrivacyScreen, SessionsScreen, SoundScreen, ThemeScreen } from "./settings";
+import { MineScreen, StudentScreen } from "./StudentScreen";
+import { P } from "./texts";
+import ThingsScreen from "./ThingsScreen";
+import WalletScreen from "./WalletScreen";
+
+export type OpenScreen = Screen & { key: number };
+
+/** The screens that lie over the app, the last one on top */
+export default function Screens({ screens, onClose }: { screens: OpenScreen[]; onClose: (key: number) => void }) {
+  return (
+    <AnimatePresence>
+      {screens.map((screen, i) => (
+        <Layer key={screen.key} label={LABELS[screen.name]} isTop={i === screens.length - 1} onClose={() => onClose(screen.key)}>
+          {drawScreen(screen)}
+        </Layer>
+      ))}
+    </AnimatePresence>
+  );
+}
+
+const LABELS: Record<Screen["name"], string> = {
+  mine: P.mine.title,
+  edit: P.editing.title,
+  look: P.look.title,
+  premium: P.premium.title,
+  coins: P.wallet.title,
+  awards: P.awards.title,
+  things: P.things.title,
+  sessions: P.sessions.title,
+  privacy: P.privacy.title,
+  sound: P.sound.title,
+  theme: P.theme.title,
+  qr: P.qr.title,
+  search: P.search,
+  student: P.student.title,
+  crop: P.photo.crop,
+};
+
+function drawScreen(screen: Screen): ReactNode {
+  switch (screen.name) {
+    case "mine":
+      return <MineScreen />;
+    case "edit":
+      return <EditScreen />;
+    case "look":
+      return <LookScreen />;
+    case "premium":
+      return <PremiumScreen />;
+    case "coins":
+      return <WalletScreen />;
+    case "awards":
+      return <AwardsScreen />;
+    case "things":
+      return <ThingsScreen />;
+    case "sessions":
+      return <SessionsScreen />;
+    case "privacy":
+      return <PrivacyScreen />;
+    case "sound":
+      return <SoundScreen />;
+    case "theme":
+      return <ThemeScreen />;
+    case "qr":
+      return <QrScreen />;
+    case "search":
+      return <SearchScreen />;
+    case "student":
+      return <StudentScreen publicId={screen.publicId} />;
+    case "crop":
+      return <CropScreen file={screen.file} />;
+  }
+}
+
+const EASE = [0.22, 0.9, 0.28, 1] as const;
+
+/** Slides in from the right, and moves a little to the left when another one covers it. */
+function Layer({ label, isTop, onClose, children }: { label: string; isTop: boolean; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const isLeaving = !useIsPresent();
+  const isCalm = useReducedMotion();
+  useSwipeLock();
+  useBackButton(isLeaving ? null : onClose);
+
+  // What had the focus gets it back afterwards
+  useEffect(() => {
+    const before = document.activeElement;
+    const layer = ref.current!;
+    if (!layer.contains(before)) layer.focus({ preventScroll: true });
+    return () => {
+      if (before instanceof HTMLElement) before.focus({ preventScroll: true });
+    };
+  }, []);
+  useEffect(() => {
+    ref.current!.inert = !isTop || isLeaving;
+  }, [isTop, isLeaving]);
+
+  // The whole transform and not only x, because the phone can move that without the help of the page
+  const duration = isCalm ? 0 : 0.4;
+  return (
+    <motion.div
+      ref={ref}
+      role="dialog"
+      aria-modal
+      aria-label={label}
+      tabIndex={-1}
+      onKeyDown={(event) => event.key === "Escape" && onClose()}
+      className="pf pf-layer"
+      initial={{ transform: "translateX(100%)" }}
+      animate={
+        isTop
+          ? { transform: "translateX(0%)", visibility: "visible", transition: { duration, ease: EASE } }
+          : { transform: "translateX(-24%)", transition: { duration, ease: EASE }, transitionEnd: { visibility: "hidden" } }
+      }
+      // The ones under the top just go, because nobody can see them
+      exit={isTop ? { transform: "translateX(100%)", transition: { duration: isCalm ? 0 : 0.28, ease: [0.4, 0, 0.7, 0.6] } } : { opacity: 0, transition: { duration: 0 } }}
+    >
+      <CloseProvider value={onClose}>{children}</CloseProvider>
+    </motion.div>
+  );
+}

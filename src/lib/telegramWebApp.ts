@@ -1,6 +1,7 @@
 // Typed subset of https://core.telegram.org/bots/webapps used by the Mini App.
 
 import { useEffect, useRef } from "react";
+import { getDeviceSettings } from "./deviceSettings";
 
 export type InvoiceStatus = "paid" | "cancelled" | "failed" | "pending";
 
@@ -20,6 +21,8 @@ export interface TelegramWebApp {
   setBackgroundColor(color: string): void;
   setBottomBarColor(color: string): void;
   openTelegramLink(url: string): void;
+  /** `event.response` is signed by Telegram. It is missing if the answer took too long */
+  requestContact(callback: (shared: boolean, event: { response?: string }) => void): void;
   disableVerticalSwipes(): void;
   enableVerticalSwipes(): void;
   BackButton: {
@@ -45,6 +48,26 @@ export function getWebApp(): TelegramWebApp | null {
 export function supports(version: string): TelegramWebApp | null {
   const app = getWebApp();
   return app?.isVersionAtLeast(version) ? app : null;
+}
+
+/** Lets the phone vibrate shortly, unless the student has switched that off. */
+export function vibrate(kind: "tap" | "success" | "error") {
+  const haptics = getDeviceSettings().vibration && supports("6.1")?.HapticFeedback;
+  if (!haptics) return;
+  if (kind === "tap") haptics.selectionChanged();
+  else haptics.notificationOccurred(kind);
+}
+
+let swipeLocks = 0;
+
+/** Otherwise a swipe down closes the whole app, where something else than the page itself is scrolled or dragged. */
+export function useSwipeLock() {
+  useEffect(() => {
+    if (++swipeLocks === 1) supports("7.7")?.disableVerticalSwipes();
+    return () => {
+      if (--swipeLocks === 0) supports("7.7")?.enableVerticalSwipes();
+    };
+  }, []);
 }
 
 /** What can be closed at the moment. The button closes the last one, which is on top. */

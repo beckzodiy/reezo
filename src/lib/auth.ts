@@ -1,7 +1,8 @@
 import { cookies, headers } from "next/headers";
 import { getRequestContext } from "@cloudflare/next-on-pages";
-import { getUserById, MAIN_ADMIN_ID, User } from "./db";
+import { MAIN_ADMIN_ID, User } from "./db";
 import { fromBase64, hashSha256, hmacSha256, sameBytes, toBase64, toHex } from "./crypto";
+import { getSessionUser, saveSession } from "./sessions";
 
 const SALT = "qooduq_secret_salt";
 const COOKIE_NAME = "qooduq_auth_token";
@@ -29,13 +30,16 @@ export async function checkPassword(user: User, password: string): Promise<boole
   return user.passwordHash !== "" && user.passwordHash === hashPassword(password);
 }
 
-export async function generateToken(user: User): Promise<string> {
-  const payload = JSON.stringify({ id: user.id, timestamp: Date.now() });
+/** Logs a user in on the device that sent this request. The token works until it expires or its session is ended. */
+export async function startSession(user: User, inTelegram: boolean): Promise<string> {
+  const agent = headers().get("user-agent") ?? "";
+  const session = await saveSession(user.id, agent, inTelegram, SESSION_SECONDS * 1000);
+  const payload = JSON.stringify({ session, timestamp: Date.now() });
   const signature = await hmacSha256(requireSecret("AUTH_SECRET"), payload);
   return toBase64(payload) + "." + toHex(signature);
 }
 
-async function verifyToken(token: string): Promise<{ id: string } | null> {
+async function verifyToken(token: string): Promise<{ session: string } | null> {
   const [payloadB64, signature, ...rest] = token.split(".");
   if (!payloadB64 || !signature || rest.length > 0) return null;
   const secret = requireSecret("AUTH_SECRET");
@@ -46,13 +50,15 @@ async function verifyToken(token: string): Promise<{ id: string } | null> {
       return null;
     }
     const data = JSON.parse(payload);
-    return Date.now() - data.timestamp < SESSION_SECONDS * 1000 ? data : null;
+    const isValid = typeof data.session === "string" && Date.now() - data.timestamp < SESSION_SECONDS * 1000;
+    return isValid ? data : null;
   } catch {
     return null;
   }
 }
 
-export async function getCurrentUser(): Promise<User | null> {
+/** Who sent this request, and the id of the session. */
+export async function getCurrentSession(): Promise<{ id: string; user: User } | null> {
   // The Telegram Mini App sends a bearer token: cookies are blocked in Telegram Web's iframe
   const authorization = headers().get("authorization");
   const token = authorization?.startsWith("Bearer ")
@@ -63,8 +69,12 @@ export async function getCurrentUser(): Promise<User | null> {
   const payload = await verifyToken(token);
   if (!payload) return null;
 
-  const user = await getUserById(payload.id);
-  return user?.status === "active" ? user : null;
+  const user = await getSessionUser(payload.session);
+  return user?.status === "active" ? { id: payload.session, user } : null;
+}
+
+export async function getCurrentUser(): Promise<User | null> {
+  return (await getCurrentSession())?.user ?? null;
 }
 
 export async function setAuthCookie(token: string) {
