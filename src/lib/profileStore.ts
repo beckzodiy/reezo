@@ -2,6 +2,7 @@ import { getRequestContext } from "@cloudflare/next-on-pages";
 import { listCollectibles } from "./collectionStore";
 import { IS_SHOWN, PHOTO_URL, updateUser, type User } from "./db";
 import { getResults } from "./game";
+import { seeTree } from "./gardenStore";
 import { getPremiumUntil } from "./payments";
 import {
   BIO_LENGTH,
@@ -45,6 +46,7 @@ interface Row {
   color: Color | null;
   pattern: Pattern | null;
   showPhoto: number | null;
+  showTree: number | null;
   showAwards: number | null;
   showThings: number | null;
   goal: Goal | null;
@@ -54,7 +56,8 @@ const findProfile = (condition: string, value: string) =>
   d1()
     .prepare(
       `SELECT u.id, u.publicId, u.name, u.role, u.course, u.phone, ${PHOTO_URL} AS photoUrl, ph.id AS photoId,
-              p.bio, p.badge, p.emoji, p.color, p.pattern, p.showPhoto, p.showAwards, p.showThings, p.goal
+              p.bio, p.badge, p.emoji, p.color, p.pattern, p.showPhoto, p.showTree, p.showAwards,
+              p.showThings, p.goal
        FROM users u LEFT JOIN profiles p ON p.userId = u.id LEFT JOIN photos ph ON ph.userId = u.id
        WHERE ${condition}`
     )
@@ -78,6 +81,7 @@ export async function getMyProfile(userId: string): Promise<MyProfile> {
     hasOwnPhoto: row.photoId !== null,
     bio: row.bio ?? "",
     showPhoto: row.showPhoto !== 0,
+    showTree: row.showTree !== 0,
     showAwards: row.showAwards !== 0,
     showThings: row.showThings !== 0,
     goal: row.goal ?? GOALS[0],
@@ -89,11 +93,11 @@ export async function getPublicProfile(publicId: string): Promise<PublicProfile 
   const row = await findProfile(`u.publicId = ? AND ${IS_SHOWN}`, publicId);
   if (!row) return null;
   const isPremium = (await getPremiumUntil(row.id)) !== null;
-  const [usernames, things, results] = await Promise.all([
+  const [usernames, tree, results, things] = await Promise.all([
     listNames(row.id),
+    row.showTree === 0 ? null : seeTree(row.id, isPremium),
+    row.showAwards === 0 ? null : getResults(row.id, isPremium),
     row.showThings === 0 ? [] : listCollectibles(row.id),
-    // Rewards on the profile belong to Premium
-    isPremium && row.showAwards !== 0 ? getResults(row.id, isPremium) : null,
   ]);
   return {
     name: row.name.split(" ")[0],
@@ -101,6 +105,7 @@ export async function getPublicProfile(publicId: string): Promise<PublicProfile 
     photoUrl: row.showPhoto === 0 ? null : row.photoUrl,
     bio: row.bio ?? "",
     look: isPremium ? toLook(row) : null,
+    tree,
     awards: results ? listRewards(results).filter(isUnlocked).map((r) => r.id) : [],
     items: things
       .filter((c) => c.onProfile && !c.hidden)
@@ -130,7 +135,7 @@ const CHOICES: Record<"badge" | "emoji" | "color" | "pattern", readonly unknown[
   color: [...COLORS, null],
   pattern: [...PATTERNS, null],
 };
-const SWITCHES = ["showPhoto", "showAwards", "showThings"] as const;
+const SWITCHES = ["showPhoto", "showTree", "showAwards", "showThings"] as const;
 
 /** Takes only valid values from a request, or returns null. */
 export function toProfileChanges(body: Record<string, unknown>): ProfileChanges | null {

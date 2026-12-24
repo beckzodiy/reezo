@@ -115,7 +115,10 @@ function Places({ rating: { top, me }, onOpen, onStudy }: { rating: Rating; onOp
   useEffect(() => {
     if (!mine) return setSeesMine(false);
     // The tab bar covers the end of the screen
-    const observer = new IntersectionObserver(([entry]) => setSeesMine(entry.isIntersecting), { rootMargin: "0px 0px -90px" });
+    // A busy phone tells of several changes at once, and only the last one still counts
+    const observer = new IntersectionObserver((entries) => setSeesMine(entries[entries.length - 1].isIntersecting), {
+      rootMargin: "0px 0px -90px",
+    });
     observer.observe(mine);
     return () => observer.disconnect();
   }, [mine]);

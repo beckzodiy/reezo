@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Check, Lock, Play, Trophy } from "lucide-react";
-import { COURSE, COURSE_LESSONS, type Unit } from "@/lib/course";
+import { COURSE, COURSE_LESSONS, LEVELS, type Unit } from "@/lib/course";
 import { HeartCount } from "./Hearts";
 import Mascot from "./Mascot";
 import { Header } from "./ui";
@@ -49,6 +49,16 @@ export default function CourseView({
   onBack: () => void;
 }) {
   const current = COURSE_LESSONS.find((l) => !done.includes(l.id));
+  /** Opens with the level of the next lesson, or with the last one if the course is finished */
+  const [level, setLevel] = useState(() => {
+    const at = LEVELS.findIndex(({ units }) => units.some((unit) => unit.lessons.some((l) => l.id === current?.id)));
+    return at < 0 ? LEVELS.length - 1 : at;
+  });
+  const show = (i: number) => {
+    setLevel(i);
+    // A level with the next lesson then scrolls to it
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
   return (
     <>
       <Header title="Ingliz tili kursi" onBack={onBack}>
@@ -56,8 +66,30 @@ export default function CourseView({
           <HeartCount hearts={hearts} />
         </button>
       </Header>
-      {COURSE.map((unit, i) => (
-        <UnitRoad key={unit.title} unit={unit} index={i} done={done} currentId={current?.id} onOpen={onOpen} isWholeCourse />
+      <div
+        className="tg-card sticky z-10 mx-auto mb-5 grid w-full max-w-sm grid-cols-3 rounded-full p-1"
+        style={{ top: "calc(var(--tg-top) + 0.5rem)" }}
+      >
+        <span
+          aria-hidden
+          className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-full bg-tg-green transition-transform duration-300 ease-out"
+          style={{ transform: `translateX(${level * 100}%)` }}
+        />
+        {LEVELS.map(({ name, title }, i) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={level === i}
+            onClick={() => show(i)}
+            className={`relative rounded-full py-2 text-sm font-bold leading-tight transition-colors ${level === i ? "text-tg-green-ink" : "tg-hint"}`}
+          >
+            {name}
+            <span className="block text-[11px] font-semibold">{title}</span>
+          </button>
+        ))}
+      </div>
+      {LEVELS[level].units.map((unit) => (
+        <UnitRoad key={unit.title} unit={unit} index={COURSE.indexOf(unit)} done={done} currentId={current?.id} onOpen={onOpen} isWholeCourse />
       ))}
     </>
   );

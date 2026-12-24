@@ -4,10 +4,12 @@
 const KEY = "qooduq-intro-3d";
 const REMEMBER_MS = 15 * 60 * 1000;
 
+/** Whether the student wants the phone to load as little as possible */
+export const savesData = () => !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+
 /** Whether the 3D garden may be tried */
 export function canTry(): boolean {
-  const { connection } = navigator as { connection?: { saveData?: boolean } };
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || connection?.saveData) return false;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || savesData()) return false;
   try {
     return Date.now() - Number(localStorage.getItem(KEY)) > REMEMBER_MS;
   } catch {

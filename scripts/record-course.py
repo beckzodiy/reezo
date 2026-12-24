@@ -3,7 +3,7 @@
 # dependencies = ["kokoro-onnx", "numpy"]
 # ///
 """Records the English texts that have no recording yet: the words and sentences of
-src/lib/course.ts, what Soniya says in src/lib/soniya.ts, and the texts and conversations of
+src/lib/course, what Soniya says in src/lib/soniya.ts, and the texts and conversations of
 src/lib/skills. Where the parts of these begin is written to src/lib/skills/times.json.
 
     uv run scripts/record-course.py
@@ -72,12 +72,16 @@ SOUNDS = {
     "ɜːɹ": "ɜɹ", "ɜː": "ɜɹ", "ɚ": "əɹ", "ɐ": "ə", "ɪə": "iə", "ː": "",
     "Iəm": "I æm",  # a clear "I am", because beginners put it together from two words
 }  # fmt: skip
-# espeak does not know these, so they are written by hand
+# espeak does not know these, or says them like another word with the same letters, so they are written by hand
 NAMES = {
-    "Ali": "ɑlˈi", "Laylo": "lIlˈO", "Soniya": "sˈOnijə", "Jasur": "ʤɑsˈuɹ", "Karima": "kəɹˈimə",
+    "Ali's": "ɑlˈiz", "Ali": "ɑlˈi", "Laylo": "lIlˈO", "Soniya": "sˈOnijə", "Jasur": "ʤɑsˈuɹ", "Karima": "kəɹˈimə",
     "Madina": "mədˈinə", "Timur": "tˈimʊɹ", "Aziza": "əzˈizə", "Navruz": "nɑvɹˈuz", "sumalak": "sˌuməlˈɑk",
     "Samarkand": "sˈæməɹkˌænd", "Registan": "ɹˈɛʤɪstˌɑn", "Ulugh Beg": "ˈuləɡ bˈɛɡ", "Bukhara": "bʊkˈɑɹə",
-    "Nukus": "nukˈus", "soums": "sˈumz", "Uzbekistan": "ʊzbˈɛkɪstˌæn",
+    "Nukus": "nukˈus", "soums": "sˈumz", "Uzbekistan": "ʊzbˈɛkɪstˌæn", "Tashkent": "tˌæʃkˈɛnt",
+    "Navoi": "nˌɑvOˈi", "plov": "plˈɔv",
+    # Always verbs in our texts, and "used" only in "used to"
+    "live": "lˈɪv", "lives": "lˈɪvz", "close": "klˈOz", "used": "jˈust",
+    "excuse me": "ɛkskjˈuz mˌi", "Excuse me": "ɛkskjˈuz mˌi", "Hooray": "hʊɹˈA",
 }  # fmt: skip
 
 
@@ -129,8 +133,8 @@ def speak(voice: Kokoro, kind: str, text: str, pace: float) -> np.ndarray:
     is_sentence = text[-1] in ".!?”"
     # The voice stumbles over the very first sound, so it says something else first
     intro = "Now listen to the next sentence." if is_sentence else "Now listen to the next word."
-    # Stress on an "I" at the start, which would be swallowed otherwise
-    words = re.sub(r"^I(?= )", "ˌI", phonemes(voice, text if is_sentence else text + "."))
+    # Some stress on an "I" at the start, which would be swallowed otherwise
+    words = re.sub(r"^ˈ?I(?= )", "ˌI", phonemes(voice, text if is_sentence else text + "."))
     spoken = phonemes(voice, intro) + " " + words
     sound, rate = voice.create(spoken, voice=speaker, speed=speed * pace, is_phonemes=True)
     # The same samples in less time are a higher sound

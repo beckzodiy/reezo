@@ -13,7 +13,9 @@ import {
   pickSupply,
   RIPE_FROM,
   RULES,
+  see,
   type GardenState,
+  type SeenTree,
   type Species,
   type Supplies,
   type Supply,
@@ -210,6 +212,12 @@ function toState({ garden: g, chests }: { garden: GardenRow; chests: number }, i
 
 export const getGarden = async (userId: string, isPremium: boolean) =>
   toState(await edit(userId, () => ({ result: null })), isPremium);
+
+/** The tree of any student as it is now. Looking at it changes nothing. Null if there is no garden yet. */
+export async function seeTree(userId: string, isPremium: boolean): Promise<SeenTree | null> {
+  const g = await d1().prepare("SELECT * FROM gardens WHERE userId = ?").bind(userId).first<GardenRow>();
+  return g && see(age(g, Date.now() - g.updatedAt), isPremium ? g.species : FREE_SPECIES);
+}
 
 // ─── What a student can do ───
 

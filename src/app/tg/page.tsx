@@ -20,6 +20,7 @@ import { preloadGarden } from "@/components/tg/garden/GardenCanvas";
 import { BuyPremiumButton, HeartsPanel } from "@/components/tg/Hearts";
 import HomeView from "@/components/tg/HomeView";
 import Introduction from "@/components/tg/intro/Introduction";
+import { savesData } from "@/components/tg/intro/tries";
 import StreakSheet from "@/components/tg/home/StreakSheet";
 import LessonsView from "@/components/tg/LessonsView";
 import LessonView from "@/components/tg/LessonView";
@@ -197,8 +198,7 @@ export default function TelegramMiniApp() {
   // The garden and the exercises are big, so they are loaded before somebody opens them, unless the phone saves data
   const species = game?.garden.species;
   useEffect(() => {
-    const { connection } = navigator as { connection?: { saveData?: boolean } };
-    if (!species || connection?.saveData) return;
+    if (!species || savesData()) return;
     const timer = setTimeout(() => {
       preloadSkills().catch(() => {});
       preloadGarden(species).catch(() => {});
@@ -433,6 +433,7 @@ export default function TelegramMiniApp() {
       openPanel,
       choosePhoto: () => setChoosesPhoto(true),
       openThing: setShown,
+      over: hasIntro ? "intro" : shown || choosesPhoto ? "panel" : null,
       navigate,
       buyPremium,
       showWelcome: () => setReplay({ kind: "welcome" }),

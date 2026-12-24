@@ -87,12 +87,12 @@ export function GoalScreen() {
 }
 
 export function PrivacyScreen() {
-  const { me, isPremium, change } = useProfileApp();
+  const { me, change } = useProfileApp();
   const V = P.privacy;
   const rows = [
     { key: "showPhoto", label: V.photo },
-    // Without Premium there are no rewards on the profile
-    ...(isPremium ? [{ key: "showAwards", label: V.awards } as const] : []),
+    { key: "showTree", label: V.tree },
+    { key: "showAwards", label: V.awards },
     { key: "showThings", label: V.things },
   ] as const;
   return (

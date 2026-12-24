@@ -2,27 +2,38 @@
 
 import type { ReactNode } from "react";
 import { getItem, type PublicCollectible } from "@/lib/collectibles";
+import { see } from "@/lib/garden";
 import type { PublicProfile } from "@/lib/profile";
 import { isUnlocked, listRewards, REWARDS } from "@/lib/rewards";
 import { OwnedCard } from "../collection/Card";
 import type { Shown } from "../collection/ItemPanel";
 import Shelf from "../collection/Shelf";
-import { REWARD_ICONS } from "./AwardsScreen";
+import { RewardPicture } from "../ui";
 import { useLoaded, useProfileApp } from "./context";
 import Page from "./Page";
-import { Badge, GlassButton, Group, Row, Tile, Waiting } from "./parts";
+import { Badge, GlassButton, Group, Row, Waiting } from "./parts";
 import ProfileHeader from "./ProfileHeader";
 import { formatNames, formatPhone, P } from "./texts";
+import TreeCard from "./TreeCard";
 
 /** The own profile. Others see the same, but without the phone number and only with the first name. */
 export function MineScreen() {
   const { me, isPremium, game, collection, open } = useProfileApp();
-  const rewards = isPremium && me.showAwards ? listRewards(game.results).filter(isUnlocked) : [];
+  const rewards = me.showAwards ? listRewards(game.results).filter(isUnlocked) : [];
   // Without `hidden` they have no marks for the owner
   const things = (me.showThings && collection.items?.filter((c) => c.onProfile && !c.hidden)) || [];
   return (
     <ProfilePage
-      profile={{ name: me.name, usernames: me.usernames, photoUrl: me.photoUrl, bio: me.bio, look: isPremium ? me : null, awards: rewards.map((r) => r.id), items: things.map(({ hidden, ...thing }) => thing) }}
+      profile={{
+        name: me.name,
+        usernames: me.usernames,
+        photoUrl: me.photoUrl,
+        bio: me.bio,
+        look: isPremium ? me : null,
+        tree: me.showTree ? see(game.garden, game.garden.species) : null,
+        awards: rewards.map((r) => r.id),
+        items: things.map(({ hidden, ...thing }) => thing),
+      }}
       line={formatPhone(me.phone) || me.course}
       phone={formatPhone(me.phone)}
       toShown={(thing) => ({ from: "mine", thing: things.find((c) => c.id === thing.id)! })}
@@ -44,16 +55,17 @@ export function StudentScreen({ publicId }: { publicId: string }) {
       </Page>
     );
   const { profile } = data;
-  const isEmpty = !profile.bio && profile.usernames.length + profile.awards.length + profile.items.length === 0;
+  const isEmpty = !profile.bio && !profile.tree && profile.usernames.length + profile.awards.length + profile.items.length === 0;
   return (
-    <ProfilePage profile={profile} line={P.student.title} toShown={(thing) => ({ from: "student", thing, owner: profile.name })}>
+    <ProfilePage profile={profile} publicId={publicId} line={P.student.title} toShown={(thing) => ({ from: "student", thing, owner: profile.name })}>
       {isEmpty && <p className="px-10 py-6 text-center text-[var(--pf-soft)]">{P.student.nothing(profile.name)}</p>}
     </ProfilePage>
   );
 }
 
 function ProfilePage({
-  profile: { name, usernames, photoUrl, bio, look, awards, items },
+  profile: { name, usernames, photoUrl, bio, look, tree, awards, items },
+  publicId,
   line,
   phone,
   toShown,
@@ -61,6 +73,8 @@ function ProfilePage({
   children,
 }: {
   profile: PublicProfile;
+  /** Only of another student */
+  publicId?: string;
   /** Under the name */
   line: string;
   phone?: string;
@@ -68,7 +82,7 @@ function ProfilePage({
   right?: ReactNode;
   children?: ReactNode;
 }) {
-  const { openThing } = useProfileApp();
+  const { openThing, say } = useProfileApp();
   const rewards = REWARDS.filter((r) => awards.includes(r.id));
   return (
     <Page
@@ -91,12 +105,22 @@ function ProfilePage({
           {bio && <Detail label={P.mine.bio}>{bio}</Detail>}
         </Group>
       )}
+      {tree && <TreeCard owner={publicId} tree={tree} />}
       {rewards.length > 0 && (
-        <Group title={P.mine.awards}>
-          {rewards.map((reward) => (
-            <Row key={reward.id} lead={<Tile {...REWARD_ICONS[reward.id]} />} label={reward.name} sub={reward.done} />
-          ))}
-        </Group>
+        <section className="pf-section">
+          <h2 className="pf-heading">{`${P.mine.awards} · ${rewards.length}`}</h2>
+          <ul className="grid grid-cols-3 gap-x-2.5 gap-y-3">
+            {rewards.map((reward) => (
+              <li key={reward.id} className="min-w-0">
+                <button type="button" onClick={() => say(reward.done)} className="w-full">
+                  <RewardPicture id={reward.id} unlocked />
+                  <span className="mt-1.5 block text-[0.8125rem] font-semibold leading-tight">{reward.name}</span>
+                  <span className="sr-only">{reward.done}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       {items.length > 0 && (
         <section className="px-4 pb-6">

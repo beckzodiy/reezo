@@ -76,6 +76,8 @@ export interface ProfileApp extends ProfileActions {
   /** Asks where a new profile picture should come from */
   choosePhoto: () => void;
   openThing: (shown: Shown) => void;
+  /** What lies over all screens. An introduction needs the only 3D garden for itself */
+  over: "intro" | "panel" | null;
   /** Opens the introduction to the app again */
   showWelcome: () => void;
   navigate: (view: View) => void;
@@ -101,9 +103,12 @@ export const useClose = () => useContext(CloseContext);
 const TopContext = createContext(true);
 export const TopProvider = TopContext.Provider;
 
+/** Whether no other screen lies over this one */
+export const useIsTop = () => useContext(TopContext);
+
 /** Runs something each time the student comes back to this screen from one that was over it. */
 export function useReturn(run: () => void) {
-  const isTop = useContext(TopContext);
+  const isTop = useIsTop();
   const wasTop = useRef(isTop);
   const latest = useRef(run);
   useEffect(() => {

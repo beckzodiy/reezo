@@ -415,7 +415,7 @@ html:has(.tg-app:not(.tg-inset))::-webkit-scrollbar { display: none; }
 }
 /* Small labels and buttons on a picture */
 .tg-tag {
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.6);
   color: #fff;
 }
 .tg-panel {

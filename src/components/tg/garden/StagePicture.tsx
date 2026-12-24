@@ -2,8 +2,9 @@ import type { CSSProperties } from "react";
 import type { Species } from "@/lib/garden";
 
 const STAGES = 7;
+const [WIDTH, HEIGHT] = [300, 330];
 
-/** A picture of a tree at one of its seven stages, cut out of the strip with all of them */
+/** A picture of a tree at one of its seven stages, cut out of the strip with all of them. It stands at the bottom of its box. */
 export default function StagePicture({
   species,
   stage,
@@ -16,15 +17,11 @@ export default function StagePicture({
   style?: CSSProperties;
 }) {
   return (
-    <span
-      aria-hidden
-      className={`block aspect-[300/330] bg-no-repeat ${className}`}
-      style={{
-        backgroundImage: `url(/garden/stages-${species}.webp)`,
-        backgroundSize: `${STAGES * 100}% 100%`,
-        backgroundPositionX: `${(stage / (STAGES - 1)) * 100}%`,
-        ...style,
-      }}
-    />
+    <svg aria-hidden viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="xMidYMax meet" className={className} style={style}>
+      {/* Hides the other stages, also if the box is wider than the picture */}
+      <svg width={WIDTH} height={HEIGHT}>
+        <image href={`/garden/stages-${species}.webp`} x={-stage * WIDTH} width={STAGES * WIDTH} height={HEIGHT} />
+      </svg>
+    </svg>
   );
 }

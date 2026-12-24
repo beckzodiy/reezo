@@ -24,14 +24,12 @@ export const REWARD_ICONS: Record<string, { icon: string; color: TileColor }> = 
 };
 
 export default function AwardsScreen() {
-  const { me, game, isPremium, change } = useProfileApp();
+  const { me, game, change } = useProfileApp();
   return (
     <Page title={P.awards.title}>
-      {isPremium && (
-        <Group>
-          <SwitchRow label={P.onProfile} isOn={me.showAwards} onChange={(showAwards) => change({ showAwards })} />
-        </Group>
-      )}
+      <Group>
+        <SwitchRow label={P.onProfile} isOn={me.showAwards} onChange={(showAwards) => change({ showAwards })} />
+      </Group>
       <Group>
         {listRewards(game.results).map((reward) => (
           <Row key={reward.id} lead={<Tile {...REWARD_ICONS[reward.id]} {...(!isUnlocked(reward) && { color: "grey" })} />} label={reward.name} sub={reward.goal}>

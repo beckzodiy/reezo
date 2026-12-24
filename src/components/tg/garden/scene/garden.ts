@@ -89,7 +89,7 @@ export class Garden extends Stage {
   ) {
     super(canvas, level);
     this.renderer.localClippingEnabled = true;
-    this.table = new Turntable(canvas, { maxZoom: 2.3 });
+    this.table = new Turntable(canvas, {});
     this.table.onMoved = events.onAway;
     this.table.onTap = (x, y) => {
       const box = canvas.getBoundingClientRect();

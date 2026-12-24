@@ -277,6 +277,15 @@ export function getLook(tree: Tree, species: Species): TreeLook {
   };
 }
 
+/** All that is seen of a tree, also by other students */
+export interface SeenTree {
+  look: TreeLook;
+  /** From 0 to 6 */
+  stage: number;
+}
+
+export const see = (tree: Tree, species: Species): SeenTree => ({ look: getLook(tree, species), stage: getStage(tree) });
+
 /** Points that show each stage at its best */
 const MODEL_POINTS = [0.5, 3.5, 8, 14, 18, 21, RIPE_FROM];
 

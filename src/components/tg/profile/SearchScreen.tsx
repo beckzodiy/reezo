@@ -31,7 +31,7 @@ const ENTRIES: Entry[] = [
   [P.awards.title, P.title, "trophy", "orange", "awards", "yutuqlar"],
   [P.things.title, P.title, "gift", "pink", "things", "buyumlar market"],
   [P.sessions.title, P.title, "devices", "green", "sessions", "qurilmalar chiqish"],
-  [P.privacy.title, P.title, "lock", "grey", "privacy", "parol"],
+  [P.privacy.title, P.title, "lock", "grey", "privacy", "parol yashirish daraxt"],
   [P.sound.title, P.title, "speaker", "red", "sound"],
   [P.sound.vibration, P.sound.title, "speaker", "red", "sound"],
   [P.theme.title, P.title, "circle-half", "dark", "theme"],

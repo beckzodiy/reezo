@@ -129,7 +129,7 @@ Havolalar:
 
 ### Ingliz tili kursi
 
-- Darslar `src/lib/course.ts` faylida: so'zlar, gaplar va Soniyaning tushuntirishlari. Mashqlar ulardan avtomatik tuziladi (`src/lib/exercises.ts`).
+- Darslar `src/lib/course` papkasida, har bir daraja (A1, A2, B1) alohida faylda: so'zlar, gaplar va Soniyaning tushuntirishlari. Mashqlar ulardan avtomatik tuziladi (`src/lib/exercises.ts`).
 - Yangi darsni bo'lim oxiriga, yangi bo'limni kurs oxiriga qo'shing: o'quvchining natijasi darsning tartib raqami bilan saqlanadi.
 - Har bir so'z va gapning ovozi `public/course` papkasida, Soniyaning gaplari (`src/lib/soniya.ts`) esa `public/soniya` papkasida. Yetishmayotganlarini `uv run scripts/record-course.py` buyrug'i bepul yozib beradi (`uv`, Node.js 23.6+ va `ffmpeg` kerak). Matnni o'zgartirsangiz, avval uning eski yozuvini o'chiring.
 
@@ -190,7 +190,8 @@ Do'kon "Market" bo'limida, o'quvchining o'z buyumlari esa profildagi "Kolleksiya
 
 ### Profil
 
-- Boshqa o'quvchilar faqat ism, rasm, bio, ko'rinish, buyumlar va (Premium bilan) mukofotlarni ko'radi. Familiya va telefon serverdan chiqmaydi. Rasm, mukofot va buyumlarni o'quvchi "Maxfiylik" bo'limida yashira oladi.
+- Boshqa o'quvchilar faqat ism, username, rasm, bio, hayot daraxti, mukofotlar, buyumlar va (Premium bilan) ko'rinishni ko'radi. Familiya va telefon serverdan chiqmaydi. Rasm, daraxt, mukofot va buyumlarni o'quvchi "Maxfiylik" bo'limida yashira oladi.
+- Daraxt boshqalarga egasi ko'rgandek ko'rinadi: turi, bosqichi, savati va holati bilan. Unga qarash hech narsani o'zgartirmaydi (`seeTree`, `src/lib/gardenStore.ts`).
 - Ism va bioga havola, @username yoki telefon raqam yozib bo'lmaydi (`src/lib/profile.ts`). Baribir nomaqbul narsa paydo bo'lsa, admin panelda o'quvchi yonidagi tugma yuklangan rasm va bioni o'chiradi.
 - Belgi va emojilar ro'yxati `src/lib/symbols.ts` faylida, fon ranglari va naqshlar `src/lib/profile.ts` faylida, ularning tuslari `src/components/tg/profile/profile.css` faylida. Tanlangan `id` lar bazada saqlanadi, shuning uchun ularni o'zgartirmang.
 - Belgilarning o'zi `src/components/tg/profile/symbols.svg` faylida ([Phosphor Icons](https://phosphoricons.com), MIT). Matnlar `src/components/tg/profile/texts.ts` faylida.

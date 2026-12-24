@@ -123,16 +123,16 @@ export default function ItemPanel({ shown, coins, isPremium, me, collection, onS
         animate={{ y: 0 }}
         exit={{ y: "100%", transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } }}
         transition={{ type: "spring", stiffness: 380, damping: 40 }}
+        role="dialog"
+        aria-modal
+        aria-label={texts.name}
         className="relative mx-auto w-full max-w-xl"
         onClick={(event) => event.stopPropagation()}
+        onKeyDown={(event) => event.key === "Escape" && onClose()}
       >
         <div
           ref={panel}
-          role="dialog"
-          aria-modal
-          aria-label={texts.name}
           tabIndex={-1}
-          onKeyDown={(event) => event.key === "Escape" && onClose()}
           className="tg-panel overflow-y-auto overscroll-contain rounded-t-[1.75rem] bg-tg-page focus:outline-none"
         >
           <section className="relative">

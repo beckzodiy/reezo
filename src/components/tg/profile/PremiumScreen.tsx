@@ -47,6 +47,7 @@ export default function PremiumScreen() {
       </Group>
       {isPremium && (
         <Group title={T.onProfile} note={game.premiumGiver ? T.given(game.premiumGiver) : T.manage}>
+          <SwitchRow lead={<Tile icon="tree" />} label={T.tree} isOn={me.showTree} onChange={(showTree) => change({ showTree })} />
           <SwitchRow lead={<Tile icon="trophy" />} label={T.awards} isOn={me.showAwards} onChange={(showAwards) => change({ showAwards })} />
           <SwitchRow lead={<Tile icon="gift" />} label={T.things} isOn={me.showThings} onChange={(showThings) => change({ showThings })} />
         </Group>

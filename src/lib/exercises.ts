@@ -27,20 +27,24 @@ type Random = () => number;
 // way round, so a good answer would be marked wrong
 const LOOKALIKES = [
   ["he", "she", "this"],
+  ["his", "her"],
   ["mother", "woman"],
   ["father", "man"],
   ["morning", "evening"],
   ["near", "next", "next to"],
+  ["tall", "high"],
   ["wear", "put on"],
   ["opam", "singlim", "opamning"],
   ["onam", "ayol"],
   ["otam", "erkak"],
+  ["juda", "haddan"],
 ];
 
 // Uzbek sentences are complete without these: "Men non yeyman" and "Non yeyman" are both right
 const UZBEK_PRONOUNS = ["men", "biz", "siz", "mening", "sizning"];
 
-const NAMES = /^(I|English|Sunday|TV|Samarkand)$|^(Ali|Laylo|Samarqand)/;
+const NAMES =
+  /^(I|English|Saturday|Sunday|Monday|March|TV|Samarkand|Bukhara|Tashkent|Uzbekistan|Navruz|Navoi)$|^(Ali|Laylo|Samarqand|Buxoro|Toshkent|O'zbekiston|London|Navro'z|Navoiy)/;
 
 export const normalize = (text: string) =>
   text.toLowerCase().replace(/[‘’ʻ`]/g, "'").replace(/[.,!?]/g, "").replace(/\s+/g, " ").trim();

@@ -5,6 +5,7 @@ export class Turntable {
   yaw = 0;
   pitch = 0;
   zoom = 1;
+  maxZoom: number;
   /** Moves the view up and down while it is zoomed in (-1 to 1) */
   rise = 0;
   private speed = 0;
@@ -24,8 +25,9 @@ export class Turntable {
 
   constructor(
     private element: HTMLElement,
-    private options: { start?: number; maxZoom: number; tilt?: [number, number]; free?: boolean },
+    private options: { start?: number; maxZoom?: number; tilt?: [number, number]; free?: boolean },
   ) {
+    this.maxZoom = options.maxZoom ?? 1;
     this.yaw = this.start = options.start ?? 0;
     element.style.touchAction = options.free ? "none" : "pan-y";
     element.addEventListener("pointerdown", this.down);
@@ -90,7 +92,7 @@ export class Turntable {
   }
 
   private zoomBy(factor: number) {
-    this.zoom = clamp(this.zoom * factor, 1, this.options.maxZoom);
+    this.zoom = clamp(this.zoom * factor, 1, this.maxZoom);
     // Zoomed in, a finger moves the view in both ways instead of scrolling the page
     if (!this.options.free) this.element.style.touchAction = this.zoom > 1.05 ? "none" : "pan-y";
   }

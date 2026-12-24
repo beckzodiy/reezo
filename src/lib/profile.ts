@@ -2,6 +2,7 @@
 // Shared by the server and the Mini App, so keep it free of server imports.
 
 import type { PublicCollectible } from "./collectibles";
+import type { SeenTree } from "./garden";
 import type { Goal } from "./xp";
 
 export const NAME_LENGTH = 32; // each of the two names
@@ -41,6 +42,7 @@ export interface MyProfile extends Look {
   bio: string;
   // Whether other students see it
   showPhoto: boolean;
+  showTree: boolean;
   showAwards: boolean;
   showThings: boolean;
   /** XP that the student wants to earn every day */
@@ -49,7 +51,7 @@ export interface MyProfile extends Look {
 
 /** What students can change themselves */
 export type ProfileChanges = Partial<
-  Look & Pick<MyProfile, "name" | "bio" | "showPhoto" | "showAwards" | "showThings" | "goal">
+  Look & Pick<MyProfile, "name" | "bio" | "showPhoto" | "showTree" | "showAwards" | "showThings" | "goal">
 >;
 
 /** The profile of a student as other students see it */
@@ -61,6 +63,8 @@ export interface PublicProfile {
   bio: string;
   /** Null without Premium */
   look: Look | null;
+  /** Null if it is not shown, or if there is none yet */
+  tree: SeenTree | null;
   /** Ids of the rewards */
   awards: string[];
   items: PublicCollectible[];
