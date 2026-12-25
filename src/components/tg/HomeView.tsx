@@ -4,9 +4,10 @@ import { useEffect } from "react";
 import { ChevronRight, MapPin } from "lucide-react";
 import Avatar from "@/components/Avatar";
 import { COURSE, COURSE_LESSONS } from "@/lib/course";
+import { vibrate } from "@/lib/haptics";
 import { splitName, type MyProfile } from "@/lib/profile";
+import { FRIENDS_PER_GIFT } from "@/lib/referrals";
 import { EXAM, SKILLS, type Skill } from "@/lib/skills";
-import { vibrate } from "@/lib/telegramWebApp";
 import { tashkentHour } from "@/lib/time";
 import { XP } from "@/lib/xp";
 import Bubble from "./bota/Bubble";
@@ -19,7 +20,7 @@ import { greet } from "./home/greeting";
 import SectionCard, { type Accent } from "./home/SectionCard";
 import { H } from "./home/texts";
 import WeekCard from "./home/WeekCard";
-import { getRegion, getSight, readProgress } from "./map/places";
+import { getPicture, getRegion, getSight, readProgress } from "./map/places";
 import { formatXp, getNextLesson } from "./progress";
 import { SKILL_TEXTS } from "./skills/texts";
 import { Art, Bar } from "./ui";
@@ -150,6 +151,10 @@ export default function HomeView({
       <WeekCard thisWeek={game.thisWeek} lastWeek={game.lastWeek}>
         <Row picture="xp" title={H.total(formatXp(game.xp))} text={H.rating} onClick={() => onNavigate("rating")} />
       </WeekCard>
+
+      <div className="tg-card mt-3 rounded-3xl px-3.5">
+        <Row picture="gift" title={H.invite.title} text={H.invite.text(FRIENDS_PER_GIFT)} onClick={() => onNavigate("invite")} />
+      </div>
     </>
   );
 }
@@ -168,7 +173,7 @@ function Missions({
   onStudy: () => void;
   onOpen: () => void;
 }) {
-  const { currentUnit, current } = readProgress(game.courseDone);
+  const { currentUnit, current } = readProgress(game);
   // The map opens there too, so that its picture is not loaded twice
   const unit = currentUnit < 0 ? COURSE.length - 1 : currentUnit;
   const sight = getSight(unit);
@@ -177,7 +182,7 @@ function Missions({
       <button type="button" onClick={onOpen} className="tg-press block w-full text-left">
         <span className="tg-missions-view">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/map/${unit + 1}${isDark ? "-night" : ""}.webp`} alt="" style={{ objectPosition: `50% ${sight.at}%` }} />
+          <img src={getPicture(unit, isDark)} alt="" style={{ objectPosition: `50% ${sight.at}%` }} />
           <span className="tg-missions-place">
             <MapPin aria-hidden className="h-3.5 w-3.5 flex-shrink-0" strokeWidth={2.5} /> {getRegion(unit).name}
           </span>

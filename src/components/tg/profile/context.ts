@@ -16,6 +16,7 @@ export type Screen =
         | "look"
         | "premium"
         | "coins"
+        | "invite"
         | "awards"
         | "things"
         | "goal"
@@ -81,6 +82,8 @@ export interface ProfileApp extends ProfileActions {
   over: "intro" | "panel" | null;
   /** Opens the introduction to the app again */
   showWelcome: () => void;
+  /** Opens the question how much English the student knows */
+  askLevel: () => void;
   navigate: (view: View) => void;
   buyPremium: BuyPremium;
   say: Say;

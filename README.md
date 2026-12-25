@@ -126,19 +126,33 @@ Havolalar:
 - Ilovani ochish: `https://t.me/<bot>?startapp`
 - Aniq darsni ochish: `https://t.me/<bot>?startapp=yt-<YouTube video ID>`
 - O'quvchi profilini ochish (profildagi QR kod): `https://t.me/<bot>?startapp=u_<ochiq ID>`
+- O'quvchining taklifi (ilovani ochadi va kim olib kelganini eslab qoladi): `https://t.me/<bot>?startapp=i_<ochiq ID>`
 
 ### Ingliz tili kursi
 
-- Darslar `src/lib/course` papkasida, har bir daraja (A1, A2, B1) alohida faylda: so'zlar, gaplar va Bo'taning tushuntirishlari. Mashqlar ulardan avtomatik tuziladi (`src/lib/exercises.ts`).
-- Yangi darsni bo'lim oxiriga, yangi bo'limni kurs oxiriga qo'shing: o'quvchining natijasi darsning tartib raqami bilan saqlanadi.
+- Kursda 3 ta daraja (A1, A2, B1), har birida 15 tadan bo'lim, har bir bo'limda sinov bilan birga 5 ta missiya bor: jami 225 ta.
+- Darslar `src/lib/course` papkasida, har bir daraja alohida faylda: so'zlar, gaplar va Bo'taning tushuntirishlari. Mashqlar ulardan avtomatik tuziladi (`src/lib/exercises.ts`).
+- Yangi darsni bo'lim oxiriga qo'shing. Yangi bo'lim kursning istalgan joyida turishi mumkin, unga keyingi bo'sh raqamni bering. Bor bo'limlarning raqamini hech qachon o'zgartirmang: o'quvchining natijasi ham, xaritadagi rasm ham shu raqam bilan topiladi.
+- Xaritadagi har bir viloyatda 3 tadan bo'lim turadi. Yangi bo'limlarga rasm qanday chizilishi `docs/design/map.md` faylida.
 - Har bir so'z va gapning ovozi `public/course` papkasida. Yetishmayotganlarini `uv run scripts/record-course.py` buyrug'i bepul yozib beradi (`uv`, Node.js 23.6+ va `ffmpeg` kerak). Matnni o'zgartirsangiz, avval uning eski yozuvini o'chiring.
+
+### Ingliz tili darajasi
+
+Ilova har bir o'quvchidan bir marta ingliz tilini qanchalik bilishini so'raydi (`src/components/tg/intro/LevelQuestion.tsx`).
+
+- Yangi o'quvchi tanlagan darajasining birinchi missiyasidan boshlaydi. Undan oldingi darslar ham ochiq turadi.
+- Kursni boshlab qo'ygan o'quvchi boshqa darajani tanlasa, hozirgi joyidan yoki yangi darajadan davom etishni o'zi hal qiladi. Bajarilgan missiyalar, XP va seriya har doim joyida qoladi.
+- Javob `users.englishLevel` ustunida (0 — A1, 1 — A2, 2 — B1). Yangi darajadan boshlash kerak bo'lsa, u `users.startLevel` da turadi va o'sha yerdagi birinchi missiya tugagach o'chadi.
+- Navbatdagi missiya va qaysi darslar ochiqligi bitta joyda, `src/lib/coursePlace.ts` faylida hisoblanadi: server ham, ilova ham undan foydalanadi. Oldinroqqa yangi bo'lim qo'shilsa, o'quvchi orqaga qaytarilmaydi: u xaritada "Yangi" belgisi bilan ochiq turadi.
+- Javobni keyin profildagi "Ingliz tili darajam" qatorida o'zgartirsa bo'ladi.
 
 ### Reading, Listening, Writing, Speaking va Mock Exam
 
-- Matnlar `src/lib/skills` papkasida, har bir bo'lim alohida faylda. Yangi mashqni ro'yxat oxiriga qo'shing (natija uning tartib raqami bilan saqlanadi) va `index.ts` faylidagi sonini oshiring.
+- Har bir bo'limda 12 tadan mashq bor. Matnlar `src/lib/skills` papkasida, har bir bo'lim alohida faylda. Yangi mashqni ro'yxat oxiriga qo'shing (natija uning tartib raqami bilan saqlanadi) va `index.ts` faylidagi sonini oshiring.
 - Reading matnidagi so'z bosilganda chiqadigan tarjimalar `dictionary.ts` faylida.
 - Ovozlar `public/skills` papkasida. Ularni ham `record-course.py` yozadi, har bir qism qaysi soniyada boshlanishini esa `times.json` fayliga qo'yadi.
 - Mashqlar boshidan ochiq va yurak olmaydi. Mock Exam 15 daqiqa davom etadi, undan o'tish uchun 70% kerak (`EXAM_PASS`).
+- Mock Exam ichida 2 ta IELTS Reading testi ham bor: 3 ta matn, 40 ta savol, 60 daqiqa va taxminiy ball. Matn va savollarni o'zimiz yozganmiz (`src/lib/skills/ielts`), kitoblardan hech narsa ko'chirilmagan. Yangi test uchun `test3.ts` yarating, uni `ielts/index.ts` va `skills/index.ts` (`IELTS_TESTS`) ro'yxatlarining oxiriga qo'shing, so'zlarining tarjimasini esa `ielts/words.ts` ga yozing.
 - Yozma matnda faqat uzunlik, bosh harflar va tinish belgilari tekshiriladi (`check.ts`), talaffuzga baho qo'yilmaydi. O'quvchining matni ham, ovozi ham telefondan chiqmaydi.
 
 ### XP, kunlik maqsad va seriya
@@ -150,7 +164,7 @@ Havolalar:
 - Xato javob berilgan so'z va gaplar `mistakes` jadvalida yig'iladi va "Xatolar ustida ishlash" mashqida qayta so'raladi. To'g'ri javobdan keyin ro'yxatdan chiqadi.
 - Mukofotlar va ularning shartlari `src/lib/rewards.ts` faylida.
 - Reytingda (`src/lib/rating.ts`) birinchi 50 o'quvchi va o'quvchining o'z o'rni ko'rinadi. Strelka kechagi o'ringa nisbatan o'zgarishni bildiradi.
-- Telefon tebranishi butun ilovada bitta funksiya orqali ishlaydi: `src/lib/telegramWebApp.ts` faylidagi `vibrate`.
+- Telefon tebranishi butun ilovada bitta funksiya orqali ishlaydi: `src/lib/haptics.ts` faylidagi `vibrate`. Har bir holatning o'z tebranishi bor, ular alohida-alohida turtkilardan tuzilgan. To'liq ro'yxat: `docs/design/haptics.md`.
 
 ### Bo'ta
 
@@ -189,6 +203,16 @@ Ilova uchta paytda 3D orol ustida o'zini tanishtiradi (`src/components/tg/intro`
 - **Premium sovg'a qilinganda.** O'quvchi ilovani keyingi safar ochganda sovg'a qutisi tushib ochiladi, ichida kimdan ekani va tilak yoziladi (`premium_gifts` jadvali, ko'rilgani `seenAt` da).
 
 Harakat, tebranish va tovush vaqtlari bitta joyda: `src/components/tg/garden/celebration.ts`. Animatsiya kamaytirilgan, trafik tejaladigan yoki 3D ishlamaydigan telefonda o'rniga rasmlar chiqadi (`public/garden/hero-*.webp`, `gift*.webp`), tebranish esa qoladi.
+
+### Do'stlarni taklif qilish
+
+Havolasi orqali 7 ta yangi o'quvchi olib kelgan o'quvchiga 1 haftalik Premium o'zi yoqiladi, Bo'ta esa bu haqda botdan yozadi. Keyingi har 7 ta do'st yana bir hafta beradi.
+
+- Sonlar `src/lib/referrals.ts`, qoidalar va xabar matni `src/lib/referralStore.ts` faylida. Kim kimni olib kelgani `referrals` jadvalida, sovg'aning o'zi `premium_gifts` jadvalida turadi.
+- Do'st hisobga o'tishi uchun Qooduqni birinchi marta taklif yoki profil havolasidan (QR koddan) ochishi kerak. Oldindan hisobi borlar, bloklanganlar va o'quvchining o'zi hisoblanmaydi.
+- Bitta sovg'a ikki marta berilmaydi. Premiumi bor o'quvchida hafta uning oxiriga qo'shiladi.
+- Bot faqat uni ishga tushirgan o'quvchiga yoza oladi, qolganlar sovg'ani ilovada ko'radi. Soat 21:00 dan 8:00 gacha xabar tovushsiz keladi.
+- O'quvchi havolasini va do'stlarini "Do'stlarni taklif qilish" sahifasida ko'radi. Admin o'quvchining sahifasida nechta do'st olib kelgani va uni kim taklif qilganini ko'radi.
 
 ### Yuraklar
 

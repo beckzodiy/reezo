@@ -6,7 +6,7 @@ Things move for a reason: they show where something comes from, what has changed
 | --- | --- | --- |
 | Pressing a card or a button | gets a little smaller, comes back with a small bounce | 0.1 s in, 0.5 s out |
 | Glazed button | the light on its edge goes out, as if it was pressed into the wall | 0.12 s |
-| Tab bar | the drop runs to the open tab, longer while it is fast; it follows the mouse and a pulling finger, and icons grow under it | spring, about 0.35 s |
+| Tab bar | the drop runs to the open tab, longer while it is fast; it follows the mouse and a pulling finger, and icons grow under it | spring, 0.6 s in all, most of the way in 0.2 s |
 | Chosen part of a switch | the tile slides | 0.3 s |
 | Sheet | slides up from the bottom | 0.3 s |
 | Picture | pops up once it has loaded | 0.45 s |
@@ -30,6 +30,11 @@ screen readers.
 ## Speed
 
 - Only `transform` and `opacity` move, so the phone's graphics chip does the work.
+- The whole way of the drop in the tab bar is calculated when it starts (`glass/drop.ts`) and handed to the phone as one
+  animation. So it runs on while the page of the new tab is still being built. The bar shows the new tab at once.
+- A 3D scene lets the phone prepare its shaders and pictures before anything of it is seen (`Stage.prepare`), step by step,
+  so that the page never stands still for long. The same goes for what comes later: what is in a chest, and what waters,
+  feeds and cures the tree.
 - The world of the missions is drawn beforehand. On the phone it is one picture for each unit, and only the ones near the
   screen are loaded: about 100 KB each.
 - Only the page behind a chest and behind the tab bar is blurred. The glass of the old design was the most expensive thing

@@ -159,6 +159,7 @@ const USER_TABLES = [
   "premium_gifts",
   "usernames",
   "reminders",
+  "referrals",
 ];
 
 /** Returns false if there was no such user. */
@@ -166,6 +167,7 @@ export async function deleteUser(id: string): Promise<boolean> {
   const db = d1();
   const [users] = await db.batch([
     db.prepare("DELETE FROM users WHERE id = ?").bind(id),
+    db.prepare("DELETE FROM referrals WHERE inviterId = ?").bind(id),
     ...USER_TABLES.map((table) => db.prepare(`DELETE FROM ${table} WHERE userId = ?`).bind(id)),
   ]);
   return users.meta.changes > 0;

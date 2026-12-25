@@ -19,8 +19,9 @@ import {
   type Supply,
 } from "@/lib/garden";
 import type { GardenAction, GardenReply } from "@/lib/gardenStore";
+import { vibrate } from "@/lib/haptics";
 import { playEffect, type Effect } from "@/lib/sound";
-import { useBackButton, useSwipeLock, vibrate } from "@/lib/telegramWebApp";
+import { useBackButton, useSwipeLock } from "@/lib/telegramWebApp";
 import BasketSheet from "./garden/BasketSheet";
 import GardenCanvas, { type GardenHandle } from "./garden/GardenCanvas";
 import GardenMenu, { type Panel } from "./garden/GardenMenu";
@@ -111,7 +112,6 @@ export default function TreeView({
     if (effect) setBefore(game.garden);
     try {
       await onAct(command);
-      vibrate("success");
       return effect;
     } catch (error) {
       setToast({ text: error instanceof Error ? error.message : T.failed, isError: true });

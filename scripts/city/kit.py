@@ -55,8 +55,11 @@ PLAIN = {
     "cotton": "#fffdf7",
     "melon": "#f0c04a",
     "felt": "#f4ead6",
+    "slate": "#8b8076",
+    "mirror": "#c4e4f1",
+    "camel": "#d9a566",
 }
-SHINY = {"turquoise": 0.38, "turquoise_light": 0.38, "cobalt": 0.38, "gold": 0.35, "glass": 0.2, "steel": 0.45, "snow": 0.6}
+SHINY = {"turquoise": 0.38, "turquoise_light": 0.38, "cobalt": 0.38, "gold": 0.35, "glass": 0.2, "steel": 0.45, "snow": 0.6, "mirror": 0.06}
 _materials = {}
 
 
@@ -95,7 +98,7 @@ def mat(name, scale=1.0, tint=None):
         links.new(place.outputs["UV"], size.inputs[0])
         links.new(size.outputs["Vector"], picture.inputs["Vector"])
         links.new(picture.outputs["Color"], body.inputs["Base Color"])
-        body.inputs["Roughness"].default_value = 0.85 if name in ("mud", "paving", "ikat", "suzani") else 0.5
+        body.inputs["Roughness"].default_value = 0.85 if name in ("mud", "paving", "ikat", "suzani") or name.startswith("atlas") else 0.5
     _materials[key] = material
     return material
 
@@ -679,6 +682,8 @@ def ribbon(points, width, z, m, thick=0.05, shift=0.0, bump=0.0):
         for one, two in zip(rows, rows[1:]):
             for i in range(4):
                 b.faces.new((one[i], one[(i + 1) % 4], two[(i + 1) % 4], two[i]))
+        for end in (rows[0], rows[-1]):  # closed, or one looks into a dark hollow where a bridge begins
+            b.faces.new(end)
         bmesh.ops.recalc_face_normals(b, faces=b.faces)
 
     return _put(_mesh(("ribbon", tuple(points), width, thick, shift, bump), make), m, z=z)
@@ -725,6 +730,63 @@ def sheep(x, y, turn=0.0, size=1.0):
                 cyl(0.03, 0.16, sx, sy, 0, "dark", n=6, soft=0)
         ball(0.2, 0, 0, 0.27, "cotton", (1.3, 1, 0.95), 0.25, 1, 2)
         ball(0.09, 0.27, 0, 0.36, "dark", (1.25, 0.9, 1), detail=2)
+
+
+def camel(x, y, turn=0.0, size=1.0, cloth="ikat"):
+    """With two humps, as they walk in the Kyzylkum. It looks to the right"""
+    with at(x, y, 0, turn, size):
+        for sx in (-0.3, 0.24):
+            for sy in (-0.12, 0.12):
+                cyl(0.05, 0.52, sx, sy, 0, "camel", top=0.07, n=10, soft=0)
+        ball(0.3, 0, 0, 0.68, "camel", (1.6, 0.86, 0.86), 0.05, 1)
+        for sx in (-0.2, 0.2):
+            ball(0.17, sx, 0, 0.93, "#c08a4c", (0.9, 0.85, 1.25), 0.08, 2)
+        box(0.3, 0.6, 0.05, 0, 0, 0.9, mat(cloth, 0.5), soft=0.02)
+        for sy in (-0.29, 0.29):
+            box(0.3, 0.04, 0.3, 0, sy, 0.62, mat(cloth, 0.5), soft=0.01)
+        cable((0.38, 0, 0.66), (0.72, 0, 0.92), "camel", 0.11)
+        cable((0.7, 0, 0.86), (0.76, 0, 1.24), "camel", 0.085)
+        ball(0.12, 0.84, 0, 1.28, "camel", (1.5, 0.85, 0.9), detail=2)
+        ball(0.1, 0.72, 0, 1.36, "#c08a4c", (1, 0.9, 0.7), 0.1, 3, 2)
+        cable((-0.46, 0, 0.72), (-0.56, 0, 0.42), "#c08a4c", 0.03)
+
+
+def car(x, y, turn=0.0, m="white", size=1.0):
+    """A small car. It drives to the right"""
+    with at(x, y, 0, turn, size):
+        box(1.0, 0.46, 0.2, 0, 0, 0.1, m, soft=0.07)
+        box(0.56, 0.4, 0.2, -0.04, 0, 0.27, "glass", soft=0.08)
+        box(0.42, 0.38, 0.05, -0.04, 0, 0.44, m, soft=0.02)
+        for sx in (-0.3, 0.31):
+            for sy in (-0.24, 0.17):
+                cyl(0.105, 0.07, sx, sy + 0.07, 0.105, "dark", n=16, tilt=(90, 0), soft=0)
+        for sy in (-0.15, 0.15):
+            box(0.03, 0.1, 0.06, 0.49, sy, 0.19, lamp("white", 3.0), soft=0.01)
+
+
+def ring(r, width, thick, x=0.0, y=0.0, z=0.0, m="brick", n=48):
+    """A round wall"""
+    return ribbon([(x + math.cos(i * 2 * math.pi / n) * r, y + math.sin(i * 2 * math.pi / n) * r) for i in range(n + 1)], width, z, m, thick)
+
+
+def lake(points, bank="sand", wide=0.4):
+    """Water with a shore. `points` go around it"""
+    cx, cy = sum(p[0] for p in points) / len(points), sum(p[1] for p in points) / len(points)
+    grow = lambda by: [(x + (x - cx) / math.hypot(x - cx, y - cy) * by, y + (y - cy) / math.hypot(x - cx, y - cy) * by) for x, y in points]
+    slab(grow(wide), 0.014, 0, bank)
+    slab(points, 0.024, 0, water_material())
+
+
+def bay(w, d, x=0.0, y=0.0, seed=0, n=40):
+    """The outline of a lake"""
+    pick = random.Random(seed)
+    waves = [(k, pick.uniform(0.03, 0.09), pick.uniform(0, 6.3)) for k in (2, 3, 5)]
+    out = []
+    for i in range(n):
+        a = i * 2 * math.pi / n
+        r = 1 + sum(high * math.sin(k * a + at_) for k, high, at_ in waves)
+        out.append((round(x + math.cos(a) * w / 2 * r, 3), round(y + math.sin(a) * d / 2 * r, 3)))
+    return out
 
 
 def boat(x, y, turn=0.0, cloth="white", m="red"):

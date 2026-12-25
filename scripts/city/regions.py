@@ -1,5 +1,8 @@
-"""The fifteen stops of the journey through Uzbekistan, two units of the course each. In the first one the road bends to
-the right and the landmark stands on the left, in the second one it is the other way round.
+"""The fifteen stops of the journey through Uzbekistan, three units of the course each. In the first one the road bends to
+the right and the landmark stands on the left, and in the second one it is the other way round. In the third one it bends
+to the right and then to the left, and the landmark stands at the top on the left.
+
+The third units came later. They have the numbers 31 to 45, because the pictures and lessons before them keep theirs.
 
 Every landmark was looked up before it got its region, see docs/design/map.md."""
 
@@ -7,13 +10,13 @@ import math
 import random
 
 import kit
-from kit import (BOWL, arcade, arch, at, ball, battlements, boat, box, bridge, bush, cable, cyl, dome, flag_line, flowers,
-                 fountain, gondola, hill, house, jug, lamp, mat, minaret, mountain, niche, parasol, plate, plaza, pool, portal,
-                 pylon, rect, ribbon, river, rock, sheep, slab, stall, street_lamp, tapchan, tower, tree, turned, wall,
-                 water_material, yard, yurt)
+from kit import (BOWL, DOME, LOW_DOME, arcade, arch, at, ball, battlements, bay, boat, box, bridge, bush, cable, camel, car,
+                 cyl, dome, flag_line, flowers, fountain, gondola, hill, house, jug, lake, lamp, mat, minaret, mountain, niche,
+                 parasol, plate, plaza, pool, portal, pylon, rect, ribbon, ring, river, rock, sheep, slab, stall, street_lamp,
+                 tapchan, tower, tree, turned, wall, water_material, yard, yurt)
 from plan import BEND, LENGTH, STOPS, road
 
-LEFT, RIGHT = -1, 1
+LEFT, RIGHT, BOTH = -1, 1, 0
 
 
 def spot(v, x=0.0):
@@ -31,8 +34,8 @@ def is_free(x, y, side, taken, room):
     return all(abs(x - tx) > w / 2 + room or abs(y - ty) > d / 2 + room for tx, ty, w, d in taken)
 
 
-def scatter(side, taken, kinds, count, seed, size=(0.8, 1.15), far=6.4):
-    """Plants between everything else"""
+def scatter(side, taken, kinds, count, seed, size=(0.8, 1.15), far=6.4, first=0.0, last=1.0):
+    """Plants between everything else. Only those between `first` and `last` are made"""
     pick = random.Random(seed)
     placed = []
     for i in range(count * 12):
@@ -44,14 +47,15 @@ def scatter(side, taken, kinds, count, seed, size=(0.8, 1.15), far=6.4):
         if not is_free(x, y, side, taken, room) or any(math.hypot(x - a, y - b) < 1.0 for a, b in placed):
             continue
         placed.append((x, y))
-        if kind == "bush":
-            bush(x, y, pick.uniform(0.7, 1.3), pick.choice(["leaf", "leaf_light", "leaf_dark"]), i)
-        elif kind == "scrub":
-            bush(x, y, pick.uniform(0.5, 1.0), pick.choice(["#a7a564", "#93995a", "#b8b073"]), i)
+        if kind in ("bush", "scrub"):
+            low, high, colors = (0.7, 1.3, ["leaf", "leaf_light", "leaf_dark"]) if kind == "bush" else (0.5, 1.0, ["#a7a564", "#93995a", "#b8b073"])
+            make, how = bush, (pick.uniform(low, high), pick.choice(colors), i)
         elif kind == "rock":
-            rock(x, y, pick.uniform(0.18, 0.4), seed=i)
+            make, how = rock, (pick.uniform(0.18, 0.4), "stone_dark", i)
         else:
-            tree(x, y, pick.uniform(*size), kind, i)
+            make, how = tree, (pick.uniform(*size), kind, i)
+        if first <= -y / LENGTH <= last:
+            make(x, y, *how)
 
 
 # ─── Landmarks. Each stands around its own middle and looks towards -y ───
@@ -702,6 +706,473 @@ def tashkent_city():
             cyl(0.05, 0.75, x, -0.75, 0, "white", n=10, soft=0)
 
 
+# ─── The landmarks of the third units ───
+
+
+def minor():
+    """Tashkent: Minor, the mosque of white marble beside the Ankhor canal"""
+    plaza(7.4, 5.8, 0, -0.5)
+    with at(0, 1.0, 0.1):
+        for k in (-1, 1):
+            with at(k * 2.35, 0.25):
+                arcade(2.5, 1.35, 4, 1.7, "white", "plaster", "girih_light")
+        box(3.0, 2.6, 1.75, 0, 1.0, 0, "white", soft=0.04)
+        dome(1.36, 0, 1.0, 1.75, "turquoise", ribs=28, drum=0.62, drum_m="girih_light")
+        with at(0, -0.55):
+            portal(2.1, 2.5, 1.0, "white", "girih_light", "vines", "lattice")
+        for k in (-1, 1):
+            minaret(4.5, 0.25, k * 3.45, -0.35, 0, "white", ("lattice", "girih_light"), "dome")
+    for k in (-1, 1):
+        flowers(k * 2.3, -2.0, 2.2, 1.0, ("red", "white", "yellow"), 30, k + 5)
+        cyl(0.05, 0.9, k * 0.95, -2.9, 0.1, "white", n=8, soft=0)
+        ball(0.12, k * 0.95, -2.9, 1.05, lamp("white", 40.0), detail=2)
+
+
+def quyosh_pechi():
+    """Tashkent region: the solar furnace of Parkent. Flat mirrors follow the sun and throw its light into a great curved
+    one, which gathers it in one point"""
+    hill(-0.2, 2.6, 8.2, 3.6, 1.3, "#93b765", 3)
+    plaza(6.6, 4.0, 0, -0.9)
+    with at(-0.7, 0.9, 0.1, 6):
+        for i, (w, h) in enumerate(((5.0, 1.3), (4.5, 2.6), (3.4, 3.8))):  # the house behind the mirror, with its floors
+            box(w, 0.8 - i * 0.12, h, 0, 0.95 + i * 0.05, 0, "white" if i % 2 else "plaster", soft=0.04)
+        for k in (-1, 1):
+            box(0.5, 1.0, 4.1, k * 1.05, 1.25, 0, "stone", soft=0.05)
+        for j in range(11):
+            for i in range(13):
+                u, v = (i - 6) / 6, (j - 5) / 5
+                far = u * u + v * v
+                if far > 1.12:
+                    continue
+                box(0.325, 0.03, 0.325, u * 2.12, 0.62 - 0.78 * far, 1.96 + v * 1.68 - 0.16, "mirror", -u * 32, 0.012, (v * 30, 0))
+        cyl(0.05, 1.9, 0, -1.6, 0, "steel", n=10, soft=0)  # the point where it gets hotter than lava
+        box(0.52, 0.46, 0.5, 0, -1.6, 1.7, "clay", soft=0.05)
+        cyl(0.17, 0.06, 0, -1.34, 1.95, lamp("gold", 30.0, "#ffb347"), n=24, tilt=(-90, 0), soft=0)
+    for i, (x, y) in enumerate(((2.75, -0.1), (3.3, -1.15), (2.2, -1.5), (3.05, -2.35), (1.6, -2.7))):  # the flat ones
+        cyl(0.05, 0.62, x, y, 0.1, "steel", n=8, soft=0)
+        box(0.86, 0.05, 0.72, x, y, 0.55, "mirror", 32, 0.015, (-24, 0))
+        box(0.9, 0.04, 0.76, x + 0.02, y + 0.045, 0.53, "dark", 32, 0.01, (-24, 0))
+    for i, (x, y) in enumerate(((-3.6, 0.6), (3.6, 1.6), (-3.4, -1.9))):
+        tree(x, y, 0.8, "juniper", i)
+
+
+def axsikent():
+    """Namangan region: what is left of Akhsikent, the old capital of the Fergana valley"""
+    mud = mat("mud", 2.0)
+    slab(rect(7.2, 6.0, 0, -3.2), 0.06, 0, "#dcc08f")
+    for i, h in enumerate((1.7, 2.0, 1.2, 1.75, 2.05, 0.9)):  # the wall, as high as time has left it
+        box(1.2, 0.55, h, -3.0 + i * 1.18, 2.1, 0, mud, soft=0.16)
+    for x, h, r in ((-3.45, 2.7, 0.62), (0.0, 3.0, 0.68), (3.4, 1.7, 0.6)):
+        cyl(r, h, x, 2.05, 0, mud, top=r * 0.76, n=24, soft=0.1)
+    battlements(1.0, -2.4, 2.1, 1.95, mud, 0.36, 0.4, 0.26)
+    battlements(1.0, 1.75, 2.1, 2.0, mud, 0.36, 0.4, 0.26)
+    # The rooms that were dug out
+    for x, y, w, d in ((-2.4, 0.0, 1.9, 1.5), (-0.6, -0.1, 1.5, 1.7), (-2.4, -1.65, 1.9, 1.6), (-0.6, -1.7, 1.5, 1.5)):
+        box(w, 0.2, 0.42, x, y + d / 2, 0, mud, soft=0.05)
+        box(0.2, d, 0.36, x - w / 2, y, 0, mud, soft=0.05)
+        box(w * 0.55, 0.2, 0.3, x - w * 0.2, y - d / 2, 0, mud, soft=0.05)
+    cyl(0.36, 0.3, -2.3, -1.6, 0, "clay", n=20)
+    jug(-0.7, -0.2, 0.62, "girih_brick")
+    jug(-0.2, 0.05, 0.42, "vines")
+    # A roof keeps the rain away
+    for x in (1.05, 3.25):
+        for y in (-0.75, 0.75):
+            cyl(0.05, 1.35 if y < 0 else 1.6, x, y, 0, "wood_dark", n=8, soft=0)
+    box(2.6, 1.95, 0.07, 2.15, 0.0, 1.45, "felt", tilt=(8, 0), soft=0.02)
+    plate(1.45, -1.75, 0.05, 0.42, "girih_light", -8)
+    jug(2.35, -1.7, 1.0, "girih")
+    jug(3.05, -1.95, 0.72, "vines")
+    cyl(0.03, 0.8, 0.5, -2.8, 0, "wood_dark", n=6, soft=0)
+    box(0.8, 0.05, 0.42, 0.5, -2.82, 0.55, "cobalt", soft=0.02)
+
+
+def asaka():
+    """Andijan region: the car factory of Asaka"""
+    plaza(7.4, 6.2, 0, -0.4)
+    with at(0, 1.5, 0.1):
+        box(6.6, 1.9, 1.35, 0, 0.4, 0, "white", soft=0.05)
+        box(6.62, 0.06, 0.24, 0, -0.55, 0.95, "cobalt", soft=0.01)
+        for i in range(6):  # a roof like a saw, with windows
+            x = -2.75 + i * 1.1
+            box(0.5, 1.8, 0.09, x + 0.2, 0.4, 1.52, "cobalt", soft=0.01, tilt=(0, 35))
+            box(0.09, 1.8, 0.34, x - 0.02, 0.4, 1.35, lamp("glass", 2.0), soft=0.01)
+        for x in (-2.3, -0.75, 2.3):
+            box(1.1, 0.06, 0.8, x, -0.56, 0, lamp("wood_dark", 0.6), soft=0.01)
+            for j in range(3):
+                box(1.1, 0.08, 0.04, x, -0.58, 0.2 + j * 0.22, "steel", soft=0)
+        box(1.3, 0.7, 2.3, 0.85, -0.5, 0, "glass", soft=0.05)
+        box(1.4, 0.8, 0.1, 0.85, -0.5, 2.3, "white", soft=0.03)
+        for x in (-3.0, 3.0):
+            cyl(0.03, 2.2, x, -1.0, 0, "steel", n=8, soft=0)
+            box(0.55, 0.02, 0.32, x + 0.29, -1.0, 1.85, "turquoise" if x < 0 else "yellow", soft=0)
+    colors = ("white", "red", "cobalt", "yellow", "turquoise", "white", "#4f9a5f", "clay")
+    for j in range(2):
+        for i in range(4):
+            car(-2.7 + i * 1.62, -0.62 - j * 0.98, 12, colors[(i * 3 + j * 5) % 8], 1.22)
+    with at(-0.3, -3.05, 0.1, -3, 1.2):  # the lorry that takes them away
+        box(3.2, 0.62, 0.1, -0.25, 0, 0.24, "cobalt", soft=0.02)
+        box(0.72, 0.66, 0.72, 1.78, 0, 0.16, "red", soft=0.09)
+        box(0.3, 0.68, 0.26, 2.02, 0, 0.5, "glass", soft=0.04)
+        for x in (-1.45, -1.15, 1.05, 1.95):
+            for y in (-0.33, 0.24):
+                cyl(0.15, 0.09, x, y + 0.09, 0.15, "dark", n=16, tilt=(90, 0), soft=0)
+    for x, m in ((-2.15, "yellow"), (-0.75, "white"), (0.62, "turquoise")):
+        with at(x + 0.25, -3.05 - x * 0.05, 0.42):
+            car(0, 0, -3, m, 1.18)
+
+
+def margilon():
+    """Fergana region: the silk weavers of Margilan"""
+    plaza(7.0, 5.6, 0, -0.4)
+    with at(-1.7, 1.5, 0.1):
+        house(3.2, 1.9, 1.45, "plaster", "turquoise")
+    with at(1.9, 1.7, 0.1):
+        house(2.5, 1.6, 1.25, "white", "cobalt", False, "#4f9aa0", True)
+    # New silk dries on long poles
+    for k, (y, clothes) in enumerate(((-0.6, ("atlas", "ikat_blue", "atlas_red", "atlas_green")), (-2.1, ("atlas_green", "atlas", "atlas_red")))):
+        w = 1.12 * len(clothes) + 0.5
+        for x in (-w / 2, w / 2):
+            cyl(0.045, 1.72, x - 0.3 + k * 0.7, y, 0.1, "wood_dark", n=8, soft=0)
+        cable((-w / 2 - 0.3 + k * 0.7, y, 1.78), (w / 2 - 0.3 + k * 0.7, y, 1.78), "wood", 0.035)
+        for i, cloth in enumerate(clothes):
+            x = -w / 2 + 0.25 + 1.12 * (i + 0.5) - 0.3 + k * 0.7
+            for j in range(7):  # waves in the cloth
+                box(0.15, 0.03, 1.42 - 0.16 * (i % 2), x - 0.45 + j * 0.15, y + 0.045 * math.sin(j * 1.9 + i), 0.36 + 0.16 * (i % 2), mat(cloth, 2.0), 24 * math.cos(j * 1.9 + i), 0.008)
+    for x, y in ((-2.9, -1.7), (-2.35, -2.35), (2.95, -0.95)):  # cocoons
+        turned([(0.3, 0), (0.4, 0.2), (0.38, 0.2), (0.28, 0.06)], x, y, 0.1, "wood", 24)
+        for i in range(12):
+            a = i * 2.4
+            r = 0.27 * math.sqrt(i / 12)
+            ball(0.085, x + math.cos(a) * r, y + math.sin(a) * r, 0.3 - r * 0.15, "cotton", (1.4, 1, 1), detail=2)
+    with at(2.75, -2.5, 0.1, -12):  # a loom
+        for sx in (-0.5, 0.5):
+            box(0.07, 0.8, 0.08, sx, 0, 0.45, "wood", soft=0.01)
+            for sy in (-0.35, 0.35):
+                box(0.07, 0.07, 0.95 if sy > 0 else 0.5, sx, sy, 0, "wood_dark", soft=0.01)
+        box(0.9, 0.72, 0.03, 0, 0, 0.5, mat("atlas", 1.3), soft=0)
+        cyl(0.06, 1.1, -0.55, -0.38, 0.5, "wood", n=12, tilt=(0, 90), soft=0)
+    tree(-3.2, 0.3, 0.85, "light", 3)
+
+
+def sardoba():
+    """Sirdaryo region: Yog'ochli Sardoba, a covered well for the caravans that crossed Mirzacho'l"""
+    slab(bay(7.6, 6.0, 0, -0.3, 4), 0.05, 0, "#d8bd86")
+    with at(-0.3, 1.0):
+        cyl(2.25, 0.75, m=mat("bricks_pale", 1.6), n=64)
+        cyl(2.32, 0.1, z=0.72, m="brick_dark", n=64)
+        for i in range(4):  # it gets smaller step by step
+            r = 2.12 - i * 0.18
+            cyl(r, 0.2, z=0.8 + i * 0.18, m="brick" if i % 2 else "mudbrick", n=64, soft=0.04)
+        turned(LOW_DOME, 0, 0, 1.45, mat("bricks_pale", 0.9), 64, size=1.52)
+        cyl(0.28, 0.22, z=2.82, m="brick_dark", n=20)
+        ball(0.1, 0, 0, 3.1, "turquoise", detail=2)
+        with at(0, -2.75):
+            portal(1.75, 1.95, 0.9, "brick", "bricks_pale", "bricks", "bricks_pale", 0.58, 0.72, 0.9)
+            for i in range(4):
+                box(1.05, 0.3, 0.13, 0, -0.2 - i * 0.28, 0, "stone" if i % 2 else "sand", soft=0.02)
+    pool(1.5, 0.7, 2.75, -1.5, -8)
+    camel(-2.75, -2.35, 8, 1.15, "ikat")
+    camel(-1.05, -2.95, 14, 1.08, "suzani")
+    camel(2.3, -2.7, 170, 1.0, "ikat_blue")
+    jug(0.75, -2.35, 0.5, "girih_brick")
+    jug(1.15, -2.55, 0.38, "vines")
+
+
+def aydarkol():
+    """Jizzakh region: the lake Aydarkul in the desert, with a camp of yurts"""
+    slab(bay(7.6, 4.4, -0.1, -2.3, 6), 0.012, 0, "#e2cd98")
+    lake(bay(7.4, 5.4, -0.6, 1.6, 9), "#e6cf9f", 0.42)
+    for x, y, turn, cloth, m in ((-1.9, 2.3, 14, "white", "red"), (0.8, 1.2, -18, "yellow", "cobalt")):
+        with at(x, y, 0, 0, 1.15):
+            boat(0, 0, turn, cloth, m)
+    pick = random.Random(5)
+    for i in range(26):  # reeds
+        a = 3.5 + i * 0.105
+        x, y = -0.6 + math.cos(a) * 3.65, 1.6 + math.sin(a) * 2.6
+        cyl(0.02, pick.uniform(0.4, 0.75), x + pick.uniform(-0.2, 0.2), y + pick.uniform(-0.15, 0.15), 0, "leaf_dark", top=0.012, n=5, soft=0, tilt=(pick.uniform(-9, 9), pick.uniform(-9, 9)))
+    for i in range(5):  # pelicans
+        x, y = -3.0 + i * 0.52, 0.55 - 0.25 * (i % 2)
+        ball(0.12, x, y, 0.13, "white", (1.5, 0.9, 0.85), detail=2)
+        ball(0.06, x + 0.17, y, 0.3, "white", detail=2)
+        box(0.17, 0.04, 0.04, x + 0.27, y, 0.27, "apricot", soft=0.01)
+    yurt(-2.5, -1.75, 1.02, 8)
+    yurt(-0.1, -2.05, 1.12, 0)
+    yurt(2.35, -1.55, 0.96, -14)
+    for a in range(5):  # the fire in the evening
+        cyl(0.045, 0.42, -1.35 + math.cos(a * 1.257) * 0.1, -3.45 + math.sin(a * 1.257) * 0.1, 0.02, "wood_dark", n=7, soft=0, tilt=(22 * math.sin(a * 1.257), -22 * math.cos(a * 1.257)))
+    turned([(0.13, 0), (0.17, 0.12), (0.1, 0.3), (0.01, 0.44)], -1.35, -3.45, 0.06, lamp("apricot", 30.0, "#ff8a3c"), 12)
+    camel(1.75, -3.35, 172, 1.2, "ikat_blue")
+    camel(-2.75, -3.5, 12, 1.1, "atlas_red")
+
+
+def ulugbek():
+    """Samarkand: the observatory of Ulugh Beg, where he counted more than a thousand stars"""
+    hill(0, 0.5, 7.8, 6.2, 1.15, "#93b765", 6)
+    for i in range(10):
+        box(1.5, 0.32, 0.13, -0.2, -3.0 + i * 0.21, 0.02 + i * 0.1, "white" if i % 2 else "stone", soft=0.02)
+    with at(-0.2, 0.7, 1.02):
+        cyl(2.45, 0.14, m=mat("paving", 2.0), n=64)
+        ring(2.3, 0.22, 0.34, 0, 0, 0.1, mat("bricks_pale", 1.2), 64)
+        # The roof over the great arc of stone, with which he measured the sky
+        with at(0, 0.2, 0.12):
+            for i in range(9):
+                a0, a1 = math.pi * i / 9, math.pi * (i + 1) / 9
+                x0, z0, x1, z1 = math.cos(a0) * 0.86, math.sin(a0) * 0.86, math.cos(a1) * 0.86, math.sin(a1) * 0.86
+                box(math.hypot(x1 - x0, z1 - z0) * 1.06, 2.5, 0.1, (x0 + x1) / 2, 0.55, 0.62 + (z0 + z1) / 2 - 0.05, mat("bricks_pale", 1.0), soft=0.01,
+                    tilt=(0, 90 - math.degrees((a0 + a1) / 2)))
+            box(1.8, 2.5, 0.7, 0, 0.55, 0, "brick", soft=0.03)
+            with at(0, -0.95):
+                portal(1.95, 2.2, 0.75, "brick", "girih", "vines", "girih_light")
+        # The sky as a ball of golden rings
+        with at(1.5, -1.15, 0.12):
+            cyl(0.3, 0.42, m="white", top=0.2, n=24)
+            for turn, tilt in ((0, 90), (60, 90), (120, 90), (20, 24)):
+                with at(0, 0, 1.05, turn):
+                    for i in range(24):
+                        a0, a1 = i * math.pi / 12, (i + 1) * math.pi / 12
+                        if tilt == 90:
+                            cable((math.cos(a0) * 0.55, 0, math.sin(a0) * 0.55), (math.cos(a1) * 0.55, 0, math.sin(a1) * 0.55), "gold", 0.026)
+                        else:
+                            lean = math.radians(tilt)
+                            cable((math.cos(a0) * 0.6, math.sin(a0) * 0.6 * math.cos(lean), math.sin(a0) * 0.6 * math.sin(lean)),
+                                  (math.cos(a1) * 0.6, math.sin(a1) * 0.6 * math.cos(lean), math.sin(a1) * 0.6 * math.sin(lean)), "gold", 0.034)
+            ball(0.17, 0, 0, 1.05, "turquoise", detail=3)
+    for i, (x, y, kind) in enumerate(((-3.3, -0.8, "poplar"), (3.2, -0.6, "poplar"), (-2.6, -2.1, "round"), (2.4, -2.2, "dark"), (3.3, 1.6, "round"), (-3.4, 1.4, "dark"))):
+        tree(x, y, 0.82, kind, i)
+
+
+def qarshi():
+    """Kashkadarya region: the old bridge of Qarshi over the river"""
+    # The river comes from the left and goes back to the left around an island
+    river([(-7.5 + t * 7.2 if t < 1 else -0.3 - (t - 1) * 7.2, 4.6 - t * 4.5) for t in (i / 16 * 2 for i in range(17))], 2.5, "#d9c391")
+    with at(-0.35, 0.0, 0.0, 0):
+        holes = [arch(0.62, 0.74 - 0.05 * abs(i - 2.5), -2.15 + i * 0.86, 0.0) for i in range(6)]
+        wall([(-3.3, 0), (3.3, 0), (3.3, 0.78), (1.4, 1.02), (0, 1.1), (-1.4, 1.02), (-3.3, 0.78)], 1.15, 0, -0.58, 0, mat("bricks_pale", 1.1), holes, soft=0.02)
+        for y in (-0.62, 0.46):
+            wall([(-3.35, 0.74), (3.35, 0.74), (3.35, 1.06), (1.4, 1.3), (0, 1.38), (-1.4, 1.3), (-3.35, 1.06)], 0.16, 0, y, 0, "brick", soft=0.03)
+        for i in range(7):  # the piers cut the water
+            x = -2.58 + i * 0.86
+            cyl(0.15, 0.62, x, -0.64, 0, "brick_dark", n=6)
+        for x in (-3.35, 3.35):
+            for y in (-0.6, 0.6):
+                box(0.42, 0.42, 1.5, x, y, 0, "brick", soft=0.04)
+                box(0.5, 0.5, 0.09, x, y, 1.48, "brick_dark", soft=0.02)
+                dome(0.2, x, y, 1.57, "turquoise", spike=True)
+        slab([(3.1, -0.46), (4.3, -0.5), (4.3, 0.42), (3.1, 0.42)], 0.04, 0, mat("paving", 1.6))
+    for i, (x, y, kind) in enumerate(((1.8, 2.2, "plane"), (2.6, -2.0, "round"), (-2.9, 1.5, "poplar"), (1.4, -2.7, "light"))):
+        tree(x, y, 0.8, kind, i)
+    boat(-1.6, 1.75, 30, "white", "clay")
+
+
+def jarqorgon():
+    """Surkhandarya region: the minaret of Jarqo'rg'on, a bundle of sixteen columns of brick"""
+    plaza(5.4, 4.6, 0, -0.5)
+    with at(0, 0.6, 0.1):
+        cyl(1.12, 0.62, m="brick", n=8, soft=0.05)
+        cyl(1.18, 0.1, z=0.6, m="brick_dark", n=8, soft=0.02)
+        turned([(0.95, 0), (0.93, 0.3), (0.84, 1.6), (0.74, 3.0), (0.68, 4.05)], z=0.68, m=mat("bricks_pale", 0.7), n=128, ribs=16, depth=0.17)
+        cyl(0.7, 0.34, z=4.7, m=mat("vines", 0.8), n=48, soft=0.02)
+        cyl(0.78, 0.1, z=5.02, m="brick", n=48)
+        turned([(0.55, 0), (0.53, 0.35), (0.5, 0.72)], z=5.1, m=mat("bricks_pale", 0.7), n=128, ribs=16, depth=0.17)
+        for i in range(7):  # nobody knows how high it was
+            a = i * 0.9
+            box(0.17, 0.17, 0.1 + 0.08 * (i % 3), math.cos(a) * 0.36, math.sin(a) * 0.36, 5.8, "brick", a * 57, 0.02)
+        wall(arch(0.5, 0.92), 0.06, 0, -1.1, 0.0, lamp("wood_dark", 2.0), soft=0.01)
+    for i, (x, y, r) in enumerate(((-3.1, 2.3, 1.5), (3.2, 2.6, 1.7), (2.1, 3.4, 1.4), (-1.9, 3.3, 1.6))):
+        hill(x, y, r * 2, r * 1.5, r * 0.72, "#b9ab6b", i)
+    with at(-2.55, -1.3, 0.0, 10):
+        house(1.9, 1.4, 1.1, "mudbrick", "turquoise", True, "sand")
+    stall(2.35, -1.7, -14, "stripes_gold", "fruit", 3)
+    for i, (x, y) in enumerate(((1.5, -2.75), (2.1, -2.95), (0.9, -3.05))):
+        sheep(x, y, i * 60, 0.95)
+    tree(-1.3, 1.9, 0.8, "juniper", 2)
+
+
+#: Pictures that people scratched into the rocks thousands of years ago, as lines that are drawn with a thick pen
+GOAT = [((0, 0.42), (0.62, 0.42)), ((0.08, 0.42), (0.04, 0)), ((0.2, 0.42), (0.2, 0)), ((0.5, 0.42), (0.48, 0)), ((0.6, 0.42), (0.62, 0)),
+        ((0.6, 0.42), (0.76, 0.66)), ((0.76, 0.66), (0.9, 0.6)), ((0.76, 0.66), (0.62, 0.9)), ((0.62, 0.9), (0.4, 0.94)), ((0.4, 0.94), (0.26, 0.8)), ((0, 0.42), (-0.08, 0.54))]
+HUNTER = [((0, 0), (0.12, 0.42)), ((0.26, 0), (0.12, 0.42)), ((0.12, 0.42), (0.12, 0.86)), ((0.12, 0.72), (0.5, 0.72)), ((0.12, 0.86), (0.12, 1.0)),
+          ((0.46, 0.4), (0.6, 0.72)), ((0.6, 0.72), (0.46, 1.04)), ((0.46, 0.4), (0.46, 1.04))]
+SUN_SIGN = [((0.3 + 0.18 * math.cos(a * 0.785), 0.4 + 0.18 * math.sin(a * 0.785)), (0.3 + 0.18 * math.cos((a + 1) * 0.785), 0.4 + 0.18 * math.sin((a + 1) * 0.785))) for a in range(8)] + [
+            ((0.3 + 0.27 * math.cos(a * 0.785), 0.4 + 0.27 * math.sin(a * 0.785)), (0.3 + 0.42 * math.cos(a * 0.785), 0.4 + 0.42 * math.sin(a * 0.785))) for a in range(8)]
+
+
+def scratch(lines, x, y, z, size=1.0, lean=12):
+    """Draws on a rock whose face leans back"""
+    for (ax, az), (bx, bz) in lines:
+        back = math.tan(math.radians(lean))
+        cable((x + ax * size, y + az * size * back, z + az * size), (x + bx * size, y + bz * size * back, z + bz * size), "#f3e3c2", 0.034)
+
+
+def sarmishsoy():
+    """Navoiy region: the gorge Sarmishsoy with its thousands of drawings on the rocks"""
+    pick = random.Random(8)
+    river([(3.1 - i * 0.42, 4.3 - i * 0.36 + 0.22 * math.sin(i * 1.3)) for i in range(8)] + [(0.0 - i * 1.0, 1.55 - i * 0.05 + 0.2 * math.sin(i)) for i in range(1, 8)], 0.62, "#cdbb84")
+    for i in range(12):  # the walls of the gorge
+        x = -3.4 + (i % 6) * 1.22 + pick.uniform(-0.2, 0.2)
+        y = 3.35 if i < 6 else 2.55
+        if i >= 6 and x > 0.4:
+            continue  # room for the stream
+        ball(pick.uniform(0.8, 1.1), x, y, 0.5, "slate" if i % 3 else "#a09383", (1.3, 0.95, pick.uniform(1.0, 1.6)), 0.3, i % 6, 3)
+    lean = math.tan(math.radians(12))
+    for x, y, w, h, turn, drawings in (
+        (-2.35, -0.1, 2.3, 2.3, 8, ((GOAT, -0.98, 1.12, 1.15), (SUN_SIGN, 0.28, 1.2, 0.95), (GOAT, -0.5, 0.15, 1.05))),
+        (0.55, -0.35, 2.75, 2.55, -5, ((HUNTER, -1.15, 1.2, 1.1), (GOAT, -0.2, 1.22, 1.3), (GOAT, -1.1, 0.15, 1.0), (GOAT, 0.2, 0.1, 1.05))),
+        (2.85, -1.45, 1.5, 1.7, -14, ((GOAT, -0.62, 0.55, 1.2),)),
+    ):
+        with at(x, y, 0, turn):
+            box(w, 0.6, h, 0, 0.42, -0.1, "slate", soft=0.13, tilt=(-12, 0))
+            for lines, px, pz, size in drawings:
+                scratch(lines, px, 0.075 + pz * lean, pz, size)
+    for i, (x, y, size) in enumerate(((-3.55, -1.3, 0.42), (-1.0, -1.35, 0.36), (1.75, -2.3, 0.42), (-2.6, -2.4, 0.3), (3.6, -2.5, 0.34), (0.2, -2.7, 0.26))):
+        rock(x, y, size, "slate", i)
+    for i in range(4):
+        bush(-3.0 + i * 1.7, -1.9 - 0.4 * (i % 2), 0.9, "#93995a", i)
+
+
+def zargaron():
+    """Bukhara: Toqi Zargaron, the market of the jewellers under its domes"""
+    plaza(7.4, 6.4, 0, -0.3)
+    with at(0, 0.8, 0.1):
+        box(4.5, 3.6, 1.25, 0, 0, 0, "brick", soft=0.05)
+        box(4.6, 3.7, 0.09, 0, 0, 1.22, "brick_dark", soft=0.02)
+        cyl(1.42, 0.62, z=1.28, m=mat("bricks_pale", 1.2), n=16, soft=0.03)
+        for i in range(16):
+            a = math.radians(i * 22.5 + 11.25)
+            box(0.18, 0.2, 0.7, math.cos(a) * 1.42, math.sin(a) * 1.42, 1.26, "brick", i * 22.5 + 11.25, 0.03)
+        turned([(r * 1.0, h * 0.94) for r, h in DOME], 0, 0, 1.88, "brick", 96, 16, 0.13, 1.3)
+        ball(0.1, 0, 0, 3.75, "turquoise", detail=2)
+        for k in range(12):  # the small domes over the shops
+            a = math.radians(k * 30 + 15)
+            x, y = 1.92 * math.cos(a) * 1.02, 1.5 * math.sin(a)
+            turned(LOW_DOME, x, y, 1.28, "mudbrick" if k % 2 else "brick", 32, size=0.42)
+        for x, turn, y in ((0, 0, -2.3), (-2.72, -90, 0), (2.72, 90, 0)):
+            with at(x, y, 0, turn):
+                portal(1.75, 1.85, 0.85, "brick", "bricks", None, "bricks_pale", 0.62, 0.78, 0.9, turn != 0)
+        for k in (-1, 1):
+            wall(arch(0.62, 0.86), 0.05, k * 1.6, -1.83, 0, lamp("wood_dark", 2.0), soft=0)
+    stall(-2.6, -2.35, 10, "stripes", "pots", 1)
+    stall(2.7, -2.3, -10, "stripes_gold", "pots", 4)
+    for i, (x, m) in enumerate(((-1.15, "ikat"), (1.2, "suzani"))):  # carpets
+        box(0.95, 0.62, 0.05, x, -2.75, 0.1, mat(m, 0.9), 6 - i * 12, 0.01)
+        jug(x - 0.2, -2.7, 0.42, "girih_light", 0.14)
+        plate(x + 0.25, -2.72, 0.14, 0.2, "girih", 4)
+    camel(3.55, -0.7, 100, 0.95, "suzani")
+
+
+def toshhovli():
+    """Khorezm: the court of the palace Tosh-hovli in Khiva"""
+    mud = mat("mud", 2.0)
+    box(7.2, 6.0, 0.1, 0, -0.3, 0, mat("paving", 2.2), soft=0.03)
+    for x in (-3.6, 3.6):
+        box(0.4, 5.6, 2.3, x, -0.1, 0, mud, soft=0.06)
+        for k in range(5):
+            cyl(0.3, 2.75 if k in (0, 4) else 2.45, x, -2.8 + k * 1.35, 0, mud, top=0.2, n=20)
+    box(7.4, 0.45, 3.3, 0, 2.75, 0, mud, soft=0.06)
+    battlements(7.2, 0, 2.75, 3.28, mud, 0.44, 0.4, 0.28)
+    for x in (-3.6, 3.6):
+        cyl(0.42, 3.9, x, 2.7, 0, mud, top=0.28, n=24)
+        dome(0.27, x, 2.7, 3.9, "turquoise_light")
+    # Five high halls, each with one carved column. Their walls are all in blue tiles
+    for i in range(5):
+        x = -2.68 + i * 1.34
+        high = 2.9 if i % 2 == 0 else 2.45
+        box(1.24, 0.08, high, x, 2.42, 0.1, mat("vines" if i % 2 else "girih", 0.95), soft=0)
+        wall(arch(0.42, 0.95), 0.05, x, 2.34, 0.3, lamp("wood_dark", 2.0), soft=0)
+        for k in (-1, 1):
+            box(0.12, 0.8, high, x + k * 0.67, 2.05, 0.1, mat("vines" if i % 2 else "girih", 0.95), soft=0.01)
+        box(1.42, 0.86, 0.13, x, 2.06, high + 0.08, "mudbrick", soft=0.03)
+        box(1.42, 0.09, 0.2, x, 1.62, high + 0.03, "wood", soft=0.02)
+        box(1.34, 1.1, 0.2, x, 1.8, 0.08, "stone", soft=0.02)
+        turned([(0.17, 0), (0.2, 0.08), (0.12, 0.2)], x, 1.6, 0.26, "white", 20)
+        turned([(0.05, 0), (0.12, 0.16), (0.1, 0.34), (0.07, 0.6), (0.05, 1.9)], x, 1.6, 0.42, "wood_dark", 20, size=(high - 0.36) / 1.9)
+    with at(1.4, -1.35, 0.1):  # a round place for the yurt of the khan
+        cyl(1.12, 0.22, m=mat("bricks_pale", 0.9), n=40)
+        with at(0, 0, 0.2):
+            yurt(0, 0, 0.92, -8)
+    with at(-1.7, -1.4, 0.1):  # the well
+        cyl(0.42, 0.38, m=mat("bricks_pale", 0.8), n=24)
+        cyl(0.32, 0.02, z=0.37, m="dark", n=24, soft=0)
+        for k in (-1, 1):
+            cyl(0.035, 0.95, k * 0.42, 0, 0, "wood_dark", n=8, soft=0)
+        cable((-0.45, 0, 0.95), (0.45, 0, 0.95), "wood", 0.035)
+    tapchan(-2.5, -2.4, 0.1, 6)
+    jug(-0.6, -2.5, 0.55, "girih", 0.1)
+
+
+def chilpiq():
+    """Karakalpakstan: Chilpiq, a round tower without a roof on a hill beside the Amu Darya"""
+    lake(bay(7.8, 2.6, -0.5, 3.75, 11), "#dcc08a", 0.3)
+    turned([(3.55, 0), (3.2, 0.3), (2.7, 0.85), (2.3, 1.45), (2.05, 1.95), (1.9, 2.05), (0.05, 2.08)], 0, 0.4, 0, "#cfa368", 64, 11, 0.05)
+    pick = random.Random(3)
+    for i in range(16):
+        a = i * 0.79 + 0.3
+        r = pick.uniform(2.2, 3.3)
+        rock(math.cos(a) * r, 0.4 + math.sin(a) * r, pick.uniform(0.18, 0.4), "#b98d57", i)
+    with at(0, 0.4, 2.0):
+        mud = mat("mud", 2.0)
+        ring(1.62, 0.42, 1.25, 0, 0, 0, mud, 64)
+        ring(1.62, 0.5, 0.12, 0, 0, 0.55, "#b98d57", 64)
+        for i in range(20):  # the wind and the rain have eaten its edge
+            a = i * math.pi / 10
+            box(0.36, 0.4, 0.14 + 0.16 * ((i * 7) % 3), math.cos(a) * 1.62, math.sin(a) * 1.62, 1.18, mud, i * 18 + 90, 0.07)
+        wall(arch(0.5, 0.72), 0.12, 0, -1.88, 0, "dark", soft=0)
+    path = []
+    for i in range(26):  # the steps
+        t = i / 25
+        a = -math.pi / 2 - 0.95 * (1 - t) + 0.12 * math.sin(t * 9)
+        r = 3.75 - 1.75 * t
+        path.append((math.cos(a) * r, 0.4 + math.sin(a) * r, 0.1 + 1.95 * (t ** 1.15)))
+    for i, (x, y, z) in enumerate(path):
+        box(0.5, 0.22, 0.14, x, y, max(0, z - 0.05), "#ecd2a0", 28 * (1 - i / 25), 0.03)
+    camel(2.4, -3.1, 176, 1.05, "ikat")
+    camel(3.55, -2.75, 170, 0.98, "suzani")
+    yurt(-3.0, -2.9, 0.85, 12)
+
+
+def magic_city():
+    """Tashkent: Magic City, a park with a castle beside a lake"""
+    plaza(7.4, 6.6, 0, -0.2)
+    slab(bay(6.2, 2.7, 0, -1.75, 2), 0.03, 0.1, "white")
+    slab(bay(5.8, 2.35, 0, -1.75, 2), 0.045, 0.1, water_material())
+    with at(-0.5, 1.5, 0.1):
+        box(3.3, 1.5, 1.35, 0, 0.2, 0, "white", soft=0.04)
+        battlements(3.2, 0, -0.5, 1.34, "white", 0.32, 0.14, 0.2)
+        box(1.7, 1.1, 2.4, 0.15, 0.55, 0, "plaster", soft=0.04)
+        wall(arch(0.62, 0.95), 0.08, 0, -0.62, 0, lamp("wood_dark", 3.0), soft=0.01)
+        spire = lambda r, h: turned([(r * 1.22, 0), (r * 0.86, h * 0.3), (r * 0.42, h * 0.68), (0.012, h)], m="cobalt", n=32)
+        for x, y, r, h, top in ((-1.65, -0.45, 0.33, 1.95, 0.95), (1.65, -0.45, 0.33, 1.95, 0.95), (-1.0, 0.55, 0.3, 2.9, 1.05), (1.15, 0.6, 0.34, 3.35, 1.2), (0.2, 0.5, 0.42, 4.1, 1.5), (-0.45, -0.55, 0.18, 1.75, 0.65), (0.45, -0.55, 0.18, 1.75, 0.65)):
+            cyl(r, h, x, y, 0, "white", n=28)
+            cyl(r * 1.16, 0.14, x, y, h - 0.1, "sand", n=28)
+            box(r * 0.42, 0.05, r * 0.95, x, y - r * 0.99, h * 0.72, lamp("glass", 6.0), soft=0.01)
+            with at(x, y, h):
+                spire(r, top)
+                cyl(0.014, 0.34, 0, 0, top - 0.04, "gold", n=6, soft=0)
+                wall([(0, 0), (0.26, 0.08), (0, 0.17)], 0.015, 0.01, 0, top + 0.12, "red" if x < 0.3 else "yellow", soft=0)
+    # The big wheel
+    with at(2.75, 0.75, 0.1, -16):
+        for y in (-0.22, 0.22):
+            for i in range(20):
+                a0, a1 = i * math.pi / 10, (i + 1) * math.pi / 10
+                cable((math.cos(a0) * 1.12, y, 1.55 + math.sin(a0) * 1.12), (math.cos(a1) * 1.12, y, 1.55 + math.sin(a1) * 1.12), "white", 0.034)
+            for i in range(10):
+                a = i * math.pi / 5
+                cable((0, y, 1.55), (math.cos(a) * 1.12, y, 1.55 + math.sin(a) * 1.12), "steel", 0.018)
+            for k in (-1, 1):
+                cable((k * 0.62, y, 0), (0, y, 1.55), "red", 0.045)
+        colors = ("red", "yellow", "turquoise", "apricot", "cobalt")
+        for i in range(10):
+            a = i * math.pi / 5
+            box(0.24, 0.32, 0.25, math.cos(a) * 1.12, 0, 1.36 + math.sin(a) * 1.12, colors[i % 5], soft=0.05)
+    boat(-1.5, -1.6, 10, "yellow", "red")
+    boat(1.3, -2.0, -14, "white", "turquoise")
+    flag_line((-3.4, -0.2, 1.5), (-1.6, 0.6, 1.9), 9)
+    for x in (-3.4,):
+        cyl(0.035, 1.5, x, -0.2, 0.1, "white", n=8, soft=0)
+    for k in (-1, 1):
+        flowers(k * 3.1, -3.0, 1.0, 0.7, ("red", "yellow", "white"), 16, k + 9)
+
+
 # ─── The journey ───
 
 GRASS, STEPPE, SAND, MEADOW, DRY = "#93b765", "#c6c078", "#e3c995", "#84ae5f", "#b9ba72"
@@ -711,11 +1182,11 @@ DESERT = ("scrub", "scrub", "rock", "scrub")
 
 
 class Place:
-    """`first` and `second` are the two units. Each has a landmark: its name, what is built, where it stands (v along the
-    unit and x beside the middle), how far it is turned and its size"""
+    """`first`, `second` and `third` are the units. Each has a landmark: its name, what is built, where it stands (v along
+    the unit and x beside the middle), how far it is turned and its size"""
 
-    def __init__(self, key, name, ground, first, second, plants=CITY, town=True, canal=True):
-        self.key, self.name, self.ground, self.first, self.second = key, name, ground, first, second
+    def __init__(self, key, name, ground, first, second, third, plants=CITY, town=True, canal=True):
+        self.key, self.name, self.ground, self.first, self.second, self.third = key, name, ground, first, second, third
         self.plants, self.town, self.canal = plants, town, canal
 
 
@@ -723,30 +1194,44 @@ def sight(name, build, v=0.5, x=2.3, turn=20, size=0.86, room=(7, 6.6), extra=()
     return dict(name=name, build=build, v=v, x=x, turn=turn, size=size, room=room, extra=extra)
 
 
+def upper(name, build, v=0.335, x=2.75, turn=10, size=0.8, room=(6.4, 8.2)):
+    """The landmark of a third unit stands at the top, where the road leaves room on the left"""
+    return sight(name, build, v, x, turn, size, room)
+
+
 JOURNEY = [
-    Place("toshkent", "Toshkent", GRASS, sight("Hazrati Imom majmuasi", hazrati_imom), sight("Chorsu bozori", chorsu, size=0.84)),
+    Place("toshkent", "Toshkent", GRASS, sight("Hazrati Imom majmuasi", hazrati_imom), sight("Chorsu bozori", chorsu, size=0.84),
+          upper("Minor masjidi", minor, size=0.78)),
     Place("toshkent-viloyati", "Toshkent viloyati", MEADOW,
           sight("Chorvoq suv ombori", chorvoq, 0.5, 2.0, 8, 0.9, (8, 9)), sight("Chimyon tog'lari", chimyon, 0.52, 2.2, 10, 0.95, (8, 9)),
-          ("juniper", "round", "light", "bush", "rock"), town=False),
-    Place("namangan", "Namangan", GRASS, sight("Mulla Qirg'iz madrasasi", mulla_qirgiz), sight("Gullar festivali", gullar, turn=12), GARDEN),
-    Place("andijon", "Andijon", GRASS, sight("Jome majmuasi", jome, size=0.82), sight("Bog'ishamol: Bobur bog'i", bobur, turn=10, size=0.9), GARDEN),
-    Place("fargona", "Farg'ona", GRASS, sight("Qo'qon: Xudoyorxon saroyi", qoqon, size=0.84), sight("Rishton kulolchiligi", rishton, size=0.94), GARDEN),
+          upper("Parkent: Quyosh pechi", quyosh_pechi, 0.345, turn=6), ("juniper", "round", "light", "bush", "rock"), town=False),
+    Place("namangan", "Namangan", GRASS, sight("Mulla Qirg'iz madrasasi", mulla_qirgiz), sight("Gullar festivali", gullar, turn=12),
+          upper("Axsikent qadimgi shahri", axsikent), GARDEN),
+    Place("andijon", "Andijon", GRASS, sight("Jome majmuasi", jome, size=0.82), sight("Bog'ishamol: Bobur bog'i", bobur, turn=10, size=0.9),
+          upper("Asaka: avtomobil zavodi", asaka, size=0.78), GARDEN),
+    Place("fargona", "Farg'ona", GRASS, sight("Qo'qon: Xudoyorxon saroyi", qoqon, size=0.84), sight("Rishton kulolchiligi", rishton, size=0.94),
+          upper("Marg'ilon: ipak va atlas", margilon, size=0.84), GARDEN),
     Place("sirdaryo", "Sirdaryo", DRY, sight("Mirzacho'l paxtazorlari", paxtazor, turn=10, size=0.9), sight("Sirdaryo daryosi", sirdaryo, 0.4, 2.2, 6, 0.95, (6, 5.6)),
-          ("poplar", "round", "bush", "light"), canal=False),
+          upper("Yog'ochli sardoba", sardoba, 0.32, turn=8), ("poplar", "round", "bush", "light"), canal=False),
     Place("jizzax", "Jizzax", MEADOW, sight("Zomin milliy bog'i", zomin, 0.5, 2.0, 6, 0.95, (8, 8)),
-          sight("Zomin: osma ko'prik", osma_koprik, 0.5, 2.2, 0, 0.95, (7.6, 12.4)), ("juniper", "juniper", "round", "rock", "bush"), town=False),
-    Place("samarqand", "Samarqand", GRASS, sight("Registon maydoni", registan, 0.52, 1.55, 12, 0.8, (7.4, 7)), sight("Go'ri Amir maqbarasi", gur_emir, size=1.0)),
-    Place("qashqadaryo", "Qashqadaryo", GRASS, sight("Shahrisabz: Oqsaroy", oqsaroy, size=0.92), sight("Shahrisabz: Ko'k gumbaz", kok_gumbaz, size=0.88), GARDEN),
+          sight("Zomin: osma ko'prik", osma_koprik, 0.5, 2.2, 0, 0.95, (7.6, 12.4)), upper("Aydarko'l va o'tovlar", aydarkol, 0.315, 2.75, 0, 0.8, (6.6, 8.8)),
+          ("juniper", "juniper", "round", "rock", "bush"), town=False),
+    Place("samarqand", "Samarqand", GRASS, sight("Registon maydoni", registan, 0.52, 1.55, 12, 0.8, (7.4, 7)), sight("Go'ri Amir maqbarasi", gur_emir, size=1.0),
+          upper("Ulug'bek rasadxonasi", ulugbek, size=0.84)),
+    Place("qashqadaryo", "Qashqadaryo", GRASS, sight("Shahrisabz: Oqsaroy", oqsaroy, size=0.92), sight("Shahrisabz: Ko'k gumbaz", kok_gumbaz, size=0.88),
+          upper("Qarshi: qadimiy ko'prik", qarshi, 0.31, 2.9, 0, 0.84, (6.8, 8)), GARDEN),
     Place("surxondaryo", "Surxondaryo", DRY, sight("Termiz: Hakim at-Termiziy", hakim_termiziy, turn=14, size=0.9), sight("Termiz: Fayoztepa", fayoztepa, turn=12, size=0.9),
-          ("round", "juniper", "bush", "rock", "light")),
+          upper("Jarqo'rg'on minorasi", jarqorgon, 0.35, turn=6, size=0.86), ("round", "juniper", "bush", "rock", "light")),
     Place("navoiy", "Navoiy", STEPPE, sight("Raboti Malik karvonsaroyi", raboti_malik, turn=14, size=0.92), sight("Nurota: Chashma", nurota, turn=12, size=0.9),
-          ("bush", "scrub", "round", "rock", "poplar")),
-    Place("buxoro", "Buxoro", STEPPE, sight("Minorai Kalon", kalon, 0.53, size=0.82), sight("Chor Minor", chor_minor, size=1.05, room=(6.4, 6.4)), ("dark", "round", "bush", "poplar", "scrub")),
+          upper("Sarmishsoy qoyalari", sarmishsoy, 0.32, 2.8, 0, 0.86), ("bush", "scrub", "round", "rock", "poplar")),
+    Place("buxoro", "Buxoro", STEPPE, sight("Minorai Kalon", kalon, 0.53, size=0.82), sight("Chor Minor", chor_minor, size=1.05, room=(6.4, 6.4)),
+          upper("Toqi Zargaron", zargaron, size=0.82), ("dark", "round", "bush", "poplar", "scrub")),
     Place("xorazm", "Xorazm", SAND, sight("Xiva: Kalta Minor", kalta_minor, x=1.95, size=0.86), sight("Xiva: Ichan qal'a", ichan_qala, 0.52, turn=12, size=0.86, room=(8, 7)),
-          ("round", "bush", "scrub", "poplar")),
+          upper("Xiva: Toshhovli saroyi", toshhovli, 0.345, turn=6, size=0.78), ("round", "bush", "scrub", "poplar")),
     Place("qoraqalpogiston", "Qoraqalpog'iston", SAND, sight("Mo'ynoq: kemalar", moynoq, turn=6, size=0.96), sight("Ayozqal'a", ayozqala, turn=8, size=0.92, room=(7.4, 8)),
-          DESERT, town=False, canal=False),
-    Place("yangi-toshkent", "Bugungi Toshkent", GRASS, sight("Toshkent teleminorasi", teleminora, 0.56, 2.2, 0, 1.0, (6, 6)), sight("Toshkent City", tashkent_city, turn=16, size=0.9)),
+          upper("Chilpiq qal'asi", chilpiq, 0.335, 2.8, 0, 0.84), DESERT, town=False, canal=False),
+    Place("yangi-toshkent", "Bugungi Toshkent", GRASS, sight("Toshkent teleminorasi", teleminora, 0.56, 2.2, 0, 1.0, (6, 6)), sight("Toshkent City", tashkent_city, turn=16, size=0.9),
+          upper("Magic City", magic_city, 0.345, turn=6, size=0.82)),
 ]
 
 
@@ -778,11 +1263,14 @@ def hovuz(x, y, turn=0.0, seed=0):
         tapchan(1.75, 0.2, 0, 90)
 
 
-def half(place, sight_, side, unit):
-    """One unit: the road, the places for its five lessons, the landmark, and what lies around it"""
-    pick = random.Random(unit)
-    edge = {SAND: "#d3b27a", STEPPE: "#d9bd86"}.get(place.ground, "#dcc593")
-    line = line_of(side, 0, STOPS[-1] if unit == 2 * len(JOURNEY) else 1)  # the journey ends in the last place
+def edge_of(place):
+    return {SAND: "#d3b27a", STEPPE: "#d9bd86"}.get(place.ground, "#dcc593")
+
+
+def lay_road(place, side, last=1.0):
+    """The road with the round places for the five lessons"""
+    edge = edge_of(place)
+    line = line_of(side, 0, last)
     ribbon(line, 2.1, 0.0, edge, 0.03)
     ribbon(line, 1.72, 0.02, mat("paving", 2.0), 0.03)
     for v in STOPS:
@@ -790,28 +1278,46 @@ def half(place, sight_, side, unit):
         cyl(1.14, 0.1, x, y, 0, edge, n=48)
         cyl(1.0, 0.05, x, y, 0.1, mat("paving", 1.6), n=48)
 
+
+def street(place, unit, v):
+    """A street of the mahalla, which crosses the road"""
+    cross = [(-7 + i * 0.5, -LENGTH * v + 0.35 * math.sin(i * 0.24 + unit)) for i in range(29)]
+    ribbon(cross, 1.25, 0.0, edge_of(place), 0.022)
+    ribbon(cross, 0.98, 0.006, mat("paving", 1.6), 0.022)
+
+
+def wall_color(place):
+    return "sand" if place.ground in (SAND, STEPPE) else None
+
+
+def half(place, sight_, side, unit, first=0.0, last=1.0):
+    """One of the first two units: the road, the places for its five lessons, the landmark, and what lies around it.
+    `first` and `last` leave only what stands between them, see `third`"""
+    pick = random.Random(unit)
+    whole = first <= 0 and last >= 1
     taken = []
     x, y = spot(sight_["v"], -side * sight_["x"])
     taken.append((x, y, *sight_["room"]))
-    # A path from the road to the landmark
-    ry = y - sight_["room"][1] * 0.3
-    rv = -ry / LENGTH
-    if place.town:
-        ribbon([(road(rv, side), ry), (x + side * 0.8, ry + 0.3)], 0.9, 0.0, mat("paving", 1.6), 0.035)
-    with at(x, y, 0, side * sight_["turn"], sight_["size"]):
-        sight_["build"]()
+    if whole:
+        lay_road(place, side)
+        # A path from the road to the landmark
+        ry = y - sight_["room"][1] * 0.3
+        rv = -ry / LENGTH
+        if place.town:
+            ribbon([(road(rv, side), ry), (x + side * 0.8, ry + 0.3)], 0.9, 0.0, mat("paving", 1.6), 0.035)
+        with at(x, y, 0, side * sight_["turn"], sight_["size"]):
+            sight_["build"]()
 
-    if place.town:  # a street of the mahalla, which crosses the road
-        cross = [(-7 + i * 0.5, -LENGTH * 0.262 + 0.35 * math.sin(i * 0.24 + unit)) for i in range(29)]
-        ribbon(cross, 1.25, 0.0, edge, 0.022)
-        ribbon(cross, 0.98, 0.006, mat("paving", 1.6), 0.022)
+    if place.town:
+        if whole:
+            street(place, unit, 0.262)
         taken.append((0, -LENGTH * 0.262, 40, 0.9))
 
-    if place.canal and unit % 2 and unit > 1:
-        crossing(-side, 0.0, 1.1)  # the road comes in from the other side
+    if place.canal and unit % 2 and unit > 1 and first <= 0:
+        crossing(side, 0.0, 1.1)
     if sight_["build"] is sirdaryo:
-        crossing(side, 0.6, 2.6)
-        with at(0, 0):
+        if whole:
+            crossing(side, 0.6, 2.6)
             boat(-2.6, -LENGTH * 0.6 + 0.3, 12, "white", "red")
             boat(0.2, -LENGTH * 0.6 - 0.3, -16, "yellow", "cobalt")
         taken.append((0, -LENGTH * 0.6, 40, 4.0))
@@ -819,13 +1325,14 @@ def half(place, sight_, side, unit):
     def put(v, x, w, d, turn, build):
         px, py = spot(v, x)
         taken.append((px, py, w, d))
-        with at(px, py, 0, turn):
-            build()
+        if first <= v <= last:
+            with at(px, py, 0, turn):
+                build()
 
-    wall_ = "sand" if place.ground in (SAND, STEPPE) else None
     if place.town:
+        colors = [wall_color(place) or pick.choice(("plaster", "white", "sand")) for _ in range(4)]
         for k, (hv, hx, turn) in enumerate(((0.15, -side * 3.6, 10), (0.9, -side * 4.0, 20), (0.955, side * 4.2, -20), (0.05, side * 4.7, -16))):
-            put(hv, hx, 3.7, 3.4, side * turn, lambda: kit_yard(wall_ or pick.choice(("plaster", "white", "sand")), unit * 5 + k))
+            put(hv, hx, 3.7, 3.4, side * turn, lambda: kit_yard(colors[k], unit * 5 + k))
         put(0.76, -side * 1.6, 3.6, 2.8, side * 10, lambda: (garden if unit % 3 else hovuz)(0, 0, 0, unit))
         put(0.79, -side * 5.0, 2.6, 2.6, 0, lambda: None if unit % 2 else tree(0, 0, 0.75, "plane", unit))
     elif place.ground == SAND:
@@ -835,14 +1342,73 @@ def half(place, sight_, side, unit):
         for i in range(9):  # dunes
             dv, dx = 0.05 + i * 0.11, pick.uniform(3.6, 5.6) * (1 if i % 2 else -1)
             if abs(dx - road(dv, side)) > 2.4:
-                ball(1, dx, -LENGTH * dv, -0.3, "#ead3a2", (pick.uniform(1.5, 2.4), 0.8, 0.55), 0.1, i)
+                shape = (pick.uniform(1.5, 2.4), 0.8, 0.55)
+                if first <= dv <= last:
+                    ball(1, dx, -LENGTH * dv, -0.3, "#ead3a2", shape, 0.1, i)
     else:
         put(0.87, -side * 3.6, 3, 3, 0, lambda: [sheep(0.7 * (i % 3) - 0.7, 0.6 * (i // 3) - 0.3, i * 77) for i in range(5)])
         put(0.13, -side * 3.8, 3.4, 3.4, side * 14, lambda: kit_yard("plaster", unit))
     if place.town:
         for v in (0.09, 0.26, 0.43, 0.6, 0.77, 0.94):
-            street_lamp(road(v, side) + side * 1.3, -LENGTH * v)
-    scatter(side, taken, place.plants, 40 if place.town else 56, unit)
+            if first <= v <= last:
+                street_lamp(road(v, side) + side * 1.3, -LENGTH * v)
+    scatter(side, taken, place.plants, 40 if place.town else 56, unit, first=first, last=last)
+
+
+#: So much of a third unit looks like its neighbours, at the top and at the bottom
+SEAM = (0.12, 0.93)
+
+
+def third(place, unit):
+    """The third unit of a region. The pictures before and after it had been drawn already as neighbours, so at its top
+    stands what stands at the top of the next region, and at its bottom what stands at the end of this one"""
+    pick = random.Random(unit)
+    index = JOURNEY.index(place)
+    is_end = place is JOURNEY[-1]  # here the journey ends in the last place
+    lay_road(place, BOTH, STOPS[-1] if is_end else 1.0)
+    from_, to = (0.02, 0.98) if is_end else SEAM
+    if not is_end:
+        after = JOURNEY[index + 1]
+        half(after, after.first, RIGHT, 2 * index + 3, last=SEAM[0])
+        half(place, place.second, LEFT, 2 * index + 2, first=SEAM[1])
+
+    sight_ = place.third
+    x, y = spot(sight_["v"], -sight_["x"])
+    taken = [(x, y, *sight_["room"])]
+    if place.town and sight_["build"] is not qarshi:  # the bridge has its own way to the road
+        ry = y - 2.95
+        ribbon([(road(-ry / LENGTH, BOTH), ry), (x + 0.8, ry + 0.3)], 0.9, 0.0, mat("paving", 1.6), 0.035)
+    with at(x, y, 0, sight_["turn"], sight_["size"]):
+        sight_["build"]()
+
+    def put(v, x, w, d, turn, build):
+        px, py = spot(v, x)
+        taken.append((px, py, w, d))
+        with at(px, py, 0, turn):
+            build()
+
+    if place.town:
+        street(place, unit, 0.602)
+        taken.append((0, -LENGTH * 0.602, 40, 0.9))
+        for k, (hv, hx, turn) in enumerate(((0.235, 4.75, -14), (0.42, 4.6, -10), (0.71, 4.35, -12), (0.71, -5.1, 14), (0.86, 1.75, -8))):
+            put(hv, hx, 3.7, 3.4, turn, lambda: kit_yard(wall_color(place) or pick.choice(("plaster", "white", "sand")), unit * 5 + k))
+        put(0.7, 1.35, 3.4, 2.7, 8, lambda: (hovuz if index % 2 else garden)(0, 0, 0, unit))
+        put(0.86, -4.5, 3.4, 2.7, -8, lambda: (garden if index % 2 else hovuz)(0, 0, 0, unit + 1))
+        for v in (0.26, 0.43, 0.6, 0.77):
+            street_lamp(road(v, BOTH) + (1.3 if v < 0.5 else -1.3), -LENGTH * v)
+    elif place.ground == SAND:
+        put(0.68, 3.2, 3, 3, 0, lambda: yurt(0, 0, 0.95, -8))
+        put(0.77, 1.5, 3, 3, 0, lambda: yurt(0, 0, 0.8, 10))
+        put(0.73, 4.9, 2.4, 2, 0, lambda: camel(0, 0, 160, 0.9))
+        for i in range(8):
+            dv, dx = 0.17 + i * 0.1, pick.uniform(3.8, 5.6) * (1 if i % 2 else -1)
+            if abs(dx - road(dv, BOTH)) > 2.4 and (dx > 0 or dv > 0.52):
+                ball(1, dx, -LENGTH * dv, -0.3, "#ead3a2", (pick.uniform(1.5, 2.4), 0.8, 0.55), 0.1, i)
+    else:
+        put(0.66, 3.9, 3.6, 3.4, -12, lambda: kit_yard("plaster", unit))
+        put(0.78, 1.9, 3, 3, 0, lambda: [sheep(0.7 * (i % 3) - 0.7, 0.6 * (i // 3) - 0.3, i * 77) for i in range(5)])
+        put(0.28, 4.7, 2.6, 2.6, 0, lambda: hill(0, 0, 3.4, 2.4, 0.8, "#93b765", unit))
+    scatter(BOTH, taken, place.plants, 34 if place.town else 46, unit, first=from_, last=to)
 
 
 def kit_yard(m, seed):
@@ -850,7 +1416,18 @@ def kit_yard(m, seed):
         yard(4.2, 4.0, m, seed)
 
 
+#: The third units begin with this number
+THIRD = 2 * len(JOURNEY) + 1
+
+
 def build(unit):
     """One unit of the course, from 1. The one who calls has moved to its beginning"""
+    if unit >= THIRD:
+        return third(JOURNEY[unit - THIRD], unit)
     place = JOURNEY[(unit - 1) // 2]
     half(place, place.second if unit % 2 == 0 else place.first, LEFT if unit % 2 == 0 else RIGHT, unit)
+
+
+def order():
+    """The units as they follow each other on the road"""
+    return [unit for i in range(len(JOURNEY)) for unit in (2 * i + 1, 2 * i + 2, THIRD + i)]

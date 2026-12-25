@@ -2,7 +2,7 @@
 // and the first page need no more. The texts are in the other files, which are loaded when somebody opens them.
 
 /** Number of exercises. The ids are reading-1, reading-2 and so on, so new ones go to the end. */
-export const SKILLS = { reading: 8, listening: 8, writing: 8, speaking: 8 } as const;
+export const SKILLS = { reading: 12, listening: 12, writing: 12, speaking: 12 } as const;
 
 export type Skill = keyof typeof SKILLS;
 
@@ -11,7 +11,7 @@ export const SKILL_NAMES = Object.keys(SKILLS) as Skill[];
 export const EXAM = "exam";
 
 /** Number of texts in every IELTS Reading test. New tests go to the end. */
-export const IELTS_TESTS = [3];
+export const IELTS_TESTS = [3, 3];
 
 /** "ielts-1" is the first test with the clock, "ielts-1-2" only its second text, without it */
 export function getIelts(id: string): { test: number; passage?: number } | undefined {

@@ -1,10 +1,11 @@
 "use client";
 
 import { BONUS_XP, PREMIUM_BONUS_XP } from "@/lib/premium";
+import { FRIENDS_PER_GIFT } from "@/lib/referrals";
 import { BuyPremiumButton } from "../Hearts";
 import { useProfileApp } from "./context";
 import Page from "./Page";
-import { Badge, Chevron, Group, Lock, Row, SwitchRow, Tile } from "./parts";
+import { Badge, Chevron, Group, LinkRow, Lock, Row, SwitchRow, Tile } from "./parts";
 import { formatDate, P } from "./texts";
 
 const T = P.premium;
@@ -32,6 +33,11 @@ export default function PremiumScreen() {
         <h1 className="mt-2 text-[1.75rem] font-semibold leading-[2.125rem] tracking-[-0.021em]">{T.title}</h1>
         <p className="mt-1 text-[var(--pf-soft)]">{game.premiumUntil ? T.active(formatDate(game.premiumUntil)) : T.inactive}</p>
       </div>
+      {!isPremium && (
+        <Group>
+          <LinkRow icon="users" color="blue" label={T.free} sub={T.freeText(FRIENDS_PER_GIFT)} onClick={() => open({ name: "invite" })} />
+        </Group>
+      )}
       <Group title={T.learning}>
         {perks.map(({ icon, ...perk }) => (
           <Row key={icon} lead={<Tile icon={icon} />} {...perk} />

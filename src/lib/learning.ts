@@ -1,5 +1,6 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { COURSE_LESSONS } from "./course";
+import { canFinish, isPastStart } from "./coursePlace";
 import { getItem } from "./exercises";
 import { getPremiumUntil } from "./payments";
 import { BONUS_XP, PREMIUM_BONUS_XP } from "./premium";
@@ -37,33 +38,44 @@ export async function claimDailyBonus(userId: string) {
 }
 
 /**
- * Rewards a lesson of the course, an exercise or the exam. Returns false if a lesson before it is not finished yet.
+ * Rewards a lesson of the course, an exercise or the exam. Returns false if the student can't open that lesson yet.
  * `score` is in percent, and `mistakes` are the names of what was answered wrong.
  */
 export async function finishLesson(userId: string, id: unknown, score: unknown, mistakes: unknown): Promise<boolean> {
   if (typeof id !== "string") return false;
-  const index = COURSE_LESSONS.findIndex((l) => l.id === id);
+  const isCourse = COURSE_LESSONS.some((l) => l.id === id);
   const ielts = getIelts(id);
-  const kind = index !== -1 ? "course" : id === EXAM ? "exam" : ielts ? (ielts.passage ? "reading" : "ielts") : getSkill(id);
+  const kind = isCourse ? "course" : id === EXAM ? "exam" : ielts ? (ielts.passage ? "reading" : "ielts") : getSkill(id);
   if (!kind) return false;
-  const { results } = await d1()
-    .prepare("SELECT ref FROM xp_events WHERE userId = ? AND kind = ?")
-    .bind(userId, kind)
-    .all<{ ref: string }>();
-  const done = new Set(results.map((r) => r.ref));
-  const isRepeat = done.has(id);
-  if (kind === "course" && !isRepeat && !COURSE_LESSONS.slice(0, index).every((l) => done.has(l.id))) return false;
+  const db = d1();
+  const [events, users] = await db.batch([
+    db.prepare("SELECT ref FROM xp_events WHERE userId = ? AND kind = ?").bind(userId, kind),
+    db.prepare("SELECT startLevel FROM users WHERE id = ?").bind(userId),
+  ]);
+  const done = (events.results as { ref: string }[]).map((r) => r.ref);
+  const isRepeat = done.includes(id);
+  const place = { courseDone: done, startLevel: (users.results[0] as { startLevel: number | null }).startLevel };
+  if (isCourse && !isRepeat && !canFinish(place, id)) return false;
 
   const percent = toPercent(score);
   const isFailed = (percent ?? 0) < (kind === "exam" ? EXAM_PASS : ielts ? IELTS_LEAST : 0);
-  await d1().batch([
+  await db.batch([
     isRepeat || isFailed
       ? award(userId, "practice", `${id} ${tashkentDay()}`, XP.practice)
       : award(userId, kind, id, XP[kind]),
+    ...(isCourse && isPastStart(place, id) ? [db.prepare("UPDATE users SET startLevel = NULL WHERE id = ?").bind(userId)] : []),
     ...saveScore(userId, id, percent),
     ...rememberMistakes(userId, mistakes),
   ]);
   return true;
+}
+
+/** Saves how much English the student knows. With `isStart` the course goes on from the beginning of that level. */
+export async function chooseLevel(userId: string, level: number, isStart: boolean) {
+  await d1()
+    .prepare(`UPDATE users SET englishLevel = ?1${isStart ? ", startLevel = ?1" : ""} WHERE id = ?2`)
+    .bind(level, userId)
+    .run();
 }
 
 /** A result as it comes from the app, or null if it is not one */

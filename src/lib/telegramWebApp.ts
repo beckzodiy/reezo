@@ -1,7 +1,6 @@
 // Typed subset of https://core.telegram.org/bots/webapps used by the Mini App.
 
 import { useEffect, useRef } from "react";
-import { getDeviceSettings } from "./deviceSettings";
 
 export type InvoiceStatus = "paid" | "cancelled" | "failed" | "pending";
 
@@ -33,7 +32,7 @@ export interface TelegramWebApp {
     offClick(cb: () => void): void;
   };
   HapticFeedback: {
-    impactOccurred(style: "light" | "medium" | "heavy"): void;
+    impactOccurred(style: "soft" | "light" | "rigid" | "medium" | "heavy"): void;
     notificationOccurred(type: "success" | "warning" | "error"): void;
     selectionChanged(): void;
   };
@@ -63,47 +62,6 @@ export function allowMessages(): Promise<boolean> {
       resolve(false); // Telegram is asking already
     }
   });
-}
-
-/** "tap" for buttons, "press" for the important ones, "heavy" for big moments, "select" for one of several choices, and what came out of it */
-export type Vibration = "tap" | "press" | "heavy" | "select" | "success" | "warning" | "error";
-
-/** Counts them, so that a tap adds nothing to something stronger */
-let vibrations = 0;
-
-/** Lets the phone vibrate shortly, unless the student has switched that off. */
-export function vibrate(kind: Vibration) {
-  vibrations++;
-  const haptics = getDeviceSettings().vibration && supports("6.1")?.HapticFeedback;
-  if (!haptics) return;
-  try {
-    if (kind === "tap") haptics.impactOccurred("light");
-    else if (kind === "press") haptics.impactOccurred("medium");
-    else if (kind === "heavy") haptics.impactOccurred("heavy");
-    else if (kind === "select") haptics.selectionChanged();
-    else haptics.notificationOccurred(kind);
-  } catch {
-    // Everything also works without it
-  }
-}
-
-/** Every button answers with a light vibration, or with the one in its attribute data-vibrate. A choice ticks. */
-export function useTapVibration() {
-  useEffect(() => {
-    const onClick = ({ target }: MouseEvent) => {
-      const button = target instanceof Element && target.closest<HTMLElement>("button, a");
-      if (!button) return;
-      const isChoice = button.matches("[aria-pressed], [role=radio]");
-      const kind = (button.dataset.vibrate ?? (isChoice ? "select" : "tap")) as Vibration;
-      const before = vibrations;
-      // After the click itself, which may have caused another vibration
-      setTimeout(() => {
-        if (vibrations === before) vibrate(kind);
-      });
-    };
-    document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
-  }, []);
 }
 
 let swipeLocks = 0;

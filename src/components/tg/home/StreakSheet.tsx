@@ -2,9 +2,9 @@
 
 import { useRef, useState } from "react";
 import type { GameState } from "@/lib/game";
+import { vibrate } from "@/lib/haptics";
 import { MAX_SHIELDS, SHIELD_PRICE } from "@/lib/streak";
 import { playEffect } from "@/lib/sound";
-import { vibrate } from "@/lib/telegramWebApp";
 import Bota from "../bota/Bota";
 import Sheet from "../Sheet";
 import { Art, Dots } from "../ui";
@@ -41,7 +41,6 @@ export default function StreakSheet({
       requestId.current = "";
       setMessage({ text: S.bought });
       playEffect("reward");
-      vibrate("success");
     } catch (error) {
       setMessage({ text: toMessage(error), isError: true });
       vibrate("error");

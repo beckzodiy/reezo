@@ -656,9 +656,12 @@ def stop(m, edge, heart_, sign, on=CREAM):
 STOPS_ = {
     "done": ("#12989f", "#0b6d74", "#0d7f88", "done", CREAM),
     "next": (GOLD, "#c07d15", "#e39a1c", "next", CREAM),
+    # Left out, but it can be opened
+    "open": ("#f7edd6", "#cdb98a", "#12989f", "next", CREAM),
     "locked": ("#e6d4ae", "#bfa677", "#d3bd90", "locked", "#8d7a55"),
     "review-done": ("#12989f", "#0b6d74", "#0d7f88", "star", GOLD),
     "review-next": (GOLD, "#c07d15", RED, "star", CREAM),
+    "review-open": ("#f7edd6", "#cdb98a", "#12989f", "star", CREAM),
     "review-locked": ("#e6d4ae", "#bfa677", "#d3bd90", "star", "#8d7a55"),
 }
 

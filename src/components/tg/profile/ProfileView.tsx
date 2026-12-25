@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { A as ADMIN } from "@/components/admin/texts";
-import { COURSE, COURSE_LESSONS } from "@/lib/course";
+import { COURSE, COURSE_LESSONS, LEVELS } from "@/lib/course";
 import { useDeviceSettings } from "@/lib/deviceSettings";
 import { isUnlocked, listRewards } from "@/lib/rewards";
 import { openTelegramLink, useSwipeLock } from "@/lib/telegramWebApp";
@@ -19,7 +19,7 @@ import { formatPhone, P } from "./texts";
 
 /** The profile tab. Everything on it opens a screen, the floating panel or a sheet. */
 export default function ProfileView({ panel, onClosePanel }: { panel: PanelKind | null; onClosePanel: () => void }) {
-  const { me, isPremium, game, sessions, change, open, openPanel, choosePhoto, showWelcome, loadSessions } = useProfileApp();
+  const { me, isPremium, game, sessions, change, open, openPanel, choosePhoto, showWelcome, askLevel, loadSessions } = useProfileApp();
   const { theme } = useDeviceSettings();
   const page = useRef<HTMLElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -86,11 +86,13 @@ export default function ProfileView({ panel, onClosePanel }: { panel: PanelKind 
             <ActionRow icon="seal-check" label={A.badge} isLocked={!isPremium} onClick={() => openPanel("badge")} />
           </Group>
           <Group title={P.premium.learning}>
+            <LinkRow icon="graduation-cap" label={P.level} value={game.level === null ? P.usernames.choose : LEVELS[game.level].name} onClick={askLevel} />
             <LinkRow icon="target" color="red" label={P.goal.title} value={`${me.goal} XP`} onClick={() => open({ name: "goal" })} />
             <LinkRow icon="bell" color="gold" label={P.reminders.title} value={me.reminders ? undefined : P.reminders.off} onClick={() => open({ name: "reminders" })} />
           </Group>
           <Group title={A.belongings}>
             <LinkRow icon="seal-check" color="gold" label={P.premium.title} onClick={() => open({ name: "premium" })} />
+            <LinkRow icon="users" color="blue" label={P.invite.title} onClick={() => open({ name: "invite" })} />
             <LinkRow icon="wallet" color="green" label={P.wallet.title} value={game.coins.toLocaleString("ru-RU")} onClick={() => open({ name: "coins" })} />
             <LinkRow icon="gift" color="clay" label={P.things.title} onClick={() => open({ name: "things" })} />
           </Group>
@@ -133,7 +135,7 @@ export default function ProfileView({ panel, onClosePanel }: { panel: PanelKind 
 /** How far the student is: the same numbers as on the first page */
 function Progress() {
   const { game, navigate } = useProfileApp();
-  const { currentUnit } = readProgress(game.courseDone);
+  const { currentUnit } = readProgress(game);
   const L = P.learned;
   return (
     <Group title={L.title}>

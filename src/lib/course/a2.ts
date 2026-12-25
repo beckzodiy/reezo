@@ -1,4 +1,4 @@
-// Units 11 to 20. How a lesson is written is explained in make.ts
+// Units 11 to 20, and 36 to 40 between them. How a lesson is written is explained in make.ts
 
 import { or, s, unit, w } from "./make";
 
@@ -168,6 +168,76 @@ export const A2 = [
     },
   ]),
 
+  unit(36, "🧑‍🌾", "Dalada", "Dala ishlari, hosil va kimga?", [
+    {
+      title: "Dalada ish qizg'in",
+      tip: "Har doim yoki hozir? “He works in the field every day” — U har kuni dalada ishlaydi. “He is working in the field now” — U hozir dalada ishlayapti.",
+      words: [
+        w("field", "dala", "🌾"),
+        w("tractor", "traktor", "🚜"),
+        w("dig", "qazimoq", "⛏️"),
+        w("seed", "urug'"),
+        w("outside", "tashqarida"),
+      ],
+      sentences: [
+        s("The tractor is in the field.", "Traktor dalada.", "in", "under", "between"),
+        or(s("My uncle is working in the field now.", "Mening tog'am hozir dalada ishlayapti.", "working", "works", "work"), "Now my uncle is working in the field.", "Hozir mening tog'am dalada ishlayapti.", "Hozir tog'am dalada ishlayapti."),
+        s("We are digging in the garden.", "Biz bog'da yer qazyapmiz.", "digging", "dig", "digs"),
+        or(s("The children are playing outside.", "Bolalar tashqarida o'ynayapti."), "Tashqarida bolalar o'ynayapti."),
+      ],
+    },
+    {
+      title: "Hosil",
+      tip: "“There are some onions” — Bir nechta piyoz bor. Yaqindagi bitta narsa — “this”, bir nechtasi — “these”: “this pumpkin”, “these onions”.",
+      words: [
+        w("onion", "piyoz", "🧅"),
+        w("pumpkin", "oshqovoq", "🎃"),
+        w("basket", "savat", "🧺"),
+        w("pick", "termoq"),
+        w("heavy", "og'ir"),
+      ],
+      sentences: [
+        s("This pumpkin is heavy.", "Bu oshqovoq og'ir.", "This", "These", "They"),
+        or(s("There are some onions in the basket.", "Savatda bir nechta piyoz bor.", "some", "a", "an"), "Bir nechta piyoz savatda bor."),
+        or(s("We pick apples in autumn.", "Biz kuzda olma teramiz.", "pick", "picks", "picking"), "In autumn we pick apples.", "Kuzda biz olma teramiz."),
+        s("My grandmother is picking strawberries.", "Mening buvim qulupnay teryapti."),
+      ],
+    },
+    {
+      title: "Bizga yordam bering!",
+      tip: "Kimga yoki kimni? “I” — “me”, “he” — “him”, “she” — “her”, “we” — “us”, “they” — “them”. “Help us!” — Bizga yordam bering!",
+      words: [
+        w("box", "quti", "📦"),
+        w("bring", "olib kelmoq"),
+        w("him", "unga, uni (o'g'il bolaga)"),
+        w("us", "bizga, bizni"),
+        w("them", "ularga, ularni"),
+      ],
+      sentences: [
+        or(s("Bring us some water, please.", "Bizga suv olib keling, iltimos.", "us", "we", "our"), "Please bring us some water.", "Iltimos, bizga suv olib keling."),
+        or(s("Can you help him?", "Siz unga yordam bera olasizmi?", "him", "he", "his"), "Unga yordam bera olasizmi?"),
+        s("Look at them!", "Ularga qarang!", "them", "they", "these"),
+        s("These boxes are heavy.", "Bu qutilar og'ir."),
+      ],
+    },
+    {
+      title: "Panjara va kuchukcha",
+      tip: "Doim bo'ladigan ishga “-s” qo'shamiz: “The dog barks every day” — It har kuni vovullaydi. Hozir bo'layotganiga “-ing”: “The dog is barking” — It vovullayapti.",
+      words: [
+        w("paint", "bo'yamoq", "🖌️"),
+        w("bark", "vovullamoq", "🐕"),
+        w("hole", "teshik", "🕳️"),
+        w("fence", "panjara"),
+        w("hold", "ushlab turmoq"),
+      ],
+      sentences: [
+        s("My father is painting the fence.", "Mening otam panjarani bo'yayapti.", "painting", "paints", "paint"),
+        or(s("Our dog barks every day.", "Bizning itimiz har kuni vovullaydi.", "barks", "bark", "barking"), "Itimiz har kuni vovullaydi.", "Har kuni bizning itimiz vovullaydi.", "Every day our dog barks."),
+        s("There is a hole in the fence.", "Panjarada teshik bor.", "is", "are", "am"),
+        or(s("Hold the box, please.", "Qutini ushlab turing, iltimos."), "Please hold the box.", "Iltimos, qutini ushlab turing."),
+      ],
+    },
+  ]),
   unit(13, "🛍️", "Xaridlar", "Sonlar, narxlar va do'konda gaplashish", [
     {
       title: "Katta sonlar",
@@ -341,6 +411,76 @@ export const A2 = [
     },
   ]),
 
+  unit(37, "🏕️", "Lagerda", "Lagerga tayyorgarlik, qoidalar va tungi osmon", [
+    {
+      title: "Ryukzakni yig'amiz",
+      tip: "Taklif qilsak, “Let's” deymiz: “Let's pack!” — Keling, yig'inamiz! “In the tent” — chodirda, “at the camp” — lagerda.",
+      words: [
+        w("tent", "chodir", "⛺"),
+        w("backpack", "ryukzak", "🎒"),
+        w("flashlight", "fonar", "🔦"),
+        w("camp", "lager"),
+        w("pack", "yig'ishtirmoq (sumkani)"),
+      ],
+      sentences: [
+        s("Let's pack our backpacks!", "Keling, ryukzaklarimizni yig'amiz!", "pack", "packs", "packing"),
+        s("My flashlight is in the tent.", "Mening fonarim chodirda.", "in", "on", "between"),
+        s("Do you have a flashlight?", "Sizda fonar bormi?", "Do", "Are", "Is"),
+        or(s("Our camp is near the mountain.", "Bizning lagerimiz tog' yaqinida."), "Lagerimiz tog' yaqinida."),
+      ],
+    },
+    {
+      title: "Bir bo'lak pitsa",
+      tip: "Sanab bo'lmaydigan ovqatni bo'laklab sanaymiz: “a piece of cake” — bir bo'lak tort, “two pieces of pizza” — ikki bo'lak pitsa. O'rtada doim “of” turadi.",
+      words: [
+        w("sandwich", "sendvich", "🥪"),
+        w("pizza", "pitsa", "🍕"),
+        w("butter", "sariyog'", "🧈"),
+        w("jam", "murabbo"),
+        w("piece", "bo'lak"),
+      ],
+      sentences: [
+        s("I want a piece of pizza.", "Men bir bo'lak pitsa xohlayman.", "of", "in", "on"),
+        s("She is making sandwiches.", "U sendvich tayyorlayapti.", "making", "makes", "make"),
+        or(s("Two pieces of cake, please.", "Ikki bo'lak tort, iltimos.", "pieces", "piece", "pizza"), "Please, two pieces of cake.", "Iltimos, ikki bo'lak tort."),
+        or(s("I like bread with butter and jam.", "Men sariyog' va murabboli nonni yoqtiraman."), "I like bread with jam and butter."),
+      ],
+    },
+    {
+      title: "Lager qoidalari",
+      tip: "“Must” — kerak, “must not”, qisqasi “mustn't” — mumkin emas: “You mustn't swim alone” — Yolg'iz suzish mumkin emas. Ikkalasidan keyin ham fe'l o'zgarmaydi.",
+      words: [
+        w("fire", "olov", "🔥"),
+        w("lake", "ko'l", "🏞️"),
+        w("rule", "qoida", "📋"),
+        w("alone", "yolg'iz"),
+        w("must not", "mumkin emas"),
+      ],
+      sentences: [
+        s("You mustn't swim alone.", "Yolg'iz suzish mumkin emas.", "swim", "swims", "swimming"),
+        s("We must listen to our teacher.", "Biz o'qituvchimizni tinglashimiz kerak.", "must", "are", "have"),
+        or(s("Don't play near the fire!", "Olov yaqinida o'ynamang!", "Don't", "Not", "No"), "Olovning yaqinida o'ynamang!"),
+        or(s("There is a lake near our camp.", "Bizning lagerimiz yaqinida ko'l bor."), "Lagerimiz yaqinida ko'l bor."),
+      ],
+    },
+    {
+      title: "Yulduzlar ostida",
+      tip: "Oy va quyosh bitta, shuning uchun doim “the” bilan aytiladi: “the moon”, “the sun”. “Look at the stars!” — Yulduzlarga qarang! “Look”dan keyin “at” kerak.",
+      words: [
+        w("star", "yulduz", "⭐"),
+        w("moon", "oy (osmondagi)", "🌕"),
+        w("campfire", "gulxan", "🏕️"),
+        w("bright", "yorqin"),
+        w("blanket", "adyol"),
+      ],
+      sentences: [
+        s("Look at the stars!", "Yulduzlarga qarang!", "at", "on", "in"),
+        s("The moon is very bright.", "Oy juda yorqin.", "The", "A", "An"),
+        or(s("We sing together at the campfire.", "Biz gulxan yonida birga qo'shiq aytamiz.", "sing", "sings", "singing"), "Biz birga gulxan yonida qo'shiq aytamiz.", "At the campfire we sing together.", "Gulxan yonida biz birga qo'shiq aytamiz."),
+        s("Can I have a blanket?", "Menga adyol bera olasizmi?"),
+      ],
+    },
+  ]),
   unit(15, "📏", "Taqqoslaymiz", "Kim balandroq, nima qiziqarliroq?", [
     {
       title: "Kattaroq, tezroq",
@@ -502,6 +642,76 @@ export const A2 = [
     },
   ]),
 
+  unit(38, "🔭", "Osmon va yulduzlar", "Yer va oy, kelajak va Ulug'bek", [
+    {
+      title: "Teleskopda",
+      tip: "“Far from” — …dan uzoq: “The stars are far from us” — Yulduzlar bizdan uzoq. Taqqoslash: “big” — “bigger than”. “The Earth” — Yer sayyorasi.",
+      words: [
+        w("telescope", "teleskop", "🔭"),
+        w("Earth", "Yer sayyorasi", "🌎"),
+        w("astronaut", "kosmonavt", "🧑‍🚀"),
+        w("round", "yumaloq"),
+        w("far", "uzoq"),
+      ],
+      sentences: [
+        s("The Earth is round.", "Yer yumaloq.", "is", "are", "am"),
+        s("The sun is bigger than the Earth.", "Quyosh Yerdan kattaroq.", "bigger", "big", "biggest"),
+        s("The stars are very far from us.", "Yulduzlar bizdan juda uzoq.", "from", "than", "at"),
+        s("My brother has a telescope.", "Mening akamning teleskopi bor."),
+      ],
+    },
+    {
+      title: "Bir kun kelib…",
+      tip: "Kelajakni taxmin qilsak, “will” deymiz: “People will live on Mars” — Odamlar Marsda yashaydi. Inkorda “will not”, qisqasi — “won't”.",
+      words: [
+        w("spaceship", "kosmik kema", "🛸"),
+        w("satellite", "sun'iy yo'ldosh", "🛰️"),
+        w("land", "qo'nmoq", "🛬"),
+        w("one day", "bir kun kelib"),
+        w("probably", "ehtimol"),
+      ],
+      sentences: [
+        or(s("One day people will live on Mars.", "Bir kun kelib odamlar Marsda yashaydi.", "live", "lives", "living"), "People will live on Mars one day.", "Odamlar bir kun kelib Marsda yashaydi."),
+        or(s("The spaceship will land soon.", "Kosmik kema tez orada qo'nadi.", "will", "is", "does"), "Soon the spaceship will land.", "Tez orada kosmik kema qo'nadi."),
+        s("Will you go to the moon?", "Siz oyga borasizmi?", "go", "goes", "going"),
+        s("The satellite won't come back.", "Sun'iy yo'ldosh qaytib kelmaydi."),
+      ],
+    },
+    {
+      title: "Ulug'bek",
+      tip: "Ulug'bek Samarqandda rasadxona qurdirgan va mingdan ortiq yulduzni sanagan. “Build” — “built” — qurdi. “I was born” — Men tug'ilganman.",
+      words: [
+        w("count", "sanamoq", "🧮"),
+        w("astronomer", "astronom", "🌠"),
+        w("observatory", "rasadxona"),
+        w("thousand", "ming"),
+        w("born", "tug'ilgan"),
+      ],
+      sentences: [
+        s("Ulugh Beg was an astronomer.", "Ulug'bek astronom bo'lgan.", "an", "a", "am"),
+        or(s("He built an observatory in Samarkand.", "U Samarqandda rasadxona qurgan.", "built", "build", "builds"), "In Samarkand he built an observatory."),
+        s("He counted a thousand stars.", "U mingta yulduzni sanagan.", "counted", "count", "counts"),
+        s("When were you born?", "Siz qachon tug'ilgansiz?"),
+      ],
+    },
+    {
+      title: "Tundan tonggacha",
+      tip: "“At night” — tunda, “at midnight” — yarim tunda, lekin “in the morning” — ertalab. “Until” — …gacha: “until midnight” — yarim tungacha.",
+      words: [
+        w("sunset", "quyosh botishi", "🌇"),
+        w("sunrise", "quyosh chiqishi", "🌅"),
+        w("midnight", "yarim tun", "🕛"),
+        w("shine", "porlamoq"),
+        w("until", "…gacha"),
+      ],
+      sentences: [
+        or(s("Let's watch the sunset together.", "Keling, quyosh botishini birga tomosha qilamiz.", "watch", "watches", "watching"), "Keling, birga quyosh botishini tomosha qilamiz.", "Let's together watch the sunset."),
+        or(s("The stars shine at night.", "Yulduzlar tunda porlaydi.", "shine", "shines", "shining"), "At night the stars shine.", "Tunda yulduzlar porlaydi."),
+        or(s("We waited until midnight.", "Biz yarim tungacha kutdik.", "until", "than", "from"), "Yarim tungacha biz kutdik."),
+        s("The sunrise was very beautiful.", "Quyosh chiqishi juda chiroyli edi."),
+      ],
+    },
+  ]),
   unit(17, "✈️", "Sayohat", "Aeroport, mehmonxona va taassurotlar", [
     {
       title: "Yo'lga tayyormiz",
@@ -664,6 +874,76 @@ export const A2 = [
     },
   ]),
 
+  unit(39, "🏅", "Musobaqa", "Sport, qanday va qayerdan?", [
+    {
+      title: "Startga!",
+      tip: "Odamni bildirish uchun fe'lga “-er” qo'shamiz: “play” — “player” — o'yinchi, “win” — “winner” — g'olib, “drive” — “driver” — haydovchi.",
+      words: [
+        w("race", "poyga", "🏁"),
+        w("medal", "medal", "🏅"),
+        w("stadium", "stadion", "🏟️"),
+        w("coach", "murabbiy"),
+        w("winner", "g'olib"),
+      ],
+      sentences: [
+        s("The winner got a medal.", "G'olib medal oldi.", "got", "get", "getting"),
+        or(s("Our coach is very kind.", "Bizning murabbiyimiz juda mehribon.", "Our", "Us", "We"), "Murabbiyimiz juda mehribon."),
+        or(s("The race starts at ten.", "Poyga soat o'nda boshlanadi.", "starts", "start", "starting"), "Soat o'nda poyga boshlanadi."),
+        s("There are many people in the stadium.", "Stadionda odam ko'p."),
+      ],
+    },
+    {
+      title: "Qanday?",
+      tip: "Ish qanday bajarilganini “-ly” bildiradi: “careful” — ehtiyotkor, “carefully” — ehtiyotkorlik bilan. Faqat “good” boshqacha: “She swims well” — U yaxshi suzadi.",
+      words: [
+        w("quickly", "tezlik bilan", "🐇"),
+        w("loudly", "baland ovozda", "📣"),
+        w("carefully", "ehtiyotkorlik bilan"),
+        w("quietly", "jimgina"),
+        w("well", "yaxshi (qanday?)"),
+      ],
+      sentences: [
+        s("She swims well.", "U yaxshi suzadi.", "well", "good", "nice"),
+        or(s("Drive carefully, please.", "Ehtiyotkorlik bilan haydang, iltimos.", "carefully", "careful", "care"), "Please drive carefully.", "Iltimos, ehtiyotkorlik bilan haydang."),
+        s("They are talking loudly.", "Ular baland ovozda gaplashyapti.", "loudly", "loud", "louder"),
+        or(s("He opened the door quietly.", "U eshikni jimgina ochdi."), "He quietly opened the door.", "U jimgina eshikni ochdi."),
+      ],
+    },
+    {
+      title: "Qila olardim",
+      tip: "“Can” — qila olaman, “could” — qila olardim: “I could swim at five” — Men besh yoshda suza olardim. Inkorda “couldn't”.",
+      words: [
+        w("skate", "konkida uchmoq", "⛸️"),
+        w("ski", "chang'ida uchmoq", "⛷️"),
+        w("climb", "tirmashib chiqmoq", "🧗"),
+        w("lift", "ko'tarmoq"),
+        w("could", "qila olardi"),
+      ],
+      sentences: [
+        or(s("I could swim when I was five.", "Men besh yoshimda suza olardim.", "could", "can", "am"), "When I was five I could swim.", "Besh yoshimda men suza olardim."),
+        s("He couldn't lift the box.", "U qutini ko'tara olmadi.", "lift", "lifts", "lifted"),
+        s("Can you skate?", "Siz konkida ucha olasizmi?", "skate", "skates", "skating"),
+        or(s("We climbed a high mountain last week.", "Biz o'tgan hafta baland toqqa chiqdik."), "Last week we climbed a high mountain.", "O'tgan hafta biz baland toqqa chiqdik."),
+      ],
+    },
+    {
+      title: "Ustidan, ichidan, atrofidan",
+      tip: "Harakat yo'nalishi: “over the wall” — devor ustidan, “through the tunnel” — tunnel ichidan, “around the lake” — ko'l atrofida.",
+      words: [
+        w("bridge", "ko'prik", "🌉"),
+        w("tunnel", "tunnel", "🛤️"),
+        w("over", "ustidan"),
+        w("through", "ichidan"),
+        w("around", "atrofida"),
+      ],
+      sentences: [
+        s("The horse jumped over the wall.", "Ot devor ustidan sakradi.", "over", "under", "between"),
+        s("The train goes through the tunnel.", "Poyezd tunnel ichidan o'tadi.", "through", "above", "between"),
+        s("We ran around the lake.", "Biz ko'l atrofida yugurdik.", "ran", "run", "runs"),
+        s("There is an old bridge over the river.", "Daryo ustida eski ko'prik bor."),
+      ],
+    },
+  ]),
   unit(19, "🕌", "O'zbekiston", "Yurtimiz haqida inglizcha gapirish", [
     {
       title: "Mening yurtim",
@@ -844,6 +1124,77 @@ export const A2 = [
         s("My parents were very happy.", "Ota-onam juda xursand edi.", "were", "was", "is"),
         s("It was the best day of my life.", "Bu hayotimdagi eng yaxshi kun edi.", "best", "better", "good"),
         or(s("I will always remember this day.", "Men bu kunni doim eslayman."), "I will remember this day always.", "Men doim bu kunni eslayman."),
+      ],
+    },
+  ]),
+  unit(40, "🕵️", "Sirli voqea", "Detektiv hikoya: kim, nima, qayerda?", [
+    {
+      title: "Uyda hech kim yo'q",
+      tip: "“Some-” — …dir: “somebody” — kimdir, “something” — nimadir. “No-” — hech: “nobody” — hech kim, “nothing” — hech narsa. “Nobody” bilan “not” ishlatilmaydi.",
+      words: [
+        w("detective", "detektiv", "🕵️"),
+        w("empty", "bo'sh", "📭"),
+        w("somebody", "kimdir"),
+        w("nobody", "hech kim"),
+        w("something", "nimadir"),
+        w("nothing", "hech narsa"),
+      ],
+      sentences: [
+        s("There was nobody at home.", "Uyda hech kim yo'q edi.", "nobody", "somebody", "nothing"),
+        s("Somebody opened the window.", "Kimdir derazani ochdi.", "opened", "open", "opening"),
+        or(s("I have something for you.", "Menda siz uchun nimadir bor.", "something", "nobody", "somebody"), "Siz uchun menda nimadir bor."),
+        s("The box was empty.", "Quti bo'sh edi."),
+      ],
+    },
+    {
+      title: "Izlar",
+      tip: "“Find” — topmoq, “found” — topdi. “Follow” — ortidan bormoq: “Follow me!” — Ortimdan yuring! “Clue” — sirni ochishga yordam beradigan dalil.",
+      words: [
+        w("footprint", "oyoq izi", "👣"),
+        w("clue", "dalil", "🔍"),
+        w("thief", "o'g'ri", "🦹"),
+        w("found", "topdi"),
+        w("follow", "ortidan bormoq"),
+      ],
+      sentences: [
+        s("The detective found a clue.", "Detektiv dalil topdi.", "found", "find", "finding"),
+        s("Follow the footprints!", "Oyoq izlari ortidan boring!", "Follow", "Follows", "Following"),
+        s("Where did you find the key?", "Siz kalitni qayerdan topdingiz?", "find", "found", "finds"),
+        or(s("The thief ran into the forest.", "O'g'ri o'rmonga yugurib kirdi."), "O'g'ri yugurib o'rmonga kirdi."),
+      ],
+    },
+    {
+      title: "Eshik ortidagi ovoz",
+      tip: "“Hear” — “heard” — eshitdi, “feel” — “felt” — his qildi. “I was sleeping when I heard a voice” — Ovoz eshitganimda uxlayotgan edim.",
+      words: [
+        w("shadow", "soya", "👤"),
+        w("voice", "ovoz", "🗣️"),
+        w("hide", "yashirinmoq", "🙈"),
+        w("heard", "eshitdi"),
+        w("felt", "his qildi"),
+      ],
+      sentences: [
+        or(s("I heard a voice behind the door.", "Men eshik ortida ovoz eshitdim.", "heard", "hear", "hears"), "Eshik ortida men ovoz eshitdim."),
+        or(s("The cat is hiding under the bed.", "Mushuk karavot tagida yashirinyapti.", "hiding", "hides", "hide"), "Mushuk karavotning tagida yashirinyapti."),
+        s("She was afraid of her shadow.", "U o'z soyasidan qo'rqdi.", "was", "were", "did"),
+        s("I felt very happy.", "Men o'zimni juda baxtli his qildim."),
+      ],
+    },
+    {
+      title: "Sir ochildi",
+      tip: "Hikoya shunday tugaydi: “Finally the detective found the treasure” — Nihoyat detektiv xazinani topdi. “Keep a secret” — sir saqlamoq, “tell the truth” — haqiqatni aytmoq.",
+      words: [
+        w("treasure", "xazina", "💰"),
+        w("secret", "sir", "🤐"),
+        w("solve", "yechmoq (jumboqni)", "🧩"),
+        w("truth", "haqiqat"),
+        w("keep", "saqlamoq"),
+      ],
+      sentences: [
+        or(s("Finally the detective found the treasure.", "Nihoyat detektiv xazinani topdi.", "found", "find", "finding"), "The detective finally found the treasure.", "Detektiv nihoyat xazinani topdi."),
+        s("Can you keep a secret?", "Siz sir saqlay olasizmi?", "keep", "keeps", "keeping"),
+        s("You must tell the truth.", "Siz haqiqatni aytishingiz kerak.", "tell", "tells", "telling"),
+        s("What was in the old box?", "Eski qutida nima bor edi?"),
       ],
     },
   ]),

@@ -1,0 +1,210 @@
+// The second IELTS Reading test. Every word of the texts has its meaning in words.ts
+
+import type { IeltsTest } from ".";
+
+export const TEST_2: IeltsTest = {
+  passages: [
+    {
+      title: "The Man Behind the Algorithm",
+      uz: "Algoritm ortidagi odam",
+      emoji: "🧮",
+      text: [
+        "Every time a phone suggests a video or finds the shortest way home, it follows an algorithm, a list of exact steps that leads from a question to an answer. Few of the people who use the word know that it began as a person's name. Muhammad ibn Musa al-Khwarizmi lived in the ninth century, and his last name simply means “the man from Khorezm”, a region south of the Aral Sea that today lies mostly in Uzbekistan.",
+        "Very little is known about his life. He was probably born around 780, but no document tells us where he grew up, who taught him or even whether he ever saw Khorezm himself, because the name may have come from his family. What is certain is that he worked in Baghdad, which was then one of the largest cities in the world. The caliph al-Ma'mun, who ruled there from 813, paid scholars to collect books from Greece, Persia and India, to translate them into Arabic and to improve on them. Al-Khwarizmi wrote about astronomy, geography and the calendar, but two short books on mathematics made him famous.",
+        "The first was finished around 820. Its long title contains the word al-jabr, which means “restoring”, and from it we have the word algebra. The author did not write for other mathematicians alone. In his introduction he says that he wants to show what is easiest and most useful in arithmetic, the things that people need when they divide the property of a dead relative, trade with each other, measure land or dig canals. The problems of inheritance, which follow complicated rules in Islamic law, fill about half of the book.",
+        "What made the book new was its method. Earlier writers had solved one puzzle after another, each with its own trick. Al-Khwarizmi divided equations into six types and gave one rule for each, so that a reader only had to recognise the type and then follow the steps. To make an equation fit one of these types, he used two operations. “Restoring” meant adding the same amount to both sides in order to remove something that had been taken away, and “balancing” meant removing equal amounts from both sides. A modern pupil does the same, although the page looks very different. There is not a single symbol in the book. Everything, even the numbers, is written in words, and the unknown is called “the thing”. He also drew squares and rectangles to prove that his rules were correct.",
+        "His second book explained how to calculate with ten figures, including zero, a system that had been invented in India. At that time most people in the Middle East counted on their fingers or wrote numbers as letters. With the Indian figures, a calculation could be done on a board covered with dust, where one figure was rubbed out and replaced by the next. The Arabic text of this book has been lost. It survives only in Latin, in versions made in the twelfth century. One of them begins with the words “Dixit Algorizmi”, which means “Al-Khwarizmi has said”. European readers soon forgot that this was a man, and used his name for the new way of calculating.",
+        "The figures did not conquer Europe quickly. The Italian Leonardo of Pisa, now better known as Fibonacci, had met them as a boy in North Africa, where his father worked for merchants, and in 1202 he wrote a thick book in which he used them to solve the problems of trade. Merchants saw the advantage, but others did not trust the figures. In 1299, the bankers of Florence were forbidden to use them in their account books, and had to write sums in words or Roman numerals instead. One reason that is often given is that a figure could be changed too easily: a zero becomes a six or a nine with one stroke of the pen. Only when printed books spread in the fifteenth century did the new figures win.",
+        "The meaning of “algorithm” went on changing. For centuries it was the name for calculation with the ten figures. In the twentieth century, when engineers began to build computers, they needed a word for a set of instructions so clear that even a machine without any understanding could follow it, and the old word was ready. It suits the man. Al-Khwarizmi did not discover every rule in his books, and he never claimed to. His gift was to put knowledge in order, so that somebody who had never met him could take the same steps and arrive at the same answer.",
+      ],
+      groups: [
+        {
+          kind: "say",
+          task: "Do the following statements agree with the information given in the passage?",
+          uz: "Gap matnga mos bo'lsa TRUE, zid bo'lsa FALSE, bu haqda matnda aytilmagan bo'lsa NOT GIVEN.",
+          choices: ["TRUE", "FALSE", "NOT GIVEN"],
+          items: [
+            { ask: "Documents show that al-Khwarizmi spent his childhood in Khorezm.", answer: "FALSE", proof: "He was probably born around 780, but no document tells us where he grew up, who taught him or even whether he ever saw Khorezm himself, because the name may have come from his family." },
+            { ask: "Scholars in Baghdad received money from the caliph al-Ma'mun.", answer: "TRUE", proof: "The caliph al-Ma'mun, who ruled there from 813, paid scholars to collect books from Greece, Persia and India, to translate them into Arabic and to improve on them." },
+            { ask: "During his life, al-Khwarizmi's work on geography was read more than his mathematics.", answer: "NOT GIVEN", why: "Matnda u geografiya haqida ham yozgani va uni matematika mashhur qilgani aytilgan, lekin hayotligida qaysi kitobi ko'proq o'qilgani aytilmagan." },
+            { ask: "The book on algebra was meant to be of use in everyday matters.", answer: "TRUE", proof: "In his introduction he says that he wants to show what is easiest and most useful in arithmetic, the things that people need when they divide the property of a dead relative, trade with each other, measure land or dig canals." },
+            { ask: "Al-Khwarizmi invented special signs in order to write equations faster.", answer: "FALSE", proof: "There is not a single symbol in the book." },
+            { ask: "The Arabic original of the book about Indian figures still exists.", answer: "FALSE", proof: "The Arabic text of this book has been lost." },
+            { ask: "Fibonacci read al-Khwarizmi's books in Arabic.", answer: "NOT GIVEN", why: "Matnda Fibonachchi yangi raqamlarni Shimoliy Afrikada bolaligida o'rgangani aytilgan, lekin qaysi kitoblarni qaysi tilda o'qigani haqida gap yo'q." },
+          ],
+        },
+        {
+          kind: "gap",
+          task: "Complete the notes. Choose ONE WORD ONLY from the passage for each answer.",
+          uz: "Har bir bo'sh joyga matndan faqat bitta so'z yozing.",
+          title: "From al-Khwarizmi to the computer",
+          items: [
+            { ask: "In the title of his first book stands al-jabr, a word that means “___”.", answer: "restoring", proof: "Its long title contains the word al-jabr, which means “restoring”, and from it we have the word algebra." },
+            { ask: "Equations are put into six ___, and there is a rule for each of them.", answer: "types", proof: "Al-Khwarizmi divided equations into six types and gave one rule for each, so that a reader only had to recognise the type and then follow the steps." },
+            { ask: "With the Indian figures, people could calculate on a board with ___ on it.", answer: "dust", proof: "With the Indian figures, a calculation could be done on a board covered with dust, where one figure was rubbed out and replaced by the next." },
+            { ask: "1202: Fibonacci uses the figures for the problems of ___.", answer: "trade", proof: "in 1202 he wrote a thick book in which he used them to solve the problems of trade." },
+            { ask: "1299: the ___ of Florence are not allowed to use them.", answer: "bankers", proof: "In 1299, the bankers of Florence were forbidden to use them in their account books, and had to write sums in words or Roman numerals instead." },
+            { ask: "Twentieth century: an algorithm is a set of clear ___ for a machine.", answer: "instructions", proof: "In the twentieth century, when engineers began to build computers, they needed a word for a set of instructions so clear that even a machine without any understanding could follow it, and the old word was ready." },
+          ],
+        },
+      ],
+    },
+    {
+      title: "Why Suitcases Had No Wheels",
+      uz: "Nega chamadonlarda g'ildirak yo'q edi",
+      emoji: "🧳",
+      hasLetters: true,
+      text: [
+        "The wheel is at least five thousand years old. The suitcase, in the form that we know, has existed for more than a hundred. Yet for most of the twentieth century, travellers carried heavy cases through stations and airports in their hands, and only in the last decades of that century did the two inventions meet. In 1969, people walked on the Moon. At that time, hardly anybody on Earth could roll a suitcase to the door of an airport.",
+        "The idea of luggage on wheels is usually said to belong to Bernard Sadow, who worked for a company in Massachusetts that made suitcases. In 1970, he was returning with his family from a holiday on the island of Aruba, and was carrying two heavy cases through an airport. While he waited at customs, he saw a worker move a large machine on a platform with wheels, without any effort. He told his wife that this was what luggage needed. Back at work, he took the small wheels off a trunk, fixed them under a large suitcase, tied a strap to the front and pulled it along the floor.",
+        "It worked, but nobody wanted it. For weeks, Sadow showed his suitcase to the buyers of large department stores in New York, and all of them sent him away. The reason they gave had nothing to do with engineering. A man, they told him, would feel ashamed to pull his luggage, since carrying it was a sign of strength, and a woman who travelled would have a man, or a porter, to carry hers. At last, one of the directors of Macy's, a store that had already refused, liked the idea, and the suitcases were sold there. In 1972, Sadow received a patent for them.",
+        "Such attitudes were only a part of the story. A new object also needs a world into which it fits. As long as most people travelled by train, stations were full of porters who carried bags for a small payment, and many platforms could only be reached by stairs, on which wheels are useless. It was flying that changed this. From the 1960s, planes became larger and tickets became cheaper, airports grew, and passengers had to walk much further between the door and the gate. At the same time, porters became rare. The floors were smooth, the distances were long, and nobody was there to help.",
+        "Sadow's case was far from perfect. It rolled on four small wheels with its long side on the ground and was pulled by a strap, like a stubborn dog on a lead, so that it often leaned to one side and fell over. The solution came from a man who spent his life in airports. In 1987, Robert Plath, an American pilot, turned the case upright, gave it two larger wheels and added a long handle that could be pushed into the case when it was not needed. He made it for himself, and then sold some to other members of his crew. Passengers saw pilots and flight attendants walk past them quickly and easily, and asked where such a case could be bought. Within a few years, Plath had left flying to run his own luggage company.",
+        "The consequences reached further than anybody had expected. Airlines had to make the lockers above the seats larger, because passengers now took their cases into the cabin with them. Designers of airports replaced steps with ramps. People who had once needed help, such as older travellers or a mother with two children, could manage alone. In the old centres of some cities, on the other hand, residents began to complain about the noise of hundreds of hard little wheels on stone streets. A small change in one object had slowly changed many things around it.",
+        "Why, then, did something so obvious take so long? Writers on invention like this example because it contains no difficult science at all. Everything that Sadow used could have been bought in any shop fifty years earlier, and we know that other people had similar ideas before him. British newspapers of the 1940s contain advertisements for wheels that could be strapped to a case, but they were sold to women as a curiosity and were soon forgotten. The lesson is that an invention does not succeed merely because it is clever. People must also be ready to be seen with it. It is worth asking, the next time we carry something heavy, which wheel we are refusing to notice today.",
+      ],
+      groups: [
+        {
+          kind: "list",
+          task: "The passage has seven paragraphs, A–G. Choose the correct heading for paragraphs B–G from the list of headings.",
+          uz: "Har bir abzasga mos sarlavhani tanlang. Ikkita sarlavha ortiqcha.",
+          isRoman: true,
+          choices: [
+            "Refused for reasons that were not technical",
+            "How changes in travel created a need",
+            "An idea that was born at an airport",
+            "The high price of a famous patent",
+            "Effects that nobody had planned",
+            "What the long delay can teach us",
+            "A better form from somebody who needed it",
+            "Why porters were against the wheel",
+          ],
+          items: [
+            { ask: "Paragraph B", answer: "iii", proof: "While he waited at customs, he saw a worker move a large machine on a platform with wheels, without any effort." },
+            { ask: "Paragraph C", answer: "i", proof: "The reason they gave had nothing to do with engineering." },
+            { ask: "Paragraph D", answer: "ii", proof: "It was flying that changed this." },
+            { ask: "Paragraph E", answer: "vii", proof: "The solution came from a man who spent his life in airports." },
+            { ask: "Paragraph F", answer: "v", proof: "The consequences reached further than anybody had expected." },
+            { ask: "Paragraph G", answer: "vi", proof: "The lesson is that an invention does not succeed merely because it is clever." },
+          ],
+        },
+        {
+          kind: "gap",
+          task: "Complete the summary. Choose ONE WORD ONLY from the passage for each answer.",
+          uz: "Har bir bo'sh joyga matndan faqat bitta so'z yozing.",
+          title: "Two suitcases",
+          items: [
+            { ask: "Sadow got his idea when he saw a large ___ that was moved on wheels.", answer: "machine", proof: "While he waited at customs, he saw a worker move a large machine on a platform with wheels, without any effort." },
+            { ask: "His suitcase was pulled by a ___ and often fell over.", answer: "strap", proof: "It rolled on four small wheels with its long side on the ground and was pulled by a strap, like a stubborn dog on a lead, so that it often leaned to one side and fell over." },
+            { ask: "Plath added a long ___ that disappeared into the case.", answer: "handle", proof: "In 1987, Robert Plath, an American pilot, turned the case upright, gave it two larger wheels and added a long handle that could be pushed into the case when it was not needed." },
+            { ask: "The first people who bought one from him were members of his ___.", answer: "crew", proof: "He made it for himself, and then sold some to other members of his crew." },
+          ],
+        },
+        {
+          kind: "pick",
+          task: "Choose the correct letter, A, B, C or D.",
+          uz: "To'g'ri javobni tanlang.",
+          items: [
+            {
+              ask: "According to the stores in New York, why would men not want the suitcase?",
+              options: ["They would think that it made them look weak.", "They already had enough suitcases.", "They did not believe that the wheels were strong.", "They found it too expensive."],
+              answer: "A",
+              proof: "A man, they told him, would feel ashamed to pull his luggage, since carrying it was a sign of strength, and a woman who travelled would have a man, or a porter, to carry hers.",
+            },
+            {
+              ask: "What does the writer say about railway stations?",
+              options: ["Their floors were smoother than those of airports.", "Passengers had to walk further there than in airports.", "Wheels were of little use there because of the stairs.", "Porters there refused to carry large cases."],
+              answer: "C",
+              proof: "As long as most people travelled by train, stations were full of porters who carried bags for a small payment, and many platforms could only be reached by stairs, on which wheels are useless.",
+            },
+            {
+              ask: "The writer mentions advertisements from the 1940s in order to show that",
+              options: ["women travelled more than men at that time.", "the idea was older than Sadow's suitcase.", "newspapers had a great influence on fashion.", "wheels were expensive in those years."],
+              answer: "B",
+              proof: "British newspapers of the 1940s contain advertisements for wheels that could be strapped to a case, but they were sold to women as a curiosity and were soon forgotten.",
+            },
+          ],
+        },
+      ],
+    },
+    {
+      title: "The Pen and the Keyboard",
+      uz: "Qalam va klaviatura",
+      emoji: "✍️",
+      text: [
+        "Every new way of writing has been met with the fear that it will make us more stupid. The oldest example is almost two and a half thousand years old. In one of Plato's dialogues, Socrates tells of a god who offers the gift of writing to a king. The king is not grateful. People who trust in marks on a page, he warns, will stop using their memory, and will seem wise without being wise. We know this story, of course, only because Plato wrote it down. Something similar is now being said about the keyboard, and it is worth asking whether the evidence is any better this time.",
+        "The change itself is real. In many countries, an adult may pass a whole week without writing anything longer by hand than a shopping list. Schools have begun to follow. In 2016, Finland, whose education system is widely admired, stopped requiring pupils to learn joined handwriting, although they still learn to print letters. The decision was reasonable: the time could be used to practise typing, which is needed in almost every job. Critics, however, asked a question that had rarely been asked before, because there had been no need for it. Does the hand do anything for the mind, apart from producing words?",
+        "For young children, the answer seems to be yes. In 2012, Karin James and Laura Engelhardt worked with five-year-olds who could not yet read. The children were shown letters and shapes, and copied them in one of three ways: by drawing them freely, by tracing them over a dotted line, or by pressing a key. Afterwards, they looked at the same letters while a machine recorded the activity of their brains. Areas that adults use when they read became active, but only after free drawing. The explanation offered by James is a surprising one. A child's first letters are bad, and no two are the same. That, she suggests, is exactly why they help. A child who produces ten clumsy versions of the letter A, and recognises all of them, learns what every A has in common. A key, on the other hand, produces a perfect letter each time and teaches nothing about it.",
+        "With older students, the question is not how letters are learned but how lectures are remembered. Here, the best-known study was published in 2014 by Pam Mueller and Daniel Oppenheimer. Students watched short talks and took notes, some of them on a laptop and some on paper. When they were asked about simple facts, both groups did equally well. When they had to explain ideas, those who had typed did worse, although they had written down far more. The reason, the authors believed, lay in that very advantage. Fast typists recorded the talk word for word, as if they were taking dictation. Those who wrote by hand were too slow for this, so they had to listen, choose and put the point into their own words. The slowness of the pen was not a weakness but a kind of help. Even a warning did not solve the problem: typists who had been told not to copy every word went on doing it.",
+        "The study became famous, and many teachers used it as a reason to ban laptops from their lessons. They might have waited. In 2021, a group led by Heather Urry repeated the experiment as exactly as possible. The typists again wrote more, and again copied more, but this time their results in the test were not worse. When the group combined its numbers with those of similar studies, the advantage of the pen was so small that it could have been an accident. This does not prove that Mueller and Oppenheimer were wrong. It shows that one experiment, however elegant, is a weak foundation for a rule.",
+        "Meanwhile, other researchers have looked directly at the hand. Audrey van der Meer and Ruud van der Weel, who work in Norway, covered the heads of students with a net of sensors while they wrote words with a digital pen or typed them with one finger. Writing produced activity in which distant parts of the brain worked together closely, in patterns that are known to be good for learning. Typing produced very little of this. The difference is not hard to understand. Each letter requires a movement of its own, whereas every key is pressed in the same way. The finding is interesting, but it needs to be read with care, since the students were not asked to learn anything, and few people type with a single finger.",
+        "What follows from all this? Those who want to save handwriting sometimes speak as if a whole culture were at stake, and those who want to drop it speak of progress, as if the matter were already decided. Both go further than the evidence. In my view, it supports something more modest. Young children should learn their letters with a pen, because for them the case is strong. For older students, the tool matters less than what is done with it. A laptop can be used thoughtfully, and a notebook can be filled by a hand whose owner is half asleep.",
+        "There is also a reason that no experiment has measured. A keyboard is usually joined to a screen, and behind the screen wait messages, games and the rest of the world. A sheet of paper offers nothing but itself. If pens do help us to think, it may be partly because of what they cannot do. The king in Plato's story was right that every tool takes something away from us. He was wrong only in believing that we cannot choose when to use it.",
+      ],
+      groups: [
+        {
+          kind: "pick",
+          task: "Choose the correct letter, A, B, C or D.",
+          uz: "To'g'ri javobni tanlang.",
+          items: [
+            {
+              ask: "The writer mentions that Plato wrote the story down in order to",
+              options: ["show that Plato had a poor memory.", "point out that writing has saved a warning against writing.", "prove that the story really happened.", "explain why Socrates was admired."],
+              answer: "B",
+              proof: "We know this story, of course, only because Plato wrote it down.",
+            },
+            {
+              ask: "What does the writer think of Finland's decision in 2016?",
+              options: ["It was made too quickly.", "It has harmed the pupils' reading.", "There were good reasons for it.", "Other countries should do the same."],
+              answer: "C",
+              proof: "The decision was reasonable: the time could be used to practise typing, which is needed in almost every job.",
+            },
+            {
+              ask: "According to Karin James, children's first letters are helpful because",
+              options: ["they are all different from each other.", "they look better than printed ones.", "children are proud of them.", "children need a long time to draw them."],
+              answer: "A",
+              proof: "A child's first letters are bad, and no two are the same. That, she suggests, is exactly why they help.",
+            },
+            {
+              ask: "What did Mueller and Oppenheimer see as the advantage of writing by hand?",
+              options: ["It is more pleasant than typing.", "It leaves more time for questions.", "It produces longer notes.", "It forces students to decide what is important."],
+              answer: "D",
+              proof: "Those who wrote by hand were too slow for this, so they had to listen, choose and put the point into their own words.",
+            },
+            {
+              ask: "What does the writer say about the experiment in Norway?",
+              options: ["Too few students took part in it.", "It did not test whether the students had learned anything.", "It proved that typing is bad for the brain.", "Its pens are no longer sold."],
+              answer: "B",
+              proof: "The finding is interesting, but it needs to be read with care, since the students were not asked to learn anything, and few people type with a single finger.",
+            },
+          ],
+        },
+        {
+          kind: "say",
+          task: "Do the following statements agree with the claims of the writer?",
+          uz: "Gap muallif fikriga mos bo'lsa YES, zid bo'lsa NO, muallif fikri aytilmagan bo'lsa NOT GIVEN.",
+          choices: ["YES", "NO", "NOT GIVEN"],
+          items: [
+            { ask: "Worries about new ways of writing are nothing new.", answer: "YES", proof: "Every new way of writing has been met with the fear that it will make us more stupid." },
+            { ask: "Teachers who banned laptops after the study of 2014 were right to act so fast.", answer: "NO", proof: "The study became famous, and many teachers used it as a reason to ban laptops from their lessons. They might have waited." },
+            { ask: "The keyboards of phones are worse for learning than those of laptops.", answer: "NOT GIVEN", why: "Muallif noutbuk va qalamni solishtiradi, telefon klaviaturasi haqida esa hech narsa demaydi." },
+            { ask: "Both sides of the debate claim more than is really known.", answer: "YES", proof: "Both go further than the evidence." },
+            { ask: "Whoever writes by hand is certainly thinking about the subject.", answer: "NO", proof: "A laptop can be used thoughtfully, and a notebook can be filled by a hand whose owner is half asleep." },
+          ],
+        },
+        {
+          kind: "list",
+          task: "Match each statement with the correct person or people, A–E.",
+          uz: "Har bir gapga mos odamlarni tanlang. Bittasi ortiqcha.",
+          choices: ["Karin James and Laura Engelhardt", "Pam Mueller and Daniel Oppenheimer", "Heather Urry and her group", "Audrey van der Meer and Ruud van der Weel", "Socrates"],
+          items: [
+            { ask: "An earlier result was not found again when the experiment was repeated.", answer: "C", proof: "The typists again wrote more, and again copied more, but this time their results in the test were not worse." },
+            { ask: "Parts of the brain that lie far from each other work together when people write.", answer: "D", proof: "Writing produced activity in which distant parts of the brain worked together closely, in patterns that are known to be good for learning." },
+            { ask: "Tracing a letter does not have the same effect as drawing it freely.", answer: "A", proof: "Areas that adults use when they read became active, but only after free drawing." },
+            { ask: "A warning did not change the way in which people took notes.", answer: "B", proof: "Even a warning did not solve the problem: typists who had been told not to copy every word went on doing it." },
+          ],
+        },
+      ],
+    },
+  ],
+};

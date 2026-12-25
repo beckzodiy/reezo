@@ -619,6 +619,19 @@ html:has(.tg-app:not(.tg-inset))::-webkit-scrollbar { display: none; }
   50% { transform: translateX(5px); }
   75% { transform: translateX(-3px); }
 }
+/* A level of English, see intro/LevelQuestion.tsx */
+.tg-level {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 1rem;
+  background: var(--tg-main);
+  box-shadow: var(--tg-glaze);
+  color: var(--tg-main-ink);
+  font-size: 1.125rem;
+}
 .tg-bubble {
   position: relative;
   border: 1.5px solid var(--tg-line);

@@ -39,7 +39,8 @@ git diff --stat 661e225 -- src/lib/course src/lib/course.ts src/lib/exercises.ts
   public/bota src/components/tg/bota scripts/bota public/course public/skills
 ```
 
-This must print nothing.
+For the redesign of 25 December this printed nothing. What was added later was asked for: the IELTS tests, and on
+26 December new units, the question about the level of English and invitations (server and database).
 
 ## Where the brief and the app did not agree
 

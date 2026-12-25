@@ -4,22 +4,33 @@ import {
   BackSide,
   BoxGeometry,
   Color,
+  DoubleSide,
+  FrontSide,
   Mesh,
   MeshBasicMaterial,
+  MeshDepthMaterial,
   PCFSoftShadowMap,
   PMREMGenerator,
   PerspectiveCamera,
+  RGBADepthPacking,
   Scene,
   ShaderMaterial,
   SphereGeometry,
+  Texture,
   WebGLRenderer,
-  type Texture,
+  WebGLRenderTarget,
+  type IUniform,
+  type Material,
+  type MeshStandardMaterial,
+  type Object3D,
 } from "three";
 import type { Level } from "@/lib/phone";
 
 export { guessLevel, type Level } from "@/lib/phone";
 
 const RATIO = [1.25, 1.6, 2];
+/** The shadow of a surface is thrown by its other side, as in WebGLShadowMap */
+const SHADOW_SIDE = { [FrontSide]: BackSide, [BackSide]: FrontSide, [DoubleSide]: DoubleSide };
 
 /** So many pictures in a row, each of which took far too long, mean that the phone cannot do it */
 const STUCK = { ms: 400, pictures: 8 };
@@ -31,6 +42,9 @@ function hasNoChip(gl: WebGLRenderingContext | WebGL2RenderingContext) {
   const info = gl.getExtension("WEBGL_debug_renderer_info");
   return /swiftshader|llvmpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
 }
+
+/** Lets the page do something else in between, so that it never stands still for long */
+export const breathe = () => new Promise<void>((resolve) => setTimeout(resolve));
 
 export abstract class Stage {
   readonly scene = new Scene();
@@ -48,6 +62,8 @@ export abstract class Stage {
   private drawn = 0;
   private stuck = 0;
   private wanted = false;
+  private isPreparing = false;
+  private isGone = false;
   /** The phone turned out to be too slow. From now on no scene opens, and pictures are shown instead. */
   onTooSlow?: () => void;
 
@@ -70,6 +86,8 @@ export abstract class Stage {
     this.renderer.shadowMap.autoUpdate = false;
     // Asking for errors makes the page wait for every shader
     this.renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
+    // three.js asks for this at the first picture. By then the graphics chip has a lot to do, and the page would wait for all of it
+    this.renderer.capabilities.getMaxAnisotropy();
     this.ratio = Math.min(window.devicePixelRatio || 1, RATIO[level]);
     document.addEventListener("visibilitychange", this.onVisible);
   }
@@ -116,23 +134,64 @@ export abstract class Stage {
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
-    if (!this.request) this.draw(0);
+    // Drawing now would make the page stand still until everything is prepared
+    if (!this.request && !this.isPreparing) this.draw(0);
   }
 
   /**
-   * Lets the graphics chip prepare everything in the scene while the page goes on. `compileAsync` of three.js does the
-   * same, but throws an error that nobody can catch if the scene is thrown away in the meantime.
+   * Lets the graphics chip prepare everything in the scene, or something that will come into it, while the page goes on:
+   * first the shaders and then the pictures. Otherwise the page would stand still when they are drawn for the first time.
+   * `compileAsync` of three.js does a part of it, but throws an error that nobody can catch if the scene is thrown away
+   * in the meantime.
    */
-  protected async prepare() {
-    const { properties } = this.renderer;
-    const waiting = this.renderer.compile(this.scene, this.camera);
+  protected async prepare(added: Object3D = this.scene) {
+    const { renderer, scene, camera } = this;
+    this.isPreparing = true;
+    const waiting = renderer.compile(added, camera, scene);
+    const materials = Array.from(waiting);
+    this.compileShadows(added).forEach((material) => waiting.add(material));
+    /** What three.js has made for a material */
+    const made = (material: Material) =>
+      renderer.properties.get(material) as { currentProgram?: { isReady(): boolean }; uniforms?: Record<string, IUniform> };
     while (waiting.size) {
       waiting.forEach((material) => {
-        const { currentProgram: program } = properties.get(material) as { currentProgram?: { isReady(): boolean } };
+        const { currentProgram: program } = made(material);
         if (!program || program.isReady()) waiting.delete(material);
       });
       if (waiting.size) await new Promise((resolve) => setTimeout(resolve, 10));
     }
+    const pictures = materials
+      .flatMap((material) => [...Object.values(material), ...Object.values(made(material).uniforms ?? {}).map(({ value }) => value)])
+      .filter((value) => value instanceof Texture);
+    for (const picture of Array.from(new Set<Texture>(pictures))) {
+      if (this.isGone) return;
+      renderer.initTexture(picture);
+      await breathe();
+    }
+    this.isPreparing = false;
+    if (!this.request) this.draw(0); // what `resize` has left out
+  }
+
+  /** Shadows are drawn with shaders of their own, which three.js forgets to prepare */
+  private compileShadows(added: Object3D): Set<Material> {
+    const { renderer, scene, camera } = this;
+    const casters: Object3D[] = [];
+    added.traverse((object) => {
+      const { castShadow, customDepthMaterial, material } = object as Mesh<Mesh["geometry"], MeshStandardMaterial>;
+      if (!castShadow || !material) return;
+      const depth = (customDepthMaterial ?? new MeshDepthMaterial({ depthPacking: RGBADepthPacking })) as MeshDepthMaterial;
+      const { map, alphaMap, alphaTest, shadowSide, side } = material;
+      Object.assign(depth, { map, alphaMap, alphaTest, side: shadowSide ?? SHADOW_SIDE[side] });
+      casters.push(Object.create(object, { material: { value: depth } }));
+    });
+    // They are drawn into a picture and not on the screen, which makes a difference for the shader
+    const picture = new WebGLRenderTarget(1, 1);
+    renderer.setRenderTarget(picture);
+    const all = { traverse: (visit: (object: Object3D) => void) => casters.forEach(visit), traverseVisible() {} };
+    const materials = renderer.compile(all as unknown as Object3D, camera, scene);
+    renderer.setRenderTarget(null);
+    picture.dispose();
+    return materials;
   }
 
   start() {
@@ -196,6 +255,7 @@ export abstract class Stage {
   }
 
   dispose() {
+    this.isGone = true;
     this.stop();
     document.removeEventListener("visibilitychange", this.onVisible);
     this.environment?.dispose();

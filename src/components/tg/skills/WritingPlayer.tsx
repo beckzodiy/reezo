@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 import { findSlips, isSame } from "@/lib/skills/check";
 import { WRITING, type Writing } from "@/lib/skills/writing";
 import { playEffect } from "@/lib/sound";
-import { vibrate } from "@/lib/telegramWebApp";
 import { preloadMoves } from "../bota/sheets";
 import type { PlayerApp } from "../player/ExercisePlayer";
 import Finish from "../player/Finish";
@@ -126,10 +125,7 @@ const Submit = ({ disabled }: { disabled: boolean }) => (
   </button>
 );
 
-const answer = (isRight: boolean) => {
-  vibrate(isRight ? "success" : "error");
-  playEffect(isRight ? "right" : "wrong");
-};
+const answer = (isRight: boolean) => playEffect(isRight ? "right" : "wrong");
 
 function Fix({ topic, onDone }: { topic: Writing; onDone: () => void }) {
   const { wrong, right, rule } = topic.fix;

@@ -11,6 +11,7 @@ export interface Gift {
   /** The same id never gives Premium twice */
   id: string;
   userId: string;
+  /** Who has given it: the id of an admin, or "referrals" for friends who came, see referralStore.ts */
   adminId: string;
   /** The name that the student reads */
   giver: string;
@@ -18,18 +19,19 @@ export interface Gift {
   days: number;
 }
 
-/** Gives Premium to a student. It is added to the end of what the student already has. */
-export async function giveGift({ id, userId, adminId, giver, message, days }: Gift): Promise<void> {
+/** Gives Premium to a student. It is added to the end of what the student already has. Returns false if it was given before. */
+export async function giveGift({ id, userId, adminId, giver, message, days }: Gift): Promise<boolean> {
   const now = Date.now();
   const until = await getPremiumUntil(userId);
   const start = until ? Date.parse(until) : now;
-  await d1()
+  const { meta } = await d1()
     .prepare(
       `INSERT OR IGNORE INTO premium_gifts (id, userId, giver, message, adminId, createdAt, expiresAt)
        VALUES (?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(id, userId, giver, message, adminId, now, new Date(start + days * DAY_MS).toISOString())
     .run();
+  return meta.changes > 0;
 }
 
 /** Ends all gifts of a student. Premium that was paid for goes on. */
@@ -48,7 +50,7 @@ export type Intro =
   | { kind: "welcome" }
   /** Premium was just bought */
   | { kind: "premium" }
-  /** Premium from an admin */
+  /** Premium from an admin, or for friends who came */
   | { kind: "gift"; id: string; giver: string; message: string };
 
 /** The next introduction that the student has not seen yet. Gifts come first. */

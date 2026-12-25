@@ -9,12 +9,16 @@
 | Lessons: every kind of exercise right and wrong, hearts, combo, saving without a connection, leaving, repeating | in the browser, light and dark, 390 × 844 and 320 × 568 |
 | Reading, Listening, Writing, Speaking, Mock Exam, old mistakes | the same |
 | Server: login, course, XP, hearts, streak with shields, daily bonus, chests, garden, Market, ranking, usernames, Premium, administration, reminders | through the interface, with a pretend Telegram |
-| Map: 50 missions on each part in the order of the course, states, regions, landmarks, *back*, a finished mission with and without a chest | in the browser |
-| Flashcards: 658 words, turning, throwing, what is not known comes again, kept on the phone, nothing sent to the server | in the browser |
+| Map: 75 missions on each part in the order of the course, states, regions, landmarks, *back*, a finished mission with and without a chest, no line where two pictures meet, by day and by night | in the browser |
+| Flashcards: 962 words, turning, throwing, what is not known comes again, kept on the phone, nothing sent to the server | in the browser |
 | Film Dictation: the voice stops after the line, hint, missing and wrong words, result, nothing sent to the server | in the browser |
 | Sounds: each at its place, never together with Bo'ta, none when switched off | recorded in the browser |
 | Easy to read | contrast of all words on the screen at least 4.5 : 1 |
 | Easy to press | all buttons at least 40 px, important ones 44 px or more |
+| The question about the level: new students, students with and without finished lessons, without a connection, changing it in the profile; nobody loses anything | in the browser and through the interface |
+| Invitations: each way in, twice, oneself, an old or a blocked account, seven at the same moment, the present and the message of the bot | through the interface, with a pretend Telegram |
+| What the hand feels: which knock comes when, nothing while scrolling, nothing when switched off, nothing after leaving | recorded in the browser |
+| Tab bar: the drop runs on while the page is kept busy on purpose | in the browser and in Safari's engine |
 | Reduced motion | no animation runs |
 | Without pictures, without sounds, with a slow connection | the app can still be used |
 | Speed | at least 30 pictures a second with a processor six times slower |
@@ -45,8 +49,33 @@ fields was missing; the name of the app was hard to read on the mountains at nig
 Not tried, because it needs a real phone: how the sounds sound on its loudspeaker, vibration, and the speed on a real
 cheap Android phone.
 
+## What they showed on 26 December 2026
+
+The plan was run again in the same way, on the finished build with 15 new units, 16 new exercises, a second IELTS test, the
+question about the level, invitations and vibrations. What failed was repaired and tried again; at the end nothing failed.
+
+| What | Result |
+| --- | --- |
+| Lessons and exercises, old and new | passed, light and dark, large and small phone. Every new recording was understood by a program for speech recognition |
+| The question about the level | passed for new students and for those with and without finished lessons, without a connection, and in the profile. Nobody lost anything |
+| Invitations | passed, also with seven friends at the same moment: one present and one message for every seven |
+| Map with 45 units | passed. All 42 places where two pictures meet were looked at, by day and by night |
+| What the hand feels | every knock comes within 40 ms of its time; nothing while scrolling, after leaving, or when it is switched off |
+| Tab bar while the page stands still for 0.7 s | the drop runs on: 33 pictures in that time in Chromium, 43 in Safari's engine |
+| How long the page stands still, on a computer | opening a chest: before 0.6 s, now not at all; watering: 0.8 s, now not at all; feeding: 0.2 s, now not at all; opening the garden: steps of at most 0.15 s |
+| Safari's engine at the size of an iPhone SE | the question, the invitation and the tab bar look right and give no errors |
+
+Found and repaired on the way: the page stood still for a moment when a chest opened and when the tree was watered, because
+the phone prepared its shaders only then. So the picture jumped, and sounds and knocks came too late.
+
+Not tried, because it needs a real phone: how the vibrations feel in the hand. Only their order and their times were checked.
+
 ## How to undo it
 
-The redesign changes neither the server nor the database. To go back, revert its commit and push: progress, hearts, XP and
-purchases stay as they are. Only what was learned in *Flashcards* and *Film Dictation* is not shown then; it stays on the
-phone.
+The redesign of 25 December changes neither the server nor the database. To go back, revert its commit and push: progress,
+hearts, XP and purchases stay as they are. Only what was learned in *Flashcards* and *Film Dictation* is not shown then; it
+stays on the phone.
+
+The changes of 26 December add two columns and one table (`migrations/0013_levels_and_referrals.sql`). Older versions of the
+app ignore them, so they can stay when the commit is reverted. Results, hearts and Premium stay too. But an older version
+sends everybody to the first lesson that is not finished, also those who have started at a higher level.

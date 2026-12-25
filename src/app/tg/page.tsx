@@ -2,14 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Script from "next/script";
-import { AnimatePresence, MotionConfig } from "framer-motion";
+import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { COURSE_LESSONS, type CourseLesson } from "@/lib/course";
 import { useDeviceSettings } from "@/lib/deviceSettings";
 import type { Intro } from "@/lib/gifts";
+import { useTapVibration, vibrate } from "@/lib/haptics";
 import { PROFILE_PARAM, type MyProfile } from "@/lib/profile";
+import { FRIENDS_PER_GIFT } from "@/lib/referrals";
 import { EXAM, SKILL_NAMES } from "@/lib/skills";
 import { playEffect } from "@/lib/sound";
-import { getWebApp, supports, useBackButton, useTapVibration, vibrate, type InvoiceStatus } from "@/lib/telegramWebApp";
+import { getWebApp, supports, useBackButton, type InvoiceStatus } from "@/lib/telegramWebApp";
 import CollectionView from "@/components/tg/CollectionView";
 import ItemPanel, { type Shown } from "@/components/tg/collection/ItemPanel";
 import { useCollection } from "@/components/tg/collection/useCollection";
@@ -19,8 +21,10 @@ import { preloadGarden } from "@/components/tg/garden/GardenCanvas";
 import { BuyPremiumButton, HeartsPanel } from "@/components/tg/Hearts";
 import HomeView from "@/components/tg/HomeView";
 import Introduction from "@/components/tg/intro/Introduction";
+import LevelQuestion from "@/components/tg/intro/LevelQuestion";
 import { savesData } from "@/components/tg/intro/tries";
 import StreakSheet from "@/components/tg/home/StreakSheet";
+import { H } from "@/components/tg/home/texts";
 import LessonsView from "@/components/tg/LessonsView";
 import LessonView from "@/components/tg/LessonView";
 import MissionMap from "@/components/tg/map/MissionMap";
@@ -87,11 +91,15 @@ export default function TelegramMiniApp() {
   const chestsBefore = useRef(0);
   /** An introduction that the student wants to see again */
   const [replay, setReplay] = useState<Intro | null>(null);
+  /** The question for the level of English: opened from the profile, or put off until the app is opened again */
+  const [levelAnswer, setLevelAnswer] = useState<"asked" | "later" | null>(null);
 
   const send = useApi(token);
   const { game, hearts, intro: newIntro, setGame, ...progress } = useGame(send);
   // Premium is celebrated at once, even in the middle of a lesson. Everything else waits for its end
   const intro = replay ?? (playing && newIntro?.kind !== "premium" ? null : newIntro);
+  // Everybody is asked once. A new student has just seen the introduction then
+  const asksLevel = !!game && !playing && (levelAnswer === "asked" || (game.level === null && levelAnswer !== "later"));
   const say: Say = useCallback((text, isError) => {
     setToast({ text, isError });
     if (isError) vibrate("error");
@@ -186,7 +194,7 @@ export default function TelegramMiniApp() {
   }, [isCovered]);
   // The same for everything under an introduction
   const all = useRef<HTMLDivElement>(null);
-  const hasIntro = intro !== null;
+  const hasIntro = intro !== null || asksLevel;
   useEffect(() => {
     if (all.current) all.current.inert = hasIntro;
   }, [hasIntro]);
@@ -224,7 +232,7 @@ export default function TelegramMiniApp() {
   const navigate = (view: View) => {
     setShown(null);
     setDialog(null);
-    if (view === "premium" || view === "coins") return open({ name: view });
+    if (view === "premium" || view === "coins" || view === "invite") return open({ name: view });
     setLessonId(null);
     setScreens([]);
     setPanel(null);
@@ -258,7 +266,7 @@ export default function TelegramMiniApp() {
 
   // Rewards that are new are celebrated as soon as nothing else is open. In the garden the basket flies away first
   const newRewards = game ? getNewRewards(game) : [];
-  const hasNews = newRewards.length > 0 && !intro && !playing && !dialog && !shown && !choosesPhoto && !panel && !isCovered;
+  const hasNews = newRewards.length > 0 && !hasIntro && !playing && !dialog && !shown && !choosesPhoto && !panel && !isCovered;
   const [celebrates, setCelebrates] = useState(false);
   useEffect(() => {
     if (!hasNews) return setCelebrates(false);
@@ -296,7 +304,6 @@ export default function TelegramMiniApp() {
   const claimBonus = async () => {
     await progress.claimBonus();
     playEffect("xp");
-    vibrate("success");
   };
 
   const setCompleted = async (id: string, completed: boolean) => {
@@ -363,7 +370,7 @@ export default function TelegramMiniApp() {
     isMap = true;
     content = (
       <MissionMap
-        done={game.courseDone}
+        place={game}
         hearts={hearts}
         isCovered={dialog !== null || hasNews}
         onOpen={openLesson}
@@ -388,7 +395,7 @@ export default function TelegramMiniApp() {
   else if (tab === "tree") {
     isGarden = true;
     // There is only one garden, and the introduction needs it
-    content = !intro && (
+    content = !hasIntro && (
       <TreeView
         game={game}
         isCovered={dialog !== null || celebrates || isCovered}
@@ -440,6 +447,7 @@ export default function TelegramMiniApp() {
       navigate,
       buyPremium,
       showWelcome: () => setReplay({ kind: "welcome" }),
+      askLevel: () => setLevelAnswer("asked"),
       say,
     };
   const playerApp: PlayerApp | null =
@@ -525,7 +533,14 @@ export default function TelegramMiniApp() {
               <Sheet label="Yuraklar" onClose={() => setDialog(null)}>
                 <HeartsPanel hearts={hearts} />
                 <div className="h-5" />
-                {!hearts.unlimited && <BuyPremiumButton label="Cheksiz yurak" onBuy={buyPremium} />}
+                {!hearts.unlimited && (
+                  <>
+                    <BuyPremiumButton label="Cheksiz yurak" onBuy={buyPremium} />
+                    <button type="button" onClick={() => navigate("invite")} className="tg-button-plain mt-3 w-full rounded-full px-4 py-3 text-sm font-bold">
+                      {H.invite.free(FRIENDS_PER_GIFT)}
+                    </button>
+                  </>
+                )}
                 <button
                   type="button"
                   onClick={() => setDialog(null)}
@@ -549,6 +564,30 @@ export default function TelegramMiniApp() {
           </ProfileProvider>
         )}
       </div>
+      <AnimatePresence>
+        {asksLevel && (
+          // Lies under an introduction that comes first, so that nothing else is seen between them
+          <motion.div
+            key="level"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="tg-player bg-tg-page"
+          >
+            {!intro && (
+              <LevelQuestion
+                game={game}
+                onChoose={async (level, isStart) => {
+                  await progress.chooseLevel(level, isStart);
+                  setLevelAnswer(null);
+                }}
+                onClose={() => setLevelAnswer(levelAnswer === "asked" ? null : "later")}
+              />
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
       {intro && game && (
         <Introduction
           key={intro.kind === "gift" ? intro.id : intro.kind}

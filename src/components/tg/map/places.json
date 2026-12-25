@@ -1,28 +1,11 @@
 {
- "wide": 1080,
- "tall": 1680,
  "bend": 29.58,
  "stops": [
-  [
-   65.46,
-   17.5
-  ],
-  [
-   76.14,
-   34.5
-  ],
-  [
-   79.55,
-   51.5
-  ],
-  [
-   74.73,
-   68.5
-  ],
-  [
-   63.01,
-   85.5
-  ]
+  17.5,
+  34.5,
+  51.5,
+  68.5,
+  85.5
  ],
  "regions": [
   {
@@ -36,6 +19,10 @@
     {
      "name": "Chorsu bozori",
      "at": 50
+    },
+    {
+     "name": "Minor masjidi",
+     "at": 34
     }
    ]
   },
@@ -50,6 +37,10 @@
     {
      "name": "Chimyon tog'lari",
      "at": 52
+    },
+    {
+     "name": "Parkent: Quyosh pechi",
+     "at": 34
     }
    ]
   },
@@ -64,6 +55,10 @@
     {
      "name": "Gullar festivali",
      "at": 50
+    },
+    {
+     "name": "Axsikent qadimgi shahri",
+     "at": 34
     }
    ]
   },
@@ -78,6 +73,10 @@
     {
      "name": "Bog'ishamol: Bobur bog'i",
      "at": 50
+    },
+    {
+     "name": "Asaka: avtomobil zavodi",
+     "at": 34
     }
    ]
   },
@@ -92,6 +91,10 @@
     {
      "name": "Rishton kulolchiligi",
      "at": 50
+    },
+    {
+     "name": "Marg'ilon: ipak va atlas",
+     "at": 34
     }
    ]
   },
@@ -106,6 +109,10 @@
     {
      "name": "Sirdaryo daryosi",
      "at": 40
+    },
+    {
+     "name": "Yog'ochli sardoba",
+     "at": 32
     }
    ]
   },
@@ -120,6 +127,10 @@
     {
      "name": "Zomin: osma ko'prik",
      "at": 50
+    },
+    {
+     "name": "Aydarko'l va o'tovlar",
+     "at": 32
     }
    ]
   },
@@ -134,6 +145,10 @@
     {
      "name": "Go'ri Amir maqbarasi",
      "at": 50
+    },
+    {
+     "name": "Ulug'bek rasadxonasi",
+     "at": 34
     }
    ]
   },
@@ -148,6 +163,10 @@
     {
      "name": "Shahrisabz: Ko'k gumbaz",
      "at": 50
+    },
+    {
+     "name": "Qarshi: qadimiy ko'prik",
+     "at": 31
     }
    ]
   },
@@ -162,6 +181,10 @@
     {
      "name": "Termiz: Fayoztepa",
      "at": 50
+    },
+    {
+     "name": "Jarqo'rg'on minorasi",
+     "at": 35
     }
    ]
   },
@@ -176,6 +199,10 @@
     {
      "name": "Nurota: Chashma",
      "at": 50
+    },
+    {
+     "name": "Sarmishsoy qoyalari",
+     "at": 32
     }
    ]
   },
@@ -190,6 +217,10 @@
     {
      "name": "Chor Minor",
      "at": 50
+    },
+    {
+     "name": "Toqi Zargaron",
+     "at": 34
     }
    ]
   },
@@ -204,6 +235,10 @@
     {
      "name": "Xiva: Ichan qal'a",
      "at": 52
+    },
+    {
+     "name": "Xiva: Toshhovli saroyi",
+     "at": 34
     }
    ]
   },
@@ -218,6 +253,10 @@
     {
      "name": "Ayozqal'a",
      "at": 50
+    },
+    {
+     "name": "Chilpiq qal'asi",
+     "at": 34
     }
    ]
   },
@@ -232,6 +271,10 @@
     {
      "name": "Toshkent City",
      "at": 50
+    },
+    {
+     "name": "Magic City",
+     "at": 34
     }
    ]
   }

@@ -1,4 +1,4 @@
-// Units 1 to 10. How a lesson is written is explained in make.ts
+// Units 1 to 10, and 31 to 35 between them. How a lesson is written is explained in make.ts
 
 import { or, s, unit, w } from "./make";
 
@@ -145,6 +145,76 @@ export const A1 = [
     },
   ]),
 
+  unit(31, "🤝", "Do'stlarim", "Do'stlar, kasblar va qarindoshlar", [
+    {
+      title: "Biz do'stmiz",
+      tip: "“We are friends” — Biz do'stmiz. “We” — biz, “our” — bizning. Ko'p bo'lsa, so'z oxiriga “-s” qo'shamiz: “friend” — do'st, “friends” — do'stlar.",
+      words: [
+        w("classmate", "sinfdosh", "🧑‍🎓"),
+        w("neighbor", "qo'shni", "🏘️"),
+        w("friends", "do'stlar", "👭"),
+        w("we", "biz"),
+        w("our", "bizning"),
+      ],
+      sentences: [
+        s("We are friends.", "Biz do'stmiz.", "are", "is", "am"),
+        s("Ali is my classmate.", "Ali mening sinfdoshim.", "is", "are", "am"),
+        or(s("She is our neighbor.", "U bizning qo'shnimiz.", "our", "we", "I"), "U qo'shnimiz."),
+        s("We love our teacher.", "Biz o'qituvchimizni sevamiz."),
+      ],
+    },
+    {
+      title: "U qanday odam?",
+      tip: "Inkor uchun “not” qo'shamiz: “He is not lazy” — U dangasa emas. Savolda esa “is” oldinga chiqadi: “She is nice” — U yoqimli, “Is she nice?” — U yoqimlimi?",
+      words: [
+        w("smart", "aqlli", "🤓"),
+        w("brave", "jasur", "🦸"),
+        w("lazy", "dangasa", "🦥"),
+        w("nice", "yoqimli"),
+        w("not", "emas"),
+      ],
+      sentences: [
+        s("My friend is smart.", "Mening do'stim aqlli.", "is", "are", "am"),
+        s("He is not lazy.", "U dangasa emas.", "not", "no", "yes"),
+        s("Is she nice?", "U yoqimlimi?", "Is", "Are", "Am"),
+        s("My brother is brave.", "Mening akam jasur."),
+      ],
+    },
+    {
+      title: "Kim nima ish qiladi?",
+      tip: "Kasb oldidan “a” turadi: “a builder” — quruvchi. So'z “a, e, i, o, u” tovushi bilan boshlansa, “an” bo'ladi: “an actor” — aktyor.",
+      words: [
+        w("builder", "quruvchi", "👷"),
+        w("baker", "novvoy", "🥖"),
+        w("dentist", "tish shifokori", "🦷"),
+        w("actor", "aktyor", "🎭"),
+        w("person", "odam"),
+      ],
+      sentences: [
+        s("My father is a builder.", "Mening otam quruvchi.", "a", "an", "am"),
+        s("He is an actor.", "U aktyor.", "an", "a", "am"),
+        s("Is your mother a dentist?", "Sizning onangiz tish shifokorimi?", "Is", "Are", "Am"),
+        s("No, she is a baker.", "Yo'q, u novvoy."),
+      ],
+    },
+    {
+      title: "Qarindoshlarim",
+      tip: "Kimniki ekanini “'s” bildiradi: “Ali's father” — Alining otasi. “I have” — menda bor, lekin “she has” — unda bor.",
+      words: [
+        w("uncle", "tog'a yoki amaki", "🧔"),
+        w("aunt", "xola yoki amma", "👱‍♀️"),
+        w("son", "o'g'il (farzand)", "👨‍👦"),
+        w("daughter", "qiz (farzand)", "👩‍👧"),
+        w("twins", "egizaklar", "👯"),
+      ],
+      sentences: [
+        s("This is Ali's father.", "Bu Alining otasi.", "Ali's", "Ali", "he"),
+        s("I have an uncle.", "Mening tog'am bor.", "an", "a", "am"),
+        s("My aunt has a son.", "Mening xolamning o'g'li bor.", "has", "have", "is"),
+        s("We are twins.", "Biz egizakmiz."),
+      ],
+    },
+  ]),
   unit(3, "🦁", "Hayvonlar", "Hayvonlar, ranglar va joylar", [
     {
       title: "Uy hayvonlari",
@@ -288,6 +358,76 @@ export const A1 = [
     },
   ]),
 
+  unit(32, "🚜", "Fermada", "Qishloq hayvonlari va yangi ranglar", [
+    {
+      title: "Qishloq hayvonlari",
+      tip: "“This is a goat” — Bu echki. Savolda “is” oldinga chiqadi: “Is this a goat?” — Bu echkimi? “Sheep” so'zi ko'plikda ham o'zgarmaydi.",
+      words: [
+        w("sheep", "qo'y", "🐑"),
+        w("goat", "echki", "🐐"),
+        w("chicken", "tovuq", "🐔"),
+        w("duck", "o'rdak", "🦆"),
+        w("farm", "ferma"),
+      ],
+      sentences: [
+        or(s("This is our farm.", "Bu bizning fermamiz.", "our", "we", "I"), "Bu fermamiz."),
+        s("The goat is white.", "Echki oq.", "is", "are", "am"),
+        s("Is this a duck?", "Bu o'rdakmi?", "Is", "Are", "Am"),
+        s("The chicken is under the tree.", "Tovuq daraxtning tagida."),
+      ],
+    },
+    {
+      title: "Yana ranglar",
+      tip: "Rang narsaning oldida turadi: “a yellow bird” — sariq qush. Avval o'lchamini, keyin rangini aytamiz: “a small brown dog” — kichkina jigarrang it.",
+      words: [
+        w("yellow", "sariq", "💛"),
+        w("brown", "jigarrang", "🤎"),
+        w("orange", "to'q sariq", "🧡"),
+        w("pink", "pushti", "🎀"),
+        w("gray", "kulrang"),
+      ],
+      sentences: [
+        s("The bird is yellow.", "Qush sariq.", "is", "are", "am"),
+        s("I have a small brown dog.", "Mening kichkina jigarrang itim bor.", "have", "has", "am"),
+        s("My cat is gray.", "Mening mushugim kulrang."),
+        s("Do you like orange?", "Siz to'q sariq rangni yoqtirasizmi?", "Do", "Are", "Is"),
+      ],
+    },
+    {
+      title: "Kichkina hayvonlar",
+      tip: "Bitta bo'lsa “is”, ko'p bo'lsa “are”: “The rabbit is white” — Quyon oq, “The rabbits are white” — Quyonlar oq.",
+      words: [
+        w("rabbit", "quyon", "🐰"),
+        w("frog", "qurbaqa", "🐸"),
+        w("turtle", "toshbaqa", "🐢"),
+        w("butterfly", "kapalak", "🦋"),
+        w("bee", "asalari", "🐝"),
+      ],
+      sentences: [
+        s("The rabbits are white.", "Quyonlar oq.", "are", "is", "am"),
+        s("The frog is green.", "Qurbaqa yashil.", "is", "are", "am"),
+        s("Where are the turtles?", "Toshbaqalar qayerda?", "are", "is", "am"),
+        or(s("The bee is yellow and black.", "Asalari sariq va qora."), "The bee is black and yellow.", "Asalari qora va sariq."),
+      ],
+    },
+    {
+      title: "Ular nima yeydi?",
+      tip: "Hammasi haqida umumiy gapirsak, “-s” qo'shamiz va “the” qo'ymaymiz: “Cows eat grass” — Sigirlar o't yeydi. Inkorda “don't” keladi: “Horses don't eat meat”.",
+      words: [
+        w("grass", "o't", "🌿"),
+        w("watermelon", "tarvuz", "🍉"),
+        w("strawberry", "qulupnay", "🍓"),
+        w("pear", "nok", "🍐"),
+        w("feed", "ovqat bermoq"),
+      ],
+      sentences: [
+        s("Cows eat grass.", "Sigirlar o't yeydi.", "eat", "drink", "want"),
+        s("I feed the chickens.", "Men tovuqlarga ovqat beraman.", "feed", "eat", "drink"),
+        s("Horses don't eat meat.", "Otlar go'sht yemaydi.", "don't", "not", "no"),
+        s("Do you like watermelon?", "Siz tarvuzni yoqtirasizmi?"),
+      ],
+    },
+  ]),
   unit(5, "🎒", "Maktab", "Narsalar, sonlar va yosh", [
     {
       title: "Sinfxonada",
@@ -434,6 +574,90 @@ export const A1 = [
     },
   ]),
 
+  unit(33, "📆", "Hafta va oylar", "Hafta kunlari, oylar va yangi sonlar", [
+    {
+      title: "Hafta kunlari",
+      tip: "Kunlar katta harf bilan yoziladi. “On Friday” — juma kuni. Yana ikki kun: “Monday” — dushanba, “Saturday” — shanba.",
+      words: [
+        w("week", "hafta", "🗓️"),
+        w("Tuesday", "seshanba"),
+        w("Wednesday", "chorshanba"),
+        w("Thursday", "payshanba"),
+        w("Friday", "juma"),
+        w("Sunday", "yakshanba"),
+      ],
+      sentences: [
+        s("Today is Friday.", "Bugun juma.", "is", "are", "am"),
+        or(
+          s("We play football on Sunday.", "Biz yakshanba kuni futbol o'ynaymiz.", "on", "in", "at"),
+          "On Sunday we play football.",
+          "Yakshanba kuni biz futbol o'ynaymiz.",
+          "Biz futbolni yakshanba kuni o'ynaymiz."
+        ),
+        s("Is today Wednesday?", "Bugun chorshanbami?", "Is", "Are", "Am"),
+        or(
+          s("I swim on Tuesday and Thursday.", "Men seshanba va payshanba kunlari suzaman."),
+          "On Tuesday and Thursday I swim.",
+          "Seshanba va payshanba kunlari men suzaman.",
+          "I swim on Thursday and Tuesday.",
+          "Men payshanba va seshanba kunlari suzaman."
+        ),
+      ],
+    },
+    {
+      title: "Yilning boshi",
+      tip: "Oylar ham katta harf bilan yoziladi. Oyda “in”, kunda “on”, soatda “at” ishlatamiz: “in May” — mayda, “on Sunday” — yakshanba kuni, “at seven” — soat yettida. “March” — mart.",
+      words: [
+        w("January", "yanvar", "❄️"),
+        w("April", "aprel", "🌦️"),
+        w("June", "iyun", "⛱️"),
+        w("February", "fevral"),
+        w("May", "may"),
+      ],
+      sentences: [
+        or(s("I don't go to school in June.", "Men iyunda maktabga bormayman.", "in", "on", "at"), "In June I don't go to school.", "Iyunda men maktabga bormayman.", "Men maktabga iyunda bormayman."),
+        or(s("My father works in January.", "Mening otam yanvarda ishlaydi.", "works", "work", "is"), "In January my father works.", "Yanvarda mening otam ishlaydi.", "Yanvarda otam ishlaydi."),
+        s("Is it May?", "Hozir maymi?", "Is", "Are", "Am"),
+        s("No, it is April.", "Yo'q, hozir aprel."),
+      ],
+    },
+    {
+      title: "Yilning oxiri",
+      tip: "Ingliz va o'zbek tilida oylar deyarli bir xil: “August” — avgust, “October” — oktabr. Lekin yozilishi boshqa, shuning uchun diqqat bilan qarang.",
+      words: [
+        w("July", "iyul", "🌞"),
+        w("September", "sentabr", "🍁"),
+        w("December", "dekabr", "⛷️"),
+        w("August", "avgust"),
+        w("October", "oktabr"),
+        w("November", "noyabr"),
+      ],
+      sentences: [
+        or(s("We go to school in September.", "Biz sentabrda maktabga boramiz.", "in", "on", "at"), "In September we go to school.", "Sentabrda biz maktabga boramiz.", "Biz maktabga sentabrda boramiz."),
+        or(s("I swim every day in August.", "Men avgustda har kuni suzaman.", "swim", "swims", "am"), "In August I swim every day.", "Avgustda men har kuni suzaman.", "Men har kuni avgustda suzaman."),
+        s("Is it October?", "Hozir oktabrmi?", "Is", "Are", "Am"),
+        or(s("She works in July and November.", "U iyul va noyabrda ishlaydi."), "In July and November she works.", "She works in November and July."),
+      ],
+    },
+    {
+      title: "O'n uchdan o'n to'qqizgacha",
+      tip: "Songa “-teen” qo'shamiz: “four” — to'rt, “fourteen” — o'n to'rt. “Seventeen” — o'n yetti. Ikkitasi boshqacha: “eleven” — o'n bir, “twelve” — o'n ikki.",
+      words: [
+        w("thirteen", "o'n uch"),
+        w("fourteen", "o'n to'rt"),
+        w("fifteen", "o'n besh"),
+        w("sixteen", "o'n olti"),
+        w("eighteen", "o'n sakkiz"),
+        w("nineteen", "o'n to'qqiz"),
+      ],
+      sentences: [
+        s("I am fifteen.", "Men o'n besh yoshdaman.", "am", "is", "are"),
+        s("My brother is eighteen.", "Mening akam o'n sakkiz yoshda.", "is", "are", "am"),
+        s("She has thirteen books.", "Uning o'n uchta kitobi bor.", "has", "have", "is"),
+        s("How old is your sister?", "Sizning opangiz necha yoshda?"),
+      ],
+    },
+  ]),
   unit(7, "🏙️", "Shaharda", "Joylar, transport va yo'l so'rash", [
     {
       title: "Shaharda nima bor?",
@@ -579,6 +803,76 @@ export const A1 = [
     },
   ]),
 
+  unit(34, "🚦", "Yo'lda", "Transport va yo'l qoidalari", [
+    {
+      title: "Shahar transporti",
+      tip: "Nimada borishni “by” bilan aytamiz: “by taxi” — taksida, “by metro” — metroda. Bu yerda “a” ham, “the” ham kerak emas.",
+      words: [
+        w("taxi", "taksi", "🚕"),
+        w("metro", "metro", "🚇"),
+        w("motorcycle", "mototsikl", "🏍️"),
+        w("helicopter", "vertolyot", "🚁"),
+        w("tram", "tramvay", "🚋"),
+      ],
+      sentences: [
+        or(s("We go to the museum by metro.", "Biz muzeyga metroda boramiz.", "by", "on", "in"), "Biz metroda muzeyga boramiz."),
+        s("My uncle has a motorcycle.", "Mening tog'amning mototsikli bor.", "has", "have", "is"),
+        s("There is a helicopter on the hospital.", "Shifoxonaning ustida vertolyot bor.", "is", "are", "am"),
+        s("Where is the tram?", "Tramvay qayerda?"),
+      ],
+    },
+    {
+      title: "Svetofor",
+      tip: "Buyruqda fe'lning o'zi yetarli: “Stop!” — To'xtang! Taqiqlasak, “don't” qo'shamiz: “Don't cross the road!” — Yo'lni kesib o'tmang!",
+      words: [
+        w("traffic light", "svetofor", "🚦"),
+        w("stop", "to'xtamoq", "🛑"),
+        w("cross", "kesib o'tmoq", "🚸"),
+        w("road", "yo'l"),
+        w("crosswalk", "piyodalar o'tish joyi"),
+      ],
+      sentences: [
+        s("The traffic light is red.", "Svetofor qizil.", "is", "are", "am"),
+        s("Don't cross the road!", "Yo'lni kesib o'tmang!", "Don't", "Not", "No"),
+        or(s("Stop at the traffic light, please.", "Svetoforda to'xtang, iltimos.", "Stop", "Stops", "Is"), "Please stop at the traffic light.", "Iltimos, svetoforda to'xtang."),
+        s("Where is the crosswalk?", "Piyodalar o'tish joyi qayerda?"),
+      ],
+    },
+    {
+      title: "Xavfsiz yo'l",
+      tip: "“Put on your seat belt” — Xavfsizlik kamaringizni taqing. “Put on” kiyim uchun ham, shlem va kamar uchun ham ishlatiladi.",
+      words: [
+        w("helmet", "shlem", "⛑️"),
+        w("wheel", "g'ildirak", "🎡"),
+        w("seat", "o'rindiq", "💺"),
+        w("seat belt", "xavfsizlik kamari"),
+        w("traffic jam", "tirbandlik"),
+      ],
+      sentences: [
+        or(s("Put on your seat belt, please.", "Xavfsizlik kamaringizni taqing, iltimos.", "your", "you", "I"), "Please put on your seat belt.", "Iltimos, xavfsizlik kamaringizni taqing."),
+        s("A car has four wheels.", "Mashinaning to'rtta g'ildiragi bor.", "has", "have", "is"),
+        s("He wears a red helmet.", "U qizil shlem kiyadi.", "wears", "wear", "is"),
+        or(s("There is a traffic jam today.", "Bugun tirbandlik bor."), "Today there is a traffic jam."),
+      ],
+    },
+    {
+      title: "Bekatda",
+      tip: "“I am late” — Men kechikdim. “The next bus” — keyingi avtobus. “Next to” esa boshqa ma'noda: yonida.",
+      words: [
+        w("bus stop", "avtobus bekati", "🚏"),
+        w("station", "vokzal", "🚉"),
+        w("minute", "daqiqa", "⏱️"),
+        w("late", "kechikkan"),
+        w("next", "keyingi"),
+      ],
+      sentences: [
+        s("Excuse me, where is the station?", "Uzr, vokzal qayerda?", "is", "are", "am"),
+        or(s("I am late today.", "Men bugun kechikdim.", "am", "is", "are"), "Today I am late.", "Bugun men kechikdim."),
+        s("The next bus is at six.", "Keyingi avtobus soat oltida.", "next", "near", "left"),
+        s("The train is ten minutes late.", "Poyezd o'n daqiqa kechikdi."),
+      ],
+    },
+  ]),
   unit(9, "💪", "Tana va kayfiyat", "Tana a'zolari, his-tuyg'ular va sog'liq", [
     {
       title: "Boshdan oyoqqacha",
@@ -719,6 +1013,76 @@ export const A1 = [
         s("I didn't watch TV.", "Men televizor tomosha qilmadim.", "didn't", "don't", "not"),
         or(s("He didn't go to school last week.", "U o'tgan hafta maktabga bormadi.", "go", "went", "goes"), "Last week he didn't go to school.", "O'tgan hafta u maktabga bormadi."),
         s("Did you do your homework?", "Siz uy vazifangizni qildingizmi?"),
+      ],
+    },
+  ]),
+  unit(35, "🎂", "Tug'ilgan kunim", "Bayram, sovg'alar va o'tgan zamon", [
+    {
+      title: "Bayramga tayyorgarlik",
+      tip: "“Make” — tayyorlamoq yoki yasamoq, o'tgan zamonda “made”: “I made a card” — Men tabriknoma yasadim. Shu kabi: “go” — “went”, “buy” — “bought”.",
+      words: [
+        w("candle", "sham", "🕯️"),
+        w("cookie", "pechenye", "🍪"),
+        w("candy", "konfet", "🍬"),
+        w("card", "tabriknoma"),
+        w("make", "tayyorlamoq, yasamoq"),
+      ],
+      sentences: [
+        s("I made a card.", "Men tabriknoma yasadim.", "made", "make", "makes"),
+        s("We bought ten candles.", "Biz o'nta sham sotib oldik.", "bought", "buy", "buys"),
+        s("There are cookies in the bag.", "Sumkaning ichida pechenye bor.", "are", "is", "am"),
+        s("My mother made a big cake.", "Mening onam katta tort tayyorladi."),
+      ],
+    },
+    {
+      title: "Bazm boshlandi",
+      tip: "O'tgan zamonda “am” va “is” o'rniga “was”, “are” o'rniga “were” keladi: “I was happy” — Men xursand edim, “We were happy” — Biz xursand edik.",
+      words: [
+        w("happy birthday", "tug'ilgan kuningiz bilan", "🎂"),
+        w("clown", "masxaraboz", "🤡"),
+        w("magician", "fokuschi", "🧙"),
+        w("everyone", "hamma"),
+        w("were", "edi (ko'plikda)"),
+      ],
+      sentences: [
+        s("Happy birthday, Laylo!", "Tug'ilgan kuningiz bilan, Laylo!", "Happy", "Good", "Nice"),
+        s("There was a clown at the party.", "Bazmda masxaraboz bor edi.", "was", "were", "are"),
+        or(s("Were you happy yesterday?", "Siz kecha xursand edingizmi?", "Were", "Was", "Are"), "Kecha siz xursand edingizmi?"),
+        s("Everyone likes the magician.", "Hamma fokuschini yoqtiradi."),
+      ],
+    },
+    {
+      title: "Sovg'alar",
+      tip: "“Give” — bermoq, “gave” — berdi. “Get” — olmoq, “got” — oldi. “Me” — menga yoki meni: “My aunt gave me a kite” — Xolam menga varrak berdi.",
+      words: [
+        w("teddy bear", "o'yinchoq ayiq", "🧸"),
+        w("puzzle", "boshqotirma", "🧩"),
+        w("kite", "varrak", "🪁"),
+        w("give", "bermoq"),
+        w("me", "menga, meni"),
+      ],
+      sentences: [
+        s("I got a teddy bear.", "Men o'yinchoq ayiq oldim.", "got", "get", "gets"),
+        or(s("My aunt gave me a kite.", "Mening xolam menga varrak berdi.", "me", "my", "I"), "Menga xolam varrak berdi."),
+        s("Did you get a gift?", "Siz sovg'a oldingizmi?", "Did", "Do", "Were"),
+        s("This puzzle is not big.", "Bu boshqotirma katta emas."),
+      ],
+    },
+    {
+      title: "Maza qildik!",
+      tip: "Yodlab oling: “eat” — “ate”, “drink” — “drank”, “sleep” — “slept”, “have” — “had”. Inkorda fe'l o'zgarmaydi: “I didn't sleep” — Men uxlamadim.",
+      words: [
+        w("ate", "yedi", "🍽️"),
+        w("drank", "ichdi", "🥤"),
+        w("slept", "uxladi", "😴"),
+        w("had", "bor edi"),
+        w("fun", "maroqli vaqt"),
+      ],
+      sentences: [
+        or(s("We had fun yesterday.", "Biz kecha maza qildik.", "had", "have", "has"), "Yesterday we had fun.", "Kecha biz maza qildik."),
+        or(s("We ate cake and drank juice.", "Biz tort yedik va sharbat ichdik.", "ate", "eat", "eats"), "We drank juice and ate cake.", "Biz sharbat ichdik va tort yedik."),
+        s("The baby didn't sleep.", "Chaqaloq uxlamadi.", "sleep", "slept", "sleeps"),
+        s("I slept at ten.", "Men soat o'nda uxladim."),
       ],
     },
   ]),

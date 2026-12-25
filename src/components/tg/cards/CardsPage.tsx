@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { COURSE, LEVELS } from "@/lib/course";
+import type { CourseState } from "@/lib/coursePlace";
 import Bubble from "../bota/Bubble";
 import { readProgress } from "../map/places";
 import { Bar, Header, Segmented } from "../ui";
@@ -12,17 +13,17 @@ import "./cards.css";
 
 /** All decks. Each has the words of one unit, and every one is open from the start. */
 export default function CardsPage({
-  done,
+  place,
   onOpen,
   onBack,
 }: {
-  /** Ids of the finished lessons */
-  done: string[];
+  /** Where the student is in the course */
+  place: CourseState;
   onOpen: (id: string) => void;
   onBack: () => void;
 }) {
-  // Begins where the student is in the course
-  const { currentUnit } = readProgress(done);
+  // Begins there
+  const { currentUnit } = readProgress(place);
   const [level, setLevel] = useState(() => Math.max(0, LEVELS.findIndex(({ units }) => units.includes(COURSE[currentUnit]))));
   const total = countKnown();
   return (

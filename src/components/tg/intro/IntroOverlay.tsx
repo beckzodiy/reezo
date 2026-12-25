@@ -4,8 +4,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Keyboar
 import { AnimatePresence, motion } from "framer-motion";
 import { getModelLook, type Species } from "@/lib/garden";
 import type { Intro } from "@/lib/gifts";
+import { vibrate } from "@/lib/haptics";
 import { playEffect } from "@/lib/sound";
-import { useBackButton, useSwipeLock, vibrate } from "@/lib/telegramWebApp";
+import { useBackButton, useSwipeLock } from "@/lib/telegramWebApp";
 import { BEATS, type Beat } from "../garden/celebration";
 import GardenCanvas, { type GardenHandle } from "../garden/GardenCanvas";
 import { useTheme } from "../garden/useTheme";
@@ -74,6 +75,7 @@ export default function IntroOverlay({
       const { seconds = 0, ...state } = states[i];
       // Another kind stays for the other pages, because a new tree would have to grow first
       setTree((old) => ({ species: old.species, stage: 6, basket: 0, ...state }));
+      if (i) vibrate("tap");
       if (i + 1 < states.length) timer = window.setTimeout(show, seconds * 1000, i + 1);
     };
     show(0);
@@ -83,16 +85,14 @@ export default function IntroOverlay({
   // ─── The celebration ───
 
   const onBeat = useCallback((beat: Beat) => {
-    if (beat === "land" || beat === "tick") vibrate("tap");
-    else if (beat === "shake") vibrate("press");
+    if (beat === "land") vibrate("drop");
+    else if (beat === "shake") vibrate("shake");
+    else if (beat === "tick") vibrate("tap");
     else if (beat === "burst") {
       vibrate("heavy");
       playEffect("reveal");
       setOpen(true);
-    } else {
-      vibrate("success");
-      playEffect("reward");
-    }
+    } else playEffect("reward");
   }, []);
 
   const hasCelebrated = useRef(false);
@@ -277,7 +277,6 @@ export default function IntroOverlay({
           disabled={!isOpen}
           onClick={() => {
             if (turnTo(page + 1)) return;
-            vibrate("success");
             playEffect("right");
             close();
           }}

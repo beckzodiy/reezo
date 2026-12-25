@@ -2,8 +2,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { Volume2 } from "lucide-react";
 import type { Exercise, Verdict } from "@/lib/exercises";
+import { vibrate } from "@/lib/haptics";
 import { playEffect, say } from "@/lib/sound";
-import { vibrate } from "@/lib/telegramWebApp";
 import Bota from "./bota/Bota";
 
 type Of<Kind extends Exercise["kind"]> = Extract<Exercise, { kind: Kind }>;
@@ -15,8 +15,6 @@ interface AnswerProps {
   /** Set once the answer has been checked, which also locks it */
   verdict: Verdict | null;
 }
-
-const select = () => vibrate("select");
 
 function getTitle(exercise: Exercise): string {
   switch (exercise.kind) {
@@ -98,10 +96,7 @@ function Option({
       disabled={verdict !== null}
       aria-pressed={isPicked}
       data-state={state}
-      onClick={() => {
-        select();
-        onAnswer(value);
-      }}
+      onClick={() => onAnswer(value)}
       className={`tg-option tg-press ${className}`}
     >
       {children}
@@ -200,11 +195,7 @@ function Pairs({ exercise, onAnswer }: AnswerProps & { exercise: Of<"pairs"> }) 
   const pick = (side: "en" | "uz", text: string) => {
     setMismatch([]);
     if (side === "en") void say(text);
-    if (!picked || picked.side === side) {
-      select();
-      setPicked({ side, text });
-      return;
-    }
+    if (!picked || picked.side === side) return setPicked({ side, text });
     setPicked(null);
     const pair = [picked.text, text];
     if (exercise.words.some((word) => pair.includes(word.en) && pair.includes(word.uz))) {
@@ -213,7 +204,7 @@ function Pairs({ exercise, onAnswer }: AnswerProps & { exercise: Of<"pairs"> }) 
       if (all.length === exercise.words.length * 2) onAnswer("done");
       else playEffect("match");
     } else {
-      vibrate("error");
+      vibrate("mismatch");
       setMismatch(pair);
     }
   };
@@ -362,7 +353,7 @@ function Tiles({ tiles, onAnswer, verdict }: AnswerProps & { tiles: string[] }) 
   const locked = verdict !== null;
 
   const change = (next: number[]) => {
-    select();
+    vibrate("land");
     setPicked(next);
     onAnswer(next.map((i) => tiles[i]).join(" "));
   };

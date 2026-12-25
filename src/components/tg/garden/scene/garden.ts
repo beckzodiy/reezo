@@ -6,14 +6,14 @@ import type { Beat, Celebration, Hero } from "../celebration";
 import { picture } from "./assets";
 import { Basket } from "./basket";
 import { Care } from "./care";
-import { addDetails } from "./details";
+import { makeDetails } from "./details";
 import { BASKET, groundAt, Island } from "./island";
 import { Life } from "./life";
 import { clamp, lerp, smooth } from "./math";
 import { makeShared } from "./shaders";
 import { Show } from "./show";
 import { Sky, type Look } from "./sky";
-import { Stage, type Level } from "./stage";
+import { breathe, Stage, type Level } from "./stage";
 import { Tree } from "./tree";
 import { Turntable } from "./turntable";
 
@@ -88,7 +88,6 @@ export class Garden extends Stage {
     private events: GardenEvents = {},
   ) {
     super(canvas, level);
-    this.renderer.localClippingEnabled = true;
     this.table = new Turntable(canvas, {});
     this.table.onMoved = events.onAway;
     this.table.onTap = (x, y) => {
@@ -110,21 +109,25 @@ export class Garden extends Stage {
 
   /** Loads the garden and shows it. With `isShow` it is ready for an introduction, see `openShow`. */
   async open(state: TreeLook, isShow = false) {
+    await breathe();
     const [[clouds, grass, soil, rock, grassN, soilN, rockN], tree, basket, medal] = await Promise.all([
       loadGround(this.level),
       Tree.load(state.species, this.level),
       Basket.load(),
       isShow ? Show.files() : null,
     ]);
+    await breathe();
     if (this.dead) return tree.dispose();
     this.sky = new Sky(clouds, this.look);
+    this.light();
+    await breathe();
+    if (this.dead) return tree.dispose();
     this.island = new Island({ grass, soil, rock, grassN, soilN, rockN }, this.ground, [480, 850, 1300][this.level]);
     this.basket = basket;
     this.basketSize = this.wantsBasket(state) ? 1 : 0;
     this.scene.add(this.sky.mesh);
     this.world.add(this.island.group, basket.group);
     basket.move(0, this.basketSize);
-    this.light();
     this.place(tree);
     this.target = { ...state };
     this.now = { ...state };
@@ -140,8 +143,16 @@ export class Garden extends Stage {
     await this.prepare();
     if (this.dead) return;
     this.start();
-    // Small things may come a moment later
-    addDetails(this.island.group, this.ground, this.level).catch(() => {});
+    this.addDetails().catch(() => {}); // it is beautiful without them too
+  }
+
+  /** Small things may come a moment later */
+  private async addDetails() {
+    const details = await makeDetails(this.level);
+    await breathe();
+    if (this.dead) return;
+    await this.prepare(details);
+    this.island!.group.add(details);
   }
 
   private place(tree: Tree) {
@@ -183,6 +194,7 @@ export class Garden extends Stage {
     this.moving = 3.2;
     if (state.species !== this.tree.species) {
       const tree = await Tree.load(state.species, this.level);
+      if (!this.dead) await this.prepare(tree.group);
       // In the meantime something else may have been wanted
       if (this.dead || this.target !== target) return tree.dispose();
       // The old tree lets its leaves go and sinks into the ground
@@ -231,6 +243,8 @@ export class Garden extends Stage {
       pour: (amount) => (this.poured = clamp(this.poured + amount)),
       refresh: (amount) => (this.fresh = clamp(this.fresh + amount)),
     });
+    if (this.dead) return care.dispose();
+    await this.prepare(care.group);
     if (this.dead) return care.dispose();
     this.cares.push(care);
     window.setTimeout(() => !this.dead && onTilt(), Care.tilts * 1000);

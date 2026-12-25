@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { isOnSale, type CatalogItem, type Collectible } from "@/lib/collectibles";
-import { vibrate } from "@/lib/telegramWebApp";
+import { vibrate } from "@/lib/haptics";
 import { Dots } from "../ui";
 import { newRequestId, toMessage } from "../useApi";
 import { Coin } from "./Card";

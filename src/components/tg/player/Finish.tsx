@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { getGrowthFactor, getLook, getStage, getStageProgress, RIPE_FROM, RULES, type GardenState } from "@/lib/garden";
+import { vibrate } from "@/lib/haptics";
 import { playEffect } from "@/lib/sound";
-import { vibrate } from "@/lib/telegramWebApp";
 import Bota from "../bota/Bota";
 import Caption, { type CaptionId } from "../bota/Caption";
 import type { Move } from "../bota/moves";
@@ -75,7 +75,7 @@ export default function Finish({
     hasStarted.current = true;
     void save();
     void preloadMoves(["idle", "happy"]); // for the tree
-    vibrate(isWon ? "success" : "warning");
+    if (!isWon) vibrate("warning"); // otherwise Bo'ta's dance can be felt
   });
 
   // Bo'ta is heard first, so the flame waits until it is silent
@@ -196,7 +196,6 @@ function Growth({ before, after }: { before: GardenState; after: GardenState }) 
     const timer = setTimeout(() => {
       setGarden(after);
       playEffect("grow");
-      vibrate("success");
     }, 700);
     return () => clearTimeout(timer);
   }, [after, isReady]);

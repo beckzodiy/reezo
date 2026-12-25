@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { getDeviceSettings } from "./deviceSettings";
 import { audioUrl } from "./exercises";
+import { vibrate, type Vibration } from "./haptics";
 
 const clips = new Map<string, string>(); // address of a recording, and of its loaded copy
 const loading = new Map<string, Promise<void>>();
@@ -158,7 +159,7 @@ export function getAudio(): AudioContext | null {
   return getDeviceSettings().sound && (navigator.userActivation?.hasBeenActive ?? isTouched) ? wake() : null;
 }
 
-/** The files in public/sfx, see docs/design/sounds.md. scripts/sfx.py makes them */
+/** The files in public/sfx, see docs/design/sounds.md. scripts/sfx.py makes them. Each can also be felt, see haptics.ts */
 const EFFECTS = {
   right: "answer-right",
   wrong: "answer-wrong",
@@ -176,7 +177,7 @@ const EFFECTS = {
   streak: "streak-up",
   mission: "mission-done",
   flip: "card-flip",
-};
+} satisfies Partial<Record<Vibration, string>>;
 export type Effect = keyof typeof EFFECTS;
 
 /** A sound that comes later than this does not belong to what is seen any more */
@@ -216,8 +217,12 @@ export function preloadEffects() {
   if (audio) (Object.keys(EFFECTS) as Effect[]).forEach((name) => void loadEffect(audio, name));
 }
 
-/** Plays a short effect, now or after some seconds. A pitch above 1 makes it higher. */
-export function playEffect(name: Effect, { pitch = 1, delay = 0 } = {}) {
+/**
+ * Plays a short effect, now or after some seconds, and lets the hand feel its notes. A pitch above 1 makes it higher.
+ * `feel` is another vibration than its own.
+ */
+export function playEffect(name: Effect, { pitch = 1, delay = 0, feel = name }: { pitch?: number; delay?: number; feel?: Vibration } = {}) {
+  vibrate(feel, { delay });
   const audio = getAudio();
   if (!audio) return;
   const asked = Date.now();

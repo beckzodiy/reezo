@@ -20,7 +20,7 @@ export default function RegionSheet({
   return (
     <Sheet label={M.map} onClose={onClose}>
       <h2 className="font-heading text-xl font-bold">{M.map}</h2>
-      <p className="tg-hint mt-1 text-sm">{M.mapText}</p>
+      <p className="tg-hint mt-1 text-sm">{M.mapText(progress.ofRegion(REGIONS[0]).all)}</p>
       {LEVELS.map(({ name, title }, level) => (
         <section key={name} className="mt-5 text-left">
           <h3 className="tg-hint mb-2 text-sm font-bold">
@@ -30,7 +30,7 @@ export default function RegionSheet({
             {REGIONS.filter((region) => region.level === level).map((region) => {
               const { done, all } = progress.ofRegion(region);
               const isHere = region.units.includes(progress.currentUnit);
-              const isLocked = done === 0 && !isHere;
+              const isLocked = progress.stateOf(region.units[0]) === "locked";
               return (
                 <li key={region.key}>
                   <button

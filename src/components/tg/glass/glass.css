@@ -63,13 +63,16 @@
   background: radial-gradient(5rem 4rem at var(--glass-x, 50%) 50%, var(--glass-light), transparent);
   opacity: var(--glass-lit, 0);
   transition: opacity 0.3s;
+  /* So that nothing else has to be drawn again when the light moves */
+  will-change: opacity;
 }
+.tg-tabbar-drop .tg-glass-rim::after { display: none; }
 
 .tg-tabbar {
   border-radius: 2rem;
   box-shadow: var(--tg-shadow-high);
-  /* A finger can pull the drop sideways, and still scroll the page */
-  touch-action: pan-y;
+  /* A finger pulls the drop here and does not scroll the page. Otherwise a tap that slips a little would be lost */
+  touch-action: none;
 }
 /* Clear at the edge, where the page is bent, and milky under the words */
 .tg-tabbar-milk {
@@ -93,14 +96,16 @@
 }
 .tg-tabbar button {
   color: var(--tg-text);
-  touch-action: pan-y;
+  touch-action: none;
 }
+/* The place of a tab. It carries the drop, see drop.ts, and is drawn only once: the phone moves the finished picture */
 .tg-tabbar-place {
   position: absolute;
   inset-block: 0.3125rem;
   left: 0;
   width: 20%;
   pointer-events: none;
+  will-change: transform;
 }
 .tg-tabbar-drop {
   position: absolute;

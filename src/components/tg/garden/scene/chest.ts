@@ -20,7 +20,7 @@ import {
 import type { Supply } from "@/lib/garden";
 import { model, picture } from "./assets";
 import { clamp, lerp, random, smooth } from "./math";
-import { makeProduct, type Product } from "./products";
+import { makeProduct, preloadProducts, type Product } from "./products";
 import { groundShadow, pointSize, softSpot } from "./sprites";
 import { Stage, type Level } from "./stage";
 import { makeCoin } from "./treasures";
@@ -52,7 +52,6 @@ export class ChestScene extends Stage {
 
   constructor(canvas: HTMLCanvasElement, level: Level, onTap?: () => void) {
     super(canvas, level, true);
-    this.renderer.localClippingEnabled = true;
     this.renderer.toneMappingExposure = 0.98;
     this.table = new Turntable(canvas, { start: 0, maxZoom: 1.5, tilt: [-0.25, 0.4], free: true });
     this.table.onTap = onTap;
@@ -125,7 +124,9 @@ void main() {
     this.chest.add(mark);
     this.renderer.shadowMap.needsUpdate = true;
     await this.prepare();
-    if (!this.dead) this.start();
+    if (this.dead) return;
+    this.start();
+    window.setTimeout(preloadProducts, 1000); // when it has landed
   }
 
   /** Small impatient movements while the content is on its way */
@@ -133,13 +134,18 @@ void main() {
     this.shaking = on;
   }
 
-  /** Opens the chest. Resolves when the product is out. */
-  async open(kind: Supply) {
+  /** Puts in what will be found. The chest goes on shaking until that is ready to be drawn */
+  async fill(kind: Supply) {
     const product = await makeProduct(kind);
     if (this.dead) return product.dispose();
     this.product = product;
-    this.holder.add(product.group);
     this.holder.visible = false;
+    this.holder.add(product.group);
+    await this.prepare(product.group);
+  }
+
+  /** Opens the chest. Resolves when the product is out. */
+  async open() {
     this.shaking = false;
     this.opening = 0;
     await new Promise((done) => window.setTimeout(done, 2300));

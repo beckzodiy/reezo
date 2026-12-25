@@ -49,6 +49,13 @@ export const H = {
     done: "Xatolar ustida ishladingiz!",
   },
 
+  invite: {
+    title: "Do'stlarni taklif qiling",
+    text: (friends: number) => `${friends} ta do'st = 1 hafta Premium`,
+    /** Under the price of Premium */
+    free: (friends: number) => `Bepul: ${friends} ta do'stni taklif qiling`,
+  },
+
   week: {
     title: "Haftalik natija",
     lessons: "mashg'ulot",

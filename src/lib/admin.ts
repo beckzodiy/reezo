@@ -1,5 +1,6 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { getCoins } from "./coins";
+import { LEVELS } from "./course";
 import { listUsers, MAIN_ADMIN_ID, PHOTO_URL, type User } from "./db";
 import { getNumbers } from "./game";
 import { getPremium, listPremium, type PremiumStatus } from "./payments";
@@ -130,6 +131,11 @@ export interface AccountDetails {
   account: Account;
   numbers: Awaited<ReturnType<typeof getNumbers>> & { coins: number; harvests: number; things: number };
   premium: PremiumStatus | null;
+  /** What the student has answered to the question about the level of English */
+  level: string | null;
+  /** How many new students this one has brought, and who has brought this one */
+  friends: number;
+  inviter: string | null;
   /** What the admin who asks may do with it */
   canManage: boolean;
   canAppoint: boolean;
@@ -144,15 +150,21 @@ export async function getAccount(admin: User, target: User): Promise<AccountDeta
     d1()
       .prepare(
         `SELECT (SELECT harvests FROM gardens WHERE userId = ?1) AS harvests,
-                (SELECT coalesce(sum(quantity), 0) FROM collectibles WHERE userId = ?1) AS things`
+                (SELECT coalesce(sum(quantity), 0) FROM collectibles WHERE userId = ?1) AS things,
+                (SELECT englishLevel FROM users WHERE id = ?1) AS level,
+                (SELECT count(*) FROM referrals WHERE inviterId = ?1) AS friends,
+                (SELECT u.name FROM referrals r JOIN users u ON u.id = r.inviterId WHERE r.userId = ?1) AS inviter`
       )
       .bind(target.id)
-      .first<{ harvests: number | null; things: number }>(),
+      .first<{ harvests: number | null; things: number; level: number | null; friends: number; inviter: string | null }>(),
   ]);
   return {
     account,
     numbers: { ...numbers, coins, harvests: more?.harvests ?? 0, things: more?.things ?? 0 },
     premium,
+    level: LEVELS[more?.level ?? -1]?.name ?? null,
+    friends: more?.friends ?? 0,
+    inviter: more?.inviter ?? null,
     canManage: canManage(admin, target),
     canAppoint: !!admin.isOwner && !target.isOwner,
   };

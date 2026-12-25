@@ -31,7 +31,7 @@ export function Page({ skill, ...page }: PageProps) {
     case EXAM:
       return <ExamPage {...page} />;
     case "cards":
-      return <CardsPage done={page.game.courseDone} {...page} />;
+      return <CardsPage place={page.game} {...page} />;
     case "film":
       return <FilmPage {...page} />;
     default:

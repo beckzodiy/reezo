@@ -11,9 +11,9 @@ import {
   MeshBasicMaterial,
   MeshStandardMaterial,
   Object3D,
-  Plane,
   PlaneGeometry,
   Vector3,
+  type IUniform,
   type Material,
 } from "three";
 import type { Supply } from "@/lib/garden";
@@ -37,18 +37,35 @@ const LABELS = {
 };
 const LEVEL = 0.205;
 
+/**
+ * Cuts off what is above a height. three.js can do that with `clippingPlanes`, but then it makes the shader only when
+ * the thing is drawn for the first time, and the page stands still for it.
+ */
+function cutAbove(height: IUniform<number>, material: Material) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uHeight = height;
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying float vHeight;")
+      .replace("#include <project_vertex>", "#include <project_vertex>\n  vHeight = (modelMatrix * vec4(transformed, 1.0)).y;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying float vHeight;\nuniform float uHeight;")
+      .replace("#include <clipping_planes_fragment>", "if (vHeight > uHeight) discard;");
+  };
+  return material;
+}
+
 async function canister(): Promise<Product> {
   const [body, cap, front, back] = await Promise.all([part("canister", "litre"), part("canister", "cap"), picture("aqua-front", "color", false), picture("aqua-back", "color", false)]);
   const inner = new Group();
-  const surface = new Plane(new Vector3(0, -1, 0), 0);
+  const surface = { value: 0 };
 
   // The water: the canister once more, a little smaller, cut off at the surface
   const water = body.geometry.clone();
   const p = water.attributes.position as BufferAttribute;
   const n = water.attributes.normal as BufferAttribute;
   for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) - n.getX(i) * 0.0035, Math.max(0.004, p.getY(i) - n.getY(i) * 0.0035), p.getZ(i) - n.getZ(i) * 0.0035);
-  const inside = new Mesh(water, new MeshStandardMaterial({ color: "#1f8fd6", roughness: 0.05, transparent: true, opacity: 0.62, clippingPlanes: [surface], side: FrontSide }));
-  const top = new Mesh(water, new MeshBasicMaterial({ color: "#7fd3ee", clippingPlanes: [surface], side: BackSide }));
+  const inside = new Mesh(water, cutAbove(surface, new MeshStandardMaterial({ color: "#1f8fd6", roughness: 0.05, transparent: true, opacity: 0.62, side: FrontSide })));
+  const top = new Mesh(water, cutAbove(surface, new MeshBasicMaterial({ color: "#7fd3ee", side: BackSide })));
   top.renderOrder = 1;
   inside.renderOrder = 2;
 
@@ -83,8 +100,7 @@ async function canister(): Promise<Product> {
   }
   return finish(inner, new Vector3(0.062, 0.29, 0), () => {
     // The surface stays level, whichever way the canister is held
-    const at = inner.localToWorld(new Vector3(0, LEVEL, 0));
-    surface.constant = at.y;
+    surface.value = inner.localToWorld(new Vector3(0, LEVEL, 0)).y;
   });
 }
 
@@ -122,6 +138,12 @@ function finish(thing: Object3D, mouth: Vector3, update: () => void): Product {
         if ((o as Mesh).isMesh) ((o as Mesh).material as Material).dispose();
       }),
   };
+}
+
+/** Loads the files of all three, so that whatever is found in a chest can come out at once */
+export function preloadProducts() {
+  const files = [model("canister"), model("bag"), model("bottle"), picture("aqua-front", "color", false), picture("aqua-back", "color", false)];
+  files.forEach((file) => void file.catch(() => {})); // no connection: they are loaded when they are needed
 }
 
 export const makeProduct = (kind: Supply): Promise<Product> =>

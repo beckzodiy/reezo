@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { buildQuestions, checkAnswer, type Exercise } from "@/lib/exercises";
+import { vibrate } from "@/lib/haptics";
 import { countWords, findSlips, scoreText } from "@/lib/skills/check";
 import { EXAM_LISTENING, EXAM_MINUTES, EXAM_READING, EXAM_WRITING } from "@/lib/skills/exam";
 import { stopTalking } from "@/lib/sound";
-import { useBackButton, vibrate } from "@/lib/telegramWebApp";
+import { useBackButton } from "@/lib/telegramWebApp";
 import { EXAM_PASS } from "@/lib/xp";
 import { preloadMoves } from "../bota/sheets";
 import ExerciseView from "../ExerciseView";
@@ -18,6 +19,7 @@ import { Speakers } from "./ListeningPlayer";
 import { Clock, ShowText, TextSheet } from "./parts";
 import TextField from "./TextField";
 import { explain, K, SKILL_TEXTS } from "./texts";
+import { useLastSeconds } from "./useCountdown";
 import { useRecording } from "./useRecording";
 
 type Part = "reading" | "listening" | "writing";
@@ -76,6 +78,7 @@ export default function ExamPlayer({
     if (isTimeOver) submit();
     else if (isLastMinute) vibrate("warning");
   }, [isLastMinute, isTimeOver]);
+  useLastSeconds(left);
 
   const isRight = (part: Part, question: number) =>
     checkAnswer(questions[part][question], answers[`${part} ${question}`] ?? "") === "right";

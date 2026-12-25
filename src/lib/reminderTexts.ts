@@ -1,6 +1,6 @@
 // What Bo'ta writes to students who stay away. "{name}" is left out if we do not know the name.
 
-import type { Sticker } from "./botApi";
+import type { Message } from "./botApi";
 
 /** After how many days without learning the bot writes, with longer and longer breaks. Then it stays quiet */
 export const STEPS = [1, 2, 4, 7, 14] as const;
@@ -8,10 +8,7 @@ export type Step = (typeof STEPS)[number];
 /** The same for those who have not learned anything yet, counted from the day on which they came */
 export const FIRST_STEPS = [1, 4, 14] as const satisfies readonly Step[];
 
-interface Reminder {
-  sticker: Sticker;
-  text: string;
-}
+type Reminder = Omit<Message, "button">;
 
 /** For those who have not learned anything yet: on the first step, and later */
 const FIRST_LESSON: [Reminder, Reminder] = [
@@ -99,11 +96,6 @@ export interface Occasion {
   isFirst: boolean;
   /** Any number, so that the texts are not always the same */
   turn: number;
-}
-
-export interface Message extends Reminder {
-  /** On the button that opens the Mini App */
-  button: string;
 }
 
 function choose({ step, hasLearned, streak }: Occasion): { choices: Reminder[]; button: string } {

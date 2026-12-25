@@ -16,9 +16,8 @@ STOPS = (0.175, 0.345, 0.515, 0.685, 0.855)
 
 
 def road(v, side=1):
-    """How far to the right the road is. `v` goes from 0 to 1 along a unit, and the next unit bends the other way"""
+    """How far to the right the road is. `v` goes from 0 to 1 along a unit. The first unit of a region bends to the right
+    (1), the second one to the left (-1), and the third one to both sides (0), so that the next region can begin again"""
+    if side == 0:
+        return BEND / 2 * math.sin(2 * math.pi * v)
     return side * BEND * math.sin(math.pi * v)
-
-
-def stops():
-    return [(round((0.5 + road(v) / WIDTH) * 100, 2), round(v * 100, 2)) for v in STOPS]

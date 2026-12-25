@@ -3,6 +3,7 @@
 
 import { tidy } from "../check";
 import { TEST_1 } from "./test1";
+import { TEST_2 } from "./test2";
 
 export interface Item {
   /** In a "gap", ___ stands where the word is missing */
@@ -47,7 +48,7 @@ export interface IeltsTest {
   passages: Passage[];
 }
 
-export const IELTS: IeltsTest[] = [TEST_1];
+export const IELTS: IeltsTest[] = [TEST_1, TEST_2];
 
 export const IELTS_MINUTES = 60;
 

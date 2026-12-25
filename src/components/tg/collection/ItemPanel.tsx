@@ -16,7 +16,7 @@ import {
 import type { CollectibleChanges } from "@/lib/collectionStore";
 import type { MyProfile } from "@/lib/profile";
 import { playEffect } from "@/lib/sound";
-import { useBackButton, useSwipeLock, vibrate } from "@/lib/telegramWebApp";
+import { useBackButton, useSwipeLock } from "@/lib/telegramWebApp";
 import { Dots } from "../ui";
 import Artwork from "./Artwork";
 import BuyBox from "./BuyBox";
@@ -93,7 +93,6 @@ export default function ItemPanel({ shown, coins, isPremium, me, collection, onS
 
   const celebrate = (collectible: Collectible) => {
     playEffect("reward");
-    vibrate("success");
     setBought((n) => n + 1);
     setFlashes((n) => n + 1);
     onShow({ from: "mine", thing: collectible });

@@ -114,8 +114,10 @@ def shoot(scene, folder):
     bpy.ops.render.render()
 
 
-def ground(scene, index):
-    """One surface under the whole journey. Its colour changes slowly from place to place"""
+def ground(scene, top, bottom, color_at, moved=None):
+    """One surface under the picture. Its colour changes slowly from place to place, and `color_at` tells it for every y.
+    The grain of the ground depends on the place. With `moved` it is another one from there on: (y, how far it moves),
+    so that it fits to the picture that comes next"""
     material, nodes, links = kit._new("ground")
     body = nodes["Principled BSDF"]
     body.inputs["Roughness"].default_value = 0.95
@@ -123,16 +125,37 @@ def ground(scene, index):
     paint = nodes.new("ShaderNodeVertexColor")
     paint.layer_name = "Color"
     place = nodes.new("ShaderNodeNewGeometry")
-    last = paint.outputs["Color"]
-    for size, detail, low, high in ((0.35, 2, 0.9, 1.08), (2.6, 6, 0.93, 1.06)):
+
+    def grain_at(position, size, detail):
         grain = nodes.new("ShaderNodeTexNoise")
         grain.inputs["Scale"].default_value = size
         grain.inputs["Detail"].default_value = detail
-        links.new(place.outputs["Position"], grain.inputs["Vector"])
+        links.new(position, grain.inputs["Vector"])
+        return grain.outputs["Fac"]
+
+    if moved:
+        away = nodes.new("ShaderNodeVectorMath")
+        away.inputs[1].default_value = (0, moved[1], 0)
+        links.new(place.outputs["Position"], away.inputs[0])
+        split = nodes.new("ShaderNodeSeparateXYZ")
+        links.new(place.outputs["Position"], split.inputs[0])
+        share = nodes.new("ShaderNodeMapRange")
+        share.inputs["From Min"].default_value, share.inputs["From Max"].default_value = moved[0] + 3, moved[0] - 3
+        links.new(split.outputs["Y"], share.inputs["Value"])
+
+    last = paint.outputs["Color"]
+    for size, detail, low, high in ((0.35, 2, 0.9, 1.08), (2.6, 6, 0.93, 1.06)):
+        value = grain_at(place.outputs["Position"], size, detail)
+        if moved:
+            both = nodes.new("ShaderNodeMix")
+            links.new(share.outputs["Result"], both.inputs[0])
+            links.new(value, both.inputs[2])
+            links.new(grain_at(away.outputs["Vector"], size, detail), both.inputs[3])
+            value = both.outputs[0]
         ramp = nodes.new("ShaderNodeMapRange")
         ramp.inputs["From Min"].default_value, ramp.inputs["From Max"].default_value = 0.35, 0.65
         ramp.inputs["To Min"].default_value, ramp.inputs["To Max"].default_value = low, high
-        links.new(grain.outputs["Fac"], ramp.inputs["Value"])
+        links.new(value, ramp.inputs["Value"])
         mix = nodes.new("ShaderNodeVectorMath")
         mix.operation = "SCALE"
         links.new(last, mix.inputs[0])
@@ -140,24 +163,13 @@ def ground(scene, index):
         last = mix.outputs["Vector"]
     links.new(last, body.inputs["Base Color"])
 
-    count = len(regions.JOURNEY)
-    colors = [kit._linear(place.ground) for place in regions.JOURNEY]
-    top, bottom = -(index - 1) * 2 * LENGTH, -(index + 2) * 2 * LENGTH
-    rows, soft = 160, 0.05
+    rows = 160
     verts, faces, paints = [], [], []
     for i in range(rows + 1):
         y = top + (bottom - top) * i / rows
-        far = -y / (2 * LENGTH)
-        here = max(0, min(count - 1, math.floor(far)))
-        inside = far - here
-        other, blend = here, 0.0
-        if inside < soft and here > 0:
-            other, blend = here - 1, 0.5 - inside / soft / 2
-        elif inside > 1 - soft and here < count - 1:
-            other, blend = here + 1, 0.5 - (1 - inside) / soft / 2
         for x in (-40, 40):
             verts.append((x, y, 0))
-            paints.append(tuple(a + (b - a) * blend for a, b in zip(colors[here], colors[other])))
+            paints.append(color_at(y))
         if i:
             faces.append((2 * i - 2, 2 * i - 1, 2 * i + 1, 2 * i))
     mesh = bpy.data.meshes.new("ground")
@@ -169,26 +181,80 @@ def ground(scene, index):
     scene.collection.objects.link(bpy.data.objects.new("ground", mesh))
 
 
-def draw(unit, folder, share, samples, threads):
-    """`unit` counts from 1, like in the course"""
+#: How far from the border of two regions their colours are mixed, in units
+SOFT = 0.1
+
+
+def ground_color(index, share, other):
+    """The colour of a region, with some of the one beside it"""
+    colors = [kit._linear(place.ground) for place in regions.JOURNEY]
+    other = max(0, min(len(colors) - 1, other))
+    return tuple(a + (b - a) * share for a, b in zip(colors[index], colors[other]))
+
+
+def old_ground(index):
+    """The first two units of every region, as if there were no third ones. They were drawn before those"""
+
+    def color_at(y):
+        far = -y / (2 * LENGTH)
+        here = max(0, min(len(regions.JOURNEY) - 1, math.floor(far)))
+        inside = (far - here) * 2
+        if inside < SOFT:
+            return ground_color(here, 0.5 - inside / SOFT / 2, here - 1)
+        return ground_color(here, max(0, 0.5 - (2 - inside) / SOFT / 2), here + 1)
+
+    return -(index - 1) * 2 * LENGTH, -(index + 2) * 2 * LENGTH, color_at
+
+
+def new_ground(index, begin):
+    """A third unit begins at `begin`. At both of its ends the next region already comes through, as it does there"""
+
+    def color_at(y):
+        v = (begin - y) / LENGTH
+        if v > 1:
+            return ground_color(min(index + 1, len(regions.JOURNEY) - 1), max(0, 0.5 - (v - 1) / SOFT / 2), index)
+        return ground_color(index, max(0, 0.5 - abs(v) / SOFT / 2, 0.5 - (1 - v) / SOFT / 2), index + 1)
+
+    return begin + LENGTH * 2, begin - LENGTH * 3, color_at
+
+
+def draw(unit, folder, share, samples, threads, part=None):
+    """`unit` counts from 1, like in the course. `part` draws only a strip: from the first to the second share of the height"""
     clear()
     scene = set_up(int(PIXELS * share), int(TALL * share), samples, threads=threads)
     light(scene)
-    top = -(unit - 1) * LENGTH
     home = bpy.data.collections.new("world")
     scene.collection.children.link(home)
-    for near in (unit - 1, unit, unit + 1):
-        if 1 <= near <= 2 * len(regions.JOURNEY):
-            kit.begin(home, Matrix.Translation((0, -(near - 1) * LENGTH, 0)))
-            regions.build(near)
+    is_third = unit >= regions.THIRD
+    index = unit - regions.THIRD if is_third else (unit - 1) // 2
+    last = regions.THIRD - 1  # nothing but its third unit follows on it
+    if is_third:
+        top = -(2 * index + 2) * LENGTH  # where the next region begins otherwise
+        around = [(2 * index + 2, top + LENGTH), (unit, top)] + ([(2 * index + 3, top - LENGTH)] if 2 * index + 2 < last else [])
+    else:
+        top = -(unit - 1) * LENGTH
+        around = [(near, -(near - 1) * LENGTH) for near in (unit - 1, unit, unit + 1) if 1 <= near <= last]
+        if unit == last:
+            around.append((regions.THIRD + index, top - LENGTH))
+    for near, y in around:
+        kit.begin(home, Matrix.Translation((0, y, 0)))
+        regions.build(near)
     bpy.context.view_layer.update()
     lean = 1 / math.tan(math.radians(TILT))
     for thing in list(home.objects):  # what is outside of the picture. Shadows fall away from the one who looks
         seen = [p.y + p.z * lean for p in (thing.matrix_world @ Vector(corner) for corner in thing.bound_box)]
-        if max(seen) < top - LENGTH - 0.3 or min(seen) > top + 0.3:
+        beside = 5 if thing.lightgroup == "lamps" else 0.3  # lamps shine into it from outside
+        if max(seen) < top - LENGTH - beside or min(seen) > top + beside:
             bpy.data.objects.remove(thing)
-    ground(scene, (unit - 1) // 2)
+    if is_third:
+        ground(scene, *new_ground(index, top), moved=(top - LENGTH / 2, LENGTH))
+    else:
+        ground(scene, *old_ground(index))
     look(scene, 0, top - LENGTH / 2)
+    if part:
+        scene.render.use_border, scene.render.use_crop_to_border = True, False
+        scene.render.border_min_x, scene.render.border_max_x = 0, 1
+        scene.render.border_min_y, scene.render.border_max_y = 1 - part[1], 1 - part[0]
     started = time.time()
     shoot(scene, os.path.join(folder, str(unit)))
     print(f"unit {unit}: {time.time() - started:.0f} s, {len(home.objects)} things", flush=True)
@@ -201,6 +267,7 @@ if __name__ == "__main__":
     options.add_argument("--share", type=float, default=1)
     options.add_argument("--samples", type=int, default=48)
     options.add_argument("--threads", type=int, default=6)
+    options.add_argument("--part", type=float, nargs=2, help="only a strip, for example 0 0.12 for the top")
     options = options.parse_intermixed_args()
-    for unit in options.units or range(1, 2 * len(regions.JOURNEY) + 1):
-        draw(unit, os.path.abspath(options.folder), options.share, options.samples, options.threads)
+    for unit in options.units or regions.order():
+        draw(unit, os.path.abspath(options.folder), options.share, options.samples, options.threads, options.part)

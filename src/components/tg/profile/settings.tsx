@@ -4,9 +4,10 @@
 
 import { useState, type ReactNode } from "react";
 import { changeDeviceSettings, useDeviceSettings, type DeviceSettings } from "@/lib/deviceSettings";
+import { vibrate } from "@/lib/haptics";
 import type { Session } from "@/lib/sessions";
 import { playEffect } from "@/lib/sound";
-import { allowMessages, vibrate } from "@/lib/telegramWebApp";
+import { allowMessages } from "@/lib/telegramWebApp";
 import { GOALS, XP } from "@/lib/xp";
 import Bota from "../bota/Bota";
 import { toMessage } from "../useApi";
@@ -181,7 +182,7 @@ export function SoundScreen() {
           isOn={vibration}
           onChange={(isOn) => {
             changeDeviceSettings({ vibration: isOn });
-            vibrate("success");
+            vibrate("best"); // so that it is felt what was switched on
           }}
         />
       </Group>

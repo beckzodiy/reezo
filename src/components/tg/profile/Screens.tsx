@@ -10,6 +10,7 @@ import { CloseProvider, TopProvider, type Screen } from "./context";
 import CropScreen from "./CropScreen";
 import EditScreen from "./EditScreen";
 import FindScreen from "./FindScreen";
+import InviteScreen from "./InviteScreen";
 import LookScreen from "./LookScreen";
 import PremiumScreen from "./PremiumScreen";
 import QrScreen from "./QrScreen";
@@ -43,6 +44,7 @@ const LABELS: Record<Screen["name"], string> = {
   look: P.look.title,
   premium: P.premium.title,
   coins: P.wallet.title,
+  invite: P.invite.title,
   awards: P.awards.title,
   things: P.things.title,
   goal: P.goal.title,
@@ -75,6 +77,8 @@ function drawScreen(screen: Screen): ReactNode {
       return <PremiumScreen />;
     case "coins":
       return <WalletScreen />;
+    case "invite":
+      return <InviteScreen />;
     case "awards":
       return <AwardsScreen />;
     case "things":

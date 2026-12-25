@@ -203,6 +203,22 @@ button.pf-row:active, label.pf-row:active {
   opacity: 1;
 }
 
+/* A place for a friend on the way to a gift, see InviteScreen.tsx. The last one holds the gift */
+.pf-friend {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tg-soft);
+  color: var(--pf-soft);
+  font-weight: 600;
+}
+.pf-friend[data-is-last] {
+  background: var(--tg-gold-tint);
+  color: var(--tg-gold-text);
+}
+
 /* ─── What floats over a page ─── */
 .pf-solid {
   background: var(--pf-panel);

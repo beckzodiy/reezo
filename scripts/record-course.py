@@ -76,7 +76,8 @@ NAMES = {
     "Madina": "mədˈinə", "Timur": "tˈimʊɹ", "Aziza": "əzˈizə", "Navruz": "nɑvɹˈuz", "sumalak": "sˌuməlˈɑk",
     "Samarkand": "sˈæməɹkˌænd", "Registan": "ɹˈɛʤɪstˌɑn", "Ulugh Beg": "ˈuləɡ bˈɛɡ", "Bukhara": "bʊkˈɑɹə",
     "Nukus": "nukˈus", "soums": "sˈumz", "Uzbekistan": "ʊzbˈɛkɪstˌæn", "Tashkent": "tˌæʃkˈɛnt",
-    "Navoi": "nˌɑvOˈi", "plov": "plˈɔv",
+    "Navoi": "nˌɑvOˈi", "plov": "plˈɔv", "Moynaq": "mˌYnˈɑk", "Aral": "ˈæɹəl", "Afandi": "ˌɑfɑndˈi",
+    "caravanserais": "kˌæɹəvˈænsəɹˌIz",
     # Always verbs in our texts, and "used" only in "used to"
     "live": "lˈɪv", "lives": "lˈɪvz", "close": "klˈOz", "used": "jˈust",
     "excuse me": "ɛkskjˈuz mˌi", "Excuse me": "ɛkskjˈuz mˌi", "Hooray": "hʊɹˈA",

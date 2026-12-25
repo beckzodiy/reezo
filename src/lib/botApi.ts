@@ -68,9 +68,10 @@ const STICKERS = {
 } as const;
 
 export type Sticker = keyof typeof STICKERS;
+export type Stickers = Partial<Record<Sticker, string>>;
 
 /** The ids under which the bot can send the stickers. They are different for every bot. */
-export async function findStickers(): Promise<Partial<Record<Sticker, string>>> {
+export async function findStickers(): Promise<Stickers> {
   const { stickers } = await callBotApi<{ stickers: { file_id: string; emoji?: string }[] }>("getStickerSet", { name: PACK });
   const find = (emoji: string, place: number) => {
     const fitting = stickers.filter((s) => s.emoji?.startsWith(emoji));
@@ -79,3 +80,22 @@ export async function findStickers(): Promise<Partial<Record<Sticker, string>>> 
   };
   return Object.fromEntries(Object.entries(STICKERS).map(([name, [emoji, place]]) => [name, find(emoji, place)]));
 }
+
+/** What Bo'ta writes to a student */
+export interface Message {
+  sticker: Sticker;
+  text: string;
+  /** On the button that opens the Mini App */
+  button: string;
+}
+
+/** First the sticker, but only the text rings, and that not either if it is `isQuiet` */
+export async function sendMessage(chat: string, { sticker, text, button }: Message, stickers: Stickers, isQuiet = false) {
+  const file = stickers[sticker];
+  if (file) await callBotApi("sendSticker", { chat_id: chat, sticker: file, disable_notification: true });
+  await callBotApi("sendMessage", { chat_id: chat, text, reply_markup: appButton(button), disable_notification: isQuiet });
+}
+
+/** The accounts of Telegram have the id of the chat in theirs */
+export const toUserId = (chat: number | string) => `tg-${chat}`;
+export const toChat = (userId: string) => userId.slice(3);

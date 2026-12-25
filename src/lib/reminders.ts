@@ -2,9 +2,9 @@
 // The timer in workers/reminders starts it every evening.
 
 import { getRequestContext } from "@cloudflare/next-on-pages";
-import { appButton, BotApiError, callBotApi, ensureWebhook, findStickers, type Sticker } from "./botApi";
-import { splitName } from "./profile";
-import { FIRST_STEPS, STEPS, writeReminder, type Message, type Occasion, type Step } from "./reminderTexts";
+import { BotApiError, callBotApi, ensureWebhook, findStickers, sendMessage, toChat, toUserId, type Stickers } from "./botApi";
+import { toFirstName } from "./profile";
+import { FIRST_STEPS, STEPS, writeReminder, type Occasion, type Step } from "./reminderTexts";
 import { countStreak } from "./streak";
 import { tashkentDay, tashkentHour } from "./time";
 
@@ -15,16 +15,10 @@ const TO_HOUR = 21;
 const LOOK_AT = 100;
 /** And to how many of them it writes: Cloudflare allows 50 requests in one call, and every student takes three */
 const WRITE_TO = 12;
-/** Telegram gives this to somebody without a name, see telegramAuth.ts */
-const NO_NAME = "O'quvchi";
 
 function d1() {
   return getRequestContext().env.DB;
 }
-
-/** The accounts of Telegram have the id of the chat in theirs */
-const toUserId = (chat: number | string) => `tg-${chat}`;
-const toChat = (userId: string) => userId.slice(3);
 
 // ─── The timer ───
 
@@ -116,8 +110,6 @@ export async function sendReminders(after: string): Promise<{ next: string | nul
   return { next, sent };
 }
 
-type Stickers = Partial<Record<Sticker, string>>;
-
 /** Returns false if the student can't be reached or has got the message already. */
 async function remind(student: Student, step: Step, today: string, { streak, stickers }: { streak: number; stickers: Stickers }) {
   const message = writeReminder({
@@ -138,7 +130,7 @@ async function remind(student: Student, step: Step, today: string, { streak, sti
     .run();
   if (meta.changes === 0) return false;
   try {
-    await send(toChat(student.id), message, stickers);
+    await sendMessage(toChat(student.id), message, stickers);
     return true;
   } catch (error) {
     // The student has blocked the bot, for example
@@ -150,15 +142,6 @@ async function remind(student: Student, step: Step, today: string, { streak, sti
       .run();
     throw error;
   }
-}
-
-const toFirstName = (name: string) => (name === NO_NAME ? "" : splitName(name).first);
-
-/** First the sticker, but only the text rings */
-async function send(chat: string, { sticker, text, button }: Message, stickers: Stickers) {
-  const file = stickers[sticker];
-  if (file) await callBotApi("sendSticker", { chat_id: chat, sticker: file, disable_notification: true });
-  await callBotApi("sendMessage", { chat_id: chat, text, reply_markup: appButton(button) });
 }
 
 // ─── What the bot is told ───
@@ -204,5 +187,5 @@ export async function sendSample(userId: string, name: string, number: number) {
     isFirst: false,
     turn: Math.floor(number / SAMPLES.length),
   });
-  await send(toChat(userId), message, await findStickers());
+  await sendMessage(toChat(userId), message, await findStickers());
 }

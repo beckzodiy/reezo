@@ -19,12 +19,21 @@ Tab bar
 └─ Profil     who I am ► what I have learned ► rewards ► my page ► learning ► what I have ► settings
 ```
 
+Before all that, once: the introduction, and then the question *Ingliz tilini qanchalik bilasiz?*
+
 ## The main ways
 
 **Learn something now.** Open the app → *Davom etish* → lesson. Two taps, as before.
 
 **Look at the journey.** *Kunlik missiyalar* → the map opens at the next mission → tap on its tile → lesson → back on the
 map, the tile is laid and the next one opens. Without hearts, the sheet with the hearts opens instead, as before.
+
+**Start at the right level.** First opening → introduction → A1, A2 or B1 → the first page offers the first mission of that
+level. Who has already begun and chooses another level is asked once more: go on here, or at the new level. *Profil* →
+*Ingliz tili darajam* opens the same question again.
+
+**Get Premium for friends.** Last row of the first page, *Profil*, *QOODUQ Premium* or the sheet of the empty hearts →
+*Do'stlarni taklif qilish* → send the link → the seventh new friend switches a week on, and Bo'ta writes it.
 
 **Go somewhere else on the map.** Name of the region at the top → list of all 15 regions with their progress → tap. Locked
 regions can be looked at, but not played.

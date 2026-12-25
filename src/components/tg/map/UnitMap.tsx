@@ -3,14 +3,19 @@ import { MapPin } from "lucide-react";
 import { COURSE } from "@/lib/course";
 import Bota from "../bota/Bota";
 import { useTheme } from "../garden/useTheme";
-import { getRegion, getSight, getTile, roadAt, sideOf, stopsOf, type CourseProgress } from "./places";
+import { getPicture, getRegion, getSight, getTile, roadAt, sideOf, stopsOf, type CourseProgress } from "./places";
 import { M } from "./texts";
 
 /** Between two lessons a few small tiles lead on. How far below a lesson they lie, in percent of the picture */
 const STUDS = [10.4, 12.6];
-/** Bo'ta stands beside the open lesson, this far to the inside of the bend. At the first one the name of the unit is there */
+/**
+ * How far to the right of the next lesson Bo'ta stands: on the inside of the bend, but not at the first lesson, because the
+ * name of the unit is there. Where the road bends to both sides, the landmark is on the left.
+ */
+const botaBeside = (side: number, lesson: number) =>
+  side ? side * (lesson ? -BOTA_AWAY : BOTA_CLOSE) : lesson < 2 ? BOTA_CLOSE : BOTA_AWAY;
 const BOTA_AWAY = 26;
-const BOTA_AWAY_FIRST = -22;
+const BOTA_CLOSE = 22;
 
 /** One unit: a part of the country with a landmark, and its lessons on the road */
 export default function UnitMap({
@@ -36,7 +41,7 @@ export default function UnitMap({
   const unit = COURSE[index];
   const state = progress.stateOf(index);
   const side = sideOf(index);
-  const inside = side > 0 ? "left" : "right";
+  const inside = side < 0 ? "right" : "left";
   const points = stopsOf(index);
   const sight = getSight(index);
   const wasLocked = index > 0 && progress.stateOf(index - 1) === "locked";
@@ -44,7 +49,7 @@ export default function UnitMap({
   // The name of the landmark makes room for Bo'ta
   const nameAt = sight.at + 13;
   const botaAt = points[nextAt]?.y;
-  const isHidden = botaAt !== undefined && nameAt > botaAt - 14 && nameAt < botaAt + 8;
+  const isHidden = side !== 0 && botaAt !== undefined && nameAt > botaAt - 14 && nameAt < botaAt + 8;
 
   return (
     <section
@@ -56,7 +61,7 @@ export default function UnitMap({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         key={String(isDark)}
-        src={`/map/${index + 1}${isDark ? "-night" : ""}.webp`}
+        src={getPicture(index, isDark)}
         alt=""
         loading={isNear ? "eager" : "lazy"}
         decoding="async"
@@ -68,13 +73,15 @@ export default function UnitMap({
       <header className="tg-map-sign" style={{ [inside]: "3%" }}>
         <p className="text-[11px] font-bold text-tg-main-text">
           {M.unit(index + 1)} · {M.count(progress.countDone(index), unit.lessons.length)}
+          {progress.isNew(index) && <span className="tg-map-new">{M.isNew}</span>}
         </p>
         <h2 id={`unit-${index}`} className="font-heading text-[15px] font-bold leading-tight">
           {unit.title} <span aria-hidden>{unit.emoji}</span>
         </h2>
         <p className="tg-hint mt-0.5 text-[11px] leading-tight">{unit.goal}</p>
       </header>
-      <p className="tg-map-sight" style={{ top: `${isHidden ? botaAt + 8.5 : nameAt}%`, [inside]: "4%" }}>
+      {/* Where the road bends to both sides, there is less room beside it, so the name may need two lines */}
+      <p className="tg-map-sight" style={{ top: `${isHidden ? botaAt + 8.5 : nameAt}%`, [inside]: "4%", maxWidth: side ? "52%" : "33%" }}>
         <MapPin aria-hidden className="h-3 w-3 flex-shrink-0" strokeWidth={2.5} /> {sight.name}
       </p>
 
@@ -98,9 +105,8 @@ export default function UnitMap({
 
       <ol>
         {unit.lessons.map((lesson, i) => {
-          const isDone = done.includes(lesson.id);
-          const isNext = lesson.id === progress.current?.id;
-          const state = isDone ? "done" : isNext ? "next" : "locked";
+          const state = progress.stateOfLesson(lesson);
+          const isNext = state === "next";
           return (
             <li key={lesson.id} data-next={isNext || undefined} className="absolute" style={{ left: `${points[i].x}%`, top: `${points[i].y}%` }}>
               <button
@@ -127,7 +133,7 @@ export default function UnitMap({
         <div
           aria-hidden
           className="pointer-events-none absolute -translate-x-1/2 -translate-y-[62%]"
-          style={{ left: `${points[nextAt].x - side * (nextAt ? BOTA_AWAY : BOTA_AWAY_FIRST)}%`, top: `${points[nextAt].y}%` }}
+          style={{ left: `${points[nextAt].x + botaBeside(side, nextAt)}%`, top: `${points[nextAt].y}%` }}
         >
           <Bota move="hello" className="w-[5.5rem]" />
         </div>

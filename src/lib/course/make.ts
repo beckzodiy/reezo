@@ -30,6 +30,8 @@ export interface CourseLesson {
 }
 
 export interface Unit {
+  /** Makes the ids of its lessons and finds its picture on the map, so it must never change. Its place in the course is another one */
+  number: number;
   emoji: string;
   title: string;
   goal: string;
@@ -44,7 +46,8 @@ export const s = (en: string, uz: string, ...gap: string[]): Sentence => ({
 });
 export const or = (sentence: Sentence, ...also: string[]): Sentence => ({ ...sentence, also });
 
-// Ids come from the order, so new lessons go to the end of a unit, and new units to the end
+// Ids come from the number of the unit and the order of its lessons, so new lessons go to the end of a unit. A new unit may
+// stand anywhere in the course, with the next free number
 export const unit = (
   number: number,
   emoji: string,
@@ -52,6 +55,7 @@ export const unit = (
   goal: string,
   lessons: Omit<CourseLesson, "id">[]
 ): Unit => ({
+  number,
   emoji,
   title,
   goal,

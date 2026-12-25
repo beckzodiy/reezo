@@ -1,6 +1,7 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { getCoins } from "./coins";
 import { COURSE_LESSONS } from "./course";
+import type { CourseState } from "./coursePlace";
 import { getStage, type GardenState } from "./garden";
 import { getGarden } from "./gardenStore";
 import { getIntro, type Intro } from "./gifts";
@@ -22,7 +23,7 @@ export interface Week {
   days: number;
 }
 
-export interface GameState {
+export interface GameState extends CourseState {
   xp: number;
   /** XP for learning today. The daily bonus does not count for the goal of the day */
   todayXp: number;
@@ -48,8 +49,8 @@ export interface GameState {
   premiumGiver: string | null;
   /** What the student has to see first, before anything else */
   intro: Intro | null;
-  /** Ids of the finished lessons of the course */
-  courseDone: string[];
+  /** The level of English that the student has chosen, from 0 for A1. Null if nobody has asked yet */
+  level: number | null;
   /** Ids of the finished exercises, and of the exam if it was passed */
   exercisesDone: string[];
   /** The best results of lessons, exercises and the exam in percent, by their ids */
@@ -233,7 +234,7 @@ export async function getGameState(userId: string): Promise<GameState> {
   const db = d1();
   const premium = await getPremium(userId);
   const isPremium = premium !== null;
-  const [progress, garden, hearts, coins, intro, [mistakes, seen]] = await Promise.all([
+  const [progress, garden, hearts, coins, intro, [mistakes, seen, levels]] = await Promise.all([
     getProgress(userId),
     getGarden(userId, isPremium),
     getHeartCount(userId),
@@ -242,6 +243,7 @@ export async function getGameState(userId: string): Promise<GameState> {
     db.batch([
       db.prepare("SELECT item FROM mistakes WHERE userId = ? ORDER BY createdAt, item").bind(userId),
       db.prepare("SELECT reward FROM rewards_seen WHERE userId = ?").bind(userId),
+      db.prepare("SELECT englishLevel AS level, startLevel FROM users WHERE id = ?").bind(userId),
     ]),
   ]);
   const [results] = await Promise.all([
@@ -250,6 +252,7 @@ export async function getGameState(userId: string): Promise<GameState> {
   ]);
   return {
     ...progress.state,
+    ...(levels.results[0] as Pick<GameState, "level" | "startLevel">),
     bonusXp: isPremium ? PREMIUM_BONUS_XP : BONUS_XP,
     premiumUntil: premium?.until ?? null,
     premiumGiver: premium && !premium.isPaid ? premium.giver : null,

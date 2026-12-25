@@ -2,7 +2,6 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { playEffect } from "@/lib/sound";
-import { vibrate } from "@/lib/telegramWebApp";
 import { getUsernameProblem, toUsername, USERNAME_LENGTH, type UsernameOffer } from "@/lib/usernames";
 import { Dots } from "../ui";
 import { newRequestId } from "../useApi";
@@ -78,7 +77,6 @@ export default function UsernameScreen({ for: purpose }: { for: "free" | "extra"
     setAsks(false);
     if (!isDone) return setAnswer(null);
     playEffect(isBought ? "reward" : "right");
-    vibrate("success");
     close(); // takes older messages away
     say(isBought ? U.bought(name) : U.saved);
   };

@@ -52,7 +52,7 @@ export function HeartsPanel({
       <Bota
         move={isFull || unlimited ? "love" : left ? "please" : "cry"}
         isLoud={isLoud}
-        className="mx-auto mt-2 w-[min(7rem,12vh)] [@media(max-height:600px)]:hidden"
+        className="mx-auto mt-2 w-[min(7rem,12vh)] [@media(max-height:700px)]:w-[9vh] [@media(max-height:600px)]:hidden"
       />
       <h2 className="mt-3 font-heading text-2xl font-bold">
         {unlimited

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, type PointerEvent } from "react";
-import { motion, useReducedMotion, useSpring, useTransform, useVelocity, type MotionValue } from "framer-motion";
+import { useEffect, useLayoutEffect, useRef, useState, useTransition, type PointerEvent } from "react";
+import { vibrate } from "@/lib/haptics";
+import { Drop } from "./glass/drop";
 import Glass from "./glass/Glass";
 import { TAB_ICONS } from "./tabIcons";
 import type { Tab } from "./types";
@@ -16,31 +17,37 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 const LAST = TABS.length - 1;
 
+/** How far beside the bar a finger can go up and still open a tab, in points */
+const NEAR = 40;
+
 /** A bar of glass over the page. A drop of glass lies on the open tab, follows the mouse, and can be pulled with a finger */
 export default function TabBar({ active, onSelect }: { active: Tab; onSelect: (tab: Tab) => void }) {
-  const index = TABS.findIndex((tab) => tab.id === active);
-  const reduceMotion = useReducedMotion();
+  // The page of a tab may take a moment to be built. In the meantime the bar already shows the tab, and goes on answering
+  const [isOpening, open] = useTransition();
+  const [wanted, setWanted] = useState(active);
+  const shown = isOpening ? wanted : active;
+  const index = TABS.findIndex((tab) => tab.id === shown);
   const bar = useRef<HTMLElement>(null);
   const row = useRef<HTMLDivElement>(null);
-  const position = useSpring(index, { stiffness: 380, damping: 30 });
-  const lift = useSpring(0, { stiffness: 420, damping: 24 });
-  const speed = useVelocity(position);
-  const x = useTransform(position, (p) => `${p * 100}%`);
-  // It gets longer while it runs, and bigger while it is held
-  const scaleX = useTransform(() => 1 + lift.get() * 0.1 + Math.min(Math.abs(speed.get()) * 0.012, 0.16));
-  const scaleY = useTransform(() => 1 + lift.get() * 0.1 - Math.min(Math.abs(speed.get()) * 0.008, 0.1));
+  const drop = useRef<Drop>();
 
-  const moveTo = (place: number) => (reduceMotion ? position.jump(place) : position.set(place));
-  const raise = (to: number) => (reduceMotion ? lift.jump(0) : lift.set(to));
+  const first = useRef(index);
+  useLayoutEffect(() => {
+    const find = (name: string) => Array.from(row.current!.querySelectorAll(name));
+    const it = (drop.current = new Drop(find("[data-pane]"), find("[data-icon]"), first.current));
+    return () => void it.stop();
+  }, []);
+  useEffect(() => drop.current!.go(index), [index]);
 
-  useEffect(() => {
-    if (reduceMotion) position.jump(index);
-    else position.set(index);
-  }, [index, position, reduceMotion]);
+  const select = (tab: Tab) => {
+    setWanted(tab);
+    open(() => onSelect(tab));
+  };
 
   // ─── The finger and the mouse ───
 
-  const held = useRef<{ pointer: number; from: number; isPulled: boolean } | null>(null);
+  /** `over` is the tab under it, which ticks when it changes */
+  const held = useRef<{ pointer: number; from: number; isPulled: boolean; over: number } | null>(null);
   /** The tab is opened when the finger goes up. The click that follows comes too late, and after a long press never */
   const ignoresClick = useRef(false);
 
@@ -55,51 +62,53 @@ export default function TabBar({ active, onSelect }: { active: Tab; onSelect: (t
 
   const press = (event: PointerEvent) => {
     if (!event.isPrimary || event.button) return;
-    held.current = { pointer: event.pointerId, from: event.clientX, isPulled: false };
-    moveTo(Math.round(placeOf(event)));
+    const over = Math.round(placeOf(event));
+    held.current = { pointer: event.pointerId, from: event.clientX, isPulled: false, over };
+    drop.current!.go(over, true);
     light(true);
-    raise(1);
   };
   const move = (event: PointerEvent) => {
-    const place = placeOf(event);
     const hold = held.current;
     if (hold?.pointer === event.pointerId) {
+      const place = placeOf(event);
       if (!hold.isPulled && Math.abs(event.clientX - hold.from) > 8) {
         hold.isPulled = true;
         bar.current!.setPointerCapture(event.pointerId);
       }
-      if (hold.isPulled) moveTo(place);
+      if (!hold.isPulled) return;
+      drop.current!.go(place, true, true);
+      const over = Math.round(place);
+      if (over !== hold.over) vibrate("select");
+      hold.over = over;
     } else if (event.pointerType === "mouse") {
       light(true);
-      moveTo(Math.round(place));
+      drop.current!.go(Math.round(placeOf(event)));
     }
   };
   const release = (event: PointerEvent) => {
-    const hold = held.current;
-    if (hold?.pointer !== event.pointerId) return;
-    held.current = null;
-    raise(0);
-    if (event.pointerType !== "mouse") light(false);
+    if (held.current?.pointer !== event.pointerId) return;
     ignoresClick.current = true;
     setTimeout(() => (ignoresClick.current = false), 400);
-    const chosen = Math.round(placeOf(event));
-    moveTo(chosen);
-    onSelect(TABS[chosen].id);
-  };
-  /** The page is scrolled instead, or the mouse has left */
-  const letGo = () => {
-    if (held.current?.isPulled) return;
+    const { top, bottom } = bar.current!.getBoundingClientRect();
+    if (event.clientY < top - NEAR || event.clientY > bottom + NEAR) return cancel();
+    if (held.current.isPulled) vibrate("tap"); // the drop falls into its place
     held.current = null;
-    raise(0);
-    light(false);
-    moveTo(index);
+    if (event.pointerType !== "mouse") light(false);
+    const chosen = Math.round(placeOf(event));
+    drop.current!.go(chosen);
+    select(TABS[chosen].id);
   };
+  /** The mouse has left */
+  const leave = () => {
+    if (!held.current?.isPulled) cancel();
+  };
+  /** The drop goes back to the open tab */
   const cancel = () => {
     held.current = null;
-    letGo();
+    light(false);
+    drop.current!.go(index);
   };
 
-  const drop = { scaleX, scaleY };
   return (
     <>
       <div aria-hidden className={`tg-edge tg-edge-bottom z-30 ${active === "profile" ? "pf" : ""}`} />
@@ -111,47 +120,39 @@ export default function TabBar({ active, onSelect }: { active: Tab; onSelect: (t
         onPointerMove={move}
         onPointerUp={release}
         onPointerCancel={cancel}
-        onPointerLeave={(event) => event.pointerType === "mouse" && letGo()}
+        onPointerLeave={(event) => event.pointerType === "mouse" && leave()}
       >
         {/* The garden behind the bar moves all the time, so there the glass is simpler */}
         <Glass edge={18} thickness={40} blur={1.3} isPlain={active === "tree"} />
         <span aria-hidden className="tg-tabbar-milk" />
         <div ref={row} className="tg-tabbar-row">
-          <motion.span aria-hidden style={{ x }} className="tg-tabbar-place">
-            <motion.span data-tint style={drop} className="tg-tabbar-drop" />
-          </motion.span>
+          <span aria-hidden data-pane className="tg-tabbar-place">
+            <span data-tint className="tg-tabbar-drop" />
+          </span>
           <div className="relative grid h-full grid-cols-5">
-            {TABS.map(({ id, label }, i) => (
+            {TABS.map(({ id, label }) => (
               <button
                 key={id}
                 type="button"
-                aria-current={id === active ? "page" : undefined}
-                onClick={() => ignoresClick.current || onSelect(id)}
+                aria-current={id === shown ? "page" : undefined}
+                onClick={() => ignoresClick.current || select(id)}
                 className="relative flex flex-col items-center justify-center gap-0.5 rounded-[1.75rem] text-[11px] font-semibold leading-[13px]"
               >
-                <Icon place={i} position={position} path={TAB_ICONS[id][id === active ? 1 : 0]} />
+                <svg aria-hidden data-icon viewBox="0 0 256 256" fill="currentColor" className="h-[25px] w-[25px]">
+                  <path d={TAB_ICONS[id][id === shown ? 1 : 0]} />
+                </svg>
                 {label}
               </button>
             ))}
           </div>
           {/* Over the icons, so that its edge bends them when it passes */}
-          <motion.span aria-hidden style={{ x }} className="tg-tabbar-place">
-            <motion.span style={drop} className="tg-tabbar-drop">
+          <span aria-hidden data-pane className="tg-tabbar-place">
+            <span className="tg-tabbar-drop">
               <Glass edge={7} thickness={6} isPlain />
-            </motion.span>
-          </motion.span>
+            </span>
+          </span>
         </div>
       </nav>
     </>
-  );
-}
-
-/** Gets bigger under the drop */
-function Icon({ place, position, path }: { place: number; position: MotionValue<number>; path: string }) {
-  const scale = useTransform(position, (p) => 1 + 0.12 * Math.max(0, 1 - Math.abs(p - place)));
-  return (
-    <motion.svg aria-hidden viewBox="0 0 256 256" fill="currentColor" style={{ scale }} className="h-[25px] w-[25px]">
-      <path d={path} />
-    </motion.svg>
   );
 }

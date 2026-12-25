@@ -34,7 +34,6 @@ export class Viewer extends Stage {
 
   constructor(canvas: HTMLCanvasElement, level: Level, look: Look) {
     super(canvas, level, true);
-    this.renderer.localClippingEnabled = true;
     this.renderer.toneMappingExposure = look === "dark" ? 0.95 : 1.02;
     this.table = new Turntable(canvas, { start: 0.38, maxZoom: 1.7, tilt: [-0.35, 0.75], free: true });
     this.surround(...STUDIO);

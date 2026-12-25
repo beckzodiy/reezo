@@ -3,8 +3,8 @@
 import { useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { checkAnswer, getItemName, spokenText, type Exercise, type Verdict } from "@/lib/exercises";
+import { vibrate } from "@/lib/haptics";
 import { playEffect, preload, say, stopTalking } from "@/lib/sound";
-import { vibrate } from "@/lib/telegramWebApp";
 import Bota from "../bota/Bota";
 import Caption, { type CaptionId } from "../bota/Caption";
 import type { Move } from "../bota/moves";
@@ -14,6 +14,9 @@ import { BuyPremiumButton, HeartCount, HeartsPanel } from "../Hearts";
 import type { BuyPremium, GameState, HeartState } from "../types";
 import Finish from "./Finish";
 import { BOTA, BUTTON, Confetti, Feedback, Message, Player, QUIET_BUTTON, Screen, SPRING } from "./parts";
+
+/** How a right answer feels: the more of them in a row, the stronger */
+const feelRight = (inRow: number) => (inRow >= 5 ? "best" : inRow >= 3 ? "better" : "right");
 
 /** Bo'ta celebrates when this many answers in a row are right. */
 const COMBOS: Record<number, { move: Move; caption: CaptionId }> = {
@@ -146,12 +149,14 @@ export default function ExercisePlayer({
         mistakes: mistakes.concat(getItemName(planned) ?? []),
         inRow: 0,
       });
-      if (costsHearts) onLoseHeart();
+      if (costsHearts) {
+        onLoseHeart();
+        if (!hearts.unlimited) vibrate("heart", { delay: 0.45 });
+      }
     } else setRun({ ...run, inRow: inRow + 1 });
-    vibrate(isWrong ? "error" : "success");
     // The more right answers in a row, the higher the notes
     if (isWrong) playEffect("wrong");
-    else playEffect("right", { pitch: 2 ** (Math.min(inRow, 9) / 12) });
+    else playEffect("right", { pitch: 2 ** (Math.min(inRow, 9) / 12), feel: feelRight(inRow + 1) });
     // Only what the student has not just heard
     const isUnheard =
       exercise.kind === "gap" || exercise.kind === "type" || (exercise.kind === "build" && exercise.from === "uz");
@@ -166,10 +171,7 @@ export default function ExercisePlayer({
     setRun({ ...run, position: position + 1 });
     if (position + 1 === queue.length) return; // the result speaks for itself
     if (isOut) vibrate("warning");
-    else if (verdict !== "wrong" && COMBOS[inRow]) {
-      setCombo(inRow);
-      vibrate("success");
-    }
+    else if (verdict !== "wrong" && COMBOS[inRow]) setCombo(inRow); // Bo'ta's jumps can be felt
   };
 
   const submit = (event: FormEvent) => {

@@ -53,7 +53,8 @@ export async function preloadGarden(species: Species) {
 
 async function take(owner: string, look: TreeLook, theme: Look, isShow?: boolean) {
   window.clearTimeout(timer);
-  const [{ Garden }, { guessLevel }] = await loadScene();
+  const [{ Garden }, { breathe, guessLevel }] = await loadScene();
+  await breathe(); // the page is seen first
   // The tree of one student must not turn into the tree of another one
   if (kept && kept.owner !== owner) drop();
   if (kept) return kept;

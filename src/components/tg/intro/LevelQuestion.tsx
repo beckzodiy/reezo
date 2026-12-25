@@ -1,0 +1,178 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { COURSE, LEVELS, type CourseLesson } from "@/lib/course";
+import { findPlace, levelOf } from "@/lib/coursePlace";
+import { vibrate } from "@/lib/haptics";
+import { playEffect } from "@/lib/sound";
+import { useBackButton, useSwipeLock } from "@/lib/telegramWebApp";
+import Bota from "../bota/Bota";
+import { getRegion } from "../map/places";
+import { BUTTON, QUIET_BUTTON, Screen } from "../player/parts";
+import type { GameState } from "../types";
+import { Dots } from "../ui";
+import { toMessage } from "../useApi";
+import { I } from "./texts";
+
+const T = I.level;
+
+/**
+ * Asks how much English the student knows. A new student starts the course at that level. Whoever has done a part of
+ * another level already says whether to go on there or at the new level.
+ */
+export default function LevelQuestion({
+  game,
+  onChoose,
+  onClose,
+}: {
+  game: GameState;
+  /** Saves the answer. With `isStart` the course goes on from the beginning of the level */
+  onChoose: (level: number, isStart: boolean) => Promise<unknown>;
+  /** The question is put off, or nothing should change */
+  onClose: () => void;
+}) {
+  const [level, setLevel] = useState(game.level);
+  const [asksPlace, setAsksPlace] = useState(false);
+  const [isStart, setStart] = useState<boolean | null>(null);
+  const [isSaving, setSaving] = useState(false);
+  const [problem, setProblem] = useState("");
+
+  const here = findPlace(game).current;
+  const hasBegun = game.courseDone.length > 0;
+  /** The first lesson that is not finished from the beginning of the level on */
+  const there = level === null ? undefined : findPlace({ ...game, startLevel: level }).current;
+  const hasTwoWays = hasBegun && here && there && here !== there && levelOf(here) !== level;
+
+  /** Without a connection nobody has to stay here. The question comes again when the app is opened the next time */
+  const canPutOff = problem !== "" && game.level === null;
+  const back = asksPlace ? () => setAsksPlace(false) : onClose;
+  useBackButton(isSaving ? null : back);
+  useSwipeLock();
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => root.current?.focus({ preventScroll: true }), [asksPlace]);
+
+  const save = async (startsThere: boolean) => {
+    setSaving(true);
+    setProblem("");
+    try {
+      await onChoose(level!, startsThere);
+      playEffect("right");
+    } catch (error) {
+      vibrate("error");
+      setProblem(toMessage(error));
+      setSaving(false);
+    }
+  };
+  const goOn = () => {
+    if (asksPlace) return void save(isStart!);
+    if (hasTwoWays) return setAsksPlace(true);
+    void save(!hasBegun);
+  };
+
+  const title = asksPlace ? T.place.title : T.title;
+  return (
+    <div
+      ref={root}
+      role="dialog"
+      aria-modal
+      aria-label={title}
+      tabIndex={-1}
+      onKeyDown={({ key }) => key === "Escape" && !isSaving && back()}
+      className="mx-auto flex h-full max-w-xl flex-col focus:outline-none"
+    >
+      <Screen
+        footer={
+          <>
+            {problem && (
+              <p role="alert" className="mb-3 text-center text-sm font-semibold text-tg-red-text">
+                {problem}
+              </p>
+            )}
+            <button type="button" onClick={goOn} disabled={isSaving || (asksPlace ? isStart : level) === null} data-vibrate="press" className={BUTTON}>
+              {isSaving ? <Dots /> : T.go}
+            </button>
+            {(canPutOff || asksPlace || game.level !== null) && (
+              <button type="button" onClick={canPutOff ? onClose : back} disabled={isSaving} className={QUIET_BUTTON}>
+                {canPutOff ? T.later : asksPlace ? T.back : T.cancel}
+              </button>
+            )}
+          </>
+        }
+      >
+        <div className="mx-auto flex min-h-full max-w-md flex-col justify-center pt-1">
+          <div className="flex items-center gap-4">
+            <Bota key={String(asksPlace)} move={asksPlace ? "please" : "think"} className="w-[clamp(3.75rem,12vh,5.5rem)] flex-shrink-0" />
+            <p className="tg-bubble min-w-0 flex-1 rounded-2xl px-4 py-3 text-sm">
+              {asksPlace ? T.place.kept : game.level === null && hasBegun ? T.news : T.text}
+            </p>
+          </div>
+          <h1 className="mt-5 text-center font-heading text-2xl font-bold leading-tight max-[359px]:mt-3 max-[359px]:text-xl">{title}</h1>
+          <div role="radiogroup" aria-label={title} className="mt-4 space-y-2.5 max-[359px]:mt-3 max-[359px]:space-y-2">
+            {asksPlace
+              ? [
+                  { startsThere: false, lesson: here!, label: T.place.here },
+                  { startsThere: true, lesson: there!, label: T.place.there(LEVELS[level!].name) },
+                ].map(({ startsThere, lesson, label }) => (
+                  <Choice
+                    key={label}
+                    isChosen={isStart === startsThere}
+                    onChoose={() => setStart(startsThere)}
+                    // eslint-disable-next-line @next/next/no-img-element
+                    lead={<img src={`/map/region-${getRegion(unitOf(lesson)).key}.webp`} alt="" className="h-16 w-20 flex-shrink-0 rounded-xl object-cover" />}
+                    label={label}
+                  >
+                    {T.place.unit(LEVELS[levelOf(lesson)].name, unitOf(lesson) + 1, COURSE[unitOf(lesson)].title)}
+                  </Choice>
+                ))
+              : LEVELS.map(({ name }, i) => (
+                  <Choice
+                    key={name}
+                    isChosen={level === i}
+                    onChoose={() => {
+                      setLevel(i);
+                      setStart(null);
+                    }}
+                    lead={<span className="tg-level">{name}</span>}
+                    label={T.levels[i].about}
+                  >
+                    <span lang="en">“{T.levels[i].example}”</span>
+                  </Choice>
+                ))}
+          </div>
+          {!asksPlace && <p className="tg-hint mt-4 text-center text-sm">{T.unsure}</p>}
+        </div>
+      </Screen>
+    </div>
+  );
+}
+
+const unitOf = (lesson: CourseLesson) => COURSE.findIndex(({ lessons }) => lessons.includes(lesson));
+
+const Choice = ({
+  isChosen,
+  lead,
+  label,
+  children,
+  onChoose,
+}: {
+  isChosen: boolean;
+  lead: ReactNode;
+  label: string;
+  children: ReactNode;
+  onChoose: () => void;
+}) => (
+  <button
+    type="button"
+    role="radio"
+    aria-checked={isChosen}
+    data-state={isChosen ? "picked" : undefined}
+    onClick={onChoose}
+    className="tg-option tg-press flex w-full items-center gap-3.5 p-3 text-left leading-tight max-[359px]:gap-3 max-[359px]:p-2.5"
+  >
+    {lead}
+    <span className="min-w-0 flex-1">
+      <span className="block font-heading text-lg leading-tight max-[359px]:text-base max-[359px]:leading-tight">{label}</span>
+      <span className="mt-1 block text-sm font-medium opacity-90 max-[359px]:text-xs">{children}</span>
+    </span>
+  </button>
+);

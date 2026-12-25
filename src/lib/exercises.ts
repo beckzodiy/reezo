@@ -28,13 +28,17 @@ type Random = () => number;
 const LOOKALIKES = [
   ["he", "she", "this"],
   ["his", "her"],
-  ["mother", "woman"],
-  ["father", "man"],
+  ["mother", "woman", "aunt"],
+  ["father", "man", "uncle"],
+  ["son", "boy", "brother"],
+  ["daughter", "girl", "sister"],
   ["morning", "evening"],
   ["near", "next", "next to"],
   ["tall", "high"],
   ["wear", "put on"],
   ["opam", "singlim", "opamning"],
+  ["akam", "ukam"],
+  ["him", "her"],
   ["onam", "ayol"],
   ["otam", "erkak"],
   ["juda", "haddan"],
@@ -43,8 +47,11 @@ const LOOKALIKES = [
 // Uzbek sentences are complete without these: "Men non yeyman" and "Non yeyman" are both right
 const UZBEK_PRONOUNS = ["men", "biz", "siz", "mening", "sizning"];
 
-const NAMES =
-  /^(I|English|Saturday|Sunday|Monday|March|TV|Samarkand|Bukhara|Tashkent|Uzbekistan|Navruz|Navoi)$|^(Ali|Laylo|Samarqand|Buxoro|Toshkent|O'zbekiston|London|Navro'z|Navoiy)/;
+const NAMES = new RegExp(
+  "^(I|English|TV|Mars|Earth|Ulugh|Beg|Samarkand|Bukhara|Tashkent|Uzbekistan|Navruz|Navoi|(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|" +
+    "January|February|March|April|May|June|July|August|September|October|November|December)$|" +
+    "^(Ali|Laylo|Ulug'bek|Mars|Yer|Samarqand|Buxoro|Toshkent|O'zbekiston|London|Navro'z|Navoiy)"
+);
 
 export const normalize = (text: string) =>
   text.toLowerCase().replace(/[‘’ʻ`]/g, "'").replace(/[.,!?]/g, "").replace(/\s+/g, " ").trim();

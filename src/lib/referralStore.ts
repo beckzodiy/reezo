@@ -1,0 +1,109 @@
+import { getRequestContext } from "@cloudflare/next-on-pages";
+import { findStickers, sendMessage, toChat, type Message } from "./botApi";
+import { SHOWN_PHOTO, type User } from "./db";
+import { giveGift } from "./gifts";
+import { getMiniAppLink } from "./payments";
+import { PROFILE_PARAM, toFirstName } from "./profile";
+import { DAYS_PER_GIFT, FRIENDS_PER_GIFT, INVITE_PARAM, type Referrals } from "./referrals";
+import { tashkentHour } from "./time";
+
+/** An account is new for so long. Otherwise a friend would be lost if the very first answer does not arrive */
+const NEW_MS = 10 * 60 * 1000;
+/** How many friends the student sees */
+const SHOWN = 50;
+/** The bot writes at any time, but it only rings between these hours in Tashkent */
+const FROM_HOUR = 8;
+const TO_HOUR = 21;
+
+const GIVER = "Qooduq";
+/** Stands where otherwise the id of an admin stands */
+const NO_ADMIN = "referrals";
+const THANKS = (count: number) => `${count} ta do'stingizni olib keldingiz. Rahmat!`;
+const writeNews = (name: string, count: number): Message => ({
+  sticker: "love",
+  text: `Barakalla${name && `, ${name}`}! 🎉\n\nTaklifingiz bilan ${count} ta do'stingiz Qooduqqa qo'shildi. Va'da qilingan sovg'a tayyor: 1 haftalik Premium 👑\n\nIlovani oching, u sizni kutyapti!`,
+  button: "🎁 Sovg'ani ochish",
+});
+
+function d1() {
+  return getRequestContext().env.DB;
+}
+
+/**
+ * Remembers who has brought a new student. It counts whether the friend has sent the invitation or the own profile, and
+ * only once for every new student. Accounts that were there before bring nothing.
+ */
+export async function addReferral(user: User, param: string | undefined): Promise<void> {
+  const kind = [INVITE_PARAM, PROFILE_PARAM].find((start) => param?.startsWith(start));
+  if (!kind || Date.now() - Date.parse(user.createdAt) > NEW_MS) return;
+  const inviter = await d1()
+    .prepare(
+      `INSERT OR IGNORE INTO referrals (userId, inviterId, createdAt)
+       SELECT ?1, id, ?2 FROM users WHERE publicId = ?3 AND id <> ?1 AND status = 'active' RETURNING inviterId AS id`
+    )
+    .bind(user.id, Date.now(), param!.slice(kind.length))
+    .first<{ id: string }>();
+  // The new student does not have to wait for what the bot writes to somebody else
+  if (inviter) getRequestContext().ctx.waitUntil(rewardFriends(inviter.id).catch((error) => console.error("Referral gift error:", error)));
+}
+
+/** Gives the Premium for every full seven friends that has not been given yet. The bot tells it each time. */
+async function rewardFriends(inviterId: string): Promise<void> {
+  const inviter = await d1()
+    .prepare(
+      `SELECT name,
+              (SELECT count(*) FROM referrals r JOIN users f ON f.id = r.userId
+               WHERE r.inviterId = u.id AND f.status = 'active') AS friends,
+              (SELECT count(*) FROM premium_gifts WHERE userId = u.id AND adminId = ?2) AS gifts
+       FROM users u WHERE id = ?1 AND status = 'active'`
+    )
+    .bind(inviterId, NO_ADMIN)
+    .first<{ name: string; friends: number; gifts: number }>();
+  if (!inviter) return;
+  // A whole class can come at the same moment, so it may be more than one
+  for (let number = inviter.gifts + 1; number * FRIENDS_PER_GIFT <= inviter.friends; number++) {
+    const count = number * FRIENDS_PER_GIFT;
+    const isNew = await giveGift({
+      // The same for the same friends, so each comes only once
+      id: `referrals-${inviterId}-${number}`,
+      userId: inviterId,
+      adminId: NO_ADMIN,
+      giver: GIVER,
+      message: THANKS(count),
+      days: DAYS_PER_GIFT,
+    });
+    if (!isNew) continue;
+    const hour = tashkentHour();
+    const isNight = hour < FROM_HOUR || hour >= TO_HOUR;
+    const news = writeNews(toFirstName(inviter.name), count);
+    // Whoever has never started the bot, or has blocked it, sees the gift in the app
+    await sendMessage(toChat(inviterId), news, await findStickers().catch(() => ({})), isNight).catch((error) =>
+      console.error("Referral message error:", error)
+    );
+  }
+}
+
+export async function getReferrals(userId: string): Promise<Referrals> {
+  // Only if something went wrong when the last friend came
+  await rewardFriends(userId).catch((error) => console.error("Referral gift error:", error));
+  const db = d1();
+  const [users, counts, friends] = await db.batch([
+    db.prepare("SELECT publicId FROM users WHERE id = ?").bind(userId),
+    db
+      .prepare("SELECT count(*) AS n FROM referrals r JOIN users u ON u.id = r.userId WHERE r.inviterId = ? AND u.status = 'active'")
+      .bind(userId),
+    db
+      .prepare(
+        `SELECT u.publicId, u.name, ${SHOWN_PHOTO} AS photoUrl
+         FROM referrals r JOIN users u ON u.id = r.userId
+         LEFT JOIN profiles p ON p.userId = u.id LEFT JOIN photos ph ON ph.userId = u.id
+         WHERE r.inviterId = ? AND u.status = 'active' ORDER BY r.createdAt DESC, u.id LIMIT ?`
+      )
+      .bind(userId, SHOWN),
+  ]);
+  return {
+    link: await getMiniAppLink(INVITE_PARAM + (users.results[0] as { publicId: string }).publicId),
+    count: (counts.results[0] as { n: number }).n,
+    friends: (friends.results as Referrals["friends"]).map((friend) => ({ ...friend, name: friend.name.split(" ")[0] })),
+  };
+}

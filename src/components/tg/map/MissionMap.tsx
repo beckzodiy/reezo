@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronLeft, MapPin } from "lucide-react";
 import { COURSE, LEVELS } from "@/lib/course";
+import type { CourseState } from "@/lib/coursePlace";
+import { vibrate } from "@/lib/haptics";
 import { playEffect } from "@/lib/sound";
 import { useBackButton } from "@/lib/telegramWebApp";
 import { HeartCount } from "../Hearts";
@@ -17,17 +19,17 @@ import "./map.css";
 /** The lessons that were done when the map was open for the last time, so that a new one can be celebrated */
 let seen: string[] | null = null;
 
-/** All 150 lessons on a journey through Uzbekistan. It only shows the course: which lesson is open is decided there. */
+/** All lessons on a journey through Uzbekistan. It only shows the course: which lessons are open is decided there. */
 export default function MissionMap({
-  done,
+  place,
   hearts,
   isCovered,
   onOpen,
   onShowHearts,
   onBack,
 }: {
-  /** Ids of the finished lessons */
-  done: string[];
+  /** How far the student is in the course */
+  place: CourseState;
   hearts: HeartState;
   /** A chest or a new reward lies over the map, so what is new waits */
   isCovered: boolean;
@@ -35,7 +37,8 @@ export default function MissionMap({
   onShowHearts: () => void;
   onBack: () => void;
 }) {
-  const progress = readProgress(done);
+  const done = place.courseDone;
+  const progress = readProgress(place);
   const { current, currentUnit } = progress;
   /** Opens at the next lesson, or at the end if the course is finished */
   const [level, setLevel] = useState(() => getRegion(currentUnit < 0 ? COURSE.length - 1 : currentUnit).level);
@@ -70,12 +73,17 @@ export default function MissionMap({
     return () => cancelAnimationFrame(frame);
   }, [level, goal]);
 
-  // Which region is seen
+  // Which region is seen. The border to the next one can be felt
   useEffect(() => {
+    let last: number | undefined;
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries.find((e) => e.isIntersecting);
-        if (entry) setHere(Number((entry.target as HTMLElement).dataset.unit));
+        if (!entry) return;
+        const unit = Number((entry.target as HTMLElement).dataset.unit);
+        if (last !== undefined && getRegion(last) !== getRegion(unit)) vibrate("select");
+        last = unit;
+        setHere(unit);
       },
       { rootMargin: "-49% 0px -49% 0px" }
     );

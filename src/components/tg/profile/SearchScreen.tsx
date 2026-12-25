@@ -8,7 +8,7 @@ import { HeadButton, Group, LinkRow, SearchField, type TileColor } from "./parts
 import { P, simplify } from "./texts";
 
 type Simple = Exclude<Screen["name"], "student" | "crop" | "username" | "account">;
-type Target = Simple | "badge" | "emoji" | "photo";
+type Target = Simple | "badge" | "emoji" | "photo" | "level";
 type Entry = [title: string, path: string, icon: string, color: TileColor, target: Target, more?: string];
 
 const ENTRIES: Entry[] = [
@@ -26,7 +26,9 @@ const ENTRIES: Entry[] = [
   [P.find.title, "Reyting", "users", "main", "find", "do'st username topish"],
   [P.qr.title, P.title, "identification-card", "main", "qr", "ulashish havola"],
   [P.premium.title, P.title, "seal-check", "gold", "premium", "obuna stars"],
+  [P.invite.title, P.title, "users", "blue", "invite", "do'st referal havola bepul premium sovg'a"],
   [P.wallet.title, P.title, "wallet", "green", "coins", "tanga pul coin"],
+  [P.level, P.title, "graduation-cap", "main", "level", "a1 a2 b1 english kurs"],
   [P.goal.title, P.title, "target", "red", "goal", "xp reja vazifa"],
   [P.reminders.title, P.title, "bell", "gold", "reminders", "bildirishnoma xabar bot telegram bo'ta"],
   [P.awards.title, P.title, "trophy", "gold", "awards", "yutuqlar"],
@@ -46,7 +48,7 @@ const FOR_ADMINS: Entry[] = [
 
 /** Finds a setting by its name. */
 export default function SearchScreen() {
-  const { me, isPremium, open, openPanel, choosePhoto } = useProfileApp();
+  const { me, isPremium, open, openPanel, choosePhoto, askLevel } = useProfileApp();
   const close = useClose();
   const [query, setQuery] = useState("");
   const field = useRef<HTMLInputElement>(null);
@@ -59,6 +61,7 @@ export default function SearchScreen() {
   const go = (target: Target) => {
     if (target === "badge" || target === "emoji") return openPanel(target);
     if (target === "photo") return choosePhoto();
+    if (target === "level") return askLevel();
     open({ name: target === "look" && !isPremium ? "premium" : target });
   };
 

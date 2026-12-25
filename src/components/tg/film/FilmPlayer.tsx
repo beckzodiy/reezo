@@ -2,10 +2,10 @@
 
 import { useEffect, useState, type SyntheticEvent } from "react";
 import { Pause, Play } from "lucide-react";
+import { vibrate } from "@/lib/haptics";
 import { checkDictation, toBlanks, toHint, type CheckedWord } from "@/lib/skills/dictation";
 import { LISTENING } from "@/lib/skills/listening";
 import { playEffect, stopTalking } from "@/lib/sound";
-import { vibrate } from "@/lib/telegramWebApp";
 import { BUTTON, Feedback, Message, PICTURE, Player, QUIET_BUTTON, Screen } from "../player/parts";
 import Transcript, { FACES } from "../skills/Transcript";
 import { useRecording } from "../skills/useRecording";
@@ -81,7 +81,6 @@ export default function FilmPlayer({ number, onClose }: { number: number; onClos
       const isRight = result.right === result.words.length;
       setChecked(result);
       playEffect(isRight ? "right" : "wrong");
-      vibrate(isRight ? "success" : "error");
       return;
     }
     setScore({ right: score.right + checked.right, all: score.all + checked.words.length });
@@ -89,6 +88,7 @@ export default function FilmPlayer({ number, onClose }: { number: number; onClos
     setText("");
     setHint(false);
     setIndex(index + 1);
+    if (index + 1 === scene.lines.length) vibrate("success");
   };
 
   return (

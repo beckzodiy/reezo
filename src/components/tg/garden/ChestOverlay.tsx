@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { getChances, SUPPLIES, type GardenState, type Supply } from "@/lib/garden";
 import type { GardenReply } from "@/lib/gardenStore";
+import { vibrate } from "@/lib/haptics";
 import { playEffect } from "@/lib/sound";
-import { vibrate } from "@/lib/telegramWebApp";
 import { Dots } from "../ui";
 import type { ChestScene } from "./scene/chest";
 import { SUPPLY_TEXTS, T } from "./texts";
@@ -28,6 +28,8 @@ export default function ChestOverlay({
 }) {
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<ChestScene | null>(null);
+  /** Goes on with pictures if the scene cannot */
+  const giveUp = useRef<(problem: unknown) => void>(() => {});
   const [has3D, setHas3D] = useState<boolean | null>(null);
   const [state, setState] = useState<"closed" | "opening" | "open">("closed");
   const [item, setItem] = useState<Supply | null>(null);
@@ -41,19 +43,22 @@ export default function ChestOverlay({
     setState("opening");
     setError("");
     scene.current?.shake(true);
+    const calm = vibrate("rattle");
     try {
       const { item: found } = await onOpen();
+      if (found) await scene.current?.fill(found).catch(giveUp.current);
+      calm();
       // As the scene shows it: the hasp, then the lid, then what was in there
       playEffect("unlock");
       playEffect("lid", { delay: 0.15 });
       if (scene.current) playEffect("reveal", { delay: 1.15 });
-      if (found) await scene.current?.open(found);
+      await scene.current?.open();
       setItem(found ?? null);
       setState("open");
       if (!scene.current) playEffect("reveal", { delay: 0.6 });
-      vibrate("success");
     } catch (problem) {
       scene.current?.shake(false);
+      calm();
       vibrate("error");
       setError(problem instanceof Error ? problem.message : T.failed);
       setState("closed");
@@ -68,9 +73,21 @@ export default function ChestOverlay({
     let isGone = false;
     let dispose = () => {};
     const box = host.current!;
+    giveUp.current = (problem) => {
+      console.error("The chest cannot be drawn in 3D:", problem);
+      scene.current = null;
+      dispose();
+      dispose = () => {};
+      if (!isGone) setHas3D(false);
+    };
     void (async () => {
       try {
-        const [{ ChestScene }, { guessLevel }] = await Promise.all([import("./scene/chest"), import("./scene/stage")]);
+        const [{ ChestScene }, { guessLevel }] = await Promise.all([
+          import("./scene/chest"),
+          import("./scene/stage"),
+          // Making a scene takes a moment in which nothing else can move, so the page comes in first
+          new Promise((done) => setTimeout(done, 320)),
+        ]);
         if (isGone) return;
         const canvas = document.createElement("canvas");
         canvas.className = "h-full w-full";
@@ -89,10 +106,7 @@ export default function ChestOverlay({
         scene.current = chest;
         setHas3D(true);
       } catch (problem) {
-        console.error("The chest cannot be drawn in 3D:", problem);
-        dispose();
-        dispose = () => {};
-        if (!isGone) setHas3D(false);
+        giveUp.current(problem);
       }
     })();
     return () => {

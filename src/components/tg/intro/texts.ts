@@ -15,6 +15,32 @@ export const I = {
     rating: { title: "Reytingda ko'tariling", text: "XP to'plang va do'stlaringiz bilan bellashing." },
   },
 
+  /** The question how much English the student knows. The three levels are the ones of the course */
+  level: {
+    title: "Ingliz tilini qanchalik bilasiz?",
+    text: "Keling, darslarni sizga mos joydan boshlaymiz!",
+    /** For those who were here before the question */
+    news: "Yangilik! Kursga 75 ta yangi missiya qo'shildi. Sizga qaysilari mos ekanini birga aniqlaymiz.",
+    levels: [
+      { about: "Endi boshlayapman", example: "Hello! My name is Ali." },
+      { about: "Oddiy gaplarni tushunaman", example: "I went to the park yesterday." },
+      { about: "Bemalol gaplasha olaman", example: "If I had time, I would travel more." },
+    ],
+    unsure: "Ikkilansangiz, birinchisini tanlang. Keyin uni Profilda o'zgartirsa bo'ladi.",
+    go: "Davom etish",
+    later: "Keyinroq",
+    cancel: "Bekor qilish",
+    back: "Orqaga",
+    /** Where to go on, for those who have done a part of another level */
+    place: {
+      title: "Qayerdan davom etamiz?",
+      kept: "Xavotir olmang: bajargan missiyalaringiz, XP va seriyangiz joyida qoladi.",
+      here: "Hozirgi joyimdan",
+      there: (level: string) => `${level} darajasidan`,
+      unit: (level: string, number: number, title: string) => `${level}, ${number}-bo'lim: ${title}`,
+    },
+  },
+
   /** While the badge flies in, and when it is there */
   premium: {
     before: { title: "To'lov qabul qilindi", text: "Premium yoqilmoqda..." },

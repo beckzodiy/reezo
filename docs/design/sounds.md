@@ -34,8 +34,8 @@ and conversations (`public/course`, `public/skills`) are recordings for the less
 ## Names
 
 `<what>-<happens>.mp3`, small letters, English: `answer`, `chest`, `garden`, `reward`, `streak`, `mission`, `card`.
-A new sound gets a line in the table above, one in `SOUNDS` of `scripts/sfx.py`, and one in `EFFECTS` of
-`src/lib/sound.ts`.
+A new sound gets a line in the table above, one in `SOUNDS` of `scripts/sfx.py`, one in `EFFECTS` of `src/lib/sound.ts`,
+and one in `SCORES` of `src/lib/haptics.ts`: every effect is also felt, see [haptics.md](haptics.md).
 
 ## Rules
 

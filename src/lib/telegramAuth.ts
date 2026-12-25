@@ -1,12 +1,16 @@
 import { requireSecret } from "./auth";
+import { toUserId } from "./botApi";
 import { insertOrTouchUser, User } from "./db";
 import { fromBase64Url, hmacSha256, sameBytes, toHex } from "./crypto";
+import { NO_NAME } from "./profile";
 
 export interface TelegramProfile {
   id: number;
   name: string;
   username?: string;
   photoUrl?: string;
+  /** What stood behind "startapp=" in the link that has opened the Mini App */
+  startParam?: string;
 }
 
 const MAX_DATA_AGE = 60 * 60 * 24; // seconds
@@ -46,6 +50,7 @@ export async function verifyInitData(initData: string): Promise<TelegramProfile 
     name: [user.first_name, user.last_name].filter(Boolean).join(" "),
     username: user.username,
     photoUrl: user.photo_url,
+    startParam: params?.get("start_param") ?? undefined,
   };
 }
 
@@ -107,8 +112,6 @@ export async function verifyIdToken(idToken: string): Promise<TelegramProfile | 
   };
 }
 
-const toUserId = (telegramId: number) => `tg-${telegramId}`;
-
 /** Finds the account of a verified Telegram user, creating it on the first visit. */
 export function loginTelegramUser(profile: TelegramProfile): Promise<User> {
   const now = new Date().toISOString();
@@ -116,7 +119,7 @@ export function loginTelegramUser(profile: TelegramProfile): Promise<User> {
     id: toUserId(profile.id),
     username: `tg_${profile.id}`,
     passwordHash: "",
-    name: profile.name || "O'quvchi",
+    name: profile.name || NO_NAME,
     role: "student",
     status: "active",
     course: "General English",

@@ -3,7 +3,6 @@ import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, InstancedMes
 import { model, plain } from "./assets";
 import { BASKET, cliffAt, groundAt, soilAt } from "./island";
 import { random } from "./math";
-import type { Shared } from "./shaders";
 import type { Level } from "./stage";
 
 const RADIUS = 1.86;
@@ -22,7 +21,7 @@ function many(mesh: Mesh, count: number, where: (i: number) => Matrix4, soft = t
   return copies;
 }
 
-export async function addDetails(island: Object3D, _shared: Shared, level: Level) {
+export async function makeDetails(level: Level): Promise<Group> {
   const [sorrel, dandelion, rocks] = await Promise.all([model("sorrel"), model("dandelion"), model("rocks")]);
   const group = new Group();
   const rnd = random(23);
@@ -72,7 +71,7 @@ export async function addDetails(island: Object3D, _shared: Shared, level: Level
     }, false));
   });
   group.add(roots(rnd));
-  island.add(group);
+  return group;
 }
 
 /** Thin roots that hang out of the earth */

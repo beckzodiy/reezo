@@ -80,5 +80,10 @@ export function splitName(name: string): { first: string; last: string } {
   return { first: first.replace(/\u00a0/g, " "), last: rest.join(" ") };
 }
 
+/** Telegram does not have to tell a name. Then the account gets this one */
+export const NO_NAME = "O'quvchi";
+/** What the bot calls a student, or an empty text if we do not know the name */
+export const toFirstName = (name: string) => (name === NO_NAME ? "" : splitName(name).first);
+
 /** t.me/<bot>?startapp=u_<public id> opens a profile */
 export const PROFILE_PARAM = "u_";

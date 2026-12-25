@@ -2,12 +2,17 @@
 
 import { useEffect } from "react";
 import { motion } from "framer-motion";
+import { vibrate } from "@/lib/haptics";
 import type { Reward } from "@/lib/rewards";
-import { useBackButton, useSwipeLock, vibrate } from "@/lib/telegramWebApp";
+import { useBackButton, useSwipeLock } from "@/lib/telegramWebApp";
 import Bota from "./bota/Bota";
 import Caption from "./bota/Caption";
 import { BUTTON, Confetti, QUIET_BUTTON, Screen } from "./player/parts";
 import { RewardPicture } from "./ui";
+
+/** Seconds until the first picture pops up, and from one to the next */
+const DELAY = 0.25;
+const STEP = 0.12;
 
 /** Congratulates on new rewards. */
 export default function RewardOverlay({
@@ -21,7 +26,8 @@ export default function RewardOverlay({
 }) {
   useBackButton(onClose);
   useSwipeLock();
-  useEffect(() => vibrate("success"), []);
+  // Every picture is felt when it pops up
+  useEffect(() => vibrate(Object.fromEntries(rewards.map((_, i) => [(DELAY + i * STEP) * 1000 + 80, "medium"] as const))), []);
 
   const isOne = rewards.length === 1;
   const title = isOne ? "Yangi mukofot!" : `${rewards.length} ta yangi mukofot!`;
@@ -59,7 +65,7 @@ export default function RewardOverlay({
                   className={`relative ${isOne ? "w-full" : "w-[calc((100%_-_1.5rem)/3)]"}`}
                   initial={{ opacity: 0, scale: 0.4, rotate: -8 }}
                   animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                  transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.25 + i * 0.12 }}
+                  transition={{ type: "spring", stiffness: 260, damping: 16, delay: DELAY + i * STEP }}
                 >
                   <RewardPicture id={reward.id} unlocked />
                   <p className={`mt-3 font-heading font-bold leading-tight ${isOne ? "text-xl" : "text-xs"}`}>{reward.name}</p>

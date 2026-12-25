@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { setAuthCookie, startSession } from "@/lib/auth";
+import { addReferral } from "@/lib/referralStore";
 import { getBotId, loginTelegramUser, verifyIdToken, verifyInitData } from "@/lib/telegramAuth";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +40,9 @@ export async function POST(request: Request) {
         { status: 403 }
       );
     }
+
+    // If this fails, the new student can learn all the same
+    await addReferral(user, profile.startParam).catch((error) => console.error("Referral error:", error));
 
     const token = await startSession(user, isMiniApp);
     if (isMiniApp) return NextResponse.json({ success: true, token });

@@ -77,13 +77,21 @@
   background: var(--tg-over);
   box-shadow: var(--tg-shadow-high);
 }
+/* A unit that has come into the course after the student was there */
+.tg-map-new {
+  display: inline-block;
+  margin-left: 0.375rem;
+  padding: 0 0.4375rem;
+  border-radius: 0.5rem;
+  background: var(--tg-gold);
+  color: var(--tg-gold-ink);
+}
 /* Dark in both themes, because the ground under it is always colored */
 .tg-map-sight {
   position: absolute;
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  max-width: 52%;
   padding: 0.1875rem 0.5rem;
   border-radius: 1rem;
   background: rgba(9, 32, 38, 0.78);

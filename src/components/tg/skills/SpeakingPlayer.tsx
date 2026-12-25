@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 import { Mic, Play, Square, Volume2 } from "lucide-react";
 import { SPEAKING } from "@/lib/skills/speaking";
 import { playEffect, playVoice, preload, say, stopTalking } from "@/lib/sound";
-import { vibrate } from "@/lib/telegramWebApp";
 import { preloadMoves } from "../bota/sheets";
 import type { PlayerApp } from "../player/ExercisePlayer";
 import Finish from "../player/Finish";
@@ -40,7 +39,6 @@ export default function SpeakingPlayer({
 
   const next = () => {
     stopTalking();
-    vibrate("success");
     if (position + 1 < sentences.length) playEffect("right", { pitch: 2 ** (position / 12) });
     setPosition(position + 1);
   };

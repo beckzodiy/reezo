@@ -1,4 +1,4 @@
-// Units 21 to 30. How a lesson is written is explained in make.ts
+// Units 21 to 30, and 41 to 45 between them. How a lesson is written is explained in make.ts
 
 import { or, s, unit, w } from "./make";
 
@@ -187,6 +187,76 @@ export const B1 = [
     },
   ]),
 
+  unit(41, "🏺", "Qadimgi rasmlar", "Tarix, topilmalar va muzey", [
+    {
+      title: "G'ordagi rasmlar",
+      tip: "Vaqti muhim bo'lmasa: “I have seen a cave” — Men g'or ko'rganman. Vaqti aniq bo'lsa: “I saw a cave last year”. Navoiydagi Sarmishsoyda qoyalarga chizilgan minglab qadimiy rasm bor.",
+      words: [
+        w("hunter", "ovchi", "🏹"),
+        w("deer", "bug'u", "🦌"),
+        w("cave", "g'or"),
+        w("stone", "tosh"),
+        w("drawing", "chizilgan rasm"),
+      ],
+      sentences: [
+        s("I have never seen a cave.", "Men hech qachon g'or ko'rmaganman.", "seen", "saw", "see"),
+        or(s("We visited the cave last year.", "Biz o'tgan yili g'orga bordik.", "visited", "visit", "visiting"), "Last year we visited the cave.", "O'tgan yili biz g'orga bordik."),
+        s("Hunters drew deer on the stones.", "Ovchilar toshlarga bug'u rasmini chizgan.", "drew", "draw", "drawn"),
+        s("How old are these drawings?", "Bu rasmlar necha yillik?"),
+      ],
+    },
+    {
+      title: "Arxeologlar",
+      tip: "“For” — qancha vaqtdan beri: “for two months”, “since” — qaysi paytdan beri: “since May”. “Just” — hozirgina: “They have just found a pot” — Ular hozirgina ko'za topdi.",
+      words: [
+        w("pot", "ko'za", "🏺"),
+        w("statue", "haykal", "🗽"),
+        w("dinosaur", "dinozavr", "🦖"),
+        w("archaeologist", "arxeolog"),
+        w("century", "asr"),
+      ],
+      sentences: [
+        s("Archaeologists have found an old pot.", "Arxeologlar eski ko'za topdi.", "found", "find", "finding"),
+        or(s("They have worked here for two months.", "Ular ikki oydan beri shu yerda ishlaydi.", "for", "since", "ago"), "Ular shu yerda ikki oydan beri ishlaydi."),
+        s("This statue is ten centuries old.", "Bu haykal o'n asrlik.", "centuries", "century", "month"),
+        s("Have you seen the dinosaur in the museum?", "Siz muzeydagi dinozavrni ko'rganmisiz?"),
+      ],
+    },
+    {
+      title: "Shunday emasmi?",
+      tip: "Fikrimizni tasdiqlatib olamiz: “It is old, isn't it?” — U eski, shunday emasmi? Gapda inkor bo'lmasa, savol inkor bo'ladi: “is” — “isn't”, “can” — “can't”.",
+      words: [
+        w("tower", "minora", "🗼"),
+        w("amazing", "ajoyib", "😍"),
+        w("guide", "gid", "🙋"),
+        w("true", "rost"),
+        w("isn't it", "shunday emasmi"),
+      ],
+      sentences: [
+        s("This tower is very old, isn't it?", "Bu minora juda eski, shunday emasmi?", "isn't", "is", "don't"),
+        s("You can swim, can't you?", "Siz suza olasiz, shunday emasmi?", "can't", "can", "aren't"),
+        s("The guide was amazing, wasn't he?", "Gid ajoyib edi, shunday emasmi?", "wasn't", "was", "didn't"),
+        s("Is this story true?", "Bu hikoya rostmi?"),
+      ],
+    },
+    {
+      title: "Muzeyda",
+      tip: "“You are allowed to…” — ruxsat bor, “You aren't allowed to…” — ruxsat yo'q: “You aren't allowed to touch the pots” — Ko'zalarga tegish mumkin emas.",
+      words: [
+        w("exhibition", "ko'rgazma", "🖼️"),
+        w("touch", "tegmoq", "👆"),
+        w("entrance", "kirish joyi", "🚪"),
+        w("allowed", "ruxsat berilgan"),
+        w("valuable", "qimmatbaho"),
+      ],
+      sentences: [
+        s("You aren't allowed to touch the pots.", "Ko'zalarga tegish mumkin emas.", "touch", "touches", "touching"),
+        s("Are we allowed to take photos?", "Suratga olish mumkinmi?", "allowed", "allow", "allowing"),
+        or(s("The exhibition opens on Friday.", "Ko'rgazma juma kuni ochiladi.", "on", "in", "at"), "Juma kuni ko'rgazma ochiladi."),
+        s("This picture is very valuable.", "Bu rasm juda qimmatbaho."),
+      ],
+    },
+  ]),
   unit(23, "🩺", "Maslahat", "Maslahat berish va sog'liq haqida gapirish", [
     {
       title: "Nima qilish kerak?",
@@ -352,6 +422,76 @@ export const B1 = [
     },
   ]),
 
+  unit(42, "💰", "Savdo va pul", "Pul ishlash, tejash va Buyuk Ipak yo'li", [
+    {
+      title: "Pul ishlash va sarflash",
+      tip: "“Spend money on” — …ga pul sarflamoq: “She spends her money on books”. “Save money for” — … uchun pul yig'moq: “I am saving money for a bike”.",
+      words: [
+        w("earn", "ishlab topmoq", "💸"),
+        w("spend", "sarflamoq", "🛍️"),
+        w("save", "yig'moq, tejamoq", "🐖"),
+        w("pocket money", "cho'ntak puli"),
+        w("salary", "maosh"),
+      ],
+      sentences: [
+        s("I am saving money for a new bike.", "Men yangi velosiped uchun pul yig'yapman.", "saving", "saves", "save"),
+        s("Don't spend all your money!", "Hamma pulingizni sarflamang!", "spend", "spends", "spent"),
+        s("How much does he earn?", "U qancha pul ishlab topadi?", "earn", "earns", "earned"),
+        s("She spent her pocket money on candy.", "U cho'ntak pulini konfetga sarfladi."),
+      ],
+    },
+    {
+      title: "Olib turaman, qaytaraman",
+      tip: "“Borrow” — birovdan olib turmoq, “lend” — birovga berib turmoq: “Can I borrow your pen?” — Ruchkangizni olib tursam maylimi? “Can you lend me a pen?” — Menga ruchka berib turasizmi?",
+      words: [
+        w("promise", "va'da bermoq", "🤝"),
+        w("return", "qaytarmoq", "↩️"),
+        w("borrow", "olib turmoq (qarzga)"),
+        w("lend", "berib turmoq (qarzga)"),
+        w("carry", "ko'tarib yurmoq"),
+      ],
+      sentences: [
+        s("Can I borrow your pen?", "Ruchkangizni olib tursam maylimi?", "borrow", "lend", "borrows"),
+        or(s("Could you lend me your umbrella?", "Soyaboningizni menga berib tura olasizmi?", "lend", "borrow", "lends"), "Menga soyaboningizni berib tura olasizmi?"),
+        or(s("I promise to return it tomorrow.", "Uni ertaga qaytarishga va'da beraman.", "return", "returns", "returned"), "Ertaga uni qaytarishga va'da beraman."),
+        s("He borrowed this book from the library.", "U bu kitobni kutubxonadan olgan."),
+      ],
+    },
+    {
+      title: "Kassada",
+      tip: "“Unless” — «agar …masa»: “We won't buy it unless it is cheap” — Agar arzon bo'lmasa, uni sotib olmaymiz. “Unless”ning o'zi inkor, shuning uchun yana “not” kerak emas.",
+      words: [
+        w("credit card", "bank kartasi", "💳"),
+        w("cash", "naqd pul", "💵"),
+        w("receipt", "chek", "🧾"),
+        w("change", "qaytim"),
+        w("unless", "agar …masa"),
+      ],
+      sentences: [
+        or(s("We won't buy it unless it is cheap.", "Agar arzon bo'lmasa, biz uni sotib olmaymiz.", "unless", "because", "but"), "Unless it is cheap, we won't buy it.", "Biz agar arzon bo'lmasa uni sotib olmaymiz."),
+        s("Can I pay by credit card?", "Bank kartasi bilan to'lasam bo'ladimi?", "by", "on", "at"),
+        or(s("Keep the receipt, please.", "Chekni saqlab qo'ying, iltimos.", "Keep", "Keeps", "Kept"), "Please keep the receipt.", "Iltimos, chekni saqlab qo'ying."),
+        s("Here is your change.", "Mana qaytimingiz."),
+      ],
+    },
+    {
+      title: "Buyuk Ipak yo'li",
+      tip: "Buyuk Ipak yo'li — “the Silk Road” — Samarqand va Buxorodan o'tgan. “Exchange silk for spices” — ipakni ziravorga almashtirmoq. “For” bu yerda «evaziga» degani.",
+      words: [
+        w("caravan", "karvon", "🐫"),
+        w("jewelry", "taqinchoqlar", "💍"),
+        w("exchange", "almashtirmoq", "💱"),
+        w("merchant", "savdogar"),
+        w("spices", "ziravorlar"),
+      ],
+      sentences: [
+        or(s("Merchants crossed the desert with camels.", "Savdogarlar tuyalar bilan cho'lni kesib o'tgan.", "crossed", "cross", "crossing"), "Savdogarlar cho'lni tuyalar bilan kesib o'tgan."),
+        s("They exchanged silk for spices.", "Ular ipakni ziravorlarga almashtirgan.", "for", "at", "of"),
+        or(s("The caravan stopped in Samarkand.", "Karvon Samarqandda to'xtadi.", "stopped", "stop", "stopping"), "Samarqandda karvon to'xtadi."),
+        or(s("She sold her jewelry at the market.", "U taqinchoqlarini bozorda sotdi."), "U bozorda taqinchoqlarini sotdi."),
+      ],
+    },
+  ]),
   unit(25, "👩‍🍳", "Oshxonada", "Retsept, miqdor va restoranda buyurtma", [
     {
       title: "Retsept",
@@ -525,6 +665,76 @@ export const B1 = [
     },
   ]),
 
+  unit(43, "🥁", "Festival", "Libos, sahna va taassurotlar", [
+    {
+      title: "Karnaval",
+      tip: "“As … as” — …dek: “This drum is as big as a table” — Bu nog'ora stoldek katta. “Not as … as” — …chalik emas: “not as scary as a dragon” — ajdahochalik qo'rqinchli emas.",
+      words: [
+        w("costume", "libos", "👘"),
+        w("mask", "niqob", "🎭"),
+        w("drum", "nog'ora", "🥁"),
+        w("stage", "sahna"),
+        w("crowd", "olomon"),
+      ],
+      sentences: [
+        s("This drum is as big as a table.", "Bu nog'ora stoldek katta.", "big", "bigger", "biggest"),
+        s("The mask is not as scary as a dragon.", "Niqob ajdahochalik qo'rqinchli emas.", "scary", "scarier", "scariest"),
+        s("Who is wearing a red costume?", "Kim qizil libos kiygan?", "wearing", "wears", "wear"),
+        or(s("There was a big crowd near the stage.", "Sahna yaqinida katta olomon bor edi."), "Katta olomon sahna yaqinida bor edi."),
+      ],
+    },
+    {
+      title: "Zavq bilan",
+      tip: "“Enjoy”, “finish” va “hate”dan keyin “-ing” keladi: “I enjoy dancing” — Raqsga tushishdan zavqlanaman. “Want”dan keyin esa “to”: “I want to dance”.",
+      words: [
+        w("perform", "chiqish qilmoq", "🎤"),
+        w("practice", "mashq qilmoq", "🎹"),
+        w("finish", "tugatmoq", "🏁"),
+        w("enjoy", "zavqlanmoq"),
+        w("hate", "yomon ko'rmoq"),
+      ],
+      sentences: [
+        s("I enjoy dancing with my friends.", "Men do'stlarim bilan raqsga tushishdan zavqlanaman.", "dancing", "dance", "danced"),
+        s("Have you finished practicing?", "Siz mashq qilishni tugatdingizmi?", "practicing", "practice", "practiced"),
+        s("My brother hates waiting.", "Mening akam kutishni yomon ko'radi.", "waiting", "waits", "waited"),
+        or(s("We want to perform on stage.", "Biz sahnada chiqish qilmoqchimiz."), "Sahnada biz chiqish qilmoqchimiz."),
+      ],
+    },
+    {
+      title: "Hayajonli lahzalar",
+      tip: "“So … that” — shunchalik …ki: “I was so nervous that I forgot the song” — Shunchalik hayajonlandimki, qo'shiqni unutib qo'ydim. “Proud of” — … bilan faxrlangan.",
+      words: [
+        w("nervous", "hayajonda", "😬"),
+        w("applaud", "qarsak chalmoq", "👏"),
+        w("cheer", "olqishlamoq", "🥳"),
+        w("audience", "tomoshabinlar"),
+        w("proud", "faxrlangan"),
+      ],
+      sentences: [
+        s("I was so nervous that I forgot the song.", "Men shunchalik hayajonlandimki, qo'shiqni unutib qo'ydim.", "that", "than", "then"),
+        s("The song was so good that everyone danced.", "Qo'shiq shunchalik yaxshi ediki, hamma raqsga tushdi.", "so", "very", "too"),
+        s("We are proud of our team.", "Biz jamoamiz bilan faxrlanamiz.", "of", "at", "by"),
+        or(s("The audience applauded for five minutes.", "Tomoshabinlar besh daqiqa qarsak chaldi."), "Besh daqiqa tomoshabinlar qarsak chaldi."),
+      ],
+    },
+    {
+      title: "Milliy an'analar",
+      tip: "“Take place” — bo'lib o'tmoq: “The festival takes place in May” — Festival mayda bo'lib o'tadi. “Take part in” — …da qatnashmoq.",
+      words: [
+        w("wrestling", "kurash", "🤼"),
+        w("competition", "musobaqa", "🏆"),
+        w("trumpet", "truba, karnay", "🎺"),
+        w("national", "milliy"),
+        w("tradition", "an'ana"),
+      ],
+      sentences: [
+        or(s("The festival takes place in May.", "Festival mayda bo'lib o'tadi.", "place", "part", "time"), "Mayda festival bo'lib o'tadi."),
+        or(s("I want to take part in the competition.", "Men musobaqada qatnashmoqchiman.", "part", "place", "time"), "Musobaqada men qatnashmoqchiman."),
+        s("Wrestling is our national sport.", "Kurash bizning milliy sportimiz.", "our", "us", "we"),
+        s("This tradition is very old.", "Bu an'ana juda qadimiy."),
+      ],
+    },
+  ]),
   unit(27, "🎓", "Maktab va xotiralar", "Fanlar, imtihon va avvalgi odatlar", [
     {
       title: "Fanlar",
@@ -696,6 +906,76 @@ export const B1 = [
     },
   ]),
 
+  unit(44, "📰", "Yangiliklar", "Xabarlar, taxminlar va o'zgalar gapi", [
+    {
+      title: "Jurnalist",
+      tip: "“The journalist wrote the article” — Jurnalist maqolani yozdi. “The article was written yesterday” — Maqola kecha yozilgan. Ikkinchisida kim yozgani muhim emas.",
+      words: [
+        w("newspaper", "gazeta", "📰"),
+        w("interview", "intervyu", "🎙️"),
+        w("podcast", "podkast", "🎧"),
+        w("journalist", "jurnalist"),
+        w("article", "maqola"),
+      ],
+      sentences: [
+        or(s("The article was written yesterday.", "Maqola kecha yozilgan.", "written", "wrote", "write"), "Kecha maqola yozilgan."),
+        s("I listened to an interview with a famous actor.", "Men mashhur aktyor bilan intervyuni tingladim.", "with", "of", "by"),
+        s("The journalist is asking questions.", "Jurnalist savollar beryapti.", "asking", "asks", "ask"),
+        s("This podcast is about history.", "Bu podkast tarix haqida."),
+      ],
+    },
+    {
+      title: "Undan ham oldin",
+      tip: "O'tmishdagi ikki ishdan avval bo'lgani “had” bilan aytiladi: “When I arrived, the film had started” — Men yetib kelganimda, film boshlangan edi.",
+      words: [
+        w("firefighter", "o't o'chiruvchi", "👩‍🚒"),
+        w("rescue", "qutqarmoq", "🚒"),
+        w("arrive", "yetib kelmoq", "🛬"),
+        w("smoke", "tutun"),
+        w("before", "…dan oldin"),
+      ],
+      sentences: [
+        or(s("When I arrived, the film had started.", "Men yetib kelganimda, film boshlangan edi.", "had", "has", "have"), "The film had started when I arrived.", "Film men yetib kelganimda boshlangan edi."),
+        or(s("They had eaten before we came.", "Biz kelishimizdan oldin ular ovqatlanib bo'lgan edi.", "eaten", "ate", "eat"), "Before we came they had eaten.", "Ular biz kelishimizdan oldin ovqatlanib bo'lgan edi."),
+        s("The firefighter rescued the cat.", "O't o'chiruvchi mushukni qutqardi.", "rescued", "rescue", "rescuing"),
+        s("There was smoke in the kitchen.", "Oshxonada tutun bor edi."),
+      ],
+    },
+    {
+      title: "U menga aytdi",
+      tip: "“Told”dan keyin kimga ekani aytiladi: “He told me to wait” — U menga kutishimni aytdi. “Not to” — …maslik: “She told us not to shout” — U bizga baqirmaslikni aytdi.",
+      words: [
+        w("warn", "ogohlantirmoq", "⚠️"),
+        w("whisper", "shivirlamoq", "🤫"),
+        w("remind", "eslatmoq", "⏰"),
+        w("told", "aytdi (kimgadir)"),
+        w("allow", "ruxsat bermoq"),
+      ],
+      sentences: [
+        or(s("The doctor told him to rest.", "Shifokor unga dam olishni aytdi.", "told", "said", "spoke"), "Unga shifokor dam olishni aytdi."),
+        or(s("My mother told me to come early.", "Mening onam menga barvaqt kelishimni aytdi.", "to", "at", "for"), "Menga onam barvaqt kelishimni aytdi."),
+        s("She told us not to shout.", "U bizga baqirmaslikni aytdi.", "not", "don't", "no"),
+        or(s("Please remind me tomorrow.", "Iltimos, menga ertaga eslating."), "Remind me tomorrow, please.", "Iltimos, ertaga menga eslating.", "Menga ertaga eslating, iltimos.", "Ertaga menga eslating, iltimos."),
+      ],
+    },
+    {
+      title: "Rostmi yoki yolg'onmi?",
+      tip: "Taxmin qilamiz: “It must be true” — Rost bo'lsa kerak, “It can't be true” — Rost bo'lishi mumkin emas, “It might be true” — Rost bo'lishi ham mumkin.",
+      words: [
+        w("fake", "soxta", "🤥"),
+        w("impossible", "imkonsiz", "🚫"),
+        w("rumor", "mish-mish", "👂"),
+        w("believe", "ishonmoq"),
+        w("proof", "isbot"),
+      ],
+      sentences: [
+        s("This photo must be fake.", "Bu surat soxta bo'lsa kerak.", "must", "has", "does"),
+        s("It can't be true!", "Bu rost bo'lishi mumkin emas!", "be", "is", "being"),
+        s("I don't believe this rumor.", "Men bu mish-mishga ishonmayman.", "believe", "believes", "believing"),
+        s("You must be tired.", "Siz charchagan bo'lsangiz kerak."),
+      ],
+    },
+  ]),
   unit(29, "🚀", "Orzular", "Xayol, ehtimol va kelajak haqida gapirish", [
     {
       title: "Agar raketam bo'lganida…",
@@ -840,7 +1120,7 @@ export const B1 = [
     },
     {
       title: "Marraga yetdik!",
-      tip: "Siz butun kursni bosib o'tdingiz! “Congratulations!” — Tabriklayman! “Finish” — tugatmoq. “Well” — yaxshi: “You speak English well” — Siz inglizcha yaxshi gapirasiz.",
+      tip: "Faqat bitta bo'lim qoldi! “Congratulations!” — Tabriklayman! “Finish” — tugatmoq. “Well” — yaxshi: “You speak English well” — Siz inglizcha yaxshi gapirasiz.",
       words: [
         w("goal", "maqsad", "🎯"),
         w("success", "muvaffaqiyat", "🌟"),
@@ -861,6 +1141,76 @@ export const B1 = [
           "Every day we will continue learning.",
           "Biz o'rganishda har kuni davom etamiz."
         ),
+      ],
+    },
+  ]),
+  unit(45, "💡", "O'z loyiham", "Loyiha, jamoa va taqdimot", [
+    {
+      title: "Yangi g'oya",
+      tip: "G'oyani shunday aytamiz: “What if we make an app?” — Ilova qilsak-chi? “How about making a film?” — Film ishlasak-chi? “How about”dan keyin “-ing” keladi.",
+      words: [
+        w("idea", "g'oya", "💡"),
+        w("project", "loyiha", "📊"),
+        w("app", "ilova", "📲"),
+        w("topic", "mavzu"),
+        w("improve", "yaxshilamoq"),
+      ],
+      sentences: [
+        s("What if we make an app?", "Biz ilova qilsak-chi?", "if", "that", "than"),
+        s("How about making a film?", "Biz film ishlasak-chi?", "making", "make", "made"),
+        or(s("Our project will help animals.", "Bizning loyihamiz hayvonlarga yordam beradi.", "help", "helps", "helping"), "Loyihamiz hayvonlarga yordam beradi."),
+        s("This idea can improve our city.", "Bu g'oya shahrimizni yaxshilashi mumkin."),
+      ],
+    },
+    {
+      title: "Jamoada",
+      tip: "“Responsible for” — …ga mas'ul: “I am responsible for the photos” — Men suratlarga mas'ulman. “Decide to” — …ga qaror qilmoq: “We decided to wait”.",
+      words: [
+        w("deadline", "muddat", "⏳"),
+        w("solution", "yechim", "🗝️"),
+        w("leader", "yetakchi"),
+        w("decide", "qaror qilmoq"),
+        w("responsible", "mas'ul"),
+      ],
+      sentences: [
+        s("I am responsible for the photos.", "Men suratlarga mas'ulman.", "for", "to", "at"),
+        s("We decided to start early.", "Biz barvaqt boshlashga qaror qildik.", "to", "for", "at"),
+        s("The deadline is next Friday.", "Muddat keyingi juma kuni.", "is", "are", "has"),
+        s("Our team has found a solution.", "Bizning jamoamiz yechim topdi."),
+      ],
+    },
+    {
+      title: "Taqdimot",
+      tip: "Taqdimotni shunday boshlaymiz: “Today I would like to talk about…” — Bugun … haqida gapirmoqchiman. Shunday tugatamiz: “Thank you for your attention!”",
+      words: [
+        w("presentation", "taqdimot", "📽️"),
+        w("slide", "slayd", "🖼️"),
+        w("question", "savol", "❔"),
+        w("prepare", "tayyorlamoq"),
+        w("attention", "e'tibor"),
+      ],
+      sentences: [
+        or(s("Today I would like to talk about our project.", "Bugun men loyihamiz haqida gapirmoqchiman.", "talk", "talks", "talking"), "Men bugun loyihamiz haqida gapirmoqchiman.", "I would like to talk about our project today."),
+        s("Have you prepared the slides?", "Siz slaydlarni tayyorladingizmi?", "prepared", "prepare", "preparing"),
+        s("Do you have any questions?", "Sizda savollar bormi?", "any", "a", "an"),
+        s("Thank you for your attention!", "E'tiboringiz uchun rahmat!"),
+      ],
+    },
+    {
+      title: "Agar bilganimda edi…",
+      tip: "O'tmishda bo'lmagan ishni tasavvur qilamiz: “If I had known, I would have helped you” — Agar bilganimda, sizga yordam bergan bo'lardim. “If”dan keyin “had”, keyin “would have”.",
+      words: [
+        w("result", "natija", "🥇"),
+        w("regret", "afsuslanmoq", "😔"),
+        w("effort", "mehnat, harakat", "💪"),
+        w("experience", "tajriba"),
+        w("opportunity", "imkoniyat"),
+      ],
+      sentences: [
+        or(s("If I had known, I would have helped you.", "Agar bilganimda, men sizga yordam bergan bo'lardim.", "had", "have", "has"), "I would have helped you if I had known.", "Agar men bilganimda, sizga yordam bergan bo'lardim."),
+        or(s("If we had practiced, we would have won.", "Agar mashq qilganimizda, biz g'alaba qozongan bo'lardik.", "won", "win", "winning"), "We would have won if we had practiced.", "Agar biz mashq qilganimizda, g'alaba qozongan bo'lardik."),
+        s("It was a good experience for us.", "Bu biz uchun yaxshi tajriba bo'ldi.", "for", "at", "of"),
+        s("We are happy with the result.", "Biz natijadan xursandmiz."),
       ],
     },
   ]),

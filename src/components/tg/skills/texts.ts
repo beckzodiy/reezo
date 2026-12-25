@@ -164,7 +164,7 @@ export const K = {
     tabs: { own: "Umumiy sinov", ielts: "IELTS Reading" },
     about: "Haqiqiy IELTS kabi: uchta uzun matn va 40 ta savol. Taxminiy ballingizni bilib oling!",
     practice: "IELTS formatidagi uzun matnlar. Vaqt cheklanmagan, so'zni bossangiz, tarjimasi chiqadi.",
-    sameTexts: "Shu matnlar Mock Exam'dagi IELTS testida ham bor. Ballingizni to'g'ri bilish uchun avval testni topshiring.",
+    sameTexts: "Shu matnlar Mock Exam'dagi IELTS testlarida ham bor. Ballingizni to'g'ri bilish uchun avval testni topshiring.",
     test: (n: number) => `${n}-test`,
     facts: (questions: number, minutes: number) => `3 ta matn · ${questions} ta savol · ${minutes} daqiqa`,
     band: (band: string) => `Band ${band}`,

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import { motion, useMotionValue, useTransform } from "framer-motion";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { motion, useMotionValue, useTransform, type PanInfo } from "framer-motion";
 import { Check, RotateCcw } from "lucide-react";
+import { vibrate } from "@/lib/haptics";
 import { playEffect, preload, say } from "@/lib/sound";
 import { SayButton } from "../ExerciseView";
 import { BUTTON, Message, PICTURE, Player, QUIET_BUTTON, Screen } from "../player/parts";
@@ -44,7 +45,9 @@ export default function CardsPlayer({ number, onClose }: { number: number; onClo
   const decide = (knows: boolean) => {
     remember(card, knows);
     if (knows) playEffect("match");
-    else if (!hard.includes(card)) setHard([...hard, card]);
+    else vibrate("tap");
+    if (!knows && !hard.includes(card)) setHard([...hard, card]);
+    if (knows && cards.length === 1) vibrate("success", { delay: 0.2 });
     setCards(knows ? cards.slice(1) : [...cards.slice(1), card]);
     setFlipped(false);
     setTurn(turn + 1);
@@ -142,6 +145,13 @@ function Turning({
 }) {
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-200, 200], [-9, 9]);
+  const isFar = useRef(false);
+  /** It clicks into place where it can be let go, and out again */
+  const onDrag = (_: unknown, { offset }: PanInfo) => {
+    const now = Math.abs(offset.x) > FAR;
+    if (now !== isFar.current) vibrate(now ? "press" : "select");
+    isFar.current = now;
+  };
   return (
     <motion.div
       drag={isFlipped ? "x" : false}
@@ -149,7 +159,11 @@ function Turning({
       dragElastic={0.7}
       dragConstraints={{ left: 0, right: 0 }}
       style={{ x, rotate }}
-      onDragEnd={(_, { offset }) => Math.abs(offset.x) > FAR && onDecide(offset.x > 0)}
+      onDrag={onDrag}
+      onDragEnd={(_, { offset }) => {
+        isFar.current = false;
+        if (Math.abs(offset.x) > FAR) onDecide(offset.x > 0);
+      }}
       initial={{ opacity: 0, y: 24, scale: 0.94 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ type: "spring", stiffness: 320, damping: 26 }}

@@ -59,6 +59,8 @@ export function useGame(send: Send) {
     /** Also saves an exercise or the exam. The score is in percent, if something was right or wrong. */
     finishLesson: (lessonId: string, score?: number, mistakes?: string[]) =>
       load("/api/course", "POST", { lessonId, score, mistakes }),
+    /** Saves how much English the student knows. With `isStart` the course goes on from the beginning of that level. */
+    chooseLevel: (level: number, isStart: boolean) => load("/api/game", "POST", { action: "level", level, isStart }),
     finishMistakes: (solved: string[]) => load("/api/mistakes", "POST", { solved }),
 
     /** Something was bought in the market. `coins` is what is left. */

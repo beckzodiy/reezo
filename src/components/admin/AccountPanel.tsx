@@ -45,7 +45,7 @@ export default function AccountPanel({ id, giver, send, say }: { id: string; /**
     }
   };
 
-  const { account, numbers, premium, canManage, canAppoint } = details;
+  const { account, numbers, premium, level, friends, inviter, canManage, canAppoint } = details;
   const name = account.name.replace(/\u00a0/g, " ");
   const until = premium && formatDate(premium.until);
   const handle = account.notes.match(/^Telegram: (@\w+)$/)?.[1];
@@ -124,6 +124,9 @@ export default function AccountPanel({ id, giver, send, say }: { id: string; /**
         <Fact label={T.lastSeen}>{account.lastSeen ? formatMoment(account.lastSeen) : account.lastLogin ? formatDate(account.lastLogin) : A.never}</Fact>
         <Fact label={T.createdAt}>{formatDate(account.createdAt)}</Fact>
         <Fact label={T.best}>{T.days(numbers.bestStreak)}</Fact>
+        {level && <Fact label={T.level}>{level}</Fact>}
+        {friends > 0 && <Fact label={T.friends}>{String(friends)}</Fact>}
+        {inviter && <Fact label={T.inviter}>{inviter.replace(/\u00a0/g, " ")}</Fact>}
         {account.phone && <Fact label={T.phone}>{formatPhone(account.phone)}</Fact>}
         {handle && <Fact label={T.telegram}>{handle}</Fact>}
         {!account.id.startsWith("tg-") && <Fact label={T.login}>{account.username}</Fact>}

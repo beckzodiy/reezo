@@ -5,22 +5,21 @@ import os
 
 import bpy  # noqa: F401  (regions needs it)
 import regions
-from plan import BEND, PIXELS, STOPS, TALL, WIDTH, stops
+from plan import BEND, STOPS, WIDTH
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/components/tg/map/places.json")
 
 places = {
-    "wide": PIXELS,
-    "tall": TALL,
-    # Of a unit in which the road bends to the right, in percent. In every second one it bends to the left
+    # How far the road bends to a side, in percent of the width. See `road` in plan.py
     "bend": round(BEND / WIDTH * 100, 2),
-    "stops": stops(),
+    # How far down the five lessons lie, in percent
+    "stops": [round(v * 100, 1) for v in STOPS],
     "regions": [
         {
             "key": place.key,
             "name": place.name,
             # The name of the landmark of each unit, and how far down it stands, in percent
-            "sights": [{"name": s["name"], "at": round(s["v"] * 100)} for s in (place.first, place.second)],
+            "sights": [{"name": s["name"], "at": round(s["v"] * 100)} for s in (place.first, place.second, place.third)],
         }
         for place in regions.JOURNEY
     ],
