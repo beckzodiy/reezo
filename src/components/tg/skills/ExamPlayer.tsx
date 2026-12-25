@@ -15,7 +15,7 @@ import { BUTTON, Player, QUIET_BUTTON, Screen } from "../player/parts";
 import Sheet from "../Sheet";
 import ClipBar from "./ClipBar";
 import { Speakers } from "./ListeningPlayer";
-import { ShowText, TextSheet } from "./parts";
+import { Clock, ShowText, TextSheet } from "./parts";
 import TextField from "./TextField";
 import { explain, K, SKILL_TEXTS } from "./texts";
 import { useRecording } from "./useRecording";
@@ -160,13 +160,7 @@ export default function ExamPlayer({
       <Player
         progress={{ value: position, max: pages.length }}
         right={
-          <span
-            role="timer"
-            aria-label={K.exam.time}
-            className={`font-heading font-bold tabular-nums ${isLastMinute ? "text-tg-red-text" : ""}`}
-          >
-            {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
-          </span>
+          <Clock left={left} isLate={isLastMinute} />
         }
         isFree={false}
         thing="sinov"

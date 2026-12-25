@@ -101,7 +101,7 @@ export async function loseHeart(userId: string): Promise<Hearts> {
 
 // ─── Progress ───
 
-const EXERCISE_KINDS: string[] = [...SKILL_NAMES, EXAM];
+const EXERCISE_KINDS: string[] = [...SKILL_NAMES, EXAM, "ielts"];
 
 /** Everything a student has done, and the streak that comes from it */
 async function getProgress(userId: string) {

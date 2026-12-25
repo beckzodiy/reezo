@@ -10,6 +10,17 @@ export const SKILL_NAMES = Object.keys(SKILLS) as Skill[];
 
 export const EXAM = "exam";
 
+/** Number of texts in every IELTS Reading test. New tests go to the end. */
+export const IELTS_TESTS = [3];
+
+/** "ielts-1" is the first test with the clock, "ielts-1-2" only its second text, without it */
+export function getIelts(id: string): { test: number; passage?: number } | undefined {
+  const [, test, passage] = /^ielts-([1-9]\d*)(?:-([1-9]))?$/.exec(id) ?? [];
+  const passages = IELTS_TESTS[Number(test) - 1];
+  if (!passages || (passage && Number(passage) > passages)) return undefined;
+  return { test: Number(test), passage: passage ? Number(passage) : undefined };
+}
+
 /** "reading-3" belongs to reading. Undefined if there is no such exercise. */
 export const getSkill = (id: string): Skill | undefined =>
   SKILL_NAMES.find((skill) => {

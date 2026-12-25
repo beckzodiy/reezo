@@ -3,10 +3,10 @@ import { COURSE_LESSONS } from "./course";
 import { getItem } from "./exercises";
 import { getPremiumUntil } from "./payments";
 import { BONUS_XP, PREMIUM_BONUS_XP } from "./premium";
-import { EXAM, getSkill } from "./skills";
+import { EXAM, getIelts, getSkill } from "./skills";
 import { MAX_SHIELDS, SHIELD_PRICE } from "./streak";
 import { tashkentDay } from "./time";
-import { EXAM_PASS, MISTAKES_PER_DAY, XP, type Learning } from "./xp";
+import { EXAM_PASS, IELTS_LEAST, MISTAKES_PER_DAY, XP, type Learning } from "./xp";
 
 /** One thing that a student has done. The row in the database makes sure that nothing counts twice. */
 export interface LearningEvent {
@@ -43,7 +43,8 @@ export async function claimDailyBonus(userId: string) {
 export async function finishLesson(userId: string, id: unknown, score: unknown, mistakes: unknown): Promise<boolean> {
   if (typeof id !== "string") return false;
   const index = COURSE_LESSONS.findIndex((l) => l.id === id);
-  const kind = index !== -1 ? "course" : id === EXAM ? "exam" : getSkill(id);
+  const ielts = getIelts(id);
+  const kind = index !== -1 ? "course" : id === EXAM ? "exam" : ielts ? (ielts.passage ? "reading" : "ielts") : getSkill(id);
   if (!kind) return false;
   const { results } = await d1()
     .prepare("SELECT ref FROM xp_events WHERE userId = ? AND kind = ?")
@@ -54,7 +55,7 @@ export async function finishLesson(userId: string, id: unknown, score: unknown, 
   if (kind === "course" && !isRepeat && !COURSE_LESSONS.slice(0, index).every((l) => done.has(l.id))) return false;
 
   const percent = toPercent(score);
-  const isFailed = kind === "exam" && !(percent !== null && percent >= EXAM_PASS);
+  const isFailed = (percent ?? 0) < (kind === "exam" ? EXAM_PASS : ielts ? IELTS_LEAST : 0);
   await d1().batch([
     isRepeat || isFailed
       ? award(userId, "practice", `${id} ${tashkentDay()}`, XP.practice)

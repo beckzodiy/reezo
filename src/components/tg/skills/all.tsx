@@ -2,7 +2,7 @@
 
 // Everything that Later.tsx loads when somebody opens an exercise
 
-import { EXAM, getSkill, type Skill } from "@/lib/skills";
+import { EXAM, getIelts, getSkill, type Skill } from "@/lib/skills";
 import CardsPage from "../cards/CardsPage";
 import CardsPlayer from "../cards/CardsPlayer";
 import FilmPage from "../film/FilmPage";
@@ -11,6 +11,7 @@ import type { PlayerApp } from "../player/ExercisePlayer";
 import type { GameState } from "../types";
 import ExamPage from "./ExamPage";
 import ExamPlayer from "./ExamPlayer";
+import IeltsPlayer from "./IeltsPlayer";
 import ListeningPlayer from "./ListeningPlayer";
 import ReadingPlayer from "./ReadingPlayer";
 import SkillPage from "./SkillPage";
@@ -49,6 +50,7 @@ export function SkillPlayer({ id, onSave, ...app }: SkillPlayerProps) {
   // These two are not known to the server, because they only help to practice
   if (id.startsWith("cards-")) return <CardsPlayer number={number} onClose={app.onClose} />;
   if (id.startsWith("film-")) return <FilmPlayer number={number} onClose={app.onClose} />;
+  if (getIelts(id)) return <IeltsPlayer id={id} onFinish={onSave} {...app} />;
   switch (getSkill(id)) {
     case "reading":
       return <ReadingPlayer number={number} onFinish={({ score }) => onSave(score)} {...app} />;

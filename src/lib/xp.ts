@@ -17,12 +17,17 @@ export const XP = {
   speaking: 30,
   /** The exam, once it is passed */
   exam: 100,
+  /** A whole IELTS Reading test. One text of it is worth as much as any other text */
+  ielts: 100,
 } as const;
 
 export type Learning = keyof typeof XP;
 
 /** Percent that are needed to pass the exam */
 export const EXAM_PASS = 70;
+
+/** Percent from which IELTS Reading counts as done: 15 of 40, which is band 5. Below it is worth as much as practice */
+export const IELTS_LEAST = 38;
 
 /** Sessions with old mistakes that give XP on one day */
 export const MISTAKES_PER_DAY = 3;

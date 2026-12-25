@@ -43,3 +43,14 @@ export const TextSheet = ({ title, onClose, children }: { title: string; onClose
     </div>
   </Sheet>
 );
+
+/** The time that is left, in minutes and seconds */
+export const Clock = ({ left, isLate }: { left: number; isLate: boolean }) => (
+  <span
+    role="timer"
+    aria-label={K.exam.time}
+    className={`font-heading font-bold tabular-nums ${isLate ? "text-tg-red-text" : ""}`}
+  >
+    {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
+  </span>
+);

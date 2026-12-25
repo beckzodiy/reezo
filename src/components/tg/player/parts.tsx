@@ -31,6 +31,7 @@ export function Player({
   canClose = true,
   isFree,
   thing = "dars",
+  leaving = `Bu ${thing}dagi natijangiz saqlanmaydi.`,
   onClose,
   children,
 }: {
@@ -45,6 +46,8 @@ export function Player({
   isFree: boolean;
   /** What is left with the button */
   thing?: "dars" | "mashq" | "sinov";
+  /** What happens to the answers then */
+  leaving?: string;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -81,7 +84,7 @@ export function Player({
         <Sheet label={`${name}dan chiqasizmi?`} onClose={() => setLeaving(false)}>
           <Bota move="please" className="mx-auto w-20" />
           <h2 className="mt-3 font-heading text-xl font-bold">{name}dan chiqasizmi?</h2>
-          <p className="mb-5 mt-1">Bu {thing}dagi natijangiz saqlanmaydi.</p>
+          <p className="mb-5 mt-1">{leaving}</p>
           <button type="button" onClick={() => setLeaving(false)} className={BUTTON}>
             {name}da qolish
           </button>

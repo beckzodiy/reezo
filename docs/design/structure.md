@@ -7,7 +7,7 @@ Tab bar
 │  ├─ 1 Kunlik missiyalar ──► map of the journey ──► lesson ──► result ──► map
 │  │      └─ "Davom etish" starts the next lesson at once
 │  ├─ 2 Reading · 3 Listening · 4 Speaking ──► list of exercises ──► exercise
-│  ├─ 5 Mock Exam ──► what it is like ──► exam ──► result
+│  ├─ 5 Mock Exam ──► our own exam, or IELTS Reading ──► what it is like ──► exam ──► result ──► answers
 │  ├─ 6 Flashcards ──► decks ──► cards
 │  ├─ 7 Film Dictation ──► scenes ──► dictation
 │  ├─ Yana mashqlar: old mistakes · Writing · Video
@@ -35,8 +35,13 @@ comes again until it is.
 **Train the ear.** *Film Dictation* → scene → hear a line as often as wanted, also slowly → write → see word by word what
 was right → at the end the whole conversation.
 
+**Prepare for IELTS.** *Mock Exam* → *IELTS Reading* → test: three texts, 40 questions, 60 minutes → band → every answer
+with the sentence that proves it. The same texts stand in *Reading*, one at a time, without a clock and with meanings.
+
 ## Decisions
 
+- IELTS texts and questions are our own (`src/lib/skills/ielts`). Nothing is copied from books with tests.
+- The answers of an unfinished IELTS test stay on the phone. Its clock goes on, as in a real exam.
 - The map does not open by itself. The first page stays the way in, the map has one job.
 - One way for each thing: what the tab bar leads to has no second card on the first page.
 - Flashcards and scenes are all open from the start, like the other exercises.

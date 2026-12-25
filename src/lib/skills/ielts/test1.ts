@@ -1,0 +1,211 @@
+// The first IELTS Reading test. Every word of the texts has its meaning in words.ts
+
+import type { IeltsTest } from ".";
+
+export const TEST_1: IeltsTest = {
+  passages: [
+    {
+      title: "The Paper of Samarkand",
+      uz: "Samarqand qog'ozi",
+      emoji: "📜",
+      text: [
+        "For hundreds of years, merchants on the Silk Road carried a product that was lighter than silk and, in the long run, more important. It was paper. From the eighth century onwards, the city of Samarkand was famous for it, and sheets made there were bought by officials, scholars and artists from Central Asia to the shores of the Mediterranean.",
+        "How the craft reached the city is usually explained with a single event. In 751, an Arab army defeated a Chinese one near the river Talas. According to a well-known story, there were paper makers among the Chinese prisoners, and these men were brought to Samarkand, where they taught their skills to local people. It is a neat explanation, but many historians now doubt it. The writer who made the story popular lived more than two centuries after the battle. Moreover, paper was certainly known in the region earlier. In 1907, the explorer Aurel Stein found a bag of letters in the ruins of a watchtower in western China. They had been written on paper by Sogdian merchants at the beginning of the fourth century, and one of them was addressed to Samarkand. It seems likely, therefore, that the craft arrived slowly, along with trade, rather than suddenly after a war.",
+        "Whatever its origin, paper had clear advantages. Parchment, which is made from the skin of animals, was strong but expensive, since a large book could require the skins of a whole flock of sheep. Papyrus came mainly from Egypt and broke easily when it was folded. Paper was cheaper than the first and more flexible than the second. Officials valued it for another reason. Ink could be scraped off parchment and replaced with new words, but it sank into paper, so any change to a document could be seen at once. By the end of the eighth century, paper was being made in Baghdad too, and from there the craft continued its journey west. It was several hundred years before mills were working in Italy.",
+        "Samarkand had two things that paper makers needed. The first was water. Streams near the city turned wooden wheels, which lifted heavy hammers and let them fall again. The second was the mulberry tree, which was already grown in large numbers because silkworms eat its leaves. The leaves fed the worms, and the bark of the cut branches could be used for paper, so very little was wasted.",
+        "The method itself demands more patience than equipment. First, young branches are soaked in water until the bark can be pulled off easily. The dark outer layer is scraped away with a knife, because only the pale inner layer is useful. This is boiled for several hours until it is soft. It is then beaten by the hammers until the fibres separate and form a wet mass called pulp. The pulp is mixed with water in a large tub. The paper maker lowers a flat screen into the tub and lifts it out with a thin, even layer of fibres on top. The wet sheets are piled up with cloth between them, and a heavy stone is placed on the pile to press out the water. After this, each sheet is stuck to a smooth board and left to dry.",
+        "At this stage the paper is still rough, and a pen would catch on it. The last step is what made the product of Samarkand so admired. Every sheet is laid on a hard surface and rubbed again and again with a smooth stone or a shell until it shines. A pen then moves over it without difficulty, and less ink is needed. The finished sheet is not pure white but slightly yellow, a colour that is comfortable for the eyes. In the sixteenth century Babur, who once ruled the city and later founded an empire in India, wrote in his memoirs that the best paper in the world came from Samarkand.",
+        "The craft did not last for ever. Factories learned to make paper from wood, quickly and at a very low price, and the workshops of Samarkand could not compete. By the early twentieth century, the old skills had almost disappeared, and hardly any written instructions had been left behind. Towards the end of the century, a local craftsman, Zarif Mukhtarov, decided to bring them back. Since there was nobody to teach him, he learned by experiment and by studying old sheets.",
+        "Today a mill turns once more beside a stream in Konigil, a village on the edge of the city. Visitors can watch each step of the process and try to lift a sheet out of the tub themselves, which is a good deal harder than it looks. The workshop sells notebooks, bags and even clothes made of paper. A small part of what it makes has a more serious purpose: people who repair old manuscripts need a material that is close to the original, and modern factory paper is not. A craft that once helped to spread new knowledge is now helping to protect the old.",
+      ],
+      groups: [
+        {
+          kind: "say",
+          task: "Do the following statements agree with the information given in the passage?",
+          uz: "Gap matnga mos bo'lsa TRUE, zid bo'lsa FALSE, bu haqda matnda aytilmagan bo'lsa NOT GIVEN.",
+          choices: ["TRUE", "FALSE", "NOT GIVEN"],
+          items: [
+            { ask: "The story about the Chinese prisoners was written down soon after the battle of 751.", answer: "FALSE", proof: "The writer who made the story popular lived more than two centuries after the battle." },
+            { ask: "The letters found by Aurel Stein are older than the battle near the river Talas.", answer: "TRUE", proof: "They had been written on paper by Sogdian merchants at the beginning of the fourth century, and one of them was addressed to Samarkand." },
+            { ask: "Sogdian merchants bought their paper in Samarkand.", answer: "NOT GIVEN", why: "Matnda xatlar qog'ozga yozilgani va biri Samarqandga yuborilgani aytilgan, lekin qog'oz qayerdan olingani aytilmagan." },
+            { ask: "Changes to a text were easier to notice on paper than on parchment.", answer: "TRUE", proof: "Ink could be scraped off parchment and replaced with new words, but it sank into paper, so any change to a document could be seen at once." },
+            { ask: "Paper was made in Italy before it was made in Baghdad.", answer: "FALSE", proof: "It was several hundred years before mills were working in Italy." },
+            { ask: "Mulberry trees were brought to Samarkand especially for making paper.", answer: "FALSE", proof: "The second was the mulberry tree, which was already grown in large numbers because silkworms eat its leaves." },
+            { ask: "The workshop in Konigil earns most of its money from visitors.", answer: "NOT GIVEN", why: "Matnda mehmonlar jarayonni ko'rishi va do'kon haqida gap bor, lekin daromadning ko'p qismi qayerdan kelishi aytilmagan." },
+          ],
+        },
+        {
+          kind: "gap",
+          task: "Complete the notes. Choose ONE WORD ONLY from the passage for each answer.",
+          uz: "Har bir bo'sh joyga matndan faqat bitta so'z yozing.",
+          title: "How paper is made from mulberry",
+          items: [
+            { ask: "Young branches are put in water, so that the ___ comes off.", answer: "bark", proof: "First, young branches are soaked in water until the bark can be pulled off easily." },
+            { ask: "The outer layer is removed with a ___.", answer: "knife", proof: "The dark outer layer is scraped away with a knife, because only the pale inner layer is useful." },
+            { ask: "After boiling, hammers separate the ___ from each other.", answer: "fibres/fibers", proof: "It is then beaten by the hammers until the fibres separate and form a wet mass called pulp." },
+            { ask: "A thin layer is lifted out of the tub on a flat ___.", answer: "screen", proof: "The paper maker lowers a flat screen into the tub and lifts it out with a thin, even layer of fibres on top." },
+            { ask: "Pieces of ___ keep the wet sheets apart in the pile.", answer: "cloth", proof: "The wet sheets are piled up with cloth between them, and a heavy stone is placed on the pile to press out the water." },
+            { ask: "At the end, a stone or a ___ is used to make the surface smooth.", answer: "shell", proof: "Every sheet is laid on a hard surface and rubbed again and again with a smooth stone or a shell until it shines." },
+          ],
+        },
+      ],
+    },
+    {
+      title: "The Return of the North Aral Sea",
+      uz: "Shimoliy Orolning qaytishi",
+      emoji: "🐟",
+      hasLetters: true,
+      text: [
+        "In 1960, the Aral Sea, which lies between Kazakhstan and Uzbekistan, was the fourth largest lake in the world. It had no outlet to the ocean. Its size depended on a simple balance: two great rivers, the Amu Darya and the Syr Darya, brought water in, and the hot, dry air took it away again. Fishing towns stood along its shores, and their canneries sent fish to distant cities.",
+        "The balance was destroyed on purpose. Planners in Moscow wanted the dry plains of Central Asia to produce cotton, and thousands of kilometres of canals were dug to carry river water to the fields. Many of them had no lining, so that a great deal of the water sank into the sand before it reached a single plant. The planners knew that the lake would shrink. Some of them argued that cotton was simply worth more than fish. By the end of the 1980s, so little water was arriving that the lake had split into two parts, a small one in the north and a much larger one in the south.",
+        "For the people on the shore, the change was a disaster. In places the water moved back by as much as a hundred kilometres, and harbours were left in the middle of a desert. As the lake became smaller, it also became saltier, until almost all of its native fish had died. For years, the only species worth catching was the flounder, a sea fish that had been introduced because it could survive in salt water. The dry lake bed caused further harm. Wind lifted salt and the remains of farm chemicals from it, and doctors reported high rates of lung disease in the towns nearby.",
+        "Local people in the north did not wait for a grand solution. The Syr Darya still flowed into the small northern lake, but its water escaped through a narrow channel to the south, where it spread out and evaporated. In the 1990s, they closed this channel with a wall of sand. It was cheap, it was badly protected against waves, and it broke more than once. In 1999, a storm finally swept it away. Yet while it stood, the water had risen, the salt had decreased, and reeds and birds had come back. The wall had failed as a building, but it had succeeded as an experiment.",
+        "That evidence helped to persuade the government of Kazakhstan and the World Bank to pay for something stronger. The Kok-Aral dam, a low dam thirteen kilometres long, was completed in August 2005. It has gates that can be opened when the level is too high, so that extra water is released to the south. At the same time, repairs along the Syr Darya allowed the river to carry more water. Engineers had expected the lake to need several years to fill. It took less than one.",
+        "The effects on the water were followed by effects on people. By 2007, the amount of salt had fallen by about half, and freshwater fish such as pike-perch swam back into the lake from the river, where they had survived. The yearly catch, which had been around 50 tonnes in 2004, reached about 2,000 tonnes only three years later. Fish factories opened again, and some families who had left in search of work came home. The flounder, which had fed the region through its worst years, became rare, because it does not breed well in water with so little salt.",
+        "It would be wrong, however, to describe this as the rescue of the Aral Sea. The northern part is only a small piece of the original lake. Most of the southern part is now a desert, and no dam can bring it back while the Amu Darya is used up by farms before it arrives. In that region, the work has a different aim: people plant saxaul, a tough desert bush, to hold the salty sand in place. The two halves of the lake teach two lessons. The north shows that nature can recover with surprising speed when it is given a chance. The south shows that some chances do not come twice.",
+      ],
+      groups: [
+        {
+          kind: "list",
+          task: "The passage has seven paragraphs, A–G. Choose the correct heading for paragraphs B–G from the list of headings.",
+          uz: "Har bir abzasga mos sarlavhani tanlang. Ikkita sarlavha ortiqcha.",
+          isRoman: true,
+          choices: [
+            "A cheap attempt that proved something",
+            "New life for the lake and its towns",
+            "A lake that was given up for a crop",
+            "Why fishermen refused to leave",
+            "A partial success and its limits",
+            "A stronger structure with quick results",
+            "What was lost when the water went away",
+            "An argument between two countries",
+          ],
+          items: [
+            { ask: "Paragraph B", answer: "iii", proof: "Some of them argued that cotton was simply worth more than fish." },
+            { ask: "Paragraph C", answer: "vii", proof: "For the people on the shore, the change was a disaster." },
+            { ask: "Paragraph D", answer: "i", proof: "The wall had failed as a building, but it had succeeded as an experiment." },
+            { ask: "Paragraph E", answer: "vi", proof: "Engineers had expected the lake to need several years to fill. It took less than one." },
+            { ask: "Paragraph F", answer: "ii", proof: "The effects on the water were followed by effects on people." },
+            { ask: "Paragraph G", answer: "v", proof: "It would be wrong, however, to describe this as the rescue of the Aral Sea." },
+          ],
+        },
+        {
+          kind: "gap",
+          task: "Complete the summary. Choose ONE WORD ONLY from the passage for each answer.",
+          uz: "Har bir bo'sh joyga matndan faqat bitta so'z yozing.",
+          title: "How the lake was lost",
+          items: [
+            { ask: "River water was taken to the fields through ___, many of which lost water on the way.", answer: "canals", proof: "Planners in Moscow wanted the dry plains of Central Asia to produce cotton, and thousands of kilometres of canals were dug to carry river water to the fields." },
+            { ask: "Later, a fish called the ___ was almost the only one left to catch.", answer: "flounder", proof: "For years, the only species worth catching was the flounder, a sea fish that had been introduced because it could survive in salt water." },
+            { ask: "Salt and farm chemicals were carried by the ___, and many people became ill.", answer: "wind", proof: "Wind lifted salt and the remains of farm chemicals from it, and doctors reported high rates of lung disease in the towns nearby." },
+            { ask: "The first wall in the north was made of ___ and was destroyed in 1999.", answer: "sand", proof: "In the 1990s, they closed this channel with a wall of sand." },
+          ],
+        },
+        {
+          kind: "pick",
+          task: "Choose the correct letter, A, B, C or D.",
+          uz: "To'g'ri javobni tanlang.",
+          items: [
+            {
+              ask: "What does the writer say about the gates of the Kok-Aral dam?",
+              options: ["They keep fish from leaving the lake.", "They let water go south when there is too much.", "They were added after the lake had filled.", "They are closed every winter."],
+              answer: "B",
+              proof: "It has gates that can be opened when the level is too high, so that extra water is released to the south.",
+            },
+            {
+              ask: "Where did the freshwater fish come from after 2005?",
+              options: ["Fish factories bred them.", "They were brought from other lakes.", "They had lived in the southern part.", "They had survived in the river."],
+              answer: "D",
+              proof: "By 2007, the amount of salt had fallen by about half, and freshwater fish such as pike-perch swam back into the lake from the river, where they had survived.",
+            },
+            {
+              ask: "Why can a dam not save the southern part, according to the writer?",
+              options: ["Too little river water gets there.", "The ground there is too soft.", "It would cost more than the fish are worth.", "Farmers there are against it."],
+              answer: "A",
+              proof: "Most of the southern part is now a desert, and no dam can bring it back while the Amu Darya is used up by farms before it arrives.",
+            },
+          ],
+        },
+      ],
+    },
+    {
+      title: "What the Sleeping Brain Keeps",
+      uz: "Uxlayotgan miya nimani saqlaydi",
+      emoji: "🧠",
+      text: [
+        "Students have always been told to sleep before an examination, usually by parents, and usually without any explanation. The advice turns out to be better than the people who give it may realise. Sleep does more than remove tiredness. A growing body of research suggests that it changes what we remember, and perhaps even decides what is worth remembering at all.",
+        "The scientific study of forgetting began in the 1880s with Hermann Ebbinghaus, a German psychologist who used himself as his only subject. He learned long lists of meaningless syllables and measured how much of them he had lost after an hour, a day or a month. Most of the loss, he found, happened early, and after that forgetting slowed down. Curiously, one part of his results did not fit a smooth curve: he had forgotten rather little during the hours that included a night. Ebbinghaus noticed this, thought it unlikely, and moved on. It is a useful reminder that even careful scientists can look straight at a discovery and not see it.",
+        "In 1924, John Jenkins and Karl Dallenbach examined the question directly. Two students lived in a laboratory for several weeks and learned lists of syllables, either in the morning or just before going to bed. After eight hours awake, they could recall only about a tenth of a list. After eight hours of sleep, they could recall more than half. The result was impressive, but the explanation offered for it was modest. The authors believed that sleep was simply a quiet time. During the day, new impressions push out old ones, and at night there are none. Sleep, in this view, was like a locked door. It protected memories, but it did nothing to them.",
+        "This passive picture lasted for decades, and it was animals that did most to change it. When a rat explores a maze, certain cells in a part of its brain called the hippocampus become active in particular places, so that a path through the maze produces a pattern of activity, rather like notes in a melody. In 1994, Matthew Wilson and Bruce McNaughton reported that cells which had been active together during exploration were active together again when the rats slept afterwards. The sleeping brain, it seemed, was playing the day's melody once more. Later studies showed that the order of the notes was kept too, although the whole tune was often played many times faster.",
+        "Replay might, of course, be only an echo with no use. To show that it matters, one has to influence it and see whether memory changes. In 2007, a group led by Björn Rasch found an elegant way to do this. Volunteers learned the positions of pairs of cards, as in the children's game, while a smell of roses was in the air. That night, some of them were given the same smell again during deep sleep. They did not wake up, and they did not remember any smell in the morning, but they remembered the cards better than on nights without it. When the smell had not been present during learning, it did not help. The roses were not a medicine. They worked as a reminder, and the brain had acted on it while its owner knew nothing.",
+        "Not everybody believes that strengthening is the whole story. Giulio Tononi and Chiara Cirelli have proposed almost the opposite. Learning makes the connections between brain cells stronger, they point out, and this cannot go on without limit, because strong connections need energy and space. In their opinion, the main job of deep sleep is to turn all of these connections down a little. Weak traces, such as the colour of a stranger's coat, vanish, while important ones remain and stand out more clearly than before. On this account, we remember better after sleep precisely because we have forgotten something. The two ideas are often presented as rivals, but I see no good reason why a brain should not do both, just as a gardener both waters plants and pulls out weeds.",
+        "What should a learner conclude from all this? Certain companies already sell devices that promise to teach languages during the night. The evidence gives them little support. In the experiments described here, nothing new was learned during sleep; what had been learned before was only made firmer. It should also be admitted that the effects are not always large. When some of the classic experiments were repeated with more people, the advantage of sleep was smaller than had first been reported, and a few researchers doubt that it is as important as textbooks claim. Such caution is healthy, and it does not damage the central finding.",
+        "The practical message is less exciting than a machine under the pillow, but it is free. A student who studies until three in the morning gains a few extra hours and pays for them twice: with a tired mind on the next day, and with the loss of the very hours in which the brain would have put its new knowledge in order. Schools, which rarely mention sleep when they teach pupils how to study, would do well to correct this. The night is not a break from learning. It is the second half of it.",
+      ],
+      groups: [
+        {
+          kind: "pick",
+          task: "Choose the correct letter, A, B, C or D.",
+          uz: "To'g'ri javobni tanlang.",
+          items: [
+            {
+              ask: "Why does the writer mention that Ebbinghaus “moved on”?",
+              options: ["to show that his method was careless", "to explain why he changed his subject", "to show that an important clue was ignored", "to suggest that he slept too little"],
+              answer: "C",
+              proof: "It is a useful reminder that even careful scientists can look straight at a discovery and not see it.",
+            },
+            {
+              ask: "What does the comparison with a “locked door” tell us about sleep?",
+              options: ["It keeps memories safe without changing them.", "It stops us from remembering our dreams.", "It makes old memories hard to reach.", "It can be interrupted at any time."],
+              answer: "A",
+              proof: "It protected memories, but it did nothing to them.",
+            },
+            {
+              ask: "In the fourth paragraph, the “melody” stands for",
+              options: ["a sound that was played to the rats.", "the noise of a sleeping animal.", "the time that a rat needs for a maze.", "a pattern of activity in brain cells."],
+              answer: "D",
+              proof: "a path through the maze produces a pattern of activity, rather like notes in a melody.",
+            },
+            {
+              ask: "What did the experiment with the smell of roses show?",
+              options: ["Pleasant smells improve the quality of sleep.", "A smell helped only if it was linked to the learning.", "Volunteers learned better when they woke at night.", "People remember smells longer than pictures."],
+              answer: "B",
+              proof: "When the smell had not been present during learning, it did not help.",
+            },
+            {
+              ask: "The writer mentions a gardener in order to",
+              options: ["show that nature helps us to relax.", "criticise a theory that is too simple.", "suggest that two theories can both be right.", "explain how brain cells grow."],
+              answer: "C",
+              proof: "The two ideas are often presented as rivals, but I see no good reason why a brain should not do both, just as a gardener both waters plants and pulls out weeds.",
+            },
+          ],
+        },
+        {
+          kind: "say",
+          task: "Do the following statements agree with the claims of the writer?",
+          uz: "Gap muallif fikriga mos bo'lsa YES, zid bo'lsa NO, muallif fikri aytilmagan bo'lsa NOT GIVEN.",
+          choices: ["YES", "NO", "NOT GIVEN"],
+          items: [
+            { ask: "People who advise students to sleep before an examination often do not know how good their advice is.", answer: "YES", proof: "The advice turns out to be better than the people who give it may realise." },
+            { ask: "Devices that teach languages at night are a good choice for busy people.", answer: "NO", proof: "The evidence gives them little support." },
+            { ask: "Repeating old experiments with more people has made the link between sleep and memory worthless.", answer: "NO", proof: "Such caution is healthy, and it does not damage the central finding." },
+            { ask: "Schools should begin their lessons later in the morning.", answer: "NOT GIVEN", why: "Muallif maktablar uyqu haqida gapirishi kerak, deydi, lekin darslar soat nechada boshlanishi haqida hech narsa demaydi." },
+            { ask: "Students who study very late lose more than they win.", answer: "YES", proof: "A student who studies until three in the morning gains a few extra hours and pays for them twice" },
+          ],
+        },
+        {
+          kind: "list",
+          task: "Match each statement with the correct researcher or researchers, A–E.",
+          uz: "Har bir gapga mos olimlarni tanlang. Bittasi ortiqcha.",
+          choices: ["Hermann Ebbinghaus", "John Jenkins and Karl Dallenbach", "Matthew Wilson and Bruce McNaughton", "Björn Rasch and his group", "Giulio Tononi and Chiara Cirelli"],
+          items: [
+            { ask: "The brain has to make its connections weaker during sleep.", answer: "E", proof: "In their opinion, the main job of deep sleep is to turn all of these connections down a little." },
+            { ask: "Memories survive the night because nothing new arrives to replace them.", answer: "B", proof: "During the day, new impressions push out old ones, and at night there are none." },
+            { ask: "It is possible to influence from outside what the sleeping brain works on.", answer: "D", proof: "They worked as a reminder, and the brain had acted on it while its owner knew nothing." },
+            { ask: "We forget the most in the first period after learning.", answer: "A", proof: "Most of the loss, he found, happened early, and after that forgetting slowed down." },
+          ],
+        },
+      ],
+    },
+  ],
+};

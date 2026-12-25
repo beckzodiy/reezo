@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { translate } from "@/lib/skills/dictionary";
+import { toLetter } from "@/lib/skills/ielts";
 
 /** A word with the marks before and after it, which stay on the same line */
 const WORD = /^([^A-Za-z]*)([A-Za-z]+(?:['-][A-Za-z]+)*)(.*)$/;
@@ -22,11 +23,17 @@ interface Hint {
 export default function ReadingText({
   text,
   active,
+  words,
+  hasLetters,
 }: {
   /** One string for each paragraph */
   text: string[];
   /** The paragraph that is being read aloud */
   active?: number;
+  /** What words mean here, where it is not in the dictionary or something else than there */
+  words?: Record<string, string>;
+  /** A, B, C before the paragraphs */
+  hasLetters?: boolean;
 }) {
   const area = useRef<HTMLDivElement>(null);
   const bubble = useRef<HTMLSpanElement>(null);
@@ -50,9 +57,10 @@ export default function ReadingText({
     <div ref={area} lang="en" className="relative text-left text-lg leading-relaxed">
       {text.map((paragraph, i) => (
         <p key={i} className={`-mx-2 mb-2 rounded-2xl px-2 py-1 transition-colors ${active === i ? "bg-tg-blue-tint" : ""}`}>
+          {hasLetters && <b className="mr-2 text-tg-blue-text">{toLetter(i)}</b>}
           {paragraph.split(" ").map((token, j) => {
             const [, before, word, after] = WORD.exec(token) ?? [];
-            const meaning = word && translate(word);
+            const meaning = word && (words?.[word.toLowerCase()] ?? translate(word));
             if (!meaning) return `${token} `;
             const id = `${i} ${j}`;
             return (

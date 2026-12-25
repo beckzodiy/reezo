@@ -39,6 +39,7 @@ export const RULES = {
       writing: 1,
       speaking: 1,
       exam: 2,
+      ielts: 2,
     } satisfies Record<Learning, number>,
     /** More for the first lesson of a day, if there was one on the day before too */
     habit: 0.5,

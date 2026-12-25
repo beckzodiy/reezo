@@ -651,6 +651,11 @@ html:has(.tg-app:not(.tg-inset))::-webkit-scrollbar { display: none; }
   row-gap: 0.75rem;
   background: repeating-linear-gradient(transparent 0 3.4rem, var(--tg-line) 3.4rem 3.525rem, transparent 3.525rem 3.625rem);
 }
+/* While a word is written into a gap, the keyboard leaves little room, so only the questions stay */
+@media (max-height: 26rem) {
+  .tg-ielts:has(input:focus) > [data-hides] { display: none; }
+  .tg-ielts .tg-player-content { overflow: hidden auto; }
+}
 /* The exercises for the four skills, see components/tg/skills. A word of a text, and what it means */
 .tg-word { border-radius: 0.3rem; }
 .tg-word[data-picked] {
