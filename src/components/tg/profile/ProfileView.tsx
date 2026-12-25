@@ -80,6 +80,7 @@ export default function ProfileView({ panel, onClosePanel }: { panel: PanelKind 
             <LinkRow icon="user" color="sky" label={P.mine.title} onClick={() => open({ name: "mine" })} />
             <LinkRow icon="at" label={P.usernames.title} value={me.usernames.length === 0 ? P.usernames.choose : me.usernames.length > 1 ? me.usernames.length : undefined} onClick={() => open({ name: "usernames" })} />
             <LinkRow icon="target" color="green" label={P.goal.title} value={`${me.goal} XP`} onClick={() => open({ name: "goal" })} />
+            <LinkRow icon="bell" color="orange" label={P.reminders.title} value={me.reminders ? undefined : P.reminders.off} onClick={() => open({ name: "reminders" })} />
           </Group>
           {me.isAdmin && (
             <Group>

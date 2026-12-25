@@ -9,6 +9,7 @@ import { EXAM, SKILL_NAMES, SKILLS } from "@/lib/skills";
 import { vibrate } from "@/lib/telegramWebApp";
 import { tashkentHour } from "@/lib/time";
 import { XP } from "@/lib/xp";
+import Bubble from "./bota/Bubble";
 import { UnitRoad } from "./CourseView";
 import { HeartCount } from "./Hearts";
 import DayCard, { Flame } from "./home/DayCard";
@@ -17,7 +18,6 @@ import { H } from "./home/texts";
 import WeekCard from "./home/WeekCard";
 import { formatXp, getNextLesson } from "./progress";
 import { SKILL_TEXTS } from "./skills/texts";
-import Soniya from "./Soniya";
 import { Art } from "./ui";
 import type { GameState, HeartState, TgLesson, View } from "./types";
 
@@ -84,8 +84,7 @@ export default function HomeView({
   ] as const;
   const stat = "flex h-11 items-center gap-1 rounded-full px-1 font-heading font-bold";
 
-  // When she is worried about the streak
-  const isWorried = greeting.line === "streak" && !game.wasSaved;
+  const { isWorried } = greeting;
   useEffect(() => {
     if (!isWorried || hasWarned) return;
     hasWarned = true;
@@ -111,9 +110,7 @@ export default function HomeView({
       </header>
 
       <section className="tg-card mb-4 rounded-3xl p-4">
-        <Soniya mood={greeting.mood} line={greeting.line}>
-          {greeting.text}
-        </Soniya>
+        <Bubble move={greeting.move}>{greeting.text}</Bubble>
         {next && (
           <p className="mt-4 px-1 leading-tight">
             <span className="tg-hint block text-sm font-semibold">

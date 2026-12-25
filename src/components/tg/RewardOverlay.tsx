@@ -3,12 +3,10 @@
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 import type { Reward } from "@/lib/rewards";
-import { LINES } from "@/lib/soniya";
-import { playEffect, speak, stopTalking } from "@/lib/sound";
 import { useBackButton, useSwipeLock, vibrate } from "@/lib/telegramWebApp";
-import Mascot from "./Mascot";
+import Bota from "./bota/Bota";
+import Caption from "./bota/Caption";
 import { BUTTON, Confetti, QUIET_BUTTON, Screen } from "./player/parts";
-import { Caption } from "./Soniya";
 import { RewardPicture } from "./ui";
 
 /** Congratulates on new rewards. */
@@ -23,12 +21,7 @@ export default function RewardOverlay({
 }) {
   useBackButton(onClose);
   useSwipeLock();
-  useEffect(() => {
-    playEffect("grow");
-    vibrate("success");
-    void speak("reward", { delay: 800 }); // after the effect
-    return stopTalking;
-  }, []);
+  useEffect(() => vibrate("success"), []);
 
   const isOne = rewards.length === 1;
   const title = isOne ? "Yangi mukofot!" : `${rewards.length} ta yangi mukofot!`;
@@ -74,10 +67,10 @@ export default function RewardOverlay({
                 </motion.li>
               ))}
             </ul>
-            <div className="relative mt-6 flex items-center gap-3">
-              <Mascot mood="cheer" className="w-16 flex-shrink-0" />
+            <div className="relative mt-6 flex items-center gap-6">
+              <Bota move="gift" isLoud className="w-16" />
               <p className="tg-bubble rounded-2xl px-4 py-2.5 text-left text-sm">
-                <Caption line={LINES.reward} />
+                <Caption id="reward" />
               </p>
             </div>
           </div>

@@ -2,12 +2,14 @@
 
 // The small screens with settings
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { changeDeviceSettings, useDeviceSettings, type DeviceSettings } from "@/lib/deviceSettings";
 import type { Session } from "@/lib/sessions";
 import { playEffect } from "@/lib/sound";
-import { vibrate } from "@/lib/telegramWebApp";
+import { allowMessages, vibrate } from "@/lib/telegramWebApp";
 import { GOALS, XP } from "@/lib/xp";
+import Bota from "../bota/Bota";
+import { toMessage } from "../useApi";
 import { useLoaded, useProfileApp } from "./context";
 import Page from "./Page";
 import { Group, Icon, Row, SwitchRow, Tile, Waiting } from "./parts";
@@ -82,6 +84,52 @@ export function GoalScreen() {
           ))}
         </div>
       </Group>
+    </Page>
+  );
+}
+
+export function RemindersScreen() {
+  const { me, change, load, say } = useProfileApp();
+  const R = P.reminders;
+  const [samples, setSamples] = useState(0);
+  const [isSending, setSending] = useState(false);
+
+  const turn = async (isOn: boolean) => {
+    if (isOn && !(await allowMessages())) return say(R.refused, true);
+    await change({ reminders: isOn });
+  };
+  const sendSample = async () => {
+    setSending(true);
+    try {
+      await load("/api/admin/reminders", "POST", { number: samples });
+      setSamples(samples + 1);
+      say(R.sent);
+    } catch (error) {
+      say(toMessage(error), true);
+    }
+    setSending(false);
+  };
+  return (
+    <Page title={R.title}>
+      <Bota move={me.reminders ? "hello" : "sleep"} className="mx-auto mt-10 w-28" />
+      <Group note={R.note}>
+        <SwitchRow label={R.label} sub={R.sub} isOn={me.reminders} onChange={turn} />
+      </Group>
+      {me.isAdmin && (
+        <Group title={R.samples} note={R.sampleNote}>
+          <Row
+            lead={
+              <span className="pf-lead text-[var(--pf-blue)]">
+                <Icon name="plane" size={24} />
+              </span>
+            }
+            label={R.sample}
+            disabled={isSending}
+            onClick={sendSample}
+            className="text-[var(--pf-blue)]"
+          />
+        </Group>
+      )}
     </Page>
   );
 }

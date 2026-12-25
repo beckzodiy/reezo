@@ -4,8 +4,9 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { motion } from "framer-motion";
 import { findSlips, isSame } from "@/lib/skills/check";
 import { WRITING, type Writing } from "@/lib/skills/writing";
-import { playEffect, preloadLine, speak } from "@/lib/sound";
+import { playEffect } from "@/lib/sound";
 import { vibrate } from "@/lib/telegramWebApp";
+import { preloadMoves } from "../bota/sheets";
 import type { PlayerApp } from "../player/ExercisePlayer";
 import Finish from "../player/Finish";
 import { BUTTON, Feedback, Player, QUIET_BUTTON, Screen, SPRING } from "../player/parts";
@@ -50,13 +51,12 @@ export default function WritingPlayer({
   const [before] = useState(game);
   const [text, setText] = useState(() => draft.read(id));
   useEffect(() => {
-    void preloadLine("done");
-    void speak("writing", { delay: 300 });
+    void preloadMoves(["happy", "sad"]).then(() => preloadMoves(["dance"], true));
   }, []);
 
   if (step === STEPS.length)
     return (
-      <Finish title={K.writing.finished} line="done" before={before} game={game} goal={goal} onSave={onFinish} onClose={onClose} />
+      <Finish title={K.writing.finished} caption="done" before={before} game={game} goal={goal} onSave={onFinish} onClose={onClose} />
     );
 
   const next = () => setStep(step + 1);
@@ -147,7 +147,7 @@ function Fix({ topic, onDone }: { topic: Writing; onDone: () => void }) {
       footer={<Submit disabled={!text.trim() || verdict !== null} />}
       overlay={
         verdict && (
-          <Feedback isWrong={verdict === "wrong"} number={topic.level} hasSoniya>
+          <Feedback isWrong={verdict === "wrong"} number={topic.level} hasBota>
             {verdict === "wrong" && (
               <>
                 <p className="mt-1">{K.writing.fixed}</p>
@@ -188,7 +188,7 @@ function FinishSentence({ topic, onDone }: { topic: Writing; onDone: () => void 
     <Step
       onSubmit={check}
       footer={<Submit disabled={isRight} />}
-      overlay={isRight && <Feedback isWrong={false} number={topic.level + 1} hasSoniya />}
+      overlay={isRight && <Feedback isWrong={false} number={topic.level + 1} hasBota />}
     >
       <h1 className="mb-1 font-heading text-xl font-bold">{task}</h1>
       <p className="tg-hint mb-4">

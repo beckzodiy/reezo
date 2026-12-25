@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 export interface DeviceSettings {
   /** "auto" follows Telegram */
   theme: "auto" | "light" | "dark";
-  /** Effects and Soniya's voice. The English texts are heard anyway, because they belong to the lessons */
+  /** Effects and the sounds of Bo'ta. The English texts are heard anyway, because they belong to the lessons */
   sound: boolean;
   vibration: boolean;
 }

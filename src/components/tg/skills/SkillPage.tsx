@@ -8,12 +8,14 @@ import { SPEAKING } from "@/lib/skills/speaking";
 import type { Level, Topic } from "@/lib/skills/types";
 import { WRITING } from "@/lib/skills/writing";
 import { XP } from "@/lib/xp";
-import Soniya from "../Soniya";
+import Bubble from "../bota/Bubble";
+import type { Move } from "../bota/moves";
 import type { GameState } from "../types";
 import { Bar, Header } from "../ui";
 import { K, LEVELS, SKILL_TEXTS } from "./texts";
 
 const TOPICS: Record<Skill, Topic[]> = { reading: READING, listening: LISTENING, writing: WRITING, speaking: SPEAKING };
+const MOVES: Record<Skill, Move> = { reading: "read", listening: "listen", writing: "write", speaking: "speak" };
 
 /** All exercises of a skill, from easy to hard. Every one is open from the start. */
 export default function SkillPage({
@@ -34,9 +36,7 @@ export default function SkillPage({
   return (
     <>
       <Header title={title} onBack={onBack} />
-      <Soniya mood="hello" line={skill}>
-        {about}
-      </Soniya>
+      <Bubble move={MOVES[skill]}>{about}</Bubble>
       <div className="mb-6 mt-5">
         <p className="mb-1.5 text-sm font-bold">{K.progress(done, topics.length)}</p>
         <Bar value={done} max={topics.length} />

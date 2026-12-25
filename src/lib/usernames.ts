@@ -49,7 +49,7 @@ export const SEARCH_FROM = 2;
 export const toUsername = (text: string) => text.trim().replace(/^@+/, "").toLowerCase();
 
 /** Names that could be taken for the school itself */
-const RESERVED = /qooduq|^admin|_admin|admin$|^(support|yordam|help|info|premium|telegram|moderator|official|rasmiy|soniya|direktor|director|qcoin|market|reyting|daraxt|profil|system|root)$/;
+const RESERVED = /qooduq|^admin|_admin|admin$|^(support|yordam|help|info|premium|telegram|moderator|official|rasmiy|soniya|bota|bo_ta|botaloq|direktor|director|qcoin|market|reyting|daraxt|profil|system|root)$/;
 
 /** Words that children should not read. Some are only looked for at the beginning, because they hide in harmless ones */
 const RUDE =

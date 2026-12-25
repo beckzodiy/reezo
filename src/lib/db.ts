@@ -158,6 +158,7 @@ const USER_TABLES = [
   "rewards_seen",
   "premium_gifts",
   "usernames",
+  "reminders",
 ];
 
 /** Returns false if there was no such user. */

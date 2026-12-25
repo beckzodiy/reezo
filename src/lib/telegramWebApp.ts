@@ -7,7 +7,7 @@ export type InvoiceStatus = "paid" | "cancelled" | "failed" | "pending";
 
 export interface TelegramWebApp {
   initData: string;
-  initDataUnsafe: { start_param?: string };
+  initDataUnsafe: { start_param?: string; user?: { allows_write_to_pm?: boolean } };
   platform: string;
   colorScheme: "light" | "dark";
   isFullscreen?: boolean;
@@ -23,6 +23,7 @@ export interface TelegramWebApp {
   openTelegramLink(url: string): void;
   /** `event.response` is signed by Telegram. It is missing if the answer took too long */
   requestContact(callback: (shared: boolean, event: { response?: string }) => void): void;
+  requestWriteAccess(callback: (isAllowed: boolean) => void): void;
   disableVerticalSwipes(): void;
   enableVerticalSwipes(): void;
   BackButton: {
@@ -49,6 +50,19 @@ export function getWebApp(): TelegramWebApp | null {
 export function supports(version: string): TelegramWebApp | null {
   const app = getWebApp();
   return app?.isVersionAtLeast(version) ? app : null;
+}
+
+/** Asks whether the bot may write to the student, if it may not yet. Resolves to the answer. */
+export function allowMessages(): Promise<boolean> {
+  const app = supports("6.9");
+  if (!app || app.initDataUnsafe.user?.allows_write_to_pm) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    try {
+      app.requestWriteAccess(resolve);
+    } catch {
+      resolve(false); // Telegram is asking already
+    }
+  });
 }
 
 /** "tap" for buttons, "press" for the important ones, "heavy" for big moments, "select" for one of several choices, and what came out of it */

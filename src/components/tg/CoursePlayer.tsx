@@ -3,8 +3,8 @@
 import { COURSE, type CourseLesson } from "@/lib/course";
 import { buildExercises } from "@/lib/exercises";
 import { XP } from "@/lib/xp";
+import Bota from "./bota/Bota";
 import { SayButton } from "./ExerciseView";
-import Mascot from "./Mascot";
 import ExercisePlayer, { type Outcome, type PlayerApp } from "./player/ExercisePlayer";
 import { Message, PICTURE } from "./player/parts";
 import { Art, Marked } from "./ui";
@@ -27,10 +27,9 @@ export default function CoursePlayer({
       build={() => buildExercises(lesson)}
       costsHearts={!isRepeat}
       startLabel={isRepeat ? "Boshlash" : `Boshlash +${XP.course} XP`}
-      startLine="letsGo"
       intro={<Intro lesson={lesson} unit={unit} isRepeat={isRepeat} />}
       title={lesson.isReview ? `${unit + 1}-bo'lim yakunlandi!` : "Dars yakunlandi!"}
-      picture={lesson.isReview && <Art name="trophy" className="absolute -right-14 bottom-0 w-20" />}
+      finalMove={lesson.isReview ? "trophy" : undefined}
       {...app}
     />
   );
@@ -43,7 +42,7 @@ function Intro({ lesson, unit, isRepeat }: { lesson: CourseLesson; unit: number;
   return (
     <>
       <div className="mb-5 flex items-center gap-4">
-        <Mascot className="w-24 flex-shrink-0" />
+        <Bota move="hello" className="w-20" />
         <div>
           <p className="tg-hint text-sm font-semibold">
             {unit + 1}-bo&apos;lim · {COURSE[unit].lessons.indexOf(lesson) + 1}-dars

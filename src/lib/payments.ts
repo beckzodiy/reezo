@@ -1,11 +1,7 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
-import { requireSecret } from "./auth";
-import { hmacSha256, toHex } from "./crypto";
+import { appButton, callBotApi, ensureWebhook } from "./botApi";
 import { PREMIUM_PERIOD_SECONDS, PREMIUM_STARS } from "./premium";
-
-const SITE_URL = "https://qooduq.beckzodiy.com";
-const WEBHOOK_URL = `${SITE_URL}/api/telegram/webhook`;
-export const MINI_APP_URL = `${SITE_URL}/tg`;
+import { switchReminders, welcome } from "./reminders";
 
 const PAYLOAD_PREFIX = "premium:";
 
@@ -48,20 +44,7 @@ export async function listPremium(): Promise<Map<string, PremiumStatus>> {
   return new Map(results.map((row) => [row.userId, toStatus(row)]));
 }
 
-// ─── Bot API ───
-
-async function callBotApi<T>(method: string, params: object = {}): Promise<T> {
-  const token = requireSecret("TELEGRAM_BOT_TOKEN");
-  const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(params),
-    next: { revalidate: 0 }, // not `cache: "no-store"`: Cloudflare throws an error for that option
-  });
-  const data = (await res.json()) as { ok: boolean; result: T; description?: string };
-  if (!data.ok) throw new Error(`Telegram ${method} failed: ${data.description}`);
-  return data.result;
-}
+// ─── The bot ───
 
 /** A link that opens the Mini App in Telegram and gives it a parameter */
 export async function getMiniAppLink(param: string): Promise<string> {
@@ -69,24 +52,8 @@ export async function getMiniAppLink(param: string): Promise<string> {
   return `https://t.me/${username}?startapp=${param}`;
 }
 
-/** Telegram sends this back in a header, which proves that an update is from Telegram. */
-export async function getWebhookSecret(): Promise<string> {
-  return toHex(await hmacSha256(requireSecret("AUTH_SECRET"), "telegram-webhook"));
-}
-
-/** Payments cannot be confirmed without the webhook, so this runs before every invoice. */
-async function ensureWebhook() {
-  const { url } = await callBotApi<{ url: string }>("getWebhookInfo");
-  if (url && url !== WEBHOOK_URL) throw new Error("The bot already has a webhook of another service");
-  await callBotApi("setWebhook", {
-    url: WEBHOOK_URL,
-    secret_token: await getWebhookSecret(),
-    allowed_updates: ["message", "pre_checkout_query"],
-  });
-}
-
 export async function createPremiumInvoice(userId: string): Promise<string> {
-  await ensureWebhook();
+  await ensureWebhook(); // without it payments can't be confirmed
   return callBotApi<string>("createInvoiceLink", {
     title: "Qooduq Premium",
     description: "30 kunlik Premium obuna. Har 30 kunda avtomatik yangilanadi.",
@@ -128,6 +95,9 @@ const TERMS_TEXT = `Qooduq Premium shartlari
 • Uni istalgan vaqtda Telegram sozlamalarida, "Stars" bo'limida bekor qilish mumkin. Premium to'langan muddat oxirigacha ishlaydi.
 • 18 yoshga to'lmagan bo'lsangiz, to'lovdan oldin ota-onangizdan ruxsat oling.
 • Savollar va pulni qaytarish: /paysupport`;
+
+const STOP_TEXT =
+  "Mayli, endi darslarni eslatmayman 🤐\n\nFikringiz o'zgarsa, /start bosing yoki ilovada Profil → Eslatmalar bo'limidan yoqing.";
 
 /** Handles one update. The returned object is a Bot API call that Telegram runs for us. */
 export async function handleUpdate(update: Update): Promise<object | null> {
@@ -186,11 +156,13 @@ export async function handleUpdate(update: Update): Promise<object | null> {
   });
   switch (message.text?.split(/[\s@]/)[0]) {
     case "/start":
+      await welcome(message.chat.id);
       return reply("Qooduqqa xush kelibsiz! 👋\n\nIngliz tilini o'rganishni boshlash uchun ilovani oching.", {
-        reply_markup: {
-          inline_keyboard: [[{ text: "🚀 Ilovani ochish", web_app: { url: MINI_APP_URL } }]],
-        },
+        reply_markup: appButton("🚀 Ilovani ochish"),
       });
+    case "/stop":
+      await switchReminders(message.chat.id, false);
+      return reply(STOP_TEXT);
     case "/paysupport":
       return reply(SUPPORT_TEXT);
     case "/terms":

@@ -1,0 +1,81 @@
+// Calls to Telegram's Bot API
+
+import { requireSecret } from "./auth";
+import { hmacSha256, toHex } from "./crypto";
+
+const SITE_URL = "https://qooduq.beckzodiy.com";
+const MINI_APP_URL = `${SITE_URL}/tg`;
+const WEBHOOK_URL = `${SITE_URL}/api/telegram/webhook`;
+
+export class BotApiError extends Error {
+  constructor(
+    method: string,
+    /** Like the status of HTTP: 403 if the student has blocked the bot, 429 if it writes too fast */
+    readonly code: number | undefined,
+    description: string | undefined
+  ) {
+    super(`Telegram ${method} failed: ${description}`);
+  }
+}
+
+export async function callBotApi<T>(method: string, params: object = {}): Promise<T> {
+  const token = requireSecret("TELEGRAM_BOT_TOKEN");
+  const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(params),
+    next: { revalidate: 0 }, // not `cache: "no-store"`: Cloudflare throws an error for that option
+  });
+  const data = (await res.json()) as { ok: boolean; result: T; error_code?: number; description?: string };
+  if (!data.ok) throw new BotApiError(method, data.error_code, data.description);
+  return data.result;
+}
+
+/** Telegram sends this back in a header, which proves that an update is from Telegram. */
+export async function getWebhookSecret(): Promise<string> {
+  return toHex(await hmacSha256(requireSecret("AUTH_SECRET"), "telegram-webhook"));
+}
+
+/** From then on the bot hears of commands and payments. */
+export async function ensureWebhook() {
+  const { url } = await callBotApi<{ url: string }>("getWebhookInfo");
+  if (url && url !== WEBHOOK_URL) throw new Error("The bot already has a webhook of another service");
+  await callBotApi("setWebhook", {
+    url: WEBHOOK_URL,
+    secret_token: await getWebhookSecret(),
+    allowed_updates: ["message", "pre_checkout_query"],
+  });
+}
+
+/** A button under a message that opens the Mini App */
+export const appButton = (text: string) => ({ inline_keyboard: [[{ text, web_app: { url: MINI_APP_URL } }]] });
+
+// ─── Bo'ta ───
+
+/** t.me/addstickers/<name> */
+const PACK = "botaligim_qudooq";
+
+/** Which stickers the bot sends: the emoji that belongs to it, and its place in the pack */
+const STICKERS = {
+  tea: ["🍵", 0],
+  think: ["💡", 2],
+  read: ["📖", 7],
+  please: ["🥺", 8],
+  ok: ["👍", 9],
+  love: ["❤", 10],
+  hello: ["👋", 12],
+  cry: ["😭", 15],
+} as const;
+
+export type Sticker = keyof typeof STICKERS;
+
+/** The ids under which the bot can send the stickers. They are different for every bot. */
+export async function findStickers(): Promise<Partial<Record<Sticker, string>>> {
+  const { stickers } = await callBotApi<{ stickers: { file_id: string; emoji?: string }[] }>("getStickerSet", { name: PACK });
+  const find = (emoji: string, place: number) => {
+    const fitting = stickers.filter((s) => s.emoji?.startsWith(emoji));
+    // If the emoji does not tell which one it is, the place does
+    return (fitting.length === 1 ? fitting[0] : stickers[place])?.file_id;
+  };
+  return Object.fromEntries(Object.entries(STICKERS).map(([name, [emoji, place]]) => [name, find(emoji, place)]));
+}

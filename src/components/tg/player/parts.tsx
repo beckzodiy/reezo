@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 import { X } from "lucide-react";
 import { stopTalking } from "@/lib/sound";
 import { useBackButton, useSwipeLock } from "@/lib/telegramWebApp";
-import Mascot from "../Mascot";
+import Bota from "../bota/Bota";
 import Sheet from "../Sheet";
 import { Bar } from "../ui";
 
@@ -15,6 +15,8 @@ export const BUTTON = "tg-button w-full rounded-full py-3.5 font-heading font-bo
 export const QUIET_BUTTON = "mt-2 w-full rounded-full py-3 font-heading font-bold";
 /** Size of the picture in the middle of a screen. Small phones need the room for the words */
 export const PICTURE = "w-[clamp(5.5rem,44vh_-_10.5rem,13rem)]";
+/** The same for Bo'ta, who is slimmer */
+export const BOTA = "w-[clamp(4.75rem,38vh_-_9rem,11rem)]";
 export const SPRING = { type: "spring", stiffness: 420, damping: 36 } as const;
 
 const PRAISE = ["Barakalla!", "Zo'r!", "Ajoyib!", "To'g'ri!", "Qoyil!"];
@@ -55,7 +57,7 @@ export function Player({
   return (
     <>
       <main className="tg-player mx-auto flex max-w-xl flex-col">
-        <header className="flex h-14 flex-shrink-0 items-center gap-2 px-3">
+        <header className="relative z-10 flex h-14 flex-shrink-0 items-center gap-2 px-3">
           {canClose && (
             <button type="button" onClick={leave} aria-label={`${name}dan chiqish`} className="tg-press flex h-11 w-11 flex-shrink-0 items-center justify-center">
               <X className="h-6 w-6" />
@@ -77,7 +79,7 @@ export function Player({
       </main>
       {isLeaving && (
         <Sheet label={`${name}dan chiqasizmi?`} onClose={() => setLeaving(false)}>
-          <Mascot mood="sad" className="mx-auto w-24" />
+          <Bota move="please" className="mx-auto w-20" />
           <h2 className="mt-3 font-heading text-xl font-bold">{name}dan chiqasizmi?</h2>
           <p className="mb-5 mt-1">Bu {thing}dagi natijangiz saqlanmaydi.</p>
           <button type="button" onClick={() => setLeaving(false)} className={BUTTON}>
@@ -93,10 +95,22 @@ export function Player({
 }
 
 /** What scrolls, and the buttons under it */
-export function Screen({ children, footer }: { children: ReactNode; footer: ReactNode }) {
+export function Screen({
+  hasOpenTop = false,
+  children,
+  footer,
+}: {
+  /** What Bo'ta throws into the air is seen behind the header too, and not cut off there */
+  hasOpenTop?: boolean;
+  children: ReactNode;
+  footer: ReactNode;
+}) {
   return (
     <div className="tg-player-screen flex min-h-0 flex-1 flex-col">
-      <motion.div layoutScroll className="tg-player-content min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-6 pt-2">
+      <motion.div
+        layoutScroll
+        className={`tg-player-content min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-6 pt-2 ${hasOpenTop ? "tg-open-top" : ""}`}
+      >
         {children}
       </motion.div>
       <div className="tg-player-footer flex-shrink-0 px-4 pt-3">{footer}</div>
@@ -148,13 +162,13 @@ export function Confetti() {
 export function Feedback({
   isWrong,
   number,
-  hasSoniya,
+  hasBota,
   children,
 }: {
   isWrong: boolean;
   /** Counts the exercises, so that the words change */
   number: number;
-  hasSoniya: boolean;
+  hasBota: boolean;
   children?: ReactNode;
 }) {
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -168,8 +182,8 @@ export function Feedback({
       data-state={isWrong ? "wrong" : "right"}
       className="tg-feedback tg-player-footer absolute inset-x-0 bottom-0 z-10 rounded-t-3xl px-5 pt-5"
     >
-      {hasSoniya && <Mascot mood={isWrong ? "sad" : "happy"} className="absolute -top-10 right-5 w-20" />}
-      <div role="status" className={hasSoniya ? "min-h-[2rem] pr-24" : ""}>
+      {hasBota && <Bota move={isWrong ? "sad" : "happy"} className="absolute -top-10 right-6 w-16" />}
+      <div role="status" className={hasBota ? "min-h-[2rem] pr-24" : ""}>
         <p className="font-heading text-xl font-bold">{words[number % words.length]}</p>
         {children}
       </div>

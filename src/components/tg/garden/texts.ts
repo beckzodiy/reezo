@@ -1,7 +1,6 @@
 // All texts of the garden in one place, so that another language only needs another copy of this list.
 import { getCondition, isBasketFull, RULES, type Condition, type GardenState, type Species, type Supply } from "@/lib/garden";
-import type { LineId } from "@/lib/soniya";
-import type { Mood } from "../Mascot";
+import type { Move } from "../bota/moves";
 
 export const SPECIES_TEXTS: Record<Species, { name: string; fruit: string; about: string }> = {
   apple: { name: "Olma", fruit: "olma", about: "Hamma uchun ochiq. Qizil, sariq va yashil olmalar beradi." },
@@ -60,27 +59,27 @@ export const CONDITION_NAMES: Record<Condition, string> = {
   dormant: "Uyquda",
 };
 
-/** How the tree is doing, and what Soniya says about it */
-export function describeGarden(garden: GardenState): { title: string; text: string; mood: Mood; line?: LineId } {
+/** How the tree is doing, and what Bo'ta says and does about it */
+export function describeGarden(garden: GardenState): { title: string; text: string; move: Move } {
   const { species, growth, hydration, nutrition } = garden;
   const { fruit } = SPECIES_TEXTS[species];
   switch (getCondition(garden)) {
     case "dormant":
-      return { title: "Daraxtingiz uyquga ketdi", text: "U o'lmagan! Suv, dori va darslar uni uyg'otadi.", mood: "cry", line: "treeDead" };
+      return { title: "Daraxtingiz uyquga ketdi", text: "U o'lmagan! Suv, dori va darslar uni uyg'otadi.", move: "cry" };
     case "severe":
-      return { title: "Daraxtingiz quriyapti!", text: "Hoziroq sug'oring va davolang.", mood: "cry", line: "treeDead" };
+      return { title: "Daraxtingiz quriyapti!", text: "Hoziroq sug'oring va davolang.", move: "cry" };
     case "unhealthy":
-      return { title: "Daraxtingiz kasal", text: "Unga suv va dori yordam beradi.", mood: "sad", line: "treeDead" };
+      return { title: "Daraxtingiz kasal", text: "Unga suv va dori yordam beradi.", move: "sad" };
     case "attention":
       if (hydration < RULES.health.dryBelow)
-        return { title: "Daraxtingiz chanqadi", text: "Ombordan suv olib, uni sug'oring.", mood: "sad", line: "treeThirsty" };
+        return { title: "Daraxtingiz chanqadi", text: "Ombordan suv olib, uni sug'oring.", move: "water" };
       if (nutrition < RULES.health.hungryBelow)
-        return { title: "Daraxtingiz kuchsizlandi", text: "Tuproqda oziqa kam qoldi. Unga o'g'it soling.", mood: "sad" };
-      return { title: "Daraxtingiz tuzalyapti", text: "Nam tuproqda u o'zi tiklanadi. Dori tezroq davolaydi.", mood: "happy" };
+        return { title: "Daraxtingiz kuchsizlandi", text: "Tuproqda oziqa kam qoldi. Unga o'g'it soling.", move: "please" };
+      return { title: "Daraxtingiz tuzalyapti", text: "Nam tuproqda u o'zi tiklanadi. Dori tezroq davolaydi.", move: "happy" };
     case "healthy":
-      if (isBasketFull(garden)) return { title: "Hosil tayyor!", text: `Savat ${fruit}ga to'ldi. Uni sotib, QCOIN oling.`, mood: "cheer" };
-      if (growth === 0) return { title: "Bu sizning niholingiz", text: "Birinchi darsni qiling, u o'sa boshlaydi!", mood: "hello", line: "letsGo" };
-      return { title: "Daraxtingiz sog'lom!", text: "Har bir dars uni o'stiradi.", mood: "happy", line: "treeGrows" };
+      if (isBasketFull(garden)) return { title: "Hosil tayyor!", text: `Savat ${fruit}ga to'ldi. Uni sotib, QCOIN oling.`, move: "cheer" };
+      if (growth === 0) return { title: "Bu sizning niholingiz", text: "Birinchi darsni qiling, u o'sa boshlaydi!", move: "hello" };
+      return { title: "Daraxtingiz sog'lom!", text: "Har bir dars uni o'stiradi.", move: "love" };
   }
 }
 

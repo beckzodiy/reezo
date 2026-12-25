@@ -5,7 +5,7 @@ import type { GameState } from "@/lib/game";
 import { MAX_SHIELDS, SHIELD_PRICE } from "@/lib/streak";
 import { playEffect } from "@/lib/sound";
 import { vibrate } from "@/lib/telegramWebApp";
-import Mascot from "../Mascot";
+import Bota from "../bota/Bota";
 import Sheet from "../Sheet";
 import { Art, Dots } from "../ui";
 import { newRequestId, toMessage } from "../useApi";
@@ -52,7 +52,7 @@ export default function StreakSheet({
 
   return (
     <Sheet label={S.title(streak)} onClose={onClose}>
-      <Mascot mood={isTodayDone ? "cheer" : streak ? "sleepy" : "hello"} className="mx-auto mt-2 w-[min(7.5rem,15vh)]" />
+      <Bota move={isTodayDone ? "streak" : streak ? "please" : "hello"} className="mx-auto mt-2 w-[min(6.5rem,13vh)]" />
       <h2 className="mt-3 font-heading text-2xl font-bold">{S.title(streak)}</h2>
       <p className="tg-hint mt-1 text-sm">{isTodayDone ? S.today : streak ? S.waits : S.start}</p>
       <div className="mt-4">

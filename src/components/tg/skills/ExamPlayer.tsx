@@ -4,9 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import { buildQuestions, checkAnswer, type Exercise } from "@/lib/exercises";
 import { countWords, findSlips, scoreText } from "@/lib/skills/check";
 import { EXAM_LISTENING, EXAM_MINUTES, EXAM_READING, EXAM_WRITING } from "@/lib/skills/exam";
-import { preloadLine, stopTalking } from "@/lib/sound";
+import { stopTalking } from "@/lib/sound";
 import { useBackButton, vibrate } from "@/lib/telegramWebApp";
 import { EXAM_PASS } from "@/lib/xp";
+import { preloadMoves } from "../bota/sheets";
 import ExerciseView from "../ExerciseView";
 import type { PlayerApp } from "../player/ExercisePlayer";
 import Finish from "../player/Finish";
@@ -54,10 +55,7 @@ export default function ExamPlayer({
   const clip = useRecording("exam");
   useBackButton(sheet ? () => setSheet(null) : null);
 
-  useEffect(() => {
-    void preloadLine("passed");
-    void preloadLine("tryAgain");
-  }, []);
+  useEffect(() => void preloadMoves(["grad", "strong"], true), []);
 
   const submit = () => {
     stopTalking();
@@ -93,7 +91,8 @@ export default function ExamPlayer({
     return (
       <Finish
         title={isPassed ? K.exam.passed(total) : K.exam.failed(total)}
-        line={isPassed ? "passed" : "tryAgain"}
+        caption={isPassed ? "passed" : "tryAgain"}
+        move={isPassed ? "grad" : "strong"}
         isWon={isPassed}
         before={before}
         game={game}

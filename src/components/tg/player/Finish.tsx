@@ -2,27 +2,28 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { getGrowthFactor, getLook, getStage, getStageProgress, RIPE_FROM, RULES, type GardenState } from "@/lib/garden";
-import { LINES, type LineId } from "@/lib/soniya";
-import { playEffect, preloadLine, speak } from "@/lib/sound";
+import { playEffect } from "@/lib/sound";
 import { vibrate } from "@/lib/telegramWebApp";
+import Bota from "../bota/Bota";
+import Caption, { type CaptionId } from "../bota/Caption";
+import type { Move } from "../bota/moves";
+import { preloadMoves } from "../bota/sheets";
 import GardenCanvas from "../garden/GardenCanvas";
 import { getStageName, T } from "../garden/texts";
 import { useTheme } from "../garden/useTheme";
 import { Flame } from "../home/DayCard";
-import Mascot from "../Mascot";
-import { Caption } from "../Soniya";
 import type { GameState } from "../types";
 import { Bar, Dots } from "../ui";
-import { BUTTON, Confetti, Message, PICTURE, Player, QUIET_BUTTON, Screen } from "./parts";
+import { BOTA, BUTTON, Confetti, Message, Player, QUIET_BUTTON, Screen } from "./parts";
 
 const NO_PAD = { top: 0, bottom: 0 };
 
 /** The end of a lesson or an exercise: saves it, shows what it has brought, and how the tree has grown. */
 export default function Finish({
   title,
-  line,
+  caption,
+  move = "dance",
   accuracy,
-  picture,
   isWon = true,
   before,
   game,
@@ -32,11 +33,11 @@ export default function Finish({
   children,
 }: {
   title: string;
-  line: LineId;
+  caption: CaptionId;
+  /** What Bo'ta does */
+  move?: Move;
   /** In percent. Missing where nothing is right or wrong */
   accuracy?: number;
-  /** Stands beside Soniya */
-  picture?: ReactNode;
   /** False for an exam that was not passed, which is nothing to celebrate */
   isWon?: boolean;
   /** How things were at the start */
@@ -73,10 +74,8 @@ export default function Finish({
     if (hasStarted.current) return;
     hasStarted.current = true;
     void save();
-    void preloadLine("treeGrows");
-    playEffect(isWon ? "done" : "match");
+    void preloadMoves(["idle", "happy"]); // for the tree
     vibrate(isWon ? "success" : "warning");
-    void speak(line, { delay: 600 });
   });
 
   if (showsTree)
@@ -101,6 +100,7 @@ export default function Finish({
   return (
     <Player progress={null} canClose={saving !== "yes"} isFree onClose={onClose}>
       <Screen
+        hasOpenTop
         footer={
           <>
             {saving === "failed" && (
@@ -130,14 +130,9 @@ export default function Finish({
       >
         {isWon && <Confetti />}
         <Message
-          picture={
-            <div className="relative">
-              <Mascot mood={isWon ? "dance" : "cheer"} className={PICTURE} />
-              {picture}
-            </div>
-          }
+          picture={<Bota move={move} isLoud className={BOTA} />}
           title={title}
-          text={<Caption line={LINES[line]} />}
+          text={<Caption id={caption} />}
         >
           <dl className="mt-6 flex w-full max-w-xs gap-2.5">
             {accuracy !== undefined && (
@@ -194,7 +189,6 @@ function Growth({ before, after }: { before: GardenState; after: GardenState }) 
       setGarden(after);
       playEffect("grow");
       vibrate("success");
-      void speak("treeGrows", { delay: 900 });
     }, 700);
     return () => clearTimeout(timer);
   }, [after, isReady]);
@@ -215,11 +209,11 @@ function Growth({ before, after }: { before: GardenState; after: GardenState }) 
                 onReady={() => setReady(true)}
               />
             </div>
-            <Mascot mood={garden === after ? "happy" : "hello"} key={String(garden === after)} className="absolute -bottom-3 -right-2 w-20" />
+            <Bota move={garden === after ? "happy" : "idle"} className="absolute -bottom-3 -right-1 w-16" />
           </div>
         }
         title={isNewStage ? `Yangi bosqich: ${getStageName(after.species, stage)}!` : "Daraxtingiz o'sdi!"}
-        text={<Caption line={LINES.treeGrows} />}
+        text={<Caption id="treeGrows" />}
       >
         <div className="mt-4 w-full max-w-xs">
           <Bar value={getStageProgress(garden)} max={1} />

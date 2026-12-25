@@ -579,6 +579,15 @@ button:active > .tg-key > span { transform: translateY(0.35rem); }
   -webkit-mask-image: linear-gradient(#000 calc(100% - 1.5rem), transparent);
   mask-image: linear-gradient(#000 calc(100% - 1.5rem), transparent);
 }
+/* Begins behind the header (h-14), but with the usual distance to it (pt-2). On tall phones Bo'ta is larger, and what it
+   throws flies higher */
+.tg-open-top {
+  margin-top: -3.5rem;
+  padding-top: 4rem;
+}
+@media (min-height: 46rem) {
+  .tg-open-top { padding-top: 4.75rem; }
+}
 .tg-player-footer { padding-bottom: calc(max(0.25rem, var(--tg-bottom)) + 1rem); }
 /* While somebody writes, the keyboard leaves little room. Then the buttons scroll away with the text */
 @media (max-height: 26rem) {
@@ -819,155 +828,29 @@ button:active > .tg-key > span { transform: translateY(0.35rem); }
   to { opacity: 0; transform: translate(1.5rem, 85vh) rotate(720deg); }
 }
 
+@layer components {
+  /* Bo'ta, see components/tg/bota. This is the room that it stands in. The pictures lie around it */
+  .tg-bota {
+    position: relative;
+    display: block;
+    flex-shrink: 0;
+    aspect-ratio: 54 / 69;
+  }
+}
+.tg-bota > * {
+  position: absolute;
+  max-width: none;
+  transform-origin: 50% 90%;
+  /* Hearts and stars fly over what is around it, which can still be tapped */
+  pointer-events: none;
+}
+.tg-bota img { animation: tg-bota 0.3s step-end backwards; }
+@keyframes tg-bota { from { opacity: 0; } }
+
 /* The drawn trees beside the road of the course grow from the ground */
 .tg-tree {
   position: relative;
   transform-origin: 50% 87%;
-}
-
-/* Soniya, see components/tg/Mascot.tsx. Origins are points in her drawing */
-.mascot { overflow: visible; }
-.mascot-figure { transform-origin: 120px 246px; }
-.mascot-shadow { transform-origin: 120px 248px; }
-.mascot-body {
-  transform-origin: 120px 240px;
-  animation: mascot-breathe 1.6s ease-in-out infinite alternate;
-}
-.mascot-arm {
-  transform-origin: 50px 160px;
-  animation: mascot-wave 0.35s ease-in-out 0.6s 6 alternate;
-}
-.mascot-leg { transform-origin: 97px 206px; }
-.mascot-eyes {
-  transform-origin: 120px 134px;
-  animation: mascot-blink 4s infinite;
-}
-.mascot-bells { transform-origin: 120px 139px; }
-.mascot-hour, .mascot-minute { transform-origin: 120px 139.5px; }
-.mascot-mouth { transform-origin: 120px 160px; }
-.mascot-talking .mascot-mouth { animation: mascot-talk 0.16s ease-in-out infinite alternate; }
-
-.mascot-loading .mascot-arm { animation-iteration-count: infinite; }
-.mascot-loading .mascot-bells { animation: mascot-ring 0.09s linear infinite alternate; }
-.mascot-loading .mascot-minute { animation: mascot-turn 1.1s linear infinite; }
-.mascot-loading .mascot-hour { animation: mascot-turn 6.6s linear infinite; }
-
-/* Two hops, and a few stars */
-.mascot-happy .mascot-figure { animation: mascot-hop 0.42s 2; }
-.mascot-happy .mascot-shadow { animation: mascot-shadow 0.42s 2; }
-.mascot-happy .mascot-spark { animation-iteration-count: 2; opacity: 0; }
-
-/* Jumps with both hands up, while her bells ring */
-.mascot-cheer .mascot-figure { animation: mascot-jump 0.72s infinite; }
-.mascot-cheer .mascot-shadow { animation: mascot-shadow 0.72s infinite; }
-.mascot-cheer .mascot-arm { animation: mascot-wave 0.18s ease-in-out infinite alternate; }
-.mascot-cheer .mascot-leg { animation: mascot-kick 0.72s infinite; }
-
-/* Turns around in the air */
-.mascot-star .mascot-figure { animation: mascot-spin 1.7s infinite; }
-.mascot-star .mascot-shadow { animation: mascot-shadow 1.7s infinite; }
-.mascot-star .mascot-arm { animation: mascot-wave 0.2s ease-in-out infinite alternate; }
-
-:is(.mascot-cheer, .mascot-star) .mascot-bells { animation: mascot-ring 0.08s linear infinite alternate; }
-.mascot-ringing { animation: mascot-flash 0.24s steps(2, jump-none) infinite alternate; }
-
-/* Swings from side to side, one arm and one leg at a time */
-.mascot-dance .mascot-figure { animation: mascot-swing 0.44s ease-in-out infinite alternate; }
-.mascot-dance .mascot-arm { animation: mascot-pump 0.44s ease-in-out infinite alternate; }
-.mascot-dance .mascot-leg { animation: mascot-step 0.44s ease-in-out infinite alternate; }
-.mascot-dance :is(.mascot-arm-right, .mascot-leg-right) { animation-direction: alternate-reverse; }
-
-/* Lets her head and her bells hang */
-.mascot-sad .mascot-body { animation: mascot-droop 0.7s ease-out forwards; }
-.mascot-sad .mascot-bells { animation: mascot-hang 0.7s ease-out forwards; }
-.mascot-cry .mascot-body { animation: mascot-sob 0.2s ease-in-out infinite alternate; }
-
-/* Nods off, yawns and wakes up again */
-.mascot-sleepy .mascot-body { animation: mascot-nod 5s ease-in-out infinite; }
-.mascot-sleepy .mascot-eyes { animation: mascot-doze 5s ease-in-out infinite; }
-.mascot-sleepy .mascot-mouth { animation: mascot-yawn 5s ease-in-out infinite; }
-.mascot-sleepy .mascot-bells { transform: translateY(4px); }
-
-@keyframes mascot-breathe { to { transform: translateY(-2px) scaleY(1.015); } }
-@keyframes mascot-wave { to { transform: rotate(16deg); } }
-@keyframes mascot-blink {
-  0%, 94%, 100% { transform: none; }
-  97% { transform: scaleY(0.1); }
-}
-@keyframes mascot-talk { to { transform: scale(0.86, 0.4); } }
-@keyframes mascot-ring {
-  from { transform: rotate(-2deg); }
-  to { transform: rotate(2deg); }
-}
-@keyframes mascot-turn { to { transform: rotate(360deg); } }
-@keyframes mascot-flash { from { opacity: 0.25; } }
-@keyframes mascot-hop {
-  0%, 100% { transform: scale(1.04, 0.95); }
-  50% { transform: translateY(-20px); }
-}
-@keyframes mascot-jump {
-  0%, 100% { transform: scale(1.07, 0.9); animation-timing-function: cubic-bezier(0.2, 0.8, 0.5, 1); }
-  50% { transform: translateY(-46px) scale(0.98, 1.03); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.2); }
-}
-@keyframes mascot-spin {
-  0%, 100% { transform: none; }
-  25% { transform: scale(1.07, 0.9); animation-timing-function: cubic-bezier(0.2, 0.8, 0.5, 1); }
-  45% { transform: translateY(-44px) scaleX(-1); animation-timing-function: ease-in; }
-  65% { transform: none; animation-timing-function: ease-out; }
-  72% { transform: scale(1.05, 0.94); }
-}
-@keyframes mascot-shadow { 50% { transform: scaleX(0.6); } }
-@keyframes mascot-kick { 50% { transform: rotate(20deg); } }
-@keyframes mascot-swing {
-  from { transform: translateX(-9px) rotate(-7deg); }
-  to { transform: translateX(9px) rotate(7deg); }
-}
-@keyframes mascot-pump {
-  from { transform: rotate(-34deg); }
-  to { transform: rotate(14deg); }
-}
-@keyframes mascot-step { to { transform: rotate(16deg) translateY(-9px); } }
-@keyframes mascot-sob { to { transform: translateY(2px) scaleY(0.985); } }
-@keyframes mascot-droop { to { transform: translateY(5px) rotate(4deg) scaleY(0.96); } }
-@keyframes mascot-hang { to { transform: translateY(6px) scaleY(0.97); } }
-@keyframes mascot-nod {
-  0%, 100% { transform: none; }
-  70% { transform: translateY(5px) rotate(6deg); }
-  78% { transform: translateY(1px) rotate(-1deg); }
-}
-@keyframes mascot-doze {
-  0%, 30%, 84%, 100% { transform: none; }
-  60%, 72% { transform: translateY(4px) scaleY(0.25); }
-}
-@keyframes mascot-yawn {
-  0%, 6%, 30%, 100% { transform: scale(0.75); }
-  14%, 22% { transform: scale(1.35, 1.6); }
-}
-
-.mascot-tear { animation: mascot-tear 0.9s ease-in infinite; }
-@keyframes mascot-tear {
-  from { opacity: 1; transform: scale(0.5); }
-  30% { transform: translateY(8px); }
-  80% { opacity: 1; }
-  to { opacity: 0; transform: translate(0, 78px); }
-}
-.mascot-spark { animation: mascot-spark 1.4s ease-out infinite; }
-@keyframes mascot-spark {
-  from { opacity: 0; transform: scale(0.2) rotate(-40deg); }
-  35% { opacity: 1; transform: scale(1.1); }
-  to { opacity: 0; transform: scale(0.7) rotate(40deg); }
-}
-.mascot-zzz { animation: mascot-zzz 2.6s ease-in-out infinite; }
-@keyframes mascot-zzz {
-  from { opacity: 0; transform: translate(-8px, 10px) rotate(-12deg); }
-  30%, 65% { opacity: 1; }
-  to { opacity: 0; transform: translate(8px, -12px) rotate(8deg); }
-}
-.mascot-note { animation: mascot-note 1.8s ease-out infinite; }
-@keyframes mascot-note {
-  from { opacity: 0; transform: translateY(14px) rotate(-12deg); }
-  25%, 60% { opacity: 1; }
-  to { opacity: 0; transform: translateY(-34px) rotate(12deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {

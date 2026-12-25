@@ -1,11 +1,11 @@
 import type { Week } from "@/lib/game";
-import Mascot from "../Mascot";
+import Bota from "../bota/Bota";
 import { formatXp } from "../progress";
 import { H } from "./texts";
 
 const W = H.week;
 
-/** This week next to the last one, and what Soniya says about it */
+/** This week next to the last one, and what Bo'ta says about it */
 export default function WeekCard({ thisWeek, lastWeek }: { thisWeek: Week; lastWeek: Week }) {
   const more = thisWeek.xp - lastWeek.xp;
   const line =
@@ -38,7 +38,7 @@ export default function WeekCard({ thisWeek, lastWeek }: { thisWeek: Week; lastW
         </dl>
         <p className="tg-hint mt-3 text-center text-xs">{W.last(lastWeek.lessons, formatXp(lastWeek.xp), lastWeek.days)}</p>
         <div className="mt-4 flex items-center gap-3">
-          <Mascot mood={more > 0 ? "happy" : "hello"} className="w-14 flex-shrink-0" />
+          <Bota move={more > 0 ? "happy" : "idle"} className="w-12" />
           <p className="tg-bubble rounded-2xl px-4 py-2.5 text-sm font-semibold">{line}</p>
         </div>
       </div>

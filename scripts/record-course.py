@@ -3,8 +3,8 @@
 # dependencies = ["kokoro-onnx", "numpy"]
 # ///
 """Records the English texts that have no recording yet: the words and sentences of
-src/lib/course, what Soniya says in src/lib/soniya.ts, and the texts and conversations of
-src/lib/skills. Where the parts of these begin is written to src/lib/skills/times.json.
+src/lib/course, and the texts and conversations of src/lib/skills. Where the parts of
+these begin is written to src/lib/skills/times.json.
 
     uv run scripts/record-course.py
 
@@ -32,8 +32,8 @@ import { registerHooks } from "node:module";
 // Our files import each other without the ending
 registerHooks({ resolve: (name, context, next) => next(/^\\.\\.?\\/[\\w/-]+$/.test(name) ? name + ".ts" : name, context) });
 const load = (name) => import(process.argv[1] + name + ".ts");
-const [{ COURSE_LESSONS }, { LINES }, { READING }, { LISTENING }, { WRITING }, { SPEAKING }, { EXAM_LISTENING }] =
-  await Promise.all(["course", "soniya", ...["reading", "listening", "writing", "speaking", "exam"].map((n) => "skills/" + n)].map(load));
+const [{ COURSE_LESSONS }, { READING }, { LISTENING }, { WRITING }, { SPEAKING }, { EXAM_LISTENING }] =
+  await Promise.all(["course", ...["reading", "listening", "writing", "speaking", "exam"].map((n) => "skills/" + n)].map(load));
 
 const matched = [...READING, ...LISTENING].flatMap((topic) => topic.questions).flatMap((question) => question.words ?? []);
 const said = SPEAKING.flatMap((topic) => topic.sentences.map(([en]) => ({ en })));
@@ -41,21 +41,19 @@ const course = {};
 for (const { en } of [...COURSE_LESSONS.flatMap((l) => [...l.words, ...l.sentences]), ...matched, ...said]) {
   course[en.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")] = [["course", en]];
 }
-const soniya = Object.fromEntries(Object.entries(LINES).map(([id, line]) => [id, [["soniya", line.en]]]));
 
 const talk = ({ lines, voices }, level) => lines.map(([name, en]) => [voices[name], en, level]);
 const skills = { exam: talk(EXAM_LISTENING, 2) };
 READING.forEach(({ text, level }, i) => (skills[`reading-${i + 1}`] = text.map((part) => ["woman", part, level])));
 LISTENING.forEach((topic, i) => (skills[`listening-${i + 1}`] = talk(topic, topic.level)));
 WRITING.forEach(({ model, level }, i) => (skills[`writing-${i + 1}`] = [["woman", model, level]]));
-console.log(JSON.stringify({ course, soniya, skills }));
+console.log(JSON.stringify({ course, skills }));
 """
 
-# Voice, speed, and how many times higher it is made. Children and Soniya are small, so they speak higher,
-# and slower to begin with, because a higher sound is also a faster one
+# Voice, speed, and how many times higher it is made. Children are small, so they speak higher, and slower to
+# begin with, because a higher sound is also a faster one
 VOICES = {
     "course": ("af_heart", 0.86, 1),
-    "soniya": ("af_bella", 0.82, 1.3),
     "woman": ("af_heart", 0.95, 1),
     "man": ("am_michael", 0.95, 1),
     "girl": ("af_bella", 0.82, 1.18),

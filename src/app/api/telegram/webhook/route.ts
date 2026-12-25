@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
+import { getWebhookSecret } from "@/lib/botApi";
 import { sameBytes } from "@/lib/crypto";
-import { getWebhookSecret, handleUpdate } from "@/lib/payments";
+import { handleUpdate } from "@/lib/payments";
 
 export const runtime = "edge";
 

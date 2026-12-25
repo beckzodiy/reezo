@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
-import Mascot from "./Mascot";
+import Bota from "./bota/Bota";
 
 export function Loader() {
   return (
     <div role="status" className="flex min-h-[70vh] flex-col items-center justify-center gap-6">
-      <Mascot mood="loading" className="w-36" />
+      <Bota move="walk" className="w-32" />
       <p className="font-heading font-bold">
         Yuklanmoqda <Dots />
       </p>
@@ -27,7 +27,7 @@ export function Dots() {
 export function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center gap-5 text-center">
-      <Mascot mood="sad" className="w-36" />
+      <Bota move="sad" className="w-32" />
       <p role="alert" className="tg-hint text-sm">
         {message || "Server bilan bog'lanib bo'lmadi. Internetni tekshiring."}
       </p>

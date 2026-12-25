@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Heart, Infinity as InfinityIcon } from "lucide-react";
 import { MAX_HEARTS } from "@/lib/hearts";
 import { PREMIUM_STARS } from "@/lib/premium";
-import Mascot from "./Mascot";
+import Bota from "./bota/Bota";
 import { Dots } from "./ui";
 import type { BuyPremium, HeartState } from "./types";
 
@@ -38,11 +38,22 @@ function Countdown({ until }: { until: number }) {
 }
 
 /** How many hearts there are, and when the next one is back. */
-export function HeartsPanel({ hearts: { left, nextAt, unlimited } }: { hearts: HeartState }) {
+export function HeartsPanel({
+  hearts: { left, nextAt, unlimited },
+  isLoud = false,
+}: {
+  hearts: HeartState;
+  /** Bo'ta can also be heard */
+  isLoud?: boolean;
+}) {
   const isFull = left === MAX_HEARTS;
   return (
     <>
-      <Mascot mood={unlimited ? "cheer" : left ? "hello" : "cry"} className="mx-auto mt-2 w-[min(8rem,14vh)] [@media(max-height:600px)]:hidden" />
+      <Bota
+        move={isFull || unlimited ? "love" : left ? "please" : "cry"}
+        isLoud={isLoud}
+        className="mx-auto mt-2 w-[min(7rem,12vh)] [@media(max-height:600px)]:hidden"
+      />
       <h2 className="mt-3 font-heading text-2xl font-bold">
         {unlimited
           ? "Cheksiz yuraklar 👑"

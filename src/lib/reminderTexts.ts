@@ -1,0 +1,128 @@
+// What Bo'ta writes to students who stay away. "{name}" is left out if we do not know the name.
+
+import type { Sticker } from "./botApi";
+
+/** After how many days without learning the bot writes, with longer and longer breaks. Then it stays quiet */
+export const STEPS = [1, 2, 4, 7, 14] as const;
+export type Step = (typeof STEPS)[number];
+/** The same for those who have not learned anything yet, counted from the day on which they came */
+export const FIRST_STEPS = [1, 4, 14] as const satisfies readonly Step[];
+
+interface Reminder {
+  sticker: Sticker;
+  text: string;
+}
+
+/** For those who have not learned anything yet: on the first step, and later */
+const FIRST_LESSON: [Reminder, Reminder] = [
+  {
+    sticker: "hello",
+    text: "Salom{, name}! Men Bo'taman 🐪\n\nBirinchi darsingiz tayyor, unga besh daqiqa ham yetadi. Boshlaymizmi?",
+  },
+  {
+    sticker: "read",
+    text: "Kitobimni ochib, sizni kutyapman{, name} 📖\n\nBirinchi darsda inglizcha salomlashishni o'rganamiz. Qani, ketdik!",
+  },
+];
+
+/** For those who have learned on the last two days or longer, but not today yet */
+const STREAK: Reminder[] = [
+  {
+    sticker: "please",
+    text: "{streak} kunlik seriyangiz uzilib qolmasin{, name}! 🔥\n\nBugun hali dars qilmadik. Bitta dars kifoya.",
+  },
+  {
+    sticker: "think",
+    text: "Bugun nimadir esimizdan chiqmadimi{, name}? 🤔\n\n{streak} kunlik seriyangizni saqlash uchun bitta dars qilib qo'yaylik!",
+  },
+  {
+    sticker: "tea",
+    text: "Choy damladim, endi dars vaqti{, name} 🍵\n\nBesh daqiqa ajratsangiz, {streak} kunlik seriyangiz davom etadi 🔥",
+  },
+];
+
+const AWAY: Record<Exclude<Step, 14>, Reminder[]> = {
+  1: [
+    {
+      sticker: "ok",
+      text: "Kecha zo'r boshladingiz{, name}! 👍\n\nBugun ham bitta dars qilsangiz, seriyangiz 2 kunga yetadi.",
+    },
+    {
+      sticker: "think",
+      text: "O'rgangan so'zlaringiz esingizdami{, name}? 💡\n\nKeling, bugun yana bir nechta yangisini qo'shamiz!",
+    },
+  ],
+  2: [
+    {
+      sticker: "please",
+      text: "Sizni sog'indim{, name}! 🥺\n\nDarslarga qaytasizmi? Atigi besh daqiqa kifoya.",
+    },
+    {
+      sticker: "please",
+      text: "Qayerdasiz{, name}? 🥺\n\nMen darsga tayyorman, faqat siz yetishmayapsiz!",
+    },
+  ],
+  4: [
+    {
+      sticker: "tea",
+      text: "Choyim ham sovib qoldi, siz esa yo'qsiz{, name} 🍵\n\nQayting, birga dars qilamiz!",
+    },
+    {
+      sticker: "read",
+      text: "O'rgangan so'zlaringiz sizni sog'indi{, name} 📖\n\nUlar esdan chiqmasidan bitta dars qilib olaylikmi?",
+    },
+  ],
+  7: [
+    {
+      sticker: "cry",
+      text: "Bir haftadan beri ko'rishmadik{, name} 😢\n\nMen ham, Hayot daraxtingiz ham sizni sog'indik. U chanqab qoldi, qaytib kelsangiz, birga sug'oramiz!",
+    },
+  ],
+};
+
+const LAST: Reminder = {
+  sticker: "love",
+  text: "Ko'pdan beri ko'rishmadik{, name} ❤️\n\nSizni bezovta qilmaslik uchun boshqa yozmayman. Darslaringiz joyida turibdi: qachon xohlasangiz, qaytib keling!",
+};
+
+const HOW_TO_STOP = "\n\nEslatmalarni o'chirish: /stop";
+
+export interface Occasion {
+  step: Step;
+  /** Something has been learned at all */
+  hasLearned: boolean;
+  /** Days in a row up to yesterday */
+  streak: number;
+  /** First name, or an empty text */
+  name: string;
+  /** The bot has never reminded this student before */
+  isFirst: boolean;
+  /** Any number, so that the texts are not always the same */
+  turn: number;
+}
+
+export interface Message extends Reminder {
+  /** On the button that opens the Mini App */
+  button: string;
+}
+
+function choose({ step, hasLearned, streak }: Occasion): { choices: Reminder[]; button: string } {
+  if (step === 14) return { choices: [LAST], button: "🐪 Darsga qaytish" };
+  if (!hasLearned) return { choices: [FIRST_LESSON[step === 1 ? 0 : 1]], button: "🚀 Birinchi dars" };
+  if (step === 1 && streak > 1) return { choices: STREAK, button: "🔥 Seriyani saqlash" };
+  return { choices: AWAY[step], button: "🐪 Darsga qaytish" };
+}
+
+export function writeReminder(occasion: Occasion): Message {
+  const { step, streak, name, isFirst, turn } = occasion;
+  const { choices, button } = choose(occasion);
+  const { sticker, text } = choices[turn % choices.length];
+  // Not in the last one, after which nothing comes any more
+  const saysHowToStop = step !== 14 && (isFirst || step >= 4);
+  return {
+    sticker,
+    // The name as a function, because "$" would mean something in a text
+    text: text.replace("{, name}", () => name && `, ${name}`).replace("{streak}", String(streak)) + (saysHowToStop ? HOW_TO_STOP : ""),
+    button,
+  };
+}

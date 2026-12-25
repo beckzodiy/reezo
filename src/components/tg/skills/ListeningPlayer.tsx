@@ -21,7 +21,6 @@ export default function ListeningPlayer({
       build={() => buildQuestions(topic.questions)}
       costsHearts={false}
       startLabel={K.toQuestions}
-      startLine="youCan"
       intro={
         <>
           <TopicTitle topic={topic} />

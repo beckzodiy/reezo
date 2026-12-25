@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
-import Mascot from "./Mascot";
+import Bota from "./bota/Bota";
 import { Dots, Header } from "./ui";
 import type { TgLesson } from "./types";
 
@@ -49,7 +49,7 @@ export default function LessonView({
       <div className="relative aspect-video overflow-hidden rounded-2xl bg-tg-soft">
         {!videoLoaded && (
           <div role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm font-semibold">
-            <Mascot mood="loading" className="w-24" />
+            <Bota move="walk" className="w-20" />
             <span>
               Video yuklanmoqda <Dots />
             </span>

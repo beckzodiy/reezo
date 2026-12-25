@@ -2,8 +2,8 @@
 
 import { Apple, Droplet, HeartPulse, Leaf, Sprout } from "lucide-react";
 import { getStage, getStageProgress, type GardenState } from "@/lib/garden";
+import Bubble from "../bota/Bubble";
 import Sheet from "../Sheet";
-import Soniya from "../Soniya";
 import { describeGarden, getStageName, T } from "./texts";
 
 const VALUES = [
@@ -16,15 +16,18 @@ const VALUES = [
 
 /** All numbers of the tree, and what changes them */
 export default function StateSheet({ garden, onWarehouse, onClose }: { garden: GardenState; onWarehouse: () => void; onClose: () => void }) {
-  const { title, text, mood, line } = describeGarden(garden);
+  const { title, text, move } = describeGarden(garden);
   const stage = getStage(garden);
   const hasFruit = stage >= 5;
   return (
     <Sheet label={T.state.title} onClose={onClose}>
       <div className="text-left">
-        <Soniya mood={mood} line={line}>
-          <b className="block">{title}</b> {text}
-        </Soniya>
+        {/* With some room for what flies around Bo'ta */}
+        <div className="pl-2 pt-2.5">
+          <Bubble move={move}>
+            <b className="block">{title}</b> {text}
+          </Bubble>
+        </div>
         <ul className="mt-4 space-y-3">
           {VALUES.map(({ key, icon: Icon, color }) => {
             const value = key === "growth" ? getStageProgress(garden) * 100 : garden[key];

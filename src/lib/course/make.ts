@@ -21,7 +21,7 @@ export interface CourseLesson {
   /** Marks the lesson as finished in the database, so it must never change */
   id: string;
   title: string;
-  /** What Soniya explains before the exercises. English stands in “quotation marks” */
+  /** What Bo'ta explains before the exercises. English stands in “quotation marks” */
   tip: string;
   words: Word[];
   sentences: Sentence[];

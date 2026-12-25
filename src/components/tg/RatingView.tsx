@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { ChevronDown, ChevronUp, Search } from "lucide-react";
 import Avatar from "@/components/Avatar";
 import type { Period, Rating, RatingEntry } from "@/lib/rating";
-import Mascot from "./Mascot";
+import Bota from "./bota/Bota";
 import { Badge } from "./profile/parts";
 import { P } from "./profile/texts";
 import { formatXp } from "./progress";
@@ -276,7 +276,7 @@ const Name = ({ entry, className }: { entry: RatingEntry; className: string }) =
 function Nobody({ text, onStudy }: { text: string; onStudy: () => void }) {
   return (
     <div className="flex flex-col items-center py-8 text-center">
-      <Mascot mood="hello" className="w-36" />
+      <Bota move="hello" className="w-32" />
       <p className="mt-5 max-w-xs font-semibold">{text}</p>
       <button type="button" onClick={onStudy} data-vibrate="press" className="tg-button mt-5 rounded-full px-8 py-3 font-heading font-bold">
         Darsni boshlash

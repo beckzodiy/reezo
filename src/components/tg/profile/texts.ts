@@ -203,6 +203,18 @@ export const P = {
     lessons: (count: number) => `Kuniga ${count} ta dars`,
     note: "Darslar va mashqlardan olgan XP maqsadga qo'shiladi, kunlik bonus esa qo'shilmaydi. Asosiy sahifadagi halqa shu maqsadni ko'rsatadi.",
   },
+  reminders: {
+    title: "Eslatmalar",
+    off: "O'chiq",
+    label: "Bo'ta eslatib tursin",
+    sub: "Bot orqali, Telegram'da",
+    note: "Dars qilmagan kuningiz Bo'ta sizga kechqurun yozadi, kuniga ko'pi bilan bitta xabar. Botga /stop deb yozsangiz ham o'chadi.",
+    refused: "Buning uchun botga xabar yuborishga ruxsat bering",
+    samples: "Adminlar uchun",
+    sample: "O'zimga namuna yuborish",
+    sampleNote: "Namuna faqat sizga keladi. Har safar bosganingizda keyingi xabar yuboriladi.",
+    sent: "Namuna Telegram'ga yuborildi",
+  },
   sessions: {
     title: "Faol seanslar",
     current: "Shu qurilma",
@@ -233,7 +245,7 @@ export const P = {
   sound: {
     title: "Ovoz va tebranish",
     sound: "Ovoz",
-    soundText: "Effektlar va Soniyaning ovozi",
+    soundText: "Effektlar va Bo'taning tovushlari",
     vibration: "Tebranish",
     vibrationText: "Javoblar va muhim tugmalarda",
     note: "Inglizcha so'zlar baribir eshitiladi, chunki ular darsning bir qismi.",

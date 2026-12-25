@@ -4,7 +4,7 @@ import { Volume2 } from "lucide-react";
 import type { Exercise, Verdict } from "@/lib/exercises";
 import { playEffect, say } from "@/lib/sound";
 import { vibrate } from "@/lib/telegramWebApp";
-import Mascot from "./Mascot";
+import Bota from "./bota/Bota";
 
 type Of<Kind extends Exercise["kind"]> = Extract<Exercise, { kind: Kind }>;
 
@@ -140,7 +140,7 @@ function Choices({ exercise, onAnswer, ...props }: AnswerProps & { exercise: Of<
   useAutoSay(isEnglish ? word.en : null);
   return (
     <>
-      <Bubble mood={props.verdict}>
+      <Bubble verdict={props.verdict}>
         {isEnglish && <SayButton text={word.en} />}
         {word[from]}
       </Bubble>
@@ -255,7 +255,7 @@ function Build({ exercise, ...props }: AnswerProps & { exercise: Of<"build"> }) 
   useAutoSay(isEnglish ? sentence.en : null);
   return (
     <>
-      <Bubble mood={props.verdict}>
+      <Bubble verdict={props.verdict}>
         {isEnglish && <SayButton text={sentence.en} />}
         {sentence[from]}
       </Bubble>
@@ -296,7 +296,7 @@ function Listen({
 function Type({ exercise, answer, onAnswer, verdict }: AnswerProps & { exercise: Of<"type"> }) {
   return (
     <>
-      <Bubble mood={verdict}>
+      <Bubble verdict={verdict}>
         {exercise.word.emoji && <span aria-hidden className="text-3xl">{exercise.word.emoji}</span>}
         {exercise.word.uz}
       </Bubble>
@@ -326,7 +326,7 @@ function Type({ exercise, answer, onAnswer, verdict }: AnswerProps & { exercise:
 function Question({ exercise, ...props }: AnswerProps & { exercise: Of<"question"> }) {
   return (
     <>
-      {exercise.isClaim && <Bubble mood={props.verdict}>{exercise.ask}</Bubble>}
+      {exercise.isClaim && <Bubble verdict={props.verdict}>{exercise.ask}</Bubble>}
       <div className={exercise.isClaim ? "mt-6 grid grid-cols-2 gap-3" : "grid gap-2.5"}>
         {exercise.options.map((option) => (
           <Option
@@ -344,11 +344,11 @@ function Question({ exercise, ...props }: AnswerProps & { exercise: Of<"question
   );
 }
 
-/** Soniya saying the word or sentence to translate */
-function Bubble({ mood, children }: { mood: Verdict | null; children: ReactNode }) {
+/** Bo'ta with the word or sentence to translate */
+function Bubble({ verdict, children }: { verdict: Verdict | null; children: ReactNode }) {
   return (
     <div className="flex items-center gap-3">
-      <Mascot mood={mood === null ? "hello" : mood === "wrong" ? "sad" : "happy"} className="w-20 flex-shrink-0" />
+      <Bota move={verdict === null ? "idle" : verdict === "wrong" ? "sad" : "happy"} className="w-16" />
       <p className="tg-bubble flex min-h-[3.75rem] items-center gap-3 rounded-2xl px-4 py-2 text-lg font-bold leading-snug">
         {children}
       </p>

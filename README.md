@@ -129,9 +129,9 @@ Havolalar:
 
 ### Ingliz tili kursi
 
-- Darslar `src/lib/course` papkasida, har bir daraja (A1, A2, B1) alohida faylda: so'zlar, gaplar va Soniyaning tushuntirishlari. Mashqlar ulardan avtomatik tuziladi (`src/lib/exercises.ts`).
+- Darslar `src/lib/course` papkasida, har bir daraja (A1, A2, B1) alohida faylda: so'zlar, gaplar va Bo'taning tushuntirishlari. Mashqlar ulardan avtomatik tuziladi (`src/lib/exercises.ts`).
 - Yangi darsni bo'lim oxiriga, yangi bo'limni kurs oxiriga qo'shing: o'quvchining natijasi darsning tartib raqami bilan saqlanadi.
-- Har bir so'z va gapning ovozi `public/course` papkasida, Soniyaning gaplari (`src/lib/soniya.ts`) esa `public/soniya` papkasida. Yetishmayotganlarini `uv run scripts/record-course.py` buyrug'i bepul yozib beradi (`uv`, Node.js 23.6+ va `ffmpeg` kerak). Matnni o'zgartirsangiz, avval uning eski yozuvini o'chiring.
+- Har bir so'z va gapning ovozi `public/course` papkasida. Yetishmayotganlarini `uv run scripts/record-course.py` buyrug'i bepul yozib beradi (`uv`, Node.js 23.6+ va `ffmpeg` kerak). Matnni o'zgartirsangiz, avval uning eski yozuvini o'chiring.
 
 ### Reading, Listening, Writing, Speaking va Mock Exam
 
@@ -151,6 +151,34 @@ Havolalar:
 - Mukofotlar va ularning shartlari `src/lib/rewards.ts` faylida.
 - Reytingda (`src/lib/rating.ts`) birinchi 50 o'quvchi va o'quvchining o'z o'rni ko'rinadi. Strelka kechagi o'ringa nisbatan o'zgarishni bildiradi.
 - Telefon tebranishi butun ilovada bitta funksiya orqali ishlaydi: `src/lib/telegramWebApp.ts` faylidagi `vibrate`.
+
+### Bo'ta
+
+Ilovaning qahramoni — Bo'ta, do'ppi kiygan tuya bolasi. U gapirmaydi, faqat harakat qiladi va tovush chiqaradi.
+
+- Ilovada har joyda bitta komponent: `<Bota move="hello" />` (`src/components/tg/bota`). Harakatlar va ularning vaqti `moves.ts` faylida, fayllari `public/bota` papkasida.
+- Har bir harakat to'rtta faylda turadi: hamma kadrlari yozilgan varaq (`.avif`), kuchsiz telefon va sekin internet uchun shu varaqning kichigi (`-small.avif`), animatsiya kamaytirilgan telefonlar uchun bitta rasm (`.webp`) va tovush (`.mp3`).
+- Uni `scripts/bota` papkasidagi kod chizadi: tanasi `bota.js`, harakatlari `moves.js`, buyumlari `props.js` faylida. O'zgartirgach, qayta chizing (Node.js, Google Chrome, `ffmpeg` va `avifenc` kerak, harakat nomini yozmasangiz, hammasi chiziladi):
+
+  ```bash
+  node scripts/bota/app.mjs hello                                                  # ilova uchun rasmlar
+  python3 scripts/bota/sounds.py public/bota hello && node scripts/bota/table.mjs  # tovushi
+  node scripts/bota/render.mjs <papka> hello                                       # Telegram stikeri
+  ```
+
+### Eslatmalar
+
+Dars qilmagan o'quvchiga Bo'ta kechqurun soat 19:00 da (Toshkent) botdan yozadi: [to'plamdagi](https://t.me/addstickers/botaligim_qudooq) bitta stiker va bir-ikki gap.
+
+- Kuniga ko'pi bilan bitta xabar. O'quvchi 1, 2, 4, 7 va 14 kun kelmasa yoziladi, keyin Bo'ta jim bo'ladi. O'quvchi yana dars qilsa, hisob boshidan boshlanadi. Hali birorta dars qilmaganlarga kelganidan 1, 4 va 14 kun keyin yoziladi.
+- Matnlar `src/lib/reminderTexts.ts`, kimga qachon yozilishi `src/lib/reminders.ts` faylida.
+- O'quvchi eslatmalarni botga `/stop` deb yozib yoki **Profil** → **Eslatmalar** sahifasida o'chiradi, `/start` ularni yana yoqadi. Adminlar shu sahifada o'zlariga namuna yubora oladi.
+- Bot stikerlarni emojisidan, u mos kelmasa, to'plamdagi o'rnidan topadi (`src/lib/botApi.ts`). To'plam topilmasa, xabar stikersiz ketadi.
+- Cloudflare Pages belgilangan vaqtda o'zi ishga tusha olmaydi, shuning uchun saytni kichik taymer chaqiradi: `workers/reminders`. Uni alohida joylash kerak, o'zgartirilsa — yana:
+
+  ```bash
+  npx wrangler deploy --config workers/reminders/wrangler.toml
+  ```
 
 ### Tanishuv sahifalari
 
@@ -220,7 +248,7 @@ Do'kon "Market" bo'limida, o'quvchining o'z buyumlari esa profildagi "Kolleksiya
 ### Premium (Telegram Stars)
 
 - Narx: `src/lib/premium.ts` faylidagi `PREMIUM_STARS` (30 kunlik obuna, avtomatik yangilanadi).
-- Birinchi marta "Premium olish" bosilganda bot webhooki (`/api/telegram/webhook`) avtomatik o'rnatiladi. Shundan keyin `/start`, `/terms` va `/paysupport` ham ishlaydi.
+- Birinchi marta "Premium olish" bosilganda yoki kechki eslatmalar yuborilayotganda bot webhooki (`/api/telegram/webhook`) avtomatik o'rnatiladi. Shundan keyin `/start`, `/stop`, `/terms` va `/paysupport` ham ishlaydi.
 - To'lovlar `star_payments`, adminlar bergan sovg'alar `premium_gifts` jadvalida saqlanadi. Ikkalasini `premium` ko'rinishi (view) birlashtiradi: Premium bor-yo'qligi faqat undan o'qiladi.
 - Admin faqat sovg'a qilingan Premiumni o'chira oladi. Stars bilan to'langani o'z muddatigacha ishlaydi.
 

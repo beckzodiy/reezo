@@ -3,7 +3,7 @@
 import { EXAM } from "@/lib/skills";
 import { EXAM_LISTENING, EXAM_MINUTES, EXAM_READING, EXAM_WRITING } from "@/lib/skills/exam";
 import { XP } from "@/lib/xp";
-import Soniya from "../Soniya";
+import Bubble from "../bota/Bubble";
 import type { GameState } from "../types";
 import { Art, Header } from "../ui";
 import { K, SKILL_TEXTS } from "./texts";
@@ -19,9 +19,7 @@ export default function ExamPage({ game, onOpen, onBack }: { game: GameState; on
   return (
     <>
       <Header title={SKILL_TEXTS.exam.title} onBack={onBack} />
-      <Soniya mood="hello" line="exam">
-        {SKILL_TEXTS.exam.about}
-      </Soniya>
+      <Bubble move="think">{SKILL_TEXTS.exam.about}</Bubble>
       <ul className="tg-card mt-5 divide-y-2 divide-tg-line rounded-2xl px-4">
         {(Object.keys(parts) as (keyof typeof parts)[]).map((part) => (
           <li key={part} className="flex items-center gap-3 py-3">

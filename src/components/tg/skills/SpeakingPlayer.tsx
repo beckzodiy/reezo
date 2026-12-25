@@ -4,8 +4,9 @@ import { useEffect, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { Mic, Play, Square, Volume2 } from "lucide-react";
 import { SPEAKING } from "@/lib/skills/speaking";
-import { playEffect, playVoice, preload, preloadLine, say, speak, stopTalking } from "@/lib/sound";
+import { playEffect, playVoice, preload, say, stopTalking } from "@/lib/sound";
 import { vibrate } from "@/lib/telegramWebApp";
+import { preloadMoves } from "../bota/sheets";
 import type { PlayerApp } from "../player/ExercisePlayer";
 import Finish from "../player/Finish";
 import { BUTTON, Player, QUIET_BUTTON, Screen, SPRING } from "../player/parts";
@@ -29,13 +30,12 @@ export default function SpeakingPlayer({
   const [before] = useState(game);
   useEffect(() => {
     sentences.forEach(([en]) => void preload(en));
-    void preloadLine("speaking");
-    void preloadLine("done");
+    void preloadMoves(["dance"], true);
   }, [sentences]);
 
   if (position === sentences.length)
     return (
-      <Finish title={K.speaking.finished} line="done" before={before} game={game} goal={goal} onSave={onFinish} onClose={onClose} />
+      <Finish title={K.speaking.finished} caption="done" before={before} game={game} goal={goal} onSave={onFinish} onClose={onClose} />
     );
 
   const next = () => {
@@ -57,10 +57,7 @@ export default function SpeakingPlayer({
             <button
               type="button"
               data-vibrate="press"
-              onClick={() => {
-                setPosition(0);
-                void speak("speaking");
-              }}
+              onClick={() => setPosition(0)}
               className={BUTTON}
             >
               {K.speaking.start}
@@ -83,19 +80,16 @@ export default function SpeakingPlayer({
           <p className="tg-hint mt-5 text-sm">🔒 {K.speaking.private}</p>
         </Screen>
       ) : (
-        <Sentence key={position} text={sentences[position]} isFirst={position === 0} onDone={next} />
+        <Sentence key={position} text={sentences[position]} onDone={next} />
       )}
     </Player>
   );
 }
 
-function Sentence({ text: [en, uz], isFirst, onDone }: { text: [string, string]; isFirst: boolean; onDone: () => void }) {
+function Sentence({ text: [en, uz], onDone }: { text: [string, string]; onDone: () => void }) {
   const { status, problem, voice, start, stop } = useRecorder();
   const isRecording = status === "recording";
-  useEffect(() => {
-    // Soniya speaks before the first one
-    void say(en, { delay: isFirst ? 1800 : 500 });
-  }, [en, isFirst]);
+  useEffect(() => void say(en, { delay: 500 }), [en]);
   const isReady = !!voice && !isRecording;
 
   return (

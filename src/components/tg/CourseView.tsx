@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Check, Lock, Play, Trophy } from "lucide-react";
 import { COURSE, COURSE_LESSONS, LEVELS, type Unit } from "@/lib/course";
 import { HeartCount } from "./Hearts";
-import Mascot from "./Mascot";
+import Bota from "./bota/Bota";
 import { Header } from "./ui";
 import type { HeartState } from "./types";
 
@@ -109,7 +109,7 @@ export function UnitRoad({
   done: string[];
   currentId?: string;
   onOpen: (lessonId: string) => void;
-  /** With all units on the page, Soniya stands beside the open one, which is scrolled to */
+  /** With all units on the page, Bo'ta stands beside the open one, which is scrolled to */
   isWholeCourse?: boolean;
 }) {
   const currentRef = useRef<HTMLLIElement>(null);
@@ -169,7 +169,7 @@ export function UnitRoad({
           style={{ top: TOP + (last / 2) * ROW - 72, [side > 0 ? "left" : "right"]: 6 }}
         >
           {isWholeCourse && isCurrent ? (
-            <Mascot mood="hello" className="w-28" />
+            <Bota move="hello" className="w-24" />
           ) : (
             <UnitTree finished={finished} isDone={finished === unit.lessons.length} />
           )}

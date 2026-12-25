@@ -3,29 +3,29 @@
 import { useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { checkAnswer, getItemName, spokenText, type Exercise, type Verdict } from "@/lib/exercises";
-import { LINES, type LineId } from "@/lib/soniya";
-import { playEffect, preload, preloadLine, say, speak, stopTalking } from "@/lib/sound";
+import { playEffect, preload, say, stopTalking } from "@/lib/sound";
 import { vibrate } from "@/lib/telegramWebApp";
+import Bota from "../bota/Bota";
+import Caption, { type CaptionId } from "../bota/Caption";
+import type { Move } from "../bota/moves";
+import { preloadMoves } from "../bota/sheets";
 import ExerciseView from "../ExerciseView";
 import { BuyPremiumButton, HeartCount, HeartsPanel } from "../Hearts";
-import Mascot, { type Mood } from "../Mascot";
-import { Caption } from "../Soniya";
 import type { BuyPremium, GameState, HeartState } from "../types";
 import Finish from "./Finish";
-import { BUTTON, Confetti, Feedback, Message, PICTURE, Player, QUIET_BUTTON, Screen, SPRING } from "./parts";
+import { BOTA, BUTTON, Confetti, Feedback, Message, Player, QUIET_BUTTON, Screen, SPRING } from "./parts";
 
-/** Soniya celebrates when this many answers in a row are right. */
-const COMBOS: Record<number, { mood: Mood; line: LineId }> = {
-  5: { mood: "cheer", line: "five" },
-  10: { mood: "star", line: "ten" },
+/** Bo'ta celebrates when this many answers in a row are right. */
+const COMBOS: Record<number, { move: Move; caption: CaptionId }> = {
+  5: { move: "cheer", caption: "five" },
+  10: { move: "star", caption: "ten" },
 };
-const LINES_NEEDED: LineId[] = ["five", "ten", "done", "perfect", "noHearts"];
 
 interface Run {
   /** A wrong answer puts its exercise at the end once more */
   queue: Exercise[];
   total: number;
-  /** -1 while Soniya explains what comes */
+  /** -1 while it is explained what comes */
   position: number;
   /** Wrong answers */
   errors: number;
@@ -60,13 +60,12 @@ export default function ExercisePlayer({
   build,
   costsHearts,
   startLabel,
-  startLine,
   intro,
   help,
   outro,
   thing,
   title,
-  picture,
+  finalMove,
   game,
   goal,
   hearts,
@@ -80,17 +79,15 @@ export default function ExercisePlayer({
   build: () => Exercise[];
   costsHearts: boolean;
   startLabel: string;
-  /** What Soniya says at the start */
-  startLine: LineId;
   intro: ReactNode;
   /** Stands above every question */
   help?: ReactNode;
   /** A page between the last exercise and the result */
   outro?: ReactNode;
   thing?: ComponentProps<typeof Player>["thing"];
-  /** The result, and what stands beside Soniya there */
+  /** The result, and what Bo'ta does there. Without it, that depends on the mistakes */
   title: string;
-  picture?: ReactNode;
+  finalMove?: Move;
   /** Saves the result, throws if that did not work */
   onFinish: (outcome: Outcome) => Promise<unknown>;
   /** Called with the mistakes so far if the student leaves early */
@@ -115,9 +112,16 @@ export default function ExercisePlayer({
   const isOut = costsHearts && hearts.left === 0;
   const solved = total - (queue.length - Math.max(position, 0)) + (verdict ? 1 : 0);
 
+  const atTheEnd = finalMove ?? (errors ? "dance" : "trophy");
+
+  useEffect(() => void preloadMoves(["idle", "happy", "sad"]), []);
+  // A little before it is needed
+  const isNearEnd = position >= 0 && queue.length - position <= 3;
+  const isLastHeart = costsHearts && hearts.left === 1;
+  const upcoming = isNearEnd ? atTheEnd : COMBOS[inRow + 2]?.move ?? (isLastHeart ? "cry" : undefined);
   useEffect(() => {
-    [startLine, ...LINES_NEEDED].forEach((line) => void preloadLine(line));
-  }, [startLine]);
+    if (upcoming) void preloadMoves([upcoming], true);
+  }, [upcoming]);
   useEffect(() => {
     new Set(queue.map(spokenText)).forEach((text) => {
       if (text) void preload(text);
@@ -160,14 +164,10 @@ export default function ExercisePlayer({
     setAnswer("");
     setRun({ ...run, position: position + 1 });
     if (position + 1 === queue.length) return; // the result speaks for itself
-    if (isOut) {
-      vibrate("warning");
-      void speak("noHearts");
-    } else if (verdict !== "wrong" && COMBOS[inRow]) {
+    if (isOut) vibrate("warning");
+    else if (verdict !== "wrong" && COMBOS[inRow]) {
       setCombo(inRow);
-      playEffect("bells");
       vibrate("success");
-      void speak(COMBOS[inRow].line, { delay: 800 }); // after the bells
     }
   };
 
@@ -187,9 +187,9 @@ export default function ExercisePlayer({
     return (
       <Finish
         title={title}
-        line={errors ? "done" : "perfect"}
+        caption={errors ? "done" : "perfect"}
+        move={atTheEnd}
         accuracy={outcome.score}
-        picture={picture}
         before={before}
         game={game}
         goal={goal}
@@ -210,7 +210,6 @@ export default function ExercisePlayer({
             onClick={() => {
               stopTalking();
               setRun({ ...run, position: 0 });
-              void speak(startLine);
             }}
             className={BUTTON}
           >
@@ -236,24 +235,18 @@ export default function ExercisePlayer({
   else if (combo)
     screen = (
       <Screen
+        hasOpenTop
         footer={
-          <button
-            type="button"
-            onClick={() => {
-              stopTalking();
-              setCombo(null);
-            }}
-            className={BUTTON}
-          >
+          <button type="button" onClick={() => setCombo(null)} className={BUTTON}>
             Davom etish
           </button>
         }
       >
         <Confetti />
         <Message
-          picture={<Mascot mood={COMBOS[combo].mood} className={PICTURE} />}
+          picture={<Bota move={COMBOS[combo].move} isLoud className={BOTA} />}
           title={`${combo} ta ketma-ket! 🔥`}
-          text={<Caption line={LINES[COMBOS[combo].line]} />}
+          text={<Caption id={COMBOS[combo].caption} />}
         />
       </Screen>
     );
@@ -271,7 +264,7 @@ export default function ExercisePlayer({
         }
       >
         <div className="flex min-h-full flex-col justify-center text-center">
-          <HeartsPanel hearts={hearts} />
+          <HeartsPanel hearts={hearts} isLoud />
         </div>
       </Screen>
     );
@@ -333,11 +326,11 @@ export default function ExercisePlayer({
 function Solution({ exercise, verdict, number }: { exercise: Exercise; verdict: Verdict; number: number }) {
   const isWrong = verdict === "wrong";
   const isSentence = exercise.kind === "gap" || exercise.kind === "listen";
-  // In the others she is already on the screen, beside her speech bubble
-  const hasSoniya =
+  // In the others Bo'ta is already on the screen, beside the speech bubble
+  const hasBota =
     isSentence || exercise.kind === "picture" || exercise.kind === "pairs" || (exercise.kind === "question" && !exercise.isClaim);
   return (
-    <Feedback isWrong={isWrong} number={number} hasSoniya={hasSoniya}>
+    <Feedback isWrong={isWrong} number={number} hasBota={hasBota}>
       {isWrong && <p className="mt-1">To&apos;g&apos;ri javob:</p>}
       {verdict === "typo" && <p className="mt-1">Yozilishiga e&apos;tibor bering:</p>}
       {(isWrong || verdict === "typo" || exercise.kind === "listen") && (

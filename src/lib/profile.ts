@@ -47,11 +47,13 @@ export interface MyProfile extends Look {
   showThings: boolean;
   /** XP that the student wants to earn every day */
   goal: Goal;
+  /** The bot writes when the student stays away */
+  reminders: boolean;
 }
 
 /** What students can change themselves */
 export type ProfileChanges = Partial<
-  Look & Pick<MyProfile, "name" | "bio" | "showPhoto" | "showTree" | "showAwards" | "showThings" | "goal">
+  Look & Pick<MyProfile, "name" | "bio" | "showPhoto" | "showTree" | "showAwards" | "showThings" | "goal" | "reminders">
 >;
 
 /** The profile of a student as other students see it */

@@ -6,3 +6,6 @@
   Cache-Control: public,max-age=604800,stale-while-revalidate=2592000
 /garden/*
   Cache-Control: public,max-age=604800,stale-while-revalidate=2592000
+# Bo'ta: when a picture changes, so does its address
+/bota/*
+  Cache-Control: public,max-age=2592000,stale-while-revalidate=2592000

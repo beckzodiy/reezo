@@ -50,6 +50,7 @@ interface Row {
   showAwards: number | null;
   showThings: number | null;
   goal: Goal | null;
+  reminders: number | null;
 }
 
 const findProfile = (condition: string, value: string) =>
@@ -57,7 +58,7 @@ const findProfile = (condition: string, value: string) =>
     .prepare(
       `SELECT u.id, u.publicId, u.name, u.role, u.course, u.phone, ${PHOTO_URL} AS photoUrl, ph.id AS photoId,
               p.bio, p.badge, p.emoji, p.color, p.pattern, p.showPhoto, p.showTree, p.showAwards,
-              p.showThings, p.goal
+              p.showThings, p.goal, p.reminders
        FROM users u LEFT JOIN profiles p ON p.userId = u.id LEFT JOIN photos ph ON ph.userId = u.id
        WHERE ${condition}`
     )
@@ -85,6 +86,7 @@ export async function getMyProfile(userId: string): Promise<MyProfile> {
     showAwards: row.showAwards !== 0,
     showThings: row.showThings !== 0,
     goal: row.goal ?? GOALS[0],
+    reminders: row.reminders !== 0,
   };
 }
 
@@ -135,7 +137,7 @@ const CHOICES: Record<"badge" | "emoji" | "color" | "pattern", readonly unknown[
   color: [...COLORS, null],
   pattern: [...PATTERNS, null],
 };
-const SWITCHES = ["showPhoto", "showTree", "showAwards", "showThings"] as const;
+const SWITCHES = ["showPhoto", "showTree", "showAwards", "showThings", "reminders"] as const;
 
 /** Takes only valid values from a request, or returns null. */
 export function toProfileChanges(body: Record<string, unknown>): ProfileChanges | null {

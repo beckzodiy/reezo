@@ -1,10 +1,9 @@
 "use client";
 
 import { buildPractice } from "@/lib/exercises";
-import { LINES } from "@/lib/soniya";
+import Caption from "./bota/Caption";
 import ExercisePlayer, { type Outcome, type PlayerApp } from "./player/ExercisePlayer";
 import { Message, PICTURE } from "./player/parts";
-import { Caption } from "./Soniya";
 import { Art } from "./ui";
 import { H } from "./home/texts";
 
@@ -16,12 +15,11 @@ export default function MistakesPlayer(app: PlayerApp & { onFinish: (outcome: Ou
       build={() => buildPractice(mistakes)}
       costsHearts={false}
       startLabel={mistakesXp ? `Boshlash +${mistakesXp} XP` : "Boshlash"}
-      startLine="mistakes"
       intro={
         <Message
           picture={<Art name="mistakes" className={PICTURE} />}
           title={H.mistakes.title}
-          text={<Caption line={LINES.mistakes} />}
+          text={<Caption id="mistakes" />}
         >
           <p className="tg-hint mt-4 max-w-xs text-sm">{H.mistakes.about}</p>
         </Message>

@@ -1,17 +1,16 @@
 import type { GameState } from "@/lib/game";
-import type { LineId } from "@/lib/soniya";
-import type { Mood } from "../Mascot";
+import type { Move } from "../bota/moves";
 
 export interface Greeting {
-  mood: Mood;
+  move: Move;
   text: string;
-  /** What she says aloud when she is tapped */
-  line?: LineId;
+  /** The streak will be lost if nothing is done today */
+  isWorried: boolean;
 }
 
-// Every list has several lines, so that she does not repeat herself
+// Every list has several lines, so that Bo'ta does not repeat itself
 const LINES = {
-  first: ["Salom, {name}! Men Soniyaman. Birinchi darsni birga qilamizmi?"],
+  first: ["Salom, {name}! Men Bo'taman. Birinchi darsni birga qilamizmi?"],
   morning: [
     "Xayrli tong, {name}! Kunni inglizcha boshlaymizmi?",
     "Xayrli tong! Hozir yangi so'zlar oson esda qoladi.",
@@ -50,25 +49,29 @@ const EVENING = 18;
 const NIGHT = 21;
 const MORNING = 5;
 
-/** What Soniya says on the first page: the most important thing first. `hour` is the time in Tashkent. */
+/** What Bo'ta says on the first page: the most important thing first. `hour` is the time in Tashkent. */
 export function greet(game: GameState, name: string, goal: number, hasNext: boolean, hour: number): Greeting {
   const isNight = hour >= NIGHT || hour < MORNING;
   const isAtRisk = game.streak > 0 && !game.isTodayDone;
 
-  const say = (kind: keyof typeof LINES, mood: Mood, line?: LineId): Greeting => {
+  const say = (kind: keyof typeof LINES, move: Move): Greeting => {
     // Another one every day and after every lesson
     const lines = LINES[kind];
     const text = lines[(game.weekday + game.results.lessons + game.thisWeek.lessons) % lines.length];
-    return { mood, line, text: text.replace("{name}", name).replace("{streak}", String(game.streak)) };
+    return {
+      move,
+      text: text.replace("{name}", name).replace("{streak}", String(game.streak)),
+      isWorried: kind === "risk" || kind === "lateRisk",
+    };
   };
 
-  if (game.results.lessons === 0) return say("first", "hello", "hello");
-  if (isAtRisk && isNight) return say("lateRisk", "sleepy", "streak");
-  if (isAtRisk && hour >= EVENING) return say("risk", "sad", "streak");
-  if (game.wasSaved && !game.isTodayDone) return say("saved", "cheer", "streak");
-  if (game.todayXp >= goal) return say("goal", "happy", "goal");
-  if (!hasNext) return say("allDone", "happy", "perfect");
-  if (isNight) return say("night", "sleepy", "youCan");
-  if (hour >= EVENING) return say("evening", "hello", "letsGo");
-  return hour < 11 ? say("morning", "hello", "tickTock") : say("day", "hello", "letsGo");
+  if (game.results.lessons === 0) return say("first", "hello");
+  if (isAtRisk && isNight) return say("lateRisk", "sleep");
+  if (isAtRisk && hour >= EVENING) return say("risk", "please");
+  if (game.wasSaved && !game.isTodayDone) return say("saved", "ok");
+  if (game.todayXp >= goal) return say("goal", "happy");
+  if (!hasNext) return say("allDone", "trophy");
+  if (isNight) return say("night", "tea");
+  if (hour >= EVENING) return say("evening", "hello");
+  return say(hour < 11 ? "morning" : "day", "hello");
 }

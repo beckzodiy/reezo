@@ -19,6 +19,7 @@ export type Screen =
         | "awards"
         | "things"
         | "goal"
+        | "reminders"
         | "sessions"
         | "privacy"
         | "sound"
