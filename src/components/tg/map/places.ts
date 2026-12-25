@@ -31,8 +31,11 @@ export const REGIONS: Region[] = PLACES.regions.map(({ key, name }, index) => ({
 export const getRegion = (unit: number) => REGIONS[Math.floor(unit / UNITS_PER_REGION)];
 /** The landmark beside the road of a unit: its name, and how far down it stands in percent */
 export const getSight = (unit: number) => PLACES.regions[Math.floor(unit / UNITS_PER_REGION)].sights[unit % UNITS_PER_REGION];
+/** Goes up when the pictures are drawn again: phones and the network keep what lies at an address for a week, see public/_headers */
+const EDITION = 2;
 /** The part of the map that belongs to a unit. A unit keeps its picture when others are put before it */
-export const getPicture = (unit: number, isDark: boolean) => `/map/${COURSE[unit].number}${isDark ? "-night" : ""}.webp`;
+export const getPicture = (unit: number, isDark: boolean) =>
+  `/map/${COURSE[unit].number}${isDark ? "-night" : ""}.webp?v=${EDITION}`;
 
 /** 1 if the road of this unit bends to the right, -1 if it bends to the left, and 0 if it bends to the right and then to the left */
 export const sideOf = (unit: number) => [1, -1, 0][unit % UNITS_PER_REGION];

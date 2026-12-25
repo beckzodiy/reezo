@@ -103,6 +103,9 @@ them and run `places.py`. Where the neighbour of a picture changes, its strip at
 (`render.py <folder> <unit> --part 0 0.13` for the upper one, `--part 0.87 1` for the lower one), because bridges, trees
 and shadows reach over it.
 
+Then `EDITION` in `src/components/tg/map/places.ts` goes up by one. Phones and the network keep a picture for a week, and an
+old picture does not fit to a new neighbour.
+
 ## On the phone
 
 `src/components/tg/map` puts the lessons over the pictures as real buttons, so the map can be used with a screen reader
