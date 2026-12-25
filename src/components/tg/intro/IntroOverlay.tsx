@@ -87,11 +87,11 @@ export default function IntroOverlay({
     else if (beat === "shake") vibrate("press");
     else if (beat === "burst") {
       vibrate("heavy");
-      playEffect("grow");
+      playEffect("reveal");
       setOpen(true);
     } else {
       vibrate("success");
-      playEffect("done");
+      playEffect("reward");
     }
   }, []);
 
@@ -268,7 +268,7 @@ export default function IntroOverlay({
               onClick={() => turnTo(i)}
               className="grid h-11 w-9 place-items-center"
             >
-              <span className={`block h-2 rounded-full transition-all duration-300 ${i === page ? "w-6 bg-tg-green" : "w-2 bg-tg-line"}`} />
+              <span className={`block h-2 rounded-full transition-all duration-300 ${i === page ? "w-6 bg-tg-main" : "w-2 bg-tg-line"}`} />
             </button>
           ))}
         </div>
@@ -278,7 +278,7 @@ export default function IntroOverlay({
           onClick={() => {
             if (turnTo(page + 1)) return;
             vibrate("success");
-            playEffect("done");
+            playEffect("right");
             close();
           }}
           className="tg-button w-full flex-shrink-0 rounded-full py-3.5 font-heading font-bold"

@@ -52,12 +52,13 @@ const config: Config = {
         // The Mini App. Its light and dark values are in globals.css
         tg: {
           page: "var(--tg-page)",
+          card: "var(--tg-card)",
           soft: "var(--tg-soft)",
           line: "var(--tg-line)",
           text: "var(--tg-text)",
           hint: "var(--tg-hint)",
           ...Object.fromEntries(
-            ["green", "blue", "red", "gold"].map((color) => [
+            ["main", "green", "blue", "red", "gold"].map((color) => [
               color,
               {
                 DEFAULT: `var(--tg-${color})`,

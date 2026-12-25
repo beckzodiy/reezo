@@ -33,7 +33,7 @@ export default function LessonsView({
             placeholder="Darsni qidirish..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="tg-card w-full rounded-xl py-3 pl-10 pr-4 text-base focus:!border-tg-blue focus:outline-none placeholder:text-tg-hint"
+            className="tg-card w-full rounded-xl py-3 pl-10 pr-4 text-base focus:outline-none placeholder:text-tg-hint"
           />
         </div>
       )}

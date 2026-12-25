@@ -50,7 +50,7 @@ export default function TextField({
         autoComplete="off"
         autoCorrect="off"
         spellCheck={false}
-        className="tg-option block w-full resize-none px-4 py-3 text-lg !font-medium leading-relaxed focus:border-tg-blue focus:outline-none placeholder:text-tg-hint"
+        className="tg-option block w-full resize-none px-4 py-3 text-lg !font-medium leading-relaxed focus:outline-none placeholder:text-tg-hint"
       />
       {least !== undefined && (
         <p className={`mt-1.5 text-right text-sm font-bold ${written >= least ? "text-tg-green-text" : "tg-hint"}`}>

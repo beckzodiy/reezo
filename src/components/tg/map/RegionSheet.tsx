@@ -1,0 +1,74 @@
+import { Check, Lock } from "lucide-react";
+import { LEVELS } from "@/lib/course";
+import Sheet from "../Sheet";
+import { REGIONS, type CourseProgress, type Region } from "./places";
+import { M } from "./texts";
+
+/** The whole journey at one glance. A tap leads to a region */
+export default function RegionSheet({
+  progress,
+  hereKey,
+  onChoose,
+  onClose,
+}: {
+  progress: CourseProgress;
+  /** The region that is seen on the map */
+  hereKey: string;
+  onChoose: (region: Region) => void;
+  onClose: () => void;
+}) {
+  return (
+    <Sheet label={M.map} onClose={onClose}>
+      <h2 className="font-heading text-xl font-bold">{M.map}</h2>
+      <p className="tg-hint mt-1 text-sm">{M.mapText}</p>
+      {LEVELS.map(({ name, title }, level) => (
+        <section key={name} className="mt-5 text-left">
+          <h3 className="tg-hint mb-2 text-sm font-bold">
+            {name} · {title}
+          </h3>
+          <ul className="space-y-2">
+            {REGIONS.filter((region) => region.level === level).map((region) => {
+              const { done, all } = progress.ofRegion(region);
+              const isHere = region.units.includes(progress.currentUnit);
+              const isLocked = done === 0 && !isHere;
+              return (
+                <li key={region.key}>
+                  <button
+                    type="button"
+                    onClick={() => onChoose(region)}
+                    aria-current={region.key === hereKey || undefined}
+                    className="tg-region tg-press"
+                    data-here={isHere || undefined}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`/map/region-${region.key}.webp`}
+                      alt=""
+                      loading="lazy"
+                      className={`h-14 w-[4.75rem] flex-shrink-0 rounded-xl object-cover ${isLocked ? "opacity-60 grayscale" : ""}`}
+                    />
+                    <span className="min-w-0 flex-1 leading-tight">
+                      <span className="block font-heading font-bold">{region.name}</span>
+                      <span className="tg-hint mt-0.5 block text-xs font-semibold">{isHere ? M.you : M.missions(done, all)}</span>
+                      <span aria-hidden className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-tg-line">
+                        <span className="block h-full rounded-full bg-tg-main" style={{ width: `${(done / all) * 100}%` }} />
+                      </span>
+                    </span>
+                    {done === all ? (
+                      <Check aria-label={M.states.done} className="h-5 w-5 flex-shrink-0 text-tg-green-text" strokeWidth={3} />
+                    ) : (
+                      isLocked && <Lock aria-label={M.states.locked} className="tg-hint h-4 w-4 flex-shrink-0" strokeWidth={2.5} />
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+      <button type="button" onClick={onClose} className="mt-5 w-full rounded-full py-3 font-heading font-bold">
+        Yopish
+      </button>
+    </Sheet>
+  );
+}

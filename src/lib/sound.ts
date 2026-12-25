@@ -1,5 +1,5 @@
 // Sounds of the Mini App. The English texts are recordings, because Telegram for Android has no
-// text-to-speech. The short effects are made from notes, so they need no files.
+// text-to-speech.
 
 import { useEffect, useState } from "react";
 import { getDeviceSettings } from "./deviceSettings";
@@ -27,6 +27,18 @@ function load(url: string): Promise<void> {
     loading.set(url, request);
   }
   return request;
+}
+
+/** Stops at this second, unless something else is played by then. An event only tells the time every quarter of a second */
+function stopAt(until: number) {
+  const request = latest;
+  const audio = getPlayer();
+  const timer = setInterval(() => {
+    if (request !== latest || audio.ended) return clearInterval(timer);
+    if (audio.currentTime < until) return;
+    clearInterval(timer);
+    audio.pause();
+  }, 30);
 }
 
 /** Returns false if there is no recording, or no connection to load it. */
@@ -91,18 +103,21 @@ export function useClip(url: string) {
     return () => events.forEach((event) => audio.removeEventListener(event, follow));
   }, [url]);
 
-  /** Goes to this second and starts there */
-  const playFrom = async (from: number) => {
+  /** Goes to this second and starts there. It stops at the end, or at another second */
+  const playFrom = async (from: number, until?: number) => {
     const speed = isSlow ? SLOW : 1;
     if (playing === url) {
       latest++;
       const audio = getPlayer();
       audio.currentTime = from;
       audio.playbackRate = speed;
-      return void audio.play().catch(() => {});
+      audio.play().catch(() => {});
+      if (until) stopAt(until);
+      return;
     }
     setStatus("loading");
     setStatus((await play(url, { from, speed })) ? "ready" : "failed");
+    if (until) stopAt(until);
   };
   return {
     ...place,
@@ -124,6 +139,7 @@ if (typeof window !== "undefined") {
   window.addEventListener("pointerdown", () => (isTouched = true), { once: true, capture: true });
   // iPhones only let sound begin inside of a tap. What Bo'ta does is heard a moment later, when it has been loaded
   window.addEventListener("click", () => getDeviceSettings().sound && wake(), { capture: true });
+  window.addEventListener("click", preloadEffects, { capture: true, once: true });
 }
 
 function wake(): AudioContext | null {
@@ -142,31 +158,78 @@ export function getAudio(): AudioContext | null {
   return getDeviceSettings().sound && (navigator.userActivation?.hasBeenActive ?? isTouched) ? wake() : null;
 }
 
-/** Frequencies in hertz, played one after another */
+/** The files in public/sfx, see docs/design/sounds.md. scripts/sfx.py makes them */
 const EFFECTS = {
-  match: { notes: [784] },
-  right: { notes: [659, 988] },
-  wrong: { notes: [294, 220] },
-  done: { notes: [523, 659, 784, 1047] },
-  grow: { notes: [392, 523, 659, 784, 1047], step: 0.13 },
+  right: "answer-right",
+  wrong: "answer-wrong",
+  match: "answer-match",
+  unlock: "chest-unlock",
+  lid: "chest-lid",
+  reveal: "chest-reveal",
+  water: "garden-water",
+  feed: "garden-feed",
+  cure: "garden-cure",
+  grow: "garden-grow",
+  reward: "reward-item",
+  xp: "reward-xp",
+  coins: "reward-coins",
+  streak: "streak-up",
+  mission: "mission-done",
+  flip: "card-flip",
 };
+export type Effect = keyof typeof EFFECTS;
 
-/** Plays a short effect. A pitch above 1 makes it higher. */
-export function playEffect(name: keyof typeof EFFECTS, pitch = 1) {
+/** A sound that comes later than this does not belong to what is seen any more */
+const TOO_LATE_MS = 500;
+const effects = new Map<Effect, Promise<AudioBuffer | null>>();
+/** When each was heard for the last time, so that nothing is played twice at once */
+const lastPlayed = new Map<Effect, number>();
+let effectsOut: AudioNode | undefined;
+
+function loadEffect(audio: AudioContext, name: Effect): Promise<AudioBuffer | null> {
+  let effect = effects.get(name);
+  if (!effect) {
+    effect = fetch(`/sfx/${EFFECTS[name]}.mp3`)
+      .then(async (res) => (res.ok ? await audio.decodeAudioData(await res.arrayBuffer()) : null))
+      .catch(() => null);
+    effects.set(name, effect);
+    void effect.then((it) => it ?? effects.delete(name)); // no connection: the next time it is tried again
+  }
+  return effect;
+}
+
+/** All of them pass through this. Where several come together, it keeps them from getting too loud */
+function getEffectsOut(audio: AudioContext): AudioNode {
+  if (effectsOut?.context === audio) return effectsOut;
+  const limiter = audio.createDynamicsCompressor();
+  limiter.threshold.value = -9;
+  limiter.ratio.value = 12;
+  limiter.attack.value = 0.003;
+  limiter.release.value = 0.15;
+  limiter.connect(audio.destination);
+  return (effectsOut = limiter);
+}
+
+/** Loads all effects as soon as sound is allowed. Together they are smaller than one picture */
+export function preloadEffects() {
   const audio = getAudio();
-  const { notes, step = 0.1 }: { notes: number[]; step?: number } = EFFECTS[name];
+  if (audio) (Object.keys(EFFECTS) as Effect[]).forEach((name) => void loadEffect(audio, name));
+}
+
+/** Plays a short effect, now or after some seconds. A pitch above 1 makes it higher. */
+export function playEffect(name: Effect, { pitch = 1, delay = 0 } = {}) {
+  const audio = getAudio();
   if (!audio) return;
-  notes.forEach((frequency, i) => {
-    const start = audio.currentTime + i * step;
-    const note = audio.createOscillator();
-    const volume = audio.createGain();
-    note.type = "triangle";
-    note.frequency.value = frequency * pitch;
-    volume.gain.setValueAtTime(0, start);
-    volume.gain.linearRampToValueAtTime(0.14, start + 0.015);
-    volume.gain.exponentialRampToValueAtTime(0.001, start + 0.3);
-    note.connect(volume).connect(audio.destination);
-    note.start(start);
-    note.stop(start + 0.32);
+  const asked = Date.now();
+  if (asked + delay * 1000 - (lastPlayed.get(name) ?? 0) < 60) return;
+  lastPlayed.set(name, asked + delay * 1000);
+  void loadEffect(audio, name).then((effect) => {
+    const late = Date.now() - asked;
+    if (!effect || late > delay * 1000 + TOO_LATE_MS) return;
+    const source = audio.createBufferSource();
+    source.buffer = effect;
+    source.playbackRate.value = pitch;
+    source.connect(getEffectsOut(audio));
+    source.start(audio.currentTime + Math.max(0, delay - late / 1000));
   });
 }

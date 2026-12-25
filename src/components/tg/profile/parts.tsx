@@ -13,23 +13,13 @@ export const Icon = ({ name, size, className = "" }: { name: string; size: numbe
   </svg>
 );
 
-const TILE_COLORS = {
-  blue: "#1a7fef",
-  sky: "#1488ba",
-  teal: "#0c8f8a",
-  green: "#2a9455",
-  orange: "#d9650b",
-  pink: "#db4a6c",
-  red: "#e0474c",
-  grey: "#7a808b",
-  dark: "#4b5362",
-};
-export type TileColor = keyof typeof TILE_COLORS;
+/** See profile.css */
+export type TileColor = "main" | "blue" | "green" | "gold" | "red" | "clay" | "grey";
 
-/** A small colored square with a white symbol, for the beginning of a row */
-export const Tile = ({ icon, color = "blue" }: { icon: string; color?: TileColor }) => (
-  <span className="pf-lead pf-tile" style={{ background: TILE_COLORS[color] }}>
-    <Icon name={icon} size={20} />
+/** A small tile with a symbol, for the beginning of a row */
+export const Tile = ({ icon, color = "main" }: { icon: string; color?: TileColor }) => (
+  <span data-color={color} className="pf-lead pf-tile">
+    <Icon name={icon} size={21} />
   </span>
 );
 
@@ -82,7 +72,7 @@ export const LinkRow = ({ icon, color, value, ...props }: RowProps & { icon: str
   </Row>
 );
 
-/** A blue row that does something. With a lock if it needs Premium */
+/** A colored row that does something. With a lock if it needs Premium */
 export const ActionRow = ({ icon, isLocked, className = "", ...props }: RowProps & { icon: string; isLocked?: boolean }) => (
   <Row
     lead={
@@ -119,9 +109,9 @@ export const Badge = ({ id, size, className = "" }: { id: string; size: number; 
   </span>
 );
 
-/** A round glass button, or a longer one with a word */
-export const GlassButton = ({ icon, children, className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { icon?: string }) => (
-  <button type="button" className={`pf-button pf-glass ${children ? "pf-button-word" : ""} ${className}`} {...props}>
+/** A round button that floats over the page, or a longer one with a word */
+export const HeadButton = ({ icon, children, className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { icon?: string }) => (
+  <button type="button" className={`pf-button pf-solid ${children ? "pf-button-word" : ""} ${className}`} {...props}>
     {icon && <Icon name={`bold-${icon}`} size={22} />}
     {children}
   </button>

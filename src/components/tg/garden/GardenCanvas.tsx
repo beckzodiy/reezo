@@ -9,8 +9,8 @@ import type { Look } from "./scene/sky";
 import StagePicture from "./StagePicture";
 
 export interface GardenHandle {
-  /** Resolves when the product has reached the tree */
-  care(item: Supply): Promise<void>;
+  /** Resolves when the product has reached the tree. `onTilt` is called when it begins to flow */
+  care(item: Supply, onTilt: () => void): Promise<void>;
   /** Resolves when the basket is gone */
   sell(): Promise<void>;
   reset(): void;
@@ -208,7 +208,7 @@ export default function GardenCanvas({
   }, [paused]);
 
   useImperativeHandle(handle, () => ({
-    care: async (item) => mine()?.care(item),
+    care: async (item, onTilt) => mine()?.care(item, onTilt),
     sell: async () => mine()?.sell(),
     reset: () => mine()?.reset(),
     face: (yaw, isAtOnce) => mine()?.face(yaw, isAtOnce),

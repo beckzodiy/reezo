@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode, type Ref } from "react";
 import { useClose } from "./context";
-import { GlassButton } from "./parts";
+import { HeadButton } from "./parts";
 import { P } from "./texts";
 
 /** How far a page is scrolled when the name at its top is no longer seen */
@@ -36,7 +36,7 @@ export default function Page({
   return (
     <>
       <div className="pf-bar">
-        {left ?? <GlassButton icon="left" aria-label={P.back} onClick={close} />}
+        {left ?? <HeadButton icon="left" aria-label={P.back} onClick={close} />}
         {title !== null && (
           <div data-hidden={isTitleLate && !isDown} aria-hidden={isTitleLate} className="pf-bar-title">
             {typeof title === "string" ? <h1 className="truncate">{title}</h1> : title}

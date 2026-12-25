@@ -35,7 +35,17 @@ export const P = {
   premiumOnly: "Premium uchun",
   onProfile: "Profilimda ko'rsatish",
 
+  learned: {
+    title: "O'rganish yo'lingiz",
+    streak: "kun ketma-ket",
+    xp: "jami XP",
+    missions: "missiya",
+    place: "Siz hozir shu yerdasiz",
+  },
   actions: {
+    title: "Shaxsiy sahifa",
+    belongings: "Imkoniyatlar",
+    settings: "Sozlamalar",
     setEmoji: "Emoji holatini o'rnatish",
     changeEmoji: "Emoji holatini o'zgartirish",
     look: "Profil ko'rinishini o'zgartirish",
@@ -195,7 +205,7 @@ export const P = {
     username: (name: string) => `Username: @${name}`,
     usernameBack: (name: string) => `Username qaytarildi: @${name}`,
   },
-  awards: { title: "Mukofotlarim", got: "Olingan" },
+  awards: { title: "Mukofotlarim", got: "Olingan", none: "Birinchi darsdan keyin shu yerda mukofot paydo bo'ladi" },
   things: { title: "Kolleksiyam" },
   goal: {
     title: "Kunlik maqsad",

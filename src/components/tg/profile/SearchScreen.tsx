@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { A } from "@/components/admin/texts";
 import { useClose, useProfileApp, type Screen } from "./context";
 import Page from "./Page";
-import { GlassButton, Group, LinkRow, SearchField, type TileColor } from "./parts";
+import { HeadButton, Group, LinkRow, SearchField, type TileColor } from "./parts";
 import { P, simplify } from "./texts";
 
 type Simple = Exclude<Screen["name"], "student" | "crop" | "username" | "account">;
@@ -12,36 +12,36 @@ type Target = Simple | "badge" | "emoji" | "photo";
 type Entry = [title: string, path: string, icon: string, color: TileColor, target: Target, more?: string];
 
 const ENTRIES: Entry[] = [
-  [P.mine.title, P.title, "user", "sky", "mine"],
-  [P.premium.emoji, P.title, "smiley", "blue", "emoji", "status kayfiyat"],
-  [P.premium.badge, P.title, "seal-check", "blue", "badge", "badge"],
-  [P.look.title, P.title, "palette", "sky", "look"],
-  [P.look.color, P.look.title, "palette", "sky", "look", "rang"],
-  [P.look.pattern, P.look.title, "palette", "sky", "look"],
-  [P.photo.title, P.title, "camera", "green", "photo", "surat foto avatar"],
-  [`${P.editing.first}, ${P.editing.last.toLowerCase()}`, P.editing.title, "identification-card", "teal", "edit", "nik"],
-  [P.editing.bio, P.editing.title, "identification-card", "teal", "edit", "o'zim haqimda"],
+  [P.mine.title, P.title, "user", "main", "mine"],
+  [P.premium.emoji, P.title, "smiley", "main", "emoji", "status kayfiyat"],
+  [P.premium.badge, P.title, "seal-check", "gold", "badge", "badge"],
+  [P.look.title, P.title, "palette", "main", "look"],
+  [P.look.color, P.look.title, "palette", "main", "look", "rang"],
+  [P.look.pattern, P.look.title, "palette", "main", "look"],
+  [P.photo.title, P.title, "camera", "main", "photo", "surat foto avatar"],
+  [`${P.editing.first}, ${P.editing.last.toLowerCase()}`, P.editing.title, "identification-card", "main", "edit", "nik"],
+  [P.editing.bio, P.editing.title, "identification-card", "main", "edit", "o'zim haqimda"],
   [P.editing.phone, P.editing.title, "phone", "green", "edit", "raqam nomer"],
   [P.usernames.title, P.title, "at", "blue", "usernames", "nik nom foydalanuvchi"],
-  [P.find.title, "Reyting", "users", "green", "find", "do'st username topish"],
-  [P.qr.title, P.title, "identification-card", "dark", "qr", "ulashish havola"],
-  [P.premium.title, P.title, "seal-check", "blue", "premium", "obuna stars"],
-  [P.wallet.title, P.title, "wallet", "teal", "coins", "tanga pul coin"],
-  [P.goal.title, P.title, "target", "green", "goal", "xp reja vazifa"],
-  [P.reminders.title, P.title, "bell", "orange", "reminders", "bildirishnoma xabar bot telegram bo'ta"],
-  [P.awards.title, P.title, "trophy", "orange", "awards", "yutuqlar"],
-  [P.things.title, P.title, "gift", "pink", "things", "buyumlar market"],
-  [P.sessions.title, P.title, "devices", "green", "sessions", "qurilmalar chiqish"],
+  [P.find.title, "Reyting", "users", "main", "find", "do'st username topish"],
+  [P.qr.title, P.title, "identification-card", "main", "qr", "ulashish havola"],
+  [P.premium.title, P.title, "seal-check", "gold", "premium", "obuna stars"],
+  [P.wallet.title, P.title, "wallet", "green", "coins", "tanga pul coin"],
+  [P.goal.title, P.title, "target", "red", "goal", "xp reja vazifa"],
+  [P.reminders.title, P.title, "bell", "gold", "reminders", "bildirishnoma xabar bot telegram bo'ta"],
+  [P.awards.title, P.title, "trophy", "gold", "awards", "yutuqlar"],
+  [P.things.title, P.title, "gift", "clay", "things", "buyumlar market"],
+  [P.sessions.title, P.title, "devices", "grey", "sessions", "qurilmalar chiqish"],
   [P.privacy.title, P.title, "lock", "grey", "privacy", "parol yashirish daraxt"],
-  [P.sound.title, P.title, "speaker", "red", "sound"],
-  [P.sound.vibration, P.sound.title, "speaker", "red", "sound"],
-  [P.theme.title, P.title, "circle-half", "dark", "theme"],
-  [`${P.theme.dark} ko'rinish`, P.theme.title, "circle-half", "dark", "theme", "qorong'i tun dark"],
+  [P.sound.title, P.title, "speaker", "grey", "sound"],
+  [P.sound.vibration, P.sound.title, "speaker", "grey", "sound"],
+  [P.theme.title, P.title, "circle-half", "grey", "theme"],
+  [`${P.theme.dark} ko'rinish`, P.theme.title, "circle-half", "grey", "theme", "qorong'i tun dark"],
 ];
 
 const FOR_ADMINS: Entry[] = [
-  [A.title, P.title, "shield-star", "dark", "admin", "admin premium statistika"],
-  [A.names.title, A.title, "tag", "orange", "adminNames", "narx sotish"],
+  [A.title, P.title, "shield-star", "blue", "admin", "admin premium statistika"],
+  [A.names.title, A.title, "tag", "gold", "adminNames", "narx sotish"],
 ];
 
 /** Finds a setting by its name. */
@@ -65,9 +65,9 @@ export default function SearchScreen() {
   return (
     <Page
       // The field takes the place of the title
-      left={<SearchField inputRef={field} value={query} label={P.search} onChange={setQuery} className="pf-glass !mx-0 h-11 min-w-0 !flex-1 !bg-[var(--pf-glass)] !px-3.5" />}
+      left={<SearchField inputRef={field} value={query} label={P.search} onChange={setQuery} className="pf-solid !mx-0 h-11 min-w-0 !flex-1 !bg-[var(--pf-panel)] !px-3.5" />}
       title={null}
-      right={<GlassButton onClick={close}>{P.cancel}</GlassButton>}
+      right={<HeadButton onClick={close}>{P.cancel}</HeadButton>}
     >
       {found.length > 0 ? (
         <Group title={sought ? P.finder.results : P.finder.all}>

@@ -30,8 +30,8 @@ export default function Shelf<T>({
               type="button"
               aria-pressed={category === c}
               onClick={() => setChosen(c)}
-              className={`flex-shrink-0 rounded-full border-2 px-3.5 py-2 text-sm font-bold ${
-                category === c ? "border-tg-green bg-tg-green text-tg-green-ink" : "tg-hint border-tg-line"
+              className={`flex-shrink-0 rounded-full px-4 py-2.5 text-sm font-bold ${
+                category === c ? "bg-tg-main text-tg-main-ink" : "tg-hint bg-tg-soft"
               }`}
             >
               {CATEGORY_NAMES[c]}

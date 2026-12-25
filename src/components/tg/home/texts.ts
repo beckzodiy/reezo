@@ -3,10 +3,14 @@ import { MAX_SHIELDS } from "@/lib/streak";
 
 export const H = {
   profile: "Profil",
-  streakOf: (days: number) => `${days} kun ketma-ket`,
-  xpOf: (xp: number) => `${xp} XP, reytingni ochish`,
 
-  next: "Keyingi dars",
+  missions: {
+    title: "Kunlik missiyalar",
+    text: (done: number, all: number) => `O'zbekiston bo'ylab ${all} ta missiya. Bajarildi: ${done}`,
+  },
+  cards: { title: "Flashcards", text: "So'z kartochkalari" },
+  film: { title: "Film Dictation", text: "Eshitib yozish" },
+  next: "Keyingi missiya",
   start: "Boshlash",
   go: "Davom etish",
   repeat: "Darslarni takrorlash",
@@ -32,10 +36,12 @@ export const H = {
     open: "Ochish",
   },
 
-  course: "Butun kursni ko'rish",
-  exercises: "Mashqlar",
+  more: "Yana mashqlar",
+  day: "Bugun",
+  videoTitle: "Video darslar",
+  total: (xp: string) => `Jami ${xp} XP`,
+  rating: "Reytingdagi o'rningizni ko'ring",
   videos: (n: number) => (n ? `${n} ta dars` : "Hozircha yo'q"),
-  best: (score: number) => `Natija: ${score}%`,
   mistakes: {
     title: "Xatolar ustida ishlash",
     text: (n: number) => `${n} ta so'z va gap takrorlashni kutmoqda`,

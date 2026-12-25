@@ -1,0 +1,185 @@
+/* The map of the missions. Everything lies over pictures in fixed places, given in percent, see places.ts */
+.tg-map {
+  /* As high as the buttons that lie over the map */
+  --bar: calc(var(--tg-top) + 6.25rem);
+  position: relative;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding-top: var(--bar);
+  padding-bottom: calc(max(0.75rem, var(--tg-bottom)) + 5rem);
+  animation: tg-appear 0.3s ease-out;
+}
+.tg-map-bar {
+  position: fixed;
+  z-index: 20;
+  top: calc(var(--tg-top) + 0.625rem);
+  left: 50%;
+  width: min(100%, 30rem);
+  padding: 0 0.75rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+/* What scrolls under the buttons fades, so that no words lie behind words */
+.tg-map-bar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * (var(--tg-top) + 0.625rem)) calc(50% - 50vw) -2.25rem;
+  background: var(--tg-page);
+  -webkit-mask-image: linear-gradient(#000 calc(var(--tg-top) + 1rem), rgba(0, 0, 0, 0.9) calc(100% - 4.5rem), transparent);
+  mask-image: linear-gradient(#000 calc(var(--tg-top) + 1rem), rgba(0, 0, 0, 0.9) calc(100% - 4.5rem), transparent);
+}
+.tg-map-bar button, .tg-map-bar .tg-float-card { pointer-events: auto; }
+.tg-map-unit {
+  --ground: #a5c97a;
+  position: relative;
+  aspect-ratio: 1080 / 1680;
+  overflow: hidden;
+  background: var(--ground);
+  /* The buttons must not lie on the first lesson of a region that was chosen */
+  scroll-margin-top: var(--bar);
+}
+/* Without this a thin line is seen between two pictures on some phones */
+.tg-map-unit + .tg-map-unit { margin-top: -1px; }
+.tg-map-unit:first-child { background: none; }
+.tg-map-unit:first-child .tg-map-picture {
+  -webkit-mask-image: linear-gradient(transparent, #000 4rem);
+  mask-image: linear-gradient(transparent, #000 4rem);
+}
+.tg-map-unit[data-region="xorazm"], .tg-map-unit[data-region="qoraqalpogiston"] { --ground: #ecd5a4; }
+.tg-map-unit[data-region="sirdaryo"], .tg-map-unit[data-region="surxondaryo"], .tg-map-unit[data-region="navoiy"],
+.tg-map-unit[data-region="buxoro"] { --ground: #cfca86; }
+[data-theme="dark"] .tg-map-unit { --ground: #14302d; }
+.tg-map-picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.35s;
+}
+/* Lies over everything that is still to come */
+.tg-mist {
+  position: absolute;
+  inset: 0;
+  background: var(--tg-page);
+  opacity: 0.5;
+}
+.tg-mist[data-begins] {
+  -webkit-mask-image: linear-gradient(transparent, #000 14%);
+  mask-image: linear-gradient(transparent, #000 14%);
+}
+.tg-map-sign {
+  position: absolute;
+  top: 1.4%;
+  width: 42%;
+  padding: 0.5rem 0.75rem 0.5625rem;
+  border-radius: 0.875rem;
+  background: var(--tg-over);
+  box-shadow: var(--tg-shadow-high);
+}
+/* Dark in both themes, because the ground under it is always colored */
+.tg-map-sight {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 52%;
+  padding: 0.1875rem 0.5rem;
+  border-radius: 1rem;
+  background: rgba(9, 32, 38, 0.78);
+  color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1rem;
+}
+.tg-stud {
+  position: absolute;
+  width: 0.5625rem;
+  height: 0.5625rem;
+  margin: -0.28rem;
+  border-radius: 0.125rem;
+  background: #b99a66;
+  transform: scaleY(0.72) rotate(45deg);
+}
+.tg-stud[data-walked] {
+  background: #12989f;
+  box-shadow: 0 0 0 1.5px #fbf3e2;
+}
+.tg-stud[data-fresh] { animation: tg-stud 0.45s calc(0.55s + var(--turn) * 0.14s) cubic-bezier(0.3, 1.8, 0.5, 1) backwards; }
+@keyframes tg-stud { from { opacity: 0; transform: scaleY(0.72) rotate(-45deg) scale(0.2); } }
+
+/* A lesson. The tile is drawn as it is seen from the camera of the map */
+.tg-stop {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 7.25rem;
+  transform: translate(-50%, -1.875rem);
+}
+.tg-stop img {
+  position: relative;
+  width: 4.375rem;
+  height: 3.625rem;
+  object-fit: contain;
+  transition: transform 0.12s;
+}
+.tg-stop:active:enabled img { transform: translateY(3px) scale(0.95); }
+.tg-stop-name {
+  position: relative;
+  margin-top: 0.0625rem;
+  padding: 0.1875rem 0.5625rem;
+  border-radius: 0.75rem;
+  background: var(--tg-over);
+  box-shadow: 0 1px 4px rgba(9, 32, 38, 0.18);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 0.9375rem;
+}
+.tg-stop[data-state="locked"] .tg-stop-name { color: var(--tg-hint); }
+.tg-stop[data-state="next"] .tg-stop-name {
+  background: var(--tg-text);
+  color: var(--tg-page);
+}
+/* A ring that spreads on the road */
+.tg-stop[data-state="next"]::before {
+  content: "";
+  position: absolute;
+  top: 0.0625rem;
+  width: 4.75rem;
+  height: 3.375rem;
+  border: 0.25rem solid var(--tg-gold);
+  border-radius: 50%;
+  animation: tg-pulse 1.8s ease-out infinite;
+}
+/* The tile of a mission that has just been finished is laid into the road, and then the next one opens */
+.tg-stop[data-fresh] img { animation: tg-stamp 0.6s 0.1s cubic-bezier(0.3, 1.5, 0.5, 1) backwards; }
+.tg-stop[data-opens] img { animation: tg-open 0.6s 0.95s cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
+@keyframes tg-stamp {
+  from { opacity: 0; transform: translateY(-2.75rem) scale(1.5); }
+  60% { opacity: 1; }
+}
+@keyframes tg-open { from { opacity: 0; transform: scale(0.4) rotate(-20deg); } }
+
+.tg-map-end {
+  display: flex;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+}
+.tg-region {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.5rem 0.875rem 0.5rem 0.5rem;
+  border-radius: 1.125rem;
+  text-align: left;
+}
+.tg-region[aria-current] { background: var(--tg-soft); }
+.tg-region[data-here] {
+  background: var(--tg-gold-tint);
+  box-shadow: inset 0 0 0 1.5px var(--tg-gold-border);
+}

@@ -19,7 +19,7 @@ import {
   type Supply,
 } from "@/lib/garden";
 import type { GardenAction, GardenReply } from "@/lib/gardenStore";
-import { playEffect } from "@/lib/sound";
+import { playEffect, type Effect } from "@/lib/sound";
 import { useBackButton, useSwipeLock, vibrate } from "@/lib/telegramWebApp";
 import BasketSheet from "./garden/BasketSheet";
 import GardenCanvas, { type GardenHandle } from "./garden/GardenCanvas";
@@ -32,6 +32,8 @@ import WarehousePanel from "./garden/WarehousePanel";
 import { Bar, Dots } from "./ui";
 import type { GameState, View } from "./types";
 
+/** Water is poured, a bag is opened, a bottle sprays */
+const CARE_SOUNDS: Record<Supply, Effect> = { water: "water", food: "feed", medicine: "cure" };
 const REFRESH_MS = 5 * 60 * 1000;
 
 const CONDITION_COLORS = {
@@ -122,13 +124,14 @@ export default function TreeView({
   };
 
   const use = async (supply: Supply) => {
-    const effect = await act({ action: "use", item: supply }, () => scene.current?.care(supply));
+    const effect = await act({ action: "use", item: supply }, () => scene.current?.care(supply, () => playEffect(CARE_SOUNDS[supply])));
     if (!effect) return;
     // The list stays open and the tree is seen under it, except on very small phones
     if (window.innerHeight - pad.top - pad.bottom < 150) closePanel();
     else setItem(null);
+    if (!scene.current) playEffect(CARE_SOUNDS[supply]);
     await effect();
-    playEffect("grow");
+    playEffect("grow", { delay: 1.6 });
     setBefore(null);
   };
 
@@ -137,7 +140,7 @@ export default function TreeView({
     const effect = await act({ action: "sell" }, () => scene.current?.sell());
     if (!effect) return;
     setSheet(null);
-    playEffect("done");
+    playEffect("coins");
     setToast({ text: T.basket.sold(price) });
     await effect();
     setBefore(null);

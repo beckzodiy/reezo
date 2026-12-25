@@ -11,7 +11,7 @@ import Shelf from "../collection/Shelf";
 import { RewardPicture } from "../ui";
 import { useLoaded, useProfileApp } from "./context";
 import Page from "./Page";
-import { Badge, GlassButton, Group, Row, Waiting } from "./parts";
+import { Badge, HeadButton, Group, Row, Waiting } from "./parts";
 import ProfileHeader from "./ProfileHeader";
 import { formatNames, formatPhone, P } from "./texts";
 import TreeCard from "./TreeCard";
@@ -37,7 +37,7 @@ export function MineScreen() {
       line={formatPhone(me.phone) || me.course}
       phone={formatPhone(me.phone)}
       toShown={(thing) => ({ from: "mine", thing: things.find((c) => c.id === thing.id)! })}
-      right={<GlassButton icon="pencil" aria-label={P.edit} onClick={() => open({ name: "edit" })} />}
+      right={<HeadButton icon="pencil" aria-label={P.edit} onClick={() => open({ name: "edit" })} />}
     >
       <Group note={P.mine.note} />
     </ProfilePage>

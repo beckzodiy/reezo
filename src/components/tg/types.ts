@@ -18,6 +18,6 @@ export type BuyPremium = () => Promise<string | null>;
 
 export type Tab = "home" | "rating" | "tree" | "collection" | "profile";
 /** A page opened instead of the tab */
-export type Overlay = "course" | "lessons" | Skill | typeof EXAM;
+export type Overlay = "course" | "lessons" | "cards" | "film" | Skill | typeof EXAM;
 /** Everything that a button can lead to. The last two slide in over what is open, see profile/Screens.tsx */
 export type View = Tab | Overlay | "premium" | "coins";

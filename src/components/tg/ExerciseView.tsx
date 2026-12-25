@@ -313,7 +313,7 @@ function Type({ exercise, answer, onAnswer, verdict }: AnswerProps & { exercise:
         autoCorrect="off"
         spellCheck={false}
         enterKeyHint="done"
-        className="tg-option mt-6 w-full px-5 py-4 text-lg focus:border-tg-blue focus:outline-none placeholder:font-medium placeholder:text-tg-hint"
+        className="tg-option mt-6 w-full px-5 py-4 text-lg focus:outline-none placeholder:font-medium placeholder:text-tg-hint"
       />
       {/* So that "goodbye" is not answered with "bye" */}
       <p className="tg-hint mt-2 px-1 text-sm">

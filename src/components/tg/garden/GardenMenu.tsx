@@ -83,7 +83,7 @@ export default function GardenMenu({
               opacity: isAway ? 0 : 1,
             }}
             transition={SPRING}
-            className={`tg-glass tg-glass-regular absolute right-0 overflow-hidden ${isOpen ? "z-10" : ""} ${isAway ? "pointer-events-none" : ""}`}
+            className={`tg-float-card absolute right-0 overflow-hidden ${isOpen ? "z-10" : ""} ${isAway ? "pointer-events-none" : ""}`}
           >
             <AnimatePresence initial={false}>
               {isOpen ? (

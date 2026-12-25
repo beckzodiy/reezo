@@ -41,7 +41,7 @@ export default function SpeakingPlayer({
   const next = () => {
     stopTalking();
     vibrate("success");
-    if (position + 1 < sentences.length) playEffect("right", 2 ** (position / 12));
+    if (position + 1 < sentences.length) playEffect("right", { pitch: 2 ** (position / 12) });
     setPosition(position + 1);
   };
   return (

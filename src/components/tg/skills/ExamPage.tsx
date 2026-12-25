@@ -20,7 +20,7 @@ export default function ExamPage({ game, onOpen, onBack }: { game: GameState; on
     <>
       <Header title={SKILL_TEXTS.exam.title} onBack={onBack} />
       <Bubble move="think">{SKILL_TEXTS.exam.about}</Bubble>
-      <ul className="tg-card mt-5 divide-y-2 divide-tg-line rounded-2xl px-4">
+      <ul className="tg-card mt-5 divide-y divide-tg-line rounded-2xl px-4">
         {(Object.keys(parts) as (keyof typeof parts)[]).map((part) => (
           <li key={part} className="flex items-center gap-3 py-3">
             <Art name={part} className="h-11 w-11 flex-shrink-0" />

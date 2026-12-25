@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Heart, Infinity as InfinityIcon } from "lucide-react";
+import { Infinity as InfinityIcon } from "lucide-react";
 import { MAX_HEARTS } from "@/lib/hearts";
 import { PREMIUM_STARS } from "@/lib/premium";
 import Bota from "./bota/Bota";
-import { Dots } from "./ui";
+import { Art, Dots } from "./ui";
 import type { BuyPremium, HeartState } from "./types";
 
 /** A heart with the number that is left, or ∞ with Premium */
@@ -15,7 +15,7 @@ export function HeartCount({ hearts }: { hearts: HeartState }) {
       aria-label={hearts.unlimited ? "Cheksiz yurak" : `${hearts.left} ta yurak`}
       className="flex items-center gap-1.5 font-heading font-bold text-tg-red-text"
     >
-      <Heart key={hearts.left} className="tg-pop h-6 w-6 text-tg-red" fill="currentColor" />
+      <Art key={hearts.left} name="heart" className="h-6 w-6" />
       {hearts.unlimited ? <InfinityIcon className="h-6 w-6" strokeWidth={2.75} /> : hearts.left}
     </span>
   );
@@ -65,11 +65,7 @@ export function HeartsPanel({
       </h2>
       <div aria-hidden className="my-3 flex justify-center gap-1.5">
         {Array.from({ length: MAX_HEARTS }, (_, i) => (
-          <Heart
-            key={i}
-            className={`h-8 w-8 ${i < left ? "text-tg-red" : "text-[var(--tg-line-edge)]"}`}
-            fill="currentColor"
-          />
+          <Art key={i} name="heart" className={`h-9 w-9 ${i < left ? "" : "opacity-30 grayscale"}`} />
         ))}
       </div>
       {unlimited ? (

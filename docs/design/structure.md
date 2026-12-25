@@ -1,0 +1,43 @@
+# Structure
+
+```
+Tab bar
+├─ Asosiy (first page)
+│  ├─ Bo'ta's greeting · hearts · way to the profile
+│  ├─ 1 Kunlik missiyalar ──► map of the journey ──► lesson ──► result ──► map
+│  │      └─ "Davom etish" starts the next lesson at once
+│  ├─ 2 Reading · 3 Listening · 4 Speaking ──► list of exercises ──► exercise
+│  ├─ 5 Mock Exam ──► what it is like ──► exam ──► result
+│  ├─ 6 Flashcards ──► decks ──► cards
+│  ├─ 7 Film Dictation ──► scenes ──► dictation
+│  ├─ Yana mashqlar: old mistakes · Writing · Video
+│  ├─ Bugun: daily goal · streak · tree · chests · bonus
+│  └─ Haftalik natija: this week · all XP ──► Reyting
+├─ Reyting    week, month, all time · search
+├─ Daraxt     the life tree
+├─ Market     shop, own things, rewards
+└─ Profil     who I am ► what I have learned ► rewards ► my page ► learning ► what I have ► settings
+```
+
+## The main ways
+
+**Learn something now.** Open the app → *Davom etish* → lesson. Two taps, as before.
+
+**Look at the journey.** *Kunlik missiyalar* → the map opens at the next mission → tap on its tile → lesson → back on the
+map, the tile is laid and the next one opens. Without hearts, the sheet with the hearts opens instead, as before.
+
+**Go somewhere else on the map.** Name of the region at the top → list of all 15 regions with their progress → tap. Locked
+regions can be looked at, but not played.
+
+**Practise words.** *Flashcards* → deck of a unit → see, remember, turn → *Bilaman* or *Takrorlayman*. What is not known
+comes again until it is.
+
+**Train the ear.** *Film Dictation* → scene → hear a line as often as wanted, also slowly → write → see word by word what
+was right → at the end the whole conversation.
+
+## Decisions
+
+- The map does not open by itself. The first page stays the way in, the map has one job.
+- One way for each thing: what the tab bar leads to has no second card on the first page.
+- Flashcards and scenes are all open from the start, like the other exercises.
+- What a student knows in *Flashcards* and the best results in *Film Dictation* stay on the phone (`localStorage`).

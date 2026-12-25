@@ -21,7 +21,7 @@ export const SPRING = { type: "spring", stiffness: 420, damping: 36 } as const;
 
 const PRAISE = ["Barakalla!", "Zo'r!", "Ajoyib!", "To'g'ri!", "Qoyil!"];
 const COMFORT = ["Hechqisi yo'q!", "Xato qilib o'rganamiz!", "Keyingi safar chiqadi!", "Bo'sh kelmang!", "Yana urinib ko'ramiz!"];
-const CONFETTI = ["#ffc800", "#ff6b93", "#1cb0f6", "#58cc02", "#ffa033"];
+const CONFETTI = ["#f2b134", "#e2574d", "#2f6bc4", "#12989f", "#4fa856"];
 
 /** Covers the whole screen, even the tab bar: how far the student is, and what there is to do. */
 export function Player({

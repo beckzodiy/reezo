@@ -45,7 +45,7 @@ export default function CollectionView({
             type="button"
             aria-pressed={shelf === name}
             onClick={() => setShelf(name)}
-            className={`rounded-full py-2 text-sm font-bold ${shelf === name ? "bg-tg-green text-tg-green-ink" : "tg-hint"}`}
+            className={`rounded-full py-2 text-sm font-bold ${shelf === name ? "bg-tg-main text-tg-main-ink" : "tg-hint"}`}
           >
             {C.shelves[name]}
           </button>

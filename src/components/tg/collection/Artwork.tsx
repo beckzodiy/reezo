@@ -5,7 +5,7 @@ import { getVariant, type CatalogItem } from "@/lib/collectibles";
 
 /** Where the pictures of an item are. The small one is for cards, and only cars have one with lights. */
 const getPicture = (item: CatalogItem, variant: string, kind: "" | "-small" | "-lights" = "") =>
-  item.category === "gifts" ? `/tg/${item.id}.svg` : `/collection/${item.id}-${getVariant(item, variant).id}${kind}.webp`;
+  item.category === "gifts" ? `/tg/${item.id}.webp` : `/collection/${item.id}-${getVariant(item, variant).id}${kind}.webp`;
 
 /** The picture of an item on the background that belongs to it */
 export default function Artwork({

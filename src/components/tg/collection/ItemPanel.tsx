@@ -92,7 +92,7 @@ export default function ItemPanel({ shown, coins, isPremium, me, collection, onS
   };
 
   const celebrate = (collectible: Collectible) => {
-    playEffect("done");
+    playEffect("reward");
     vibrate("success");
     setBought((n) => n + 1);
     setFlashes((n) => n + 1);
@@ -175,7 +175,7 @@ export default function ItemPanel({ shown, coins, isPremium, me, collection, onS
                     aria-label={texts.variants[id].name}
                     aria-pressed={id === variantId}
                     onClick={() => setColor(id)}
-                    className={`tg-press overflow-hidden rounded-2xl border-[3px] ${id === variantId ? "border-tg-green" : "border-transparent"}`}
+                    className={`tg-press overflow-hidden rounded-2xl border-[3px] ${id === variantId ? "border-tg-main" : "border-transparent"}`}
                   >
                     <Artwork item={item} variant={id} className="h-16 w-16" />
                   </button>
@@ -233,7 +233,7 @@ export default function ItemPanel({ shown, coins, isPremium, me, collection, onS
             </section>
 
             <h3 className="sr-only">{I.details}</h3>
-            <dl className="tg-card mt-4 divide-y-2 divide-tg-line rounded-2xl px-4 text-left text-sm">
+            <dl className="tg-card mt-4 divide-y divide-tg-line rounded-2xl px-4 text-left text-sm">
               {thing && <Row label={I.owner}>{shown.from === "student" ? shown.owner : I.me(me.name.split(" ")[0])}</Row>}
               {thing && <Row label={I.id}>{formatId(thing.id)}</Row>}
               {thing && <Row label={I.order}>{I.number(thing.number)}</Row>}
@@ -300,7 +300,7 @@ export default function ItemPanel({ shown, coins, isPremium, me, collection, onS
             {menuOpen && (
               <>
                 <div className="absolute inset-0" onClick={() => setMenuOpen(false)} />
-                <ul className="tg-pop tg-menu absolute right-3 top-14 w-64 divide-y-2 divide-tg-line overflow-hidden rounded-2xl border-2 border-tg-line bg-tg-page text-sm font-semibold">
+                <ul className="tg-pop tg-menu absolute right-3 top-14 w-64 divide-y divide-tg-line overflow-hidden rounded-2xl border-2 border-tg-line bg-tg-page text-sm font-semibold">
                   <MenuItem icon={Copy} label={I.copyId} onClick={copyId} />
                   <MenuItem
                     icon={MessageSquareText}
@@ -376,7 +376,7 @@ function NoteForm({ note, busy, onSave, onCancel }: { note: string; busy: boolea
         aria-label={C.note.title}
         placeholder={C.note.placeholder}
         onChange={(event) => setText(event.target.value)}
-        className="w-full resize-none rounded-xl border-2 border-tg-line bg-tg-soft p-3 text-base placeholder:text-tg-hint focus:border-tg-blue-border focus:outline-none"
+        className="w-full resize-none rounded-xl border-2 border-transparent bg-tg-soft p-3 text-base placeholder:text-tg-hint focus:border-tg-blue-border focus:outline-none"
       />
       <p className="tg-hint text-right text-xs">
         {text.length} / {NOTE_LENGTH}

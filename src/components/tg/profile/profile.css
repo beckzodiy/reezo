@@ -1,57 +1,29 @@
 /* The profile and the screens that slide in over the app. Everything here begins with "pf-". */
+/* Its colors are the ones of the app, see globals.css. The names say what they are for on a list. */
 .tg-app {
-  --pf-page: #ffffff;
-  --pf-group: #f3f4f7;
-  --pf-press: #e4e7ec;
-  --pf-line: #cfd3da;
-  --pf-text: #0b0c0f;
-  --pf-soft: #666a73;
-  --pf-faint: #b0b4bc;
-  --pf-blue: #006ddd; /* text and symbols */
-  --pf-fill: #006ddd; /* under white text */
-  --pf-tint: rgba(0, 109, 221, 0.12);
-  --pf-off: #c9cdd5;
-  --pf-red: #cc2a24;
-  --pf-green: #1b7441;
-  --pf-field: #e8eaef;
-  --pf-panel: #ffffff;
-  --pf-glass: rgba(255, 255, 255, 0.64);
-  --pf-glass-edge: inset 0 0 0 0.5px rgba(15, 25, 45, 0.1), inset 1px 1px 1px -0.5px rgba(255, 255, 255, 0.95),
-    inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.95), 0 8px 26px rgba(15, 25, 45, 0.13);
-  --pf-shadow: 0 14px 44px rgba(15, 25, 45, 0.24), 0 0 0 0.5px rgba(15, 25, 45, 0.12);
+  --pf-page: var(--tg-page);
+  --pf-group: var(--tg-card);
+  --pf-press: var(--tg-soft);
+  --pf-line: var(--tg-line);
+  --pf-text: var(--tg-text);
+  --pf-soft: var(--tg-hint);
+  --pf-faint: #8fa3a6;
+  --pf-blue: var(--tg-main-text); /* text and symbols */
+  --pf-fill: var(--tg-main); /* under --pf-ink */
+  --pf-ink: var(--tg-main-ink);
+  --pf-tint: var(--tg-main-tint);
+  --pf-off: #a9bbbd;
+  --pf-red: var(--tg-red-text);
+  --pf-green: var(--tg-green-text);
+  --pf-field: var(--tg-soft);
+  --pf-panel: var(--tg-card);
+  --pf-shadow: var(--tg-shadow-high), 0 0 0 1px var(--tg-line);
 }
 .tg-app[data-theme="dark"] {
-  --pf-page: #0a0a0c;
-  --pf-group: #1b1c1f;
-  --pf-press: #2b2d32;
-  --pf-line: #3d4047;
-  --pf-text: #ffffff;
-  --pf-soft: #9da0a9;
-  --pf-faint: #62666f;
-  --pf-blue: #4da3ff;
-  --pf-fill: #0f73e6;
-  --pf-tint: rgba(77, 163, 255, 0.2);
-  --pf-off: #45484f;
-  --pf-red: #ff6b63;
-  --pf-green: #5fd08a;
-  --pf-field: #2c2e33;
-  --pf-panel: #232428;
-  --pf-glass: rgba(40, 41, 46, 0.62);
-  --pf-glass-edge: inset 0 0 0 0.5px rgba(255, 255, 255, 0.1), inset 1px 1px 1px -0.5px rgba(255, 255, 255, 0.2),
-    inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.2), 0 8px 26px rgba(0, 0, 0, 0.45);
-  --pf-shadow: 0 14px 44px rgba(0, 0, 0, 0.6), 0 0 0 0.5px rgba(255, 255, 255, 0.16);
+  --pf-faint: #6f878e;
+  --pf-off: #48626c;
 }
-/* Parts of the rest of the app get the colors of the profile here too */
 .tg-app .pf {
-  --tg-page: var(--pf-page);
-  --tg-soft: var(--pf-group);
-  --tg-line: var(--pf-line);
-  --tg-text: var(--pf-text);
-  --tg-hint: var(--pf-soft);
-  --tg-green: var(--pf-fill);
-  --tg-green-edge: transparent;
-  --tg-green-ink: #ffffff;
-  --tg-green-text: var(--pf-green);
   --pf-top: max(var(--tg-top), 0.5rem);
   color: var(--pf-text);
   font-size: 1.0625rem;
@@ -99,15 +71,16 @@
 .pf-heading {
   margin: 0 1rem 0.4375rem;
   color: var(--pf-soft);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
+  font-weight: 700;
   line-height: 1.125rem;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
+  letter-spacing: 0;
 }
 .pf-group {
   overflow: hidden;
   border-radius: 1.5rem;
   background: var(--pf-group);
+  box-shadow: var(--tg-shadow), inset 0 0 0 1px var(--tg-line);
 }
 .pf-note {
   margin: 0.5rem 1rem 0;
@@ -139,6 +112,7 @@
   transform-origin: bottom;
 }
 .pf-row:has(> .pf-lead)::after { left: 3.8125rem; }
+.pf-row:has(> .pf-tile)::after { left: 4.0625rem; }
 .pf-row:last-child::after { content: none; }
 .pf-row:has(.pf-sub) { padding-block: 0.5625rem; }
 button.pf-row { outline-offset: -3px; }
@@ -153,11 +127,21 @@ button.pf-row:active, label.pf-row:active {
   width: 1.875rem;
   height: 1.875rem;
 }
+/* A glazed tile: the symbol in the color, on a light tint of it */
 .pf-tile {
-  border-radius: 0.5rem;
-  background: var(--tile, #1a7fef);
-  color: #ffffff;
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 0.6875rem;
+  background: var(--tile-tint);
+  color: var(--tile);
 }
+.pf-tile[data-color="main"] { --tile: var(--tg-main-text); --tile-tint: var(--tg-main-tint); }
+.pf-tile[data-color="blue"] { --tile: var(--tg-blue-text); --tile-tint: var(--tg-blue-tint); }
+.pf-tile[data-color="green"] { --tile: var(--tg-green-text); --tile-tint: var(--tg-green-tint); }
+.pf-tile[data-color="gold"] { --tile: var(--tg-gold-text); --tile-tint: var(--tg-gold-tint); }
+.pf-tile[data-color="red"] { --tile: var(--tg-red-text); --tile-tint: var(--tg-red-tint); }
+.pf-tile[data-color="clay"] { --tile: var(--tg-clay-text); --tile-tint: var(--tg-clay-tint); }
+.pf-tile[data-color="grey"] { --tile: var(--tg-hint); --tile-tint: var(--tg-soft); }
 /* A picture of somebody instead of a symbol */
 .pf-face {
   width: 2.5rem;
@@ -220,22 +204,9 @@ button.pf-row:active, label.pf-row:active {
 }
 
 /* ─── What floats over a page ─── */
-/* Keep each -webkit-backdrop-filter last, see globals.css */
-.pf-glass {
-  background: var(--pf-glass);
-  box-shadow: var(--pf-glass-edge);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-}
-@media (prefers-reduced-transparency: reduce) {
-  .pf-glass {
-    background: var(--pf-panel);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .pf-glass { background: var(--pf-panel); }
+.pf-solid {
+  background: var(--pf-panel);
+  box-shadow: var(--tg-shadow-high), 0 0 0 1px var(--tg-line);
 }
 .pf-bar {
   position: absolute;
@@ -298,7 +269,8 @@ button.pf-row:active, label.pf-row:active {
   padding: 0.5rem 1rem;
   border-radius: 1.5625rem;
   background: var(--pf-fill);
-  color: #ffffff;
+  box-shadow: var(--tg-glaze), 0 8px 16px -8px var(--tg-main-edge);
+  color: var(--pf-ink);
   font-weight: 600;
   text-align: center;
   transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.25s;
@@ -326,7 +298,7 @@ button.pf-row:active, label.pf-row:active {
   margin: 0 auto;
   padding: 0.5rem 1rem;
   border-radius: 1.5625rem;
-  background: rgba(38, 41, 48, 0.95);
+  background: rgba(18, 44, 52, 0.96);
   color: #ffffff;
   font-size: 0.9375rem;
   line-height: 1.25rem;
@@ -345,13 +317,25 @@ body:has(.tg-sheet) .pf-toast[role="status"] { display: none; }
   margin-top: calc(var(--pf-top) * -1 - 4rem); /* it begins behind the buttons */
   padding: calc(var(--pf-top) + 1.375rem) 1rem 1.6875rem;
 }
+/* A lattice of stars behind the picture, as on the walls of Khiva. With Premium a color of one's own takes its place */
+.pf-head:not(.pf-head-dyed)::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 50vw) 1rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='none' stroke='%238fcfcd' stroke-width='1.5'%3E%3Cpath d='M54.0 32.0L47.6 38.4L47.6 47.6L38.4 47.6L32.0 54.0L25.6 47.6L16.4 47.6L16.4 38.4L10.0 32.0L16.4 25.6L16.4 16.4L25.6 16.4L32.0 10.0L38.4 16.4L47.6 16.4L47.6 25.6zM32 0V10M32 54V64M0 32H10M54 32H64M16.4 16.4L0 0M47.6 16.4L64 0M16.4 47.6L0 64M47.6 47.6L64 64'/%3E%3C/svg%3E") 50% calc(var(--middle) - 2rem) / 4rem;
+  -webkit-mask-image: radial-gradient(circle at 50% var(--middle), #000 3rem, transparent 11.5rem);
+  mask-image: radial-gradient(circle at 50% var(--middle), #000 3rem, transparent 11.5rem);
+}
+[data-theme="dark"] .pf-head:not(.pf-head-dyed)::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='none' stroke='%2323575c' stroke-width='1.5'%3E%3Cpath d='M54.0 32.0L47.6 38.4L47.6 47.6L38.4 47.6L32.0 54.0L25.6 47.6L16.4 47.6L16.4 38.4L10.0 32.0L16.4 25.6L16.4 16.4L25.6 16.4L32.0 10.0L38.4 16.4L47.6 16.4L47.6 25.6zM32 0V10M32 54V64M0 32H10M54 32H64M16.4 16.4L0 0M47.6 16.4L64 0M16.4 47.6L0 64M47.6 47.6L64 64'/%3E%3C/svg%3E");
+}
 /* With a title over the picture */
 .pf-head-low {
   --middle: calc(var(--pf-top) + 7.125rem);
   padding-top: calc(var(--pf-top) + 4rem);
 }
 .pf-head-dyed {
-  --pf-soft: #41454d;
+  --pf-soft: #3b4a50;
   margin-bottom: 1.125rem;
   padding-bottom: 1.375rem;
 }
@@ -428,7 +412,7 @@ button.pf-badge::before {
   height: 8px;
   border-radius: 50%;
   background: var(--pf-panel);
-  box-shadow: 0 0 5px rgba(15, 25, 45, 0.27);
+  box-shadow: 0 0 5px rgba(16, 60, 66, 0.27);
 }
 /* The lower half lies on the panel, so it has no shadow */
 .pf-dot-big {
@@ -531,4 +515,33 @@ button.pf-badge::before {
 @media (max-width: 349px) {
   .tg-app .pf { font-size: 0.9375rem; }
   .pf-row { gap: 0.75rem; }
+}
+
+/* ─── What has been learned ─── */
+.pf-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 0.875rem 0.25rem 0.75rem;
+  text-align: center;
+}
+.pf-numbers > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.pf-numbers > div + div { box-shadow: -1px 0 0 var(--pf-line); }
+.pf-numbers dd {
+  order: 1;
+  margin-top: 0.25rem;
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+}
+.pf-numbers dt {
+  order: 2;
+  color: var(--pf-soft);
+  font-size: 0.75rem;
+  line-height: 1rem;
 }

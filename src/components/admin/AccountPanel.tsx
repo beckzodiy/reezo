@@ -242,7 +242,7 @@ function GiftForm({ giver: usual, isBusy, onGive }: { giver: string; isBusy: boo
               role="radio"
               aria-checked={days === option}
               onClick={() => setDays(option)}
-              className={`min-h-[2.75rem] rounded-xl px-1 text-[0.9375rem] font-medium leading-tight ${days === option ? "bg-[var(--pf-fill)] text-white" : "bg-[var(--pf-press)]"}`}
+              className={`min-h-[2.75rem] rounded-xl px-1 text-[0.9375rem] font-medium leading-tight ${days === option ? "bg-[var(--pf-fill)] text-[color:var(--pf-ink)]" : "bg-[var(--pf-press)]"}`}
             >
               {G.periods[option]}
             </button>

@@ -75,7 +75,7 @@ export default function UsernamesScreen() {
       {offers.length > 0 && !isFull && (
         <Group title={U.offers} note={U.offersNote}>
           {offers.map((offer) => (
-            <Row key={offer.name} lead={<Tile icon="tag" color="orange" />} label={`@${offer.name}`} onClick={() => open(isPremium ? { name: "username", for: offer } : { name: "premium" })}>
+            <Row key={offer.name} lead={<Tile icon="tag" color="gold" />} label={`@${offer.name}`} onClick={() => open(isPremium ? { name: "username", for: offer } : { name: "premium" })}>
               <span className="pf-value">{price(offer.price)}</span>
               {isPremium ? <Chevron /> : <Lock />}
             </Row>

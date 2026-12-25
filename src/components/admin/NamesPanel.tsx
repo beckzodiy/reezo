@@ -126,7 +126,7 @@ export default function NamesPanel({ send, say }: { send: Send; say: Say }) {
           {settings.special.map((special) => (
             <Row
               key={special.name}
-              lead={<Tile icon="tag" color={special.owner ? "grey" : "orange"} />}
+              lead={<Tile icon="tag" color={special.owner ? "grey" : "gold"} />}
               label={`@${special.name}`}
               sub={special.owner ? N.soldTo(special.owner) : N.onSale}
             >

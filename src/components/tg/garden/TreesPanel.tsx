@@ -53,7 +53,7 @@ export default function TreesPanel({
                 aria-pressed={isShown}
                 onClick={() => onPreview({ species, stage: 6 })}
                 className={`tg-press relative flex w-[5.25rem] [@media(max-height:760px)]:w-[4.5rem] flex-col items-center rounded-2xl border-2 pb-1.5 ${
-                  isShown ? "border-tg-green bg-tg-green-tint" : "border-tg-line bg-tg-page"
+                  isShown ? "border-tg-main bg-tg-main-tint" : "border-tg-line bg-tg-page"
                 }`}
               >
                 <span className="tg-sky relative block aspect-[1/1.02] w-full overflow-hidden rounded-t-[0.85rem]">
@@ -62,7 +62,7 @@ export default function TreesPanel({
                 </span>
                 <span className="mt-1 text-xs font-bold">{SPECIES_TEXTS[species].name}</span>
                 {species === current && (
-                  <Badge className="left-1 bg-tg-green text-tg-green-ink">
+                  <Badge className="left-1 bg-tg-main text-tg-main-ink">
                     <Check className="h-3 w-3" strokeWidth={4} />
                   </Badge>
                 )}
@@ -97,7 +97,7 @@ export default function TreesPanel({
               aria-label={getStageName(shown.species, i)}
               aria-pressed={i === shown.stage}
               onClick={() => onPreview({ species: shown.species, stage: i })}
-              className={`tg-sky overflow-hidden rounded-lg border-2 ${i === shown.stage ? "border-tg-green" : "border-transparent"}`}
+              className={`tg-sky overflow-hidden rounded-lg border-2 ${i === shown.stage ? "border-tg-main" : "border-transparent"}`}
             >
               <StagePicture species={shown.species} stage={i} className="w-full" />
             </button>

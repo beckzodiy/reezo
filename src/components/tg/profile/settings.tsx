@@ -56,7 +56,7 @@ export function SessionsScreen() {
 
 const Device = ({ session: { device, inTelegram, lastSeen, isCurrent } }: { session: Session }) => (
   <Row
-    lead={/Windows|Mac|Linux/.test(device) ? <Tile icon="desktop" color="sky" /> : <Tile icon="mobile" color="green" />}
+    lead={/Windows|Mac|Linux/.test(device) ? <Tile icon="desktop" color="blue" /> : <Tile icon="mobile" color="green" />}
     label={device}
     sub={`${inTelegram ? P.sessions.inTelegram : P.sessions.onWeb}, ${isCurrent ? P.sessions.online : formatMoment(lastSeen).toLowerCase()}`}
   />
@@ -189,13 +189,14 @@ export function SoundScreen() {
   );
 }
 
-const LIGHT = { page: "#ffffff", card: "#e9ebf0", name: "#0b0c0f", photo: "#006ddd" };
-const DARK = { page: "#0a0a0c", card: "#2b2d32", name: "#ffffff", photo: "#4da3ff" };
+// The same as in globals.css, because both have to be seen at once
+const LIGHT = { page: "#f3f7f6", card: "#d3e0df", name: "#16323a", photo: "#0b7a80" };
+const DARK = { page: "#0d1b22", card: "#29424c", name: "#eef6f7", photo: "#2fb3b3" };
 type Colors = typeof LIGHT;
 const half = (key: keyof Colors) => `linear-gradient(90deg, ${LIGHT[key]} 50%, ${DARK[key]} 50%)`;
 
 const THEMES: Record<DeviceSettings["theme"], Colors> = {
-  auto: { page: half("page"), card: half("card"), name: half("name"), photo: "#1a7fef" },
+  auto: { page: half("page"), card: half("card"), name: half("name"), photo: "#1f9a9b" },
   light: LIGHT,
   dark: DARK,
 };

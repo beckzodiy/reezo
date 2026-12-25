@@ -60,7 +60,7 @@ function Intro({ lesson, unit, isRepeat }: { lesson: CourseLesson; unit: number;
       </p>
       <section className="tg-card rounded-2xl px-4 py-3">
         <h2 className="font-heading font-bold">Yangi so&apos;zlar</h2>
-        <ul className="divide-y-2 divide-tg-line">
+        <ul className="divide-y divide-tg-line">
           {lesson.words.map((word) => (
             <li key={word.en} className="flex items-center gap-3 py-2">
               <span className="min-w-0 flex-1 leading-snug">

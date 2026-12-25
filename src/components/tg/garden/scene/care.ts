@@ -113,6 +113,8 @@ export class Care {
 
   /** Seconds until the contents reach the tree */
   static readonly reach = TIMES.come + TIMES.tilt + 0.5;
+  /** Seconds until it begins to tilt */
+  static readonly tilts = TIMES.come;
 
   /** Turns a point that was meant for the usual view to where the camera is now */
   private seen(p: Vector3) {

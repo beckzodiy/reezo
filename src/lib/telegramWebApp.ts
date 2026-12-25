@@ -146,15 +146,6 @@ export function useBackButton(onBack: (() => void) | null) {
   }, [isActive]);
 }
 
-/**
- * Whether glass can bend what is behind it. Only Chrome's engine can, although Safari's
- * CSS.supports() says yes too. Skipped on phones that Telegram for Android rates as LOW.
- */
-export function canRefract(): boolean {
-  const { userAgent } = navigator;
-  return /\bChrome\/\d/.test(userAgent) && !/Telegram-Android.*\bLOW\)/.test(userAgent);
-}
-
 export function openTelegramLink(url: string) {
   const app = getWebApp();
   if (app) app.openTelegramLink(url);

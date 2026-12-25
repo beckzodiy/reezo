@@ -65,7 +65,7 @@ export function AdminScreen() {
         />
       </Group>
       <Group>
-        <LinkRow icon="tag" color="orange" label={A.names.title} onClick={() => open({ name: "adminNames" })} />
+        <LinkRow icon="tag" color="gold" label={A.names.title} onClick={() => open({ name: "adminNames" })} />
       </Group>
       <SearchField value={query} label={A.find} onChange={setQuery} className="!mx-4 !mb-6" />
       {found.length === 0 ? (

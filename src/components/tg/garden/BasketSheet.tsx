@@ -19,7 +19,7 @@ export default function BasketSheet({ garden, busy, onSell, onClose }: { garden:
     <Sheet label={T.basket.title(name)} onClose={onClose}>
       <h2 className="font-heading text-xl font-bold">{T.basket.title(name)}</h2>
       <ThingView thing={{ fruit: species }} picture={`/garden/tree-${species}.webp`} className="mx-auto mt-2 h-44 w-full" />
-      <dl className="tg-card mt-2 divide-y-2 divide-tg-line rounded-2xl px-4 text-sm">
+      <dl className="tg-card mt-2 divide-y divide-tg-line rounded-2xl px-4 text-sm">
         <Row label={T.basket.quantity}>{T.basket.count(Math.floor(basket * fruits), fruits, fruit)}</Row>
         <Row label={T.basket.price}>
           {/* eslint-disable-next-line @next/next/no-img-element */}

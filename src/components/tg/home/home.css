@@ -1,0 +1,125 @@
+/* The main menu, see HomeView.tsx */
+
+/* The town behind the greeting. The sky is drawn here, so that the picture can end anywhere */
+.tg-city {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: calc(var(--tg-top) + 18rem);
+  overflow: hidden;
+  background: linear-gradient(#cfe9ee, #eaf5f3 70%);
+  -webkit-mask-image: linear-gradient(#000 50%, transparent calc(100% - 1.75rem));
+  mask-image: linear-gradient(#000 50%, transparent calc(100% - 1.75rem));
+}
+[data-theme="dark"] .tg-city { background: linear-gradient(#0b2233, #143445 70%); }
+/* At night the snow would be as bright as the name of the app */
+[data-theme="dark"] .tg-city::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(13, 27, 34, 0.65) 45%, transparent 75%);
+}
+.tg-city img {
+  position: absolute;
+  bottom: 1.75rem;
+  left: 50%;
+  width: max(100%, 25rem);
+  max-width: none;
+  transform: translateX(-50%);
+  animation: tg-appear 0.4s ease-out;
+}
+
+.tg-wordmark {
+  color: var(--tg-main-text);
+  font-family: var(--font-poppins), system-ui, sans-serif;
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: 0.045em;
+}
+
+/* The way to the map: the place where the next lesson lies, seen through a gate */
+.tg-missions {
+  overflow: hidden;
+  margin-top: 1rem;
+  border-radius: 1.75rem;
+}
+.tg-missions-view {
+  position: relative;
+  display: block;
+  height: 8rem;
+  /* A frame, so that it does not run into the town behind the card */
+  margin: 0.375rem 0.375rem 0;
+  border-radius: 1.375rem;
+  overflow: hidden;
+  background: var(--tg-main-tint);
+}
+.tg-missions-view img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tg-missions-icon {
+  position: relative;
+  flex-shrink: 0;
+  width: 5rem;
+  height: 5rem;
+  margin-top: -2.5rem;
+}
+/* On short phones the button that goes on is more important than the view */
+@media (max-height: 690px) {
+  .tg-missions-view { display: none; }
+  .tg-missions-icon { width: 3.75rem; height: 3.75rem; margin-top: 0; }
+}
+.tg-missions-place {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 1rem;
+  background: rgba(9, 32, 38, 0.78);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.tg-section {
+  --accent: var(--tg-main-text);
+  --tint: var(--tg-main-tint);
+  position: relative;
+  width: 100%;
+  height: 8.5rem;
+  overflow: hidden;
+  padding: 0.875rem;
+  border-radius: 1.5rem;
+  background: linear-gradient(150deg, var(--tg-card) 38%, var(--tint));
+  box-shadow: var(--tg-shadow), inset 0 0 0 1px var(--tg-line);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.tg-section[data-accent="blue"] { --accent: var(--tg-blue-text); --tint: var(--tg-blue-tint); }
+.tg-section[data-accent="red"] { --accent: var(--tg-red-text); --tint: var(--tg-red-tint); }
+.tg-section[data-accent="gold"] { --accent: var(--tg-gold-text); --tint: var(--tg-gold-tint); }
+.tg-section[data-accent="green"] { --accent: var(--tg-green-text); --tint: var(--tg-green-tint); }
+.tg-section[data-accent="clay"] { --accent: var(--tg-clay-text); --tint: var(--tg-clay-tint); }
+.tg-section-picture {
+  position: absolute;
+  right: 0.375rem;
+  bottom: 0.25rem;
+  width: 5.25rem;
+  height: 5.25rem;
+  object-fit: contain;
+}
+.tg-section-count {
+  margin-top: auto;
+  padding: 0.125rem 0.5rem;
+  border-radius: 1rem;
+  background: var(--tint);
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+}

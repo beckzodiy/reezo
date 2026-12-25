@@ -36,7 +36,7 @@ export const ShowText = ({ onClick }: { onClick: () => void }) => (
 export const TextSheet = ({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) => (
   <Sheet label={title} onClose={onClose}>
     {children}
-    <div className="sticky -bottom-5 z-10 -mx-5 -mb-5 bg-gradient-to-t from-[var(--tg-page)] from-60% to-transparent px-5 pb-5 pt-8">
+    <div className="sticky -bottom-5 z-10 -mx-5 -mb-5 bg-gradient-to-t from-tg-card from-60% to-transparent px-5 pb-5 pt-8">
       <button type="button" onClick={onClose} className="tg-card w-full rounded-full py-3 font-heading font-bold">
         {K.reading.close}
       </button>

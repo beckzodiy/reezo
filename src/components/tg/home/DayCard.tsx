@@ -30,8 +30,13 @@ export default function DayCard({
   const treeCalls = getCondition(garden) !== "healthy" || isBasketFull(garden);
   const tree = describeGarden(garden);
   return (
-    <section className="tg-card mb-7 divide-y-2 divide-tg-line rounded-3xl px-4">
-      <button type="button" onClick={onGoal} aria-label={H.goal.change} className="flex w-full items-center gap-4 py-4 text-left">
+    <section className="tg-card divide-y divide-tg-line rounded-3xl px-4">
+      <button
+        type="button"
+        onClick={onGoal}
+        aria-label={`${H.goal.title}: ${todayXp} / ${goal} XP. ${H.goal.change}`}
+        className="flex w-full items-center gap-4 py-4 text-left"
+      >
         <Ring percent={(todayXp / goal) * 100}>
           <Art name={isReached ? "trophy" : "target"} className="h-9 w-9" />
         </Ring>
@@ -47,7 +52,7 @@ export default function DayCard({
         <ChevronRight className="h-5 w-5 flex-shrink-0" />
       </button>
 
-      <button type="button" onClick={onStreak} aria-label={S.open} className="block w-full py-4 text-left">
+      <button type="button" onClick={onStreak} aria-label={`${S.title(streak)}. ${S.open}`} className="block w-full py-4 text-left">
         <span className="mb-3 flex items-center gap-2">
           <Flame isLit={isTodayDone} className="h-8 w-8" />
           <span className="flex-1 font-heading font-bold">{S.title(streak)}</span>
@@ -57,7 +62,7 @@ export default function DayCard({
       </button>
 
       {treeCalls && (
-        <Task picture={<Art name="tree/young" className="h-11 w-11" />} title={tree.title} text={tree.text}>
+        <Task picture={<Art name="tree" className="h-11 w-11" />} title={tree.title} text={tree.text}>
           <TaskButton label={H.toTree} onClick={onTree} />
         </Task>
       )}

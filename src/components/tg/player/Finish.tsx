@@ -13,7 +13,7 @@ import { getStageName, T } from "../garden/texts";
 import { useTheme } from "../garden/useTheme";
 import { Flame } from "../home/DayCard";
 import type { GameState } from "../types";
-import { Bar, Dots } from "../ui";
+import { Art, Bar, Dots } from "../ui";
 import { BOTA, BUTTON, Confetti, Message, Player, QUIET_BUTTON, Screen } from "./parts";
 
 const NO_PAD = { top: 0, bottom: 0 };
@@ -78,6 +78,14 @@ export default function Finish({
     vibrate(isWon ? "success" : "warning");
   });
 
+  // Bo'ta is heard first, so the flame waits until it is silent
+  const hasNewDay = saving === "no" && game.streak > before.streak;
+  useEffect(() => {
+    if (!hasNewDay || showsTree) return;
+    const timer = setTimeout(() => playEffect("streak"), 2300);
+    return () => clearTimeout(timer);
+  }, [hasNewDay, showsTree]);
+
   if (showsTree)
     return (
       <Player progress={null} isFree onClose={onClose}>
@@ -136,16 +144,16 @@ export default function Finish({
         >
           <dl className="mt-6 flex w-full max-w-xs gap-2.5">
             {accuracy !== undefined && (
-              <Stat icon="🎯" label="Aniqlik">
+              <Stat icon={<Art name="target" className="h-5 w-5" />} label="Aniqlik">
                 {accuracy}%
               </Stat>
             )}
             {(saving !== "no" || won > 0) && (
-              <Stat icon="💎" label="XP">
+              <Stat icon={<Art name="xp" className="h-5 w-5" />} label="XP">
                 {wait(`+${won}`)}
               </Stat>
             )}
-            <Stat icon={<Flame isLit={game.isTodayDone} className="h-4 w-4" />} label="Seriya">
+            <Stat icon={<Flame isLit={game.isTodayDone} className="h-5 w-5" />} label="Seriya">
               {wait(`${game.streak} kun`)}
             </Stat>
           </dl>

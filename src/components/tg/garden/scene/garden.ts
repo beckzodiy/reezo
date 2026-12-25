@@ -223,8 +223,8 @@ export class Garden extends Stage {
     return new Promise<void>((done) => window.setTimeout(done, 1000));
   }
 
-  /** Water, food or medicine comes to the tree. Resolves when it has reached it. */
-  async care(kind: Supply) {
+  /** Water, food or medicine comes to the tree. Resolves when it has reached it. `onTilt` is called when it begins to flow */
+  async care(kind: Supply, onTilt: () => void) {
     if (!this.tree) return;
     const { crown, height, spread } = this.tree;
     const care = await Care.start(kind, { crown, height, spread }, this.table.yaw, {
@@ -233,6 +233,7 @@ export class Garden extends Stage {
     });
     if (this.dead) return care.dispose();
     this.cares.push(care);
+    window.setTimeout(() => !this.dead && onTilt(), Care.tilts * 1000);
     this.moving = 5;
     this.world.add(care.group);
     await new Promise((done) => window.setTimeout(done, Care.reach * 1000));

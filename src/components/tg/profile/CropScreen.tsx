@@ -135,7 +135,7 @@ export default function CropScreen({ file }: { file: Blob }) {
               change((old) => ({ zoom, x: (old.x * zoom) / old.zoom, y: (old.y * zoom) / old.zoom }));
             }}
             aria-label={P.photo.zoom}
-            className="h-11 min-w-0 flex-1 accent-[#4da3ff]"
+            className="h-11 min-w-0 flex-1 accent-[#2fb3b3]"
           />
           <Icon name="line-image" size={26} />
         </label>
@@ -143,7 +143,7 @@ export default function CropScreen({ file }: { file: Blob }) {
           <button type="button" onClick={close} className="h-12 px-3">
             {P.cancel}
           </button>
-          <button type="button" onClick={save} disabled={isSaving} className="h-12 min-w-[8rem] rounded-full bg-[#0f73e6] px-6 font-semibold">
+          <button type="button" onClick={save} disabled={isSaving} className="h-12 min-w-[8rem] rounded-full bg-[#0b7a80] px-6 font-semibold">
             {isSaving ? <Dots /> : P.photo.set}
           </button>
         </div>

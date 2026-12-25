@@ -1,0 +1,22 @@
+"""Cuts the small pictures for the list of regions out of the finished map: python thumbs.py"""
+
+import json
+import os
+
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+MAP = os.path.join(HERE, "../../public/map")
+WIDE, TALL = 304, 224  # twice as large as in the app, see RegionSheet.tsx
+#: How much of the width is seen
+PART = 0.7
+
+places = json.load(open(os.path.join(HERE, "../../src/components/tg/map/places.json")))
+for i, region in enumerate(places["regions"]):
+    with Image.open(os.path.join(MAP, f"{i * 2 + 1}.webp")) as image:
+        w, h = image.size
+        # The landmark of the first unit stands on the left
+        wide, tall = w * PART, w * PART * TALL / WIDE
+        top = min(max(region["sights"][0]["at"] / 100 * h - tall / 2, 0), h - tall)
+        part = image.crop((0, int(top), int(wide), int(top + tall))).resize((WIDE, TALL), Image.LANCZOS)
+        part.save(os.path.join(MAP, f"region-{region['key']}.webp"), quality=80, method=6)

@@ -150,7 +150,8 @@ export default function ExercisePlayer({
     } else setRun({ ...run, inRow: inRow + 1 });
     vibrate(isWrong ? "error" : "success");
     // The more right answers in a row, the higher the notes
-    playEffect(isWrong ? "wrong" : "right", isWrong ? 1 : 2 ** (Math.min(inRow, 9) / 12));
+    if (isWrong) playEffect("wrong");
+    else playEffect("right", { pitch: 2 ** (Math.min(inRow, 9) / 12) });
     // Only what the student has not just heard
     const isUnheard =
       exercise.kind === "gap" || exercise.kind === "type" || (exercise.kind === "build" && exercise.from === "uz");

@@ -40,7 +40,7 @@ export default function StreakSheet({
       await onBuyShield(requestId.current);
       requestId.current = "";
       setMessage({ text: S.bought });
-      playEffect("grow");
+      playEffect("reward");
       vibrate("success");
     } catch (error) {
       setMessage({ text: toMessage(error), isError: true });
@@ -73,7 +73,7 @@ export default function StreakSheet({
         {shields >= MAX_SHIELDS ? (
           <p className="mt-3 text-center text-sm font-bold text-tg-green-text">✓ {S.full}</p>
         ) : missing > 0 ? (
-          <button type="button" onClick={onCoins} className="mt-3 w-full rounded-full border-2 border-tg-line py-2.5 text-sm font-bold">
+          <button type="button" onClick={onCoins} className="tg-button-plain mt-3 w-full rounded-full py-2.5 text-sm font-bold">
             {S.poor(missing)}. <span className="text-tg-blue-text">{S.howTo}</span>
           </button>
         ) : (

@@ -44,7 +44,7 @@ export function Art({ name, className }: { name: string; className: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={`/tg/${name}.svg`}
+      src={`/tg/${name}.webp`}
       alt=""
       onLoad={() => setLoaded(true)}
       className={`${loaded ? "tg-pop" : "opacity-0"} ${className}`}
@@ -86,14 +86,50 @@ export const Marked = ({ text }: { text: string }) => (
   </>
 );
 
-export function Bar({ value, max }: { value: number; max: number }) {
+export function Bar({ value, max, isThin }: { value: number; max: number; isThin?: boolean }) {
   const percent = Math.min(100, (value / max) * 100);
   return (
-    <div className="h-3.5 overflow-hidden rounded-full bg-tg-line">
+    <div className={`overflow-hidden rounded-full bg-tg-line ${isThin ? "h-1.5" : "h-3"}`}>
       <div
         className="tg-fill h-full rounded-full transition-transform duration-700"
         style={{ transform: `translateX(${percent - 100}%)` }}
       />
+    </div>
+  );
+}
+
+/** Shows one of a few things. The tile slides to what is chosen */
+export function Segmented<Id extends string | number>({
+  options,
+  value,
+  onChange,
+  className = "",
+}: {
+  options: { id: Id; label: string; /** Stands small under it */ note?: string }[];
+  value: Id;
+  onChange: (id: Id) => void;
+  className?: string;
+}) {
+  const share = `(100% - 0.5rem) / ${options.length}`;
+  return (
+    <div className={`tg-segmented ${className}`} style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
+      <span
+        aria-hidden
+        className="absolute inset-y-1 left-1 rounded-full bg-tg-main transition-transform duration-300 ease-out"
+        style={{ width: `calc(${share})`, transform: `translateX(${options.findIndex(({ id }) => id === value) * 100}%)` }}
+      />
+      {options.map(({ id, label, note }) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={id === value}
+          onClick={() => onChange(id)}
+          className={`relative min-w-0 rounded-full px-1 text-sm font-bold leading-[1.15] transition-colors ${id === value ? "text-tg-main-ink" : "tg-hint"}`}
+        >
+          {label}
+          {note && <span className="block truncate text-[11px] font-semibold leading-[1.15] max-[359px]:sr-only">{note}</span>}
+        </button>
+      ))}
     </div>
   );
 }
@@ -111,7 +147,7 @@ export function Ring({ percent, children }: { percent: number; children: ReactNo
           cy="50"
           r="42"
           fill="none"
-          stroke="var(--tg-green)"
+          stroke="var(--tg-main)"
           strokeWidth="13"
           strokeLinecap="round"
           strokeDasharray={`${(length * Math.min(100, percent)) / 100} ${length}`}
@@ -126,12 +162,12 @@ export function Ring({ percent, children }: { percent: number; children: ReactNo
 export function RewardPicture({ id, unlocked }: { id: string; unlocked: boolean }) {
   return (
     <span
-      className={`relative block aspect-square overflow-hidden rounded-2xl border-2 ${
+      className={`relative block aspect-square overflow-hidden rounded-2xl border ${
         unlocked ? "border-tg-gold-border bg-tg-gold-tint" : "border-tg-line bg-tg-soft"
       }`}
     >
       <span className={`block h-full w-full ${unlocked ? "" : "opacity-45 grayscale"}`}>
-        <Art name={id} className="h-full w-full object-contain p-[12%]" />
+        <Art name={id} className="h-full w-full object-contain p-[9%]" />
       </span>
       {!unlocked && (
         <>

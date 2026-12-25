@@ -1,0 +1,79 @@
+# Components
+
+Colours are CSS variables in `src/app/globals.css` (`.tg-app`), and Tailwind classes such as `bg-tg-main`.
+
+## Colours
+
+| Name | Light | Dark | For |
+| --- | --- | --- | --- |
+| `page` | `#f3f7f6` | `#0d1b22` | the page |
+| `card` | `#ffffff` | `#15272f` | cards, sheets, the tab bar |
+| `soft` | `#e8efee` | `#1d333c` | fields, empty places |
+| `text`, `hint` | `#16323a`, `#55696f` | `#eef6f7`, `#a3b8be` | words |
+| `main` | `#0b7a80` | `#2fb3b3` | turquoise: buttons, progress, what is open |
+| `blue` | `#2f6bc4` | `#5b95e8` | cobalt: chosen, heard |
+| `green` | `#2f7d3b` | `#2f7d3b` | right |
+| `red` | `#cc3d34` | `#cc3d34` | wrong, dangerous |
+| `gold` | `#f2b134` | `#f2b134` | rewards, the next step |
+| `clay` | `#97401d` on `#fae5da` | `#f7b08f` on `#40281f` | pictures and cards only |
+
+Every colour also comes as `-text` and `-tint`, which belong together on the page, most as `-border`, and as `-ink` for
+words on the full colour. All of these pairs have a contrast of at least 4.5 : 1.
+
+## Type
+
+*Gabarito* for titles, numbers and buttons, *Inter* for everything else. Both are served by the app itself.
+Sizes: 24 (title of a screen), 20, 18 (heading), 16 (text), 14, 12 (notes), 11 (tab bar, signs on the map).
+
+## Surfaces
+
+| Class | Look |
+| --- | --- |
+| `.tg-card` | plain, hairline edge, soft shadow, corners of 16 to 28 px |
+| `.tg-float-card` | the same with a deeper shadow: tab bar, sheets, buttons over a picture |
+| `.tg-over` | nearly solid, for words over the map and the garden |
+
+## Parts and their states
+
+| Part | Where | Normal | Pressed | Chosen | Off, locked | Waiting | Wrong, empty |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Main button `.tg-button` | everywhere | glazed turquoise | sinks in | – | grey, no shadow | three dots | – |
+| Reward button `.tg-button-gold` | bonus, chests, Premium | glazed gold | sinks in | – | – | three dots | – |
+| Play button `.tg-button-play` | Film Dictation | glazed cobalt | smaller | – | – | three dots | words below it |
+| Second button `.tg-button-plain` | beside a main one | tint of turquoise | smaller | – | – | – | – |
+| `SectionCard` | first page | card with tint and picture | smaller | – | – | – | no number yet |
+| `Segmented` | ranking, map, cards | card | – | turquoise tile slides there | – | – | – |
+| Answer `.tg-option` | lessons | card with hairline | smaller | cobalt edge and tint | faded | – | red edge and tint |
+| `Feedback` | after an answer | slides up, green or red | – | – | – | – | – |
+| Mission `.tg-stop` | map | tile on the road | sinks in | gold with a ring | sand, lock | – | – |
+| `RegionSheet` | map | row with picture and progress | smaller | gold edge: here you are | grey picture, lock | – | – |
+| Flashcard `.tg-flash` | cards | word | – | turned: gold line | – | – | – |
+| Scene `.tg-screen` | Film Dictation | dark, blanks for the letters | – | – | – | speaker moves | missed words are underlined |
+| `Bar`, `Ring` | progress | turquoise on a line | – | – | – | – | empty line |
+| `RewardPicture` | rewards | gold tint | – | – | grey with a lock | – | – |
+| Row `.pf-row` | profile | tile with a symbol, words, value | darker | tick or switch | lock for Premium | three dots | message with *Qayta urinish* |
+| `Loader`, `ErrorState` | whole pages | – | – | – | – | Bo'ta walks | Bo'ta is sad, button to try again |
+
+## Pictures
+
+`public/tg/*.webp`, 384 × 384 points with a clear background, drawn by `scripts/city/icons.py`. One family: matt clay and
+glazed tiles, light from the upper left, colours of the table above, readable from 24 px on.
+
+| For | Files |
+| --- | --- |
+| Sections | `missions reading listening speaking exam flashcards film writing video mistakes` |
+| Numbers | `heart` a life · `xp` the star with eight points · `flame` the streak · `shield` |
+| Rewards | `roses` bouquet · `target` · `sprout` green leaves · `flag` summit · `compass gem crown harvest bag diploma car flame trophy` |
+| Gifts | `gift cake ring teddy` and four of the rewards |
+| Places | `medal1–3 lock tree` |
+| Map | `public/map/stop-*.webp`: `done next locked`, and the same three as `review-…` |
+
+A new picture: write a function in `icons.py`, then `python icons.py <folder> <name>` and
+`python grade.py <folder> public/tg <name> --icons`.
+
+## Accessibility
+
+- Everything that can be pressed is at least 44 px high. The tiles on the map are 70 × 58 px, with their name below.
+- Every state has a sign or a word besides its colour. Pictures are decoration and are silent for screen readers.
+- Focus can be seen, sheets keep it inside and give it back.
+- See [motion.md](motion.md) for reduced motion.

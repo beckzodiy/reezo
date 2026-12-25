@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import Glass from "./Glass";
 
-/** Glass panel that slides up over the screen. A tap beside it closes it. */
+/** A panel that slides up over the screen. A tap beside it closes it. */
 export default function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   // What had the focus gets it back afterwards
@@ -36,7 +35,7 @@ export default function Sheet({ label, onClose, children }: { label: string; onC
         className="mx-auto w-full max-w-md focus:outline-none"
         style={{ paddingBottom: "var(--tg-bottom)" }}
       >
-        <Glass variant="regular" className="rounded-[2rem]">
+        <div className="tg-float-card rounded-[1.75rem]">
           {/* Scrolls on very small phones and with very large letters */}
           <div
             className="overflow-y-auto rounded-[inherit] p-5 text-center"
@@ -44,7 +43,7 @@ export default function Sheet({ label, onClose, children }: { label: string; onC
           >
             {children}
           </div>
-        </Glass>
+        </div>
       </motion.div>
     </div>
   );

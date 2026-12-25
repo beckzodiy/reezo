@@ -12,7 +12,7 @@ export type Slip =
 const WORD = /[A-Za-z]+(?:['-][A-Za-z]+)*/g;
 
 /** The keyboards of phones write other apostrophes. */
-const tidy = (text: string) => text.replace(/[‘’ʻʼ`]/g, "'").replace(/[“”]/g, '"').trim();
+export const tidy = (text: string) => text.replace(/[‘’ʻʼ`]/g, "'").replace(/[“”]/g, '"').trim();
 
 export const countWords = (text: string) => (tidy(text).match(WORD) ?? []).length;
 

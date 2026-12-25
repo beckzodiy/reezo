@@ -77,7 +77,7 @@ export default function UsernameScreen({ for: purpose }: { for: "free" | "extra"
     setSaving(false);
     setAsks(false);
     if (!isDone) return setAnswer(null);
-    playEffect(isBought ? "done" : "right");
+    playEffect(isBought ? "reward" : "right");
     vibrate("success");
     close(); // takes older messages away
     say(isBought ? U.bought(name) : U.saved);

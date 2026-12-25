@@ -5,7 +5,7 @@ import Avatar from "@/components/Avatar";
 import { SEARCH_FROM, toUsername, type FoundStudent } from "@/lib/usernames";
 import { useClose, useProfileApp } from "./context";
 import Page from "./Page";
-import { ActionRow, Badge, Chevron, GlassButton, Group, Row, SearchField, Waiting } from "./parts";
+import { ActionRow, Badge, Chevron, HeadButton, Group, Row, SearchField, Waiting } from "./parts";
 import { P } from "./texts";
 
 const F = P.find;
@@ -46,9 +46,9 @@ export default function FindScreen() {
   return (
     <Page
       // The field takes the place of the title
-      left={<SearchField inputRef={field} value={query} label={F.field} onChange={setQuery} className="pf-glass !mx-0 h-11 min-w-0 !flex-1 !bg-[var(--pf-glass)] !px-3.5" />}
+      left={<SearchField inputRef={field} value={query} label={F.field} onChange={setQuery} className="pf-solid !mx-0 h-11 min-w-0 !flex-1 !bg-[var(--pf-panel)] !px-3.5" />}
       title={null}
-      right={<GlassButton onClick={close}>{P.cancel}</GlassButton>}
+      right={<HeadButton onClick={close}>{P.cancel}</HeadButton>}
     >
       {!isSearch ? (
         <>

@@ -3,6 +3,10 @@
 // Everything that Later.tsx loads when somebody opens an exercise
 
 import { EXAM, getSkill, type Skill } from "@/lib/skills";
+import CardsPage from "../cards/CardsPage";
+import CardsPlayer from "../cards/CardsPlayer";
+import FilmPage from "../film/FilmPage";
+import FilmPlayer from "../film/FilmPlayer";
 import type { PlayerApp } from "../player/ExercisePlayer";
 import type { GameState } from "../types";
 import ExamPage from "./ExamPage";
@@ -14,15 +18,25 @@ import SpeakingPlayer from "./SpeakingPlayer";
 import WritingPlayer from "./WritingPlayer";
 
 export interface PageProps {
-  skill: Skill | typeof EXAM;
+  skill: Skill | typeof EXAM | "cards" | "film";
   game: GameState;
   /** Starts an exercise, or the exam */
   onOpen: (id: string) => void;
   onBack: () => void;
 }
 
-export const Page = ({ skill, ...page }: PageProps) =>
-  skill === EXAM ? <ExamPage {...page} /> : <SkillPage skill={skill} {...page} />;
+export function Page({ skill, ...page }: PageProps) {
+  switch (skill) {
+    case EXAM:
+      return <ExamPage {...page} />;
+    case "cards":
+      return <CardsPage done={page.game.courseDone} {...page} />;
+    case "film":
+      return <FilmPage {...page} />;
+    default:
+      return <SkillPage skill={skill} {...page} />;
+  }
+}
 
 export type SkillPlayerProps = PlayerApp & {
   id: string;
@@ -32,6 +46,9 @@ export type SkillPlayerProps = PlayerApp & {
 
 export function SkillPlayer({ id, onSave, ...app }: SkillPlayerProps) {
   const number = Number(id.split("-")[1]);
+  // These two are not known to the server, because they only help to practice
+  if (id.startsWith("cards-")) return <CardsPlayer number={number} onClose={app.onClose} />;
+  if (id.startsWith("film-")) return <FilmPlayer number={number} onClose={app.onClose} />;
   switch (getSkill(id)) {
     case "reading":
       return <ReadingPlayer number={number} onFinish={({ score }) => onSave(score)} {...app} />;

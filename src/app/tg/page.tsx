@@ -14,7 +14,6 @@ import CollectionView from "@/components/tg/CollectionView";
 import ItemPanel, { type Shown } from "@/components/tg/collection/ItemPanel";
 import { useCollection } from "@/components/tg/collection/useCollection";
 import CoursePlayer from "@/components/tg/CoursePlayer";
-import CourseView from "@/components/tg/CourseView";
 import ChestOverlay from "@/components/tg/garden/ChestOverlay";
 import { preloadGarden } from "@/components/tg/garden/GardenCanvas";
 import { BuyPremiumButton, HeartsPanel } from "@/components/tg/Hearts";
@@ -24,6 +23,8 @@ import { savesData } from "@/components/tg/intro/tries";
 import StreakSheet from "@/components/tg/home/StreakSheet";
 import LessonsView from "@/components/tg/LessonsView";
 import LessonView from "@/components/tg/LessonView";
+import MissionMap from "@/components/tg/map/MissionMap";
+import { preloadTiles } from "@/components/tg/map/places";
 import MistakesPlayer from "@/components/tg/MistakesPlayer";
 import type { PlayerApp } from "@/components/tg/player/ExercisePlayer";
 import { ProfileProvider, type PanelKind, type ProfileApp, type Say, type Screen } from "@/components/tg/profile/context";
@@ -46,8 +47,7 @@ import { useGame } from "@/components/tg/useGame";
 import type { GameState, Overlay, Tab, TgLesson, View } from "@/components/tg/types";
 import "@/components/tg/profile/profile.css";
 
-const PAGE_COLORS = { light: "#ffffff", dark: "#131f24" }; // --tg-page in globals.css
-const PROFILE_COLORS = { light: "#ffffff", dark: "#0a0a0c" }; // --pf-page in profile.css
+const PAGE_COLORS = { light: "#f3f7f6", dark: "#0d1b22" }; // --tg-page in globals.css
 /** How long a screen takes to slide away */
 const LEAVE_MS = 300;
 
@@ -55,10 +55,10 @@ const LEAVE_MS = 300;
 type Playing =
   | { kind: "lesson"; lesson: CourseLesson; isRepeat: boolean }
   | { kind: "mistakes" }
-  /** An exercise for one of the four skills, or the exam */
+  /** An exercise for one of the four skills, a deck of cards, a scene of a film, or the exam */
   | { kind: "exercise"; id: string };
 
-const OVERLAYS: readonly string[] = ["course", "lessons", ...SKILL_NAMES, EXAM] satisfies Overlay[];
+const OVERLAYS: readonly string[] = ["course", "lessons", "cards", "film", ...SKILL_NAMES, EXAM] satisfies Overlay[];
 const isOverlay = (view: View): view is Overlay => OVERLAYS.includes(view);
 
 export default function TelegramMiniApp() {
@@ -162,16 +162,15 @@ export default function TelegramMiniApp() {
 
   // Light or dark, also for what Telegram draws around the page
   const { theme: chosenTheme } = useDeviceSettings();
-  const isOnProfile = tab === "profile" || screens.length > 0;
   useEffect(() => {
     if (!telegramTheme) return;
     const theme = chosenTheme === "auto" ? telegramTheme : chosenTheme;
-    const color = (isOnProfile ? PROFILE_COLORS : PAGE_COLORS)[theme];
+    const color = PAGE_COLORS[theme];
     document.querySelector<HTMLElement>(".tg-app")!.dataset.theme = theme;
     supports("6.9")?.setHeaderColor(color);
     supports("6.1")?.setBackgroundColor(color);
     supports("7.10")?.setBottomBarColor(color);
-  }, [telegramTheme, chosenTheme, isOnProfile]);
+  }, [telegramTheme, chosenTheme]);
 
   useEffect(() => {
     if (!toast) return;
@@ -200,6 +199,7 @@ export default function TelegramMiniApp() {
   useEffect(() => {
     if (!species || savesData()) return;
     const timer = setTimeout(() => {
+      preloadTiles();
       preloadSkills().catch(() => {});
       preloadGarden(species).catch(() => {});
     }, 2000);
@@ -295,7 +295,7 @@ export default function TelegramMiniApp() {
 
   const claimBonus = async () => {
     await progress.claimBonus();
-    playEffect("done");
+    playEffect("xp");
     vibrate("success");
   };
 
@@ -339,9 +339,10 @@ export default function TelegramMiniApp() {
   };
 
   let content: React.ReactNode;
-  // These two cover the whole screen and scroll by themselves
+  // These cover the whole screen
   let isGarden = false;
   let isProfile = false;
+  let isMap = false;
   if (status === "error")
     content = <ErrorState message={error} onRetry={() => login(getWebApp()?.initData ?? "")} />;
   else if (status === "loading" || !me || !game || !hearts) content = <Loader />;
@@ -358,16 +359,19 @@ export default function TelegramMiniApp() {
         onComplete={setCompleted}
       />
     );
-  else if (overlay === "course")
+  else if (overlay === "course") {
+    isMap = true;
     content = (
-      <CourseView
+      <MissionMap
         done={game.courseDone}
         hearts={hearts}
+        isCovered={dialog !== null || hasNews}
         onOpen={openLesson}
         onShowHearts={() => setDialog("hearts")}
         onBack={goBack}
       />
     );
+  }
   else if (overlay === "lessons")
     content = <LessonsView lessons={lessons} onOpen={setLessonId} onBack={goBack} />;
   else if (overlay)
@@ -410,7 +414,6 @@ export default function TelegramMiniApp() {
         hearts={hearts}
         lessons={lessons}
         onStudy={study}
-        onOpenLesson={openLesson}
         onPractice={() => play({ kind: "mistakes" })}
         onBonus={() => claimBonus().catch((problem) => say(toMessage(problem), true))}
         onShowGoal={() => open({ name: "goal" })}
@@ -477,7 +480,7 @@ export default function TelegramMiniApp() {
         ) : (
           <ProfileProvider value={profileApp}>
             <div ref={page} className="pf-under" data-covered={isCovered || undefined}>
-              {isGarden || isProfile ? content : <main className="tg-main mx-auto max-w-xl px-4">{content}</main>}
+              {isGarden || isProfile || isMap ? content : <main className="tg-main mx-auto max-w-xl px-4">{content}</main>}
 
               {/* Keeps scrolled content from showing under Telegram's buttons in full screen */}
               {!isProfile && <div aria-hidden className="tg-edge tg-edge-top z-40" />}

@@ -1,4 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { Gabarito } from "next/font/google";
+
+// For titles and buttons in the Mini App only. The website keeps its own
+const gabarito = Gabarito({ subsets: ["latin", "latin-ext"], variable: "--font-poppins", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Qooduq — Telegram Mini App",
@@ -30,7 +34,7 @@ const SET_THEME = `(function (app) {
 
 export default function TelegramLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="tg-app" suppressHydrationWarning>
+    <div className={`tg-app ${gabarito.variable}`} suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: SET_THEME }} />
       {children}
     </div>

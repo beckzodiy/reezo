@@ -43,11 +43,14 @@ export default function ChestOverlay({
     scene.current?.shake(true);
     try {
       const { item: found } = await onOpen();
-      playEffect("grow");
+      // As the scene shows it: the hasp, then the lid, then what was in there
+      playEffect("unlock");
+      playEffect("lid", { delay: 0.15 });
+      if (scene.current) playEffect("reveal", { delay: 1.15 });
       if (found) await scene.current?.open(found);
       setItem(found ?? null);
       setState("open");
-      playEffect("done");
+      if (!scene.current) playEffect("reveal", { delay: 0.6 });
       vibrate("success");
     } catch (problem) {
       scene.current?.shake(false);

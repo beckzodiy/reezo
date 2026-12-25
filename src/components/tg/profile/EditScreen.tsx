@@ -6,7 +6,7 @@ import { BIO_LENGTH, joinName, NAME_LENGTH, splitName } from "@/lib/profile";
 import { Dots } from "../ui";
 import { useClose, useProfileApp } from "./context";
 import Page from "./Page";
-import { ActionRow, GlassButton, Group, Icon, LinkRow, Row, Tile } from "./parts";
+import { ActionRow, HeadButton, Group, Icon, LinkRow, Row, Tile } from "./parts";
 import { COLOR_NAMES, formatPhone, P } from "./texts";
 
 const E = P.editing;
@@ -32,11 +32,11 @@ export default function EditScreen() {
     <Page
       title={E.title}
       isTitleLate
-      left={<GlassButton icon="x" aria-label={P.cancel} onClick={close} />}
+      left={<HeadButton icon="x" aria-label={P.cancel} onClick={close} />}
       right={
-        <GlassButton onClick={save} disabled={!names.first.trim() || isSaving} className="font-semibold">
+        <HeadButton onClick={save} disabled={!names.first.trim() || isSaving} className="font-semibold">
           {isSaving ? <Dots /> : P.done}
-        </GlassButton>
+        </HeadButton>
       }
     >
       <div className="-mt-[2.625rem] mb-5 flex flex-col items-center">
@@ -98,7 +98,7 @@ export default function EditScreen() {
       <Group>
         <LinkRow
           icon="palette"
-          color="sky"
+          color="blue"
           label={P.look.title}
           value={isPremium && me.color ? COLOR_NAMES[me.color] : undefined}
           onClick={() => open({ name: isPremium ? "look" : "premium" })}

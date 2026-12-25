@@ -9,30 +9,30 @@ import Bota from "./bota/Bota";
 import { Badge } from "./profile/parts";
 import { P } from "./profile/texts";
 import { formatXp } from "./progress";
-import { Art, ErrorState, Header } from "./ui";
+import { Art, ErrorState, Header, Segmented } from "./ui";
 import type { Send } from "./useApi";
 
-const PERIODS: { id: Period; label: string; note: string; empty: string }[] = [
+const PERIODS: { id: Period; label: string; about: string; empty: string }[] = [
   {
     id: "week",
     label: "Haftalik",
-    note: "Har dushanba yangidan boshlanadi",
+    about: "Har dushanba yangidan boshlanadi",
     empty: "Yangi hafta boshlandi, hali hech kim XP to'plamadi. Birinchi bo'ling!",
   },
   {
     id: "month",
     label: "Oylik",
-    note: "Har oyning birinchi kunida yangidan boshlanadi",
+    about: "Har oyning birinchi kunida yangidan boshlanadi",
     empty: "Yangi oy boshlandi, hali hech kim XP to'plamadi. Birinchi bo'ling!",
   },
-  { id: "all", label: "Umumiy", note: "Barcha vaqt davomida to'plangan XP", empty: "Hali hech kim XP to'plamadi. Birinchi bo'ling!" },
+  { id: "all", label: "Umumiy", about: "Barcha vaqt davomida to'plangan XP", empty: "Hali hech kim XP to'plamadi. Birinchi bo'ling!" },
 ];
 
 /** Shown as 2nd, 1st, 3rd: height of the step, its color, side and number, and when it rises */
 const PODIUM = [
-  { place: 2, height: "3.75rem", color: "#c6d2da", edge: "#a3b3bd", ink: "#33424b", delay: 0.12, avatar: "h-14 w-14 text-xl" },
-  { place: 1, height: "5.5rem", color: "#ffc800", edge: "#e0a800", ink: "#4a3200", delay: 0.24, avatar: "h-[4.5rem] w-[4.5rem] text-2xl" },
-  { place: 3, height: "2.75rem", color: "#efa968", edge: "#cf8743", ink: "#4a2300", delay: 0, avatar: "h-14 w-14 text-xl" },
+  { place: 2, height: "3.75rem", color: "#c3d5de", edge: "#9db4bf", ink: "#2c3f49", delay: 0.12, avatar: "h-14 w-14 text-xl" },
+  { place: 1, height: "5.5rem", color: "#f2b134", edge: "#c98a14", ink: "#3d2800", delay: 0.24, avatar: "h-[4.5rem] w-[4.5rem] text-2xl" },
+  { place: 3, height: "2.75rem", color: "#e39a68", edge: "#b96c3b", ink: "#421c05", delay: 0, avatar: "h-14 w-14 text-xl" },
 ];
 const RISE = { type: "spring", stiffness: 260, damping: 22 } as const;
 
@@ -54,8 +54,7 @@ export default function RatingView({
   // What was seen once is shown at once, and brought up to date in the background
   const [ratings, setRatings] = useState<Partial<Record<Period, Rating>>>({});
   const [failed, setFailed] = useState(false);
-  const index = PERIODS.findIndex((p) => p.id === period);
-  const { note, empty } = PERIODS[index];
+  const { about, empty } = PERIODS.find((p) => p.id === period)!;
   const rating = ratings[period];
 
   const load = useCallback(() => {
@@ -84,25 +83,8 @@ export default function RatingView({
         <Search aria-hidden className="h-4 w-4 flex-shrink-0" strokeWidth={2.5} />
         {P.find.field}
       </button>
-      <div className="tg-card relative mx-auto grid w-full max-w-sm grid-cols-3 rounded-full p-1">
-        <span
-          aria-hidden
-          className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-full bg-tg-green transition-transform duration-300 ease-out"
-          style={{ transform: `translateX(${index * 100}%)` }}
-        />
-        {PERIODS.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={period === id}
-            onClick={() => setPeriod(id)}
-            className={`relative rounded-full py-2.5 text-sm font-bold transition-colors ${period === id ? "text-tg-green-ink" : "tg-hint"}`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <p className="tg-hint mb-5 mt-2 text-center text-xs">{note}</p>
+      <Segmented options={PERIODS} value={period} onChange={setPeriod} className="mx-auto max-w-sm" />
+      <p className="tg-hint mb-5 mt-2 text-center text-xs">{about}</p>
       {content}
     </>
   );
@@ -184,7 +166,7 @@ function Places({ rating: { top, me }, onOpen, onStudy }: { rating: Rating; onOp
             <li
               key={entry.place}
               ref={entry.isMe ? setMine : undefined}
-              className={`border-b-2 border-tg-line last:border-0 ${entry.isMe ? "bg-tg-gold-tint" : ""}`}
+              className={`border-b border-tg-line last:border-0 ${entry.isMe ? "bg-tg-gold-tint" : ""}`}
             >
               <Line entry={entry} onOpen={onOpen} />
             </li>

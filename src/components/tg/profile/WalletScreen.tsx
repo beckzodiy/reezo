@@ -28,7 +28,7 @@ export default function WalletScreen() {
       </div>
       <Group title={W.how} note={W.prices(HARVEST[FREE_SPECIES].price, HARVEST.cherry.price)}>
         {W.steps.map(({ title, text }, i) => (
-          <Row key={title} lead={<Tile icon={STEP_ICONS[i]} color="teal" />} label={title} sub={text} />
+          <Row key={title} lead={<Tile icon={STEP_ICONS[i]} color="main" />} label={title} sub={text} />
         ))}
         <ActionRow icon="tree" label={W.toTree} onClick={() => navigate("tree")} />
       </Group>
@@ -56,10 +56,10 @@ function describe({ kind, detail, amount }: CoinEvent) {
     case "harvest":
       return { lead: <Tile icon="basket" color="green" />, label: W.harvest(SPECIES_TEXTS[detail as Species].name) };
     case "purchase":
-      return { lead: <Tile icon="shop" color="orange" />, label: W.purchase(ITEM_TEXTS[detail]?.name ?? detail) };
+      return { lead: <Tile icon="shop" color="gold" />, label: W.purchase(ITEM_TEXTS[detail]?.name ?? detail) };
     case "username":
       return { lead: <Tile icon="at" color="blue" />, label: (amount < 0 ? W.username : W.usernameBack)(detail) };
     case "shield":
-      return { lead: <Tile icon="shield-check" color="sky" />, label: S.shield };
+      return { lead: <Tile icon="shield-check" color="blue" />, label: S.shield };
   }
 }
