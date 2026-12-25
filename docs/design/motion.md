@@ -6,7 +6,7 @@ Things move for a reason: they show where something comes from, what has changed
 | --- | --- | --- |
 | Pressing a card or a button | gets a little smaller, comes back with a small bounce | 0.1 s in, 0.5 s out |
 | Glazed button | the light on its edge goes out, as if it was pressed into the wall | 0.12 s |
-| Tab bar | the star slides to the open tab and turns by an eighth | spring, about 0.35 s |
+| Tab bar | the drop runs to the open tab, longer while it is fast; it follows the mouse and a pulling finger, and icons grow under it | spring, about 0.35 s |
 | Chosen part of a switch | the tile slides | 0.3 s |
 | Sheet | slides up from the bottom | 0.3 s |
 | Picture | pops up once it has loaded | 0.45 s |
@@ -32,5 +32,7 @@ screen readers.
 - Only `transform` and `opacity` move, so the phone's graphics chip does the work.
 - The world of the missions is drawn beforehand. On the phone it is one picture for each unit, and only the ones near the
   screen are loaded: about 100 KB each.
-- Nothing is blurred any more, except the page behind a chest. The glass of the old design was the most expensive thing
-  on the page.
+- Only the page behind a chest and behind the tab bar is blurred. The glass of the old design was the most expensive thing
+  on the page, so the glass of the tab bar stays the only one, and is simpler over the moving garden.
+- The page is bent behind the glass only in Chromium (Android, Windows). Safari on the iPhone can't do that: there the page
+  is softened, and the light and shadow on the edge are the same.

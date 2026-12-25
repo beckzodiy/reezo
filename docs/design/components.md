@@ -7,7 +7,7 @@ Colours are CSS variables in `src/app/globals.css` (`.tg-app`), and Tailwind cla
 | Name | Light | Dark | For |
 | --- | --- | --- | --- |
 | `page` | `#f3f7f6` | `#0d1b22` | the page |
-| `card` | `#ffffff` | `#15272f` | cards, sheets, the tab bar |
+| `card` | `#ffffff` | `#15272f` | cards, sheets |
 | `soft` | `#e8efee` | `#1d333c` | fields, empty places |
 | `text`, `hint` | `#16323a`, `#55696f` | `#eef6f7`, `#a3b8be` | words |
 | `main` | `#0b7a80` | `#2fb3b3` | turquoise: buttons, progress, what is open |
@@ -30,7 +30,8 @@ Sizes: 24 (title of a screen), 20, 18 (heading), 16 (text), 14, 12 (notes), 11 (
 | Class | Look |
 | --- | --- |
 | `.tg-card` | plain, hairline edge, soft shadow, corners of 16 to 28 px |
-| `.tg-float-card` | the same with a deeper shadow: tab bar, sheets, buttons over a picture |
+| `.tg-float-card` | the same with a deeper shadow: sheets, buttons over a picture |
+| `Glass` (`components/tg/glass`) | clear glass with a thick, round edge that bends the page behind it: only the tab bar and the drop on it |
 | `.tg-over` | nearly solid, for words over the map and the garden |
 
 ## Parts and their states
@@ -42,6 +43,7 @@ Sizes: 24 (title of a screen), 20, 18 (heading), 16 (text), 14, 12 (notes), 11 (
 | Play button `.tg-button-play` | Film Dictation | glazed cobalt | smaller | – | – | three dots | words below it |
 | Second button `.tg-button-plain` | beside a main one | tint of turquoise | smaller | – | – | – | – |
 | `SectionCard` | first page | card with tint and picture | smaller | – | – | – | no number yet |
+| `TabBar` | below every tab | glass, the page shines through | the drop grows, light runs along the edge; it can be pulled to another tab | drop of turquoise glass, filled icon | – | – | – |
 | `Segmented` | ranking, map, cards | card | – | turquoise tile slides there | – | – | – |
 | Answer `.tg-option` | lessons | card with hairline | smaller | cobalt edge and tint | faded | – | red edge and tint |
 | `Feedback` | after an answer | slides up, green or red | – | – | – | – | – |

@@ -284,14 +284,7 @@ html:has(.tg-app:not(.tg-inset))::-webkit-scrollbar { display: none; }
   height: 4rem;
   margin-inline: auto;
 }
-.tg-tabbar button { color: var(--tg-hint); }
 .tg-tabbar button[aria-current] { color: var(--tg-main-text); }
-/* A tile that slides under the open tab: two squares on each other, like in the mosaics of Samarkand */
-.tg-tabbar-tile {
-  width: 2.75rem;
-  height: 2.75rem;
-  color: var(--tg-main-tint);
-}
 /* The own place in the ranking, just above the tab bar */
 .tg-mine { bottom: calc(max(0.75rem, var(--tg-bottom)) + 4.5rem); }
 /* The list ends behind it */
@@ -319,9 +312,9 @@ html:has(.tg-app:not(.tg-inset))::-webkit-scrollbar { display: none; }
 .tg-edge-bottom {
   bottom: 0;
   height: calc(max(0.75rem, var(--tg-bottom)) + 6.5rem);
-  /* Strong enough from the icons down that they stay readable over any content */
-  -webkit-mask-image: linear-gradient(transparent, rgba(0, 0, 0, 0.4) 2.5rem, rgba(0, 0, 0, 0.78) 3.5rem, rgba(0, 0, 0, 0.92) 5rem, #000);
-  mask-image: linear-gradient(transparent, rgba(0, 0, 0, 0.4) 2.5rem, rgba(0, 0, 0, 0.78) 3.5rem, rgba(0, 0, 0, 0.92) 5rem, #000);
+  /* Only calms the content: the tab bar is glass, and glass needs something behind it */
+  -webkit-mask-image: linear-gradient(transparent, rgba(0, 0, 0, 0.3) 45%, rgba(0, 0, 0, 0.45));
+  mask-image: linear-gradient(transparent, rgba(0, 0, 0, 0.3) 45%, rgba(0, 0, 0, 0.45));
 }
 
 .tg-card {
