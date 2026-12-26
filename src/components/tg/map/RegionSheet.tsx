@@ -6,8 +6,8 @@ import { REGIONS, type CourseProgress, type Region } from "./places";
 import { M } from "./texts";
 
 /**
- * The regions of the student's level at one glance, and below them those of other levels in which something is finished. A tap
- * leads to a region
+ * The regions of the student's level at one glance, and below them those of all levels before it, because their lessons can be
+ * done again. A tap leads to a region
  */
 export default function RegionSheet({
   progress,
@@ -23,8 +23,9 @@ export default function RegionSheet({
   onAskLevel: () => void;
   onClose: () => void;
 }) {
+  // A higher level only if the student is looking at it or has been there
   const others = LEVELS.map((_, level) => level)
-    .filter((level) => level !== progress.level && (level === here.level || progress.ofLevel(level).done > 0))
+    .filter((level) => level < progress.level || (level > progress.level && (level === here.level || progress.ofLevel(level).done > 0)))
     .reverse();
   const hereRow = useRef<HTMLButtonElement>(null);
   // The list can be long, so it opens at the region that is seen on the map

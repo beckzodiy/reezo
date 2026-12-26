@@ -146,6 +146,19 @@ Not tried, because only a real channel can show it: how Telegram answers when th
 | A deleted story | exactly what it had brought goes back, also after a change |
 | In the browser | light 375 × 667 and dark 320 × 568 |
 
+## What they showed for the maps without houses in the water, the lower levels and the cup
+
+| What | Result |
+| --- | --- |
+| What stands in water, all 90 units | a program looks under every thing of the map. Left are boats, bridges, reeds at the bank, stones, and landmarks that belong into water |
+| Railways, streets and streams of landmarks | none ends in the open any more: units 48, 52, 68, 76, 81 and 85 were drawn again |
+| Borders between two pictures | all that were drawn again were looked at, by day and by night |
+| Trains | come out of the tunnel, stop at the station, go behind cliffs, poles and the tower, and leave the picture on both sides. By day and by night |
+| The list on the map | shows the own level and all below it. For C1: C1, B2, B1, A2, A1. Their lessons open |
+| Units that are still to come | mist and clouds in both themes, names and tiles are on top |
+| The cup | new reward, awards, daily goal. Bo'ta at the end of a lesson: a program measures that no hand and no arm is inside the head |
+| In the browser | light 375 × 667, dark 320 × 568, and Safari's engine |
+
 ## How to undo it
 
 The redesign of 25 December changes neither the server nor the database. To go back, revert its commit and push: progress,

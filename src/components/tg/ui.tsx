@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import Bota from "./bota/Bota";
+import { getSmallPicture } from "./smallPicture";
 
 export function Loader() {
   return (
@@ -44,7 +45,7 @@ export function Art({ name, className }: { name: string; className: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={`/tg/${name}.webp`}
+      src={getSmallPicture(name)}
       alt=""
       onLoad={() => setLoaded(true)}
       className={`${loaded ? "tg-pop" : "opacity-0"} ${className}`}

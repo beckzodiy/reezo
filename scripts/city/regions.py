@@ -38,8 +38,14 @@ def is_free(x, y, side, taken, room):
     return all(abs(x - tx) > w / 2 + room or abs(y - ty) > d / 2 + room for tx, ty, w, d in taken)
 
 
-def scatter(side, taken, kinds, count, seed, size=(0.8, 1.15), far=6.4, first=0.0, last=1.0):
-    """Plants between everything else. Only those between `first` and `last` are made"""
+def is_dry(x, y, waters, room=0.0):
+    """Whether nothing of what stands there gets wet. `waters` are the rivers of a unit, see `rivers_of`"""
+    return all(abs(y - river_at(x, v)) > width / 2 + room for v, width in waters)
+
+
+def scatter(side, taken, kinds, count, seed, size=(0.8, 1.15), far=6.4, first=0.0, last=1.0, waters=(), blocked=()):
+    """Plants between everything else. Only those between `first` and `last` are made, and none in a river or in `blocked`.
+    These two change nothing for all others"""
     pick = random.Random(seed)
     placed = []
     for i in range(count * 12):
@@ -60,7 +66,8 @@ def scatter(side, taken, kinds, count, seed, size=(0.8, 1.15), far=6.4, first=0.
             make, how = rock, (pick.uniform(0.18, 0.4), "stone_dark", i)
         else:
             make, how = tree, (pick.uniform(*size), kind, i)
-        if first <= -y / LENGTH <= last:
+        in_way = kind != "rock" and not is_dry(x, y, waters, 0.45) or any(abs(x - bx) < w / 2 and abs(y - by) < d / 2 for bx, by, w, d in blocked)
+        if first <= -y / LENGTH <= last and not in_way:
             make(x, y, *how)
 
 
@@ -1295,14 +1302,47 @@ ABROAD = [
 ]
 
 
+#: Where railways, streams and bays of a landmark leave the room that it has for itself, seen from its middle: x, y, width, depth.
+#: No plant stands there
+WAYS = {
+    fourth.temur_darvozasi: [(1.3, 4.3, 6.4, 3.4)],
+    abroad.galata: [(-3.5, 0, 1.7, 7.4), (1.0, 3.6, 9.5, 2.2)],
+    abroad.kanyon: [(-2.4, -3.6, 5.4, 1.5)],
+    abroad.ozodlik: [(-0.9, -3.4, 2.6, 1.3)],  # the bay around the island
+}
+
+
+def ways_of(sight_, side):
+    x, y = spot(sight_["v"], -side * sight_["x"])
+    return [(x + dx, y + dy, w, d) for dx, dy, w, d in WAYS.get(sight_["build"], ())]
+
+
 def line_of(side, first=0.0, last=1.0, count=60):
     return [(road(first + (last - first) * i / count, side), -LENGTH * (first + (last - first) * i / count)) for i in range(count + 1)]
 
 
+def river_at(x, v):
+    """The middle of a river that crosses a unit at v. The one at the lower end is that at the top of the next unit"""
+    return -LENGTH * v + 0.3 * math.sin((x + 14) / 1.4 * 0.9 + v % 1 * 9)
+
+
+def rivers_of(place, which):
+    """The rivers in a unit and at its ends: where they are, and how wide. `which` counts the units of a region from 0"""
+    home = JOURNEY if place in JOURNEY else ABROAD
+    index = home.index(place)
+    before = place.canal if index else 0
+    after = home[index + 1].canal if index + 1 < len(home) else 0
+    if home is JOURNEY:
+        top, bottom = (before, 0, after, after)[which], (0, after, after, after)[which]
+    else:
+        top, bottom = (before, 0, 0)[which], (0, 0, after)[which]
+    inside = [(0.6, 2.6)] if place.sights[which]["build"] is sirdaryo else []
+    return [(v, width) for v, width in ((0, top), (1, bottom)) if width] + inside
+
+
 def crossing(side, v, width, bank="sand", long=1.4):
     """Water across the whole picture, and the bridge of the road over it"""
-    y = -LENGTH * v
-    river([(-14 + i * 1.4, y + 0.3 * math.sin(i * 0.9 + v * 9)) for i in range(21)], width, bank)
+    river([(-14 + i * 1.4, river_at(-14 + i * 1.4, v)) for i in range(21)], width, bank)
     half_ = (width / 2 + long) / LENGTH
     bridge(line_of(side, v - half_, v + half_, 16))
 
@@ -1314,6 +1354,32 @@ def garden(x, y, turn=0.0, seed=0):
         for i in range(3):
             for j in range(2):
                 tree(-1.05 + i * 1.05, -0.6 + j * 1.2, 0.68, "blossom" if seed % 2 else "apricot", seed + i + j)
+
+
+def shore(place, x, up, width, seed, low=False):
+    """What stands at a river, where a house would get wet: reeds, plants, and in the towns of Uzbekistan a place to drink tea.
+    `up` is 1 if the river is above it and -1 if it is below. `low` leaves only what hides nothing behind it"""
+    pick = random.Random(seed)
+    v, edge = (0, width / 2 + 0.35) if up > 0 else (1, width / 2 + 0.35)
+    kinds = [kind for kind in place.plants if kind not in ("bush", "scrub", "rock", "palm")]
+    green = ["#a7a564", "#93995a"] if place.ground in (SAND, STEPPE) else ["leaf", "leaf_light"]
+
+    def spot_(dx, far):
+        return x + dx, river_at(x + dx, v) - up * (edge + far)
+
+    if width:
+        for i in range(16):
+            rx, ry = spot_(-1.5 + (i // 8) * 2.1 + pick.uniform(-0.3, 0.3), pick.uniform(-0.42, -0.12))
+            cyl(0.022, pick.uniform(0.35, 0.65), rx, ry, 0, "leaf_dark", top=0.012, n=5, soft=0, tilt=(pick.uniform(-9, 9), pick.uniform(-9, 9)))
+    for i, (dx, far) in enumerate(((-1.3, 0.6), (0.2, 0.45), (1.2, 0.7))):
+        bush(*spot_(dx, far), pick.uniform(0.7, 1.0), green[i % 2], seed + i)
+    if low:
+        return
+    if kinds:
+        tree(*spot_(1.1, 1.7), 0.8, pick.choice(kinds), seed)
+        tree(*spot_(-1.35, 1.75), 0.66, pick.choice(kinds), seed + 1)
+    if place in JOURNEY and place.town:
+        tapchan(*spot_(-0.1, 1.5), 0, 90 if seed % 2 else 0)
 
 
 def hovuz(x, y, turn=0.0, seed=0):
@@ -1350,10 +1416,13 @@ def wall_color(place):
     return "sand" if place.ground in (SAND, STEPPE) else None
 
 
-def half(place, sight_, side, unit, first=0.0, last=1.0):
+def half(place, sight_, side, unit, first=0.0, last=1.0, is_full=False):
     """One of the first two units: the road, the places for its five lessons, the landmark, and what lies around it.
-    `first` and `last` leave only what stands between them, see `third`"""
+    `first` and `last` leave only what stands between them, see `between`. With `is_full` something else stands already where
+    its last house would be"""
     pick = random.Random(unit)
+    waters = rivers_of(place, place.sights.index(sight_))
+    wide = dict(waters)
     whole = first <= 0 and last >= 1
     taken = []
     x, y = spot(sight_["v"], -side * sight_["x"])
@@ -1363,7 +1432,7 @@ def half(place, sight_, side, unit, first=0.0, last=1.0):
         # A path from the road to the landmark
         ry = y - sight_["room"][1] * 0.3
         rv = -ry / LENGTH
-        if place.town:
+        if place.town and sight_["build"] is not abroad.big_ben:  # its street leads there
             ribbon([(road(rv, side), ry), (x + side * 0.8, ry + 0.3)], 0.9, 0.0, mat("paving", 1.6), 0.035)
         with at(x, y, 0, side * sight_["turn"], sight_["size"]):
             sight_["build"]()
@@ -1378,14 +1447,19 @@ def half(place, sight_, side, unit, first=0.0, last=1.0):
     if sight_["build"] is sirdaryo:
         if whole:
             crossing(side, 0.6, 2.6)
-            boat(-2.6, -LENGTH * 0.6 + 0.3, 12, "white", "red")
+            boat(3.9, -LENGTH * 0.6 + 0.35, 12, "white", "red")
             boat(0.2, -LENGTH * 0.6 - 0.3, -16, "yellow", "cobalt")
         taken.append((0, -LENGTH * 0.6, 40, 4.0))
 
     def put(v, x, w, d, turn, build):
         px, py = spot(v, x)
         taken.append((px, py, w, d))
-        if first <= v <= last:
+        # A river may run there. It came later than the houses
+        end = 0 if v < 0.1 else 1 if v > 0.93 else None
+        if end is not None and (end in wide or end and is_full):
+            if first <= v <= last:
+                shore(place, px, -1 if end else 1, wide.get(end, 0), unit * 5 + end, is_full and end == 1)
+        elif first <= v <= last:
             with at(px, py, 0, turn):
                 build()
 
@@ -1413,9 +1487,10 @@ def half(place, sight_, side, unit, first=0.0, last=1.0):
             put(0.05, side * 4.6, 3.2, 3.0, 0, lambda: hill(0, 0, 3.6, 2.6, 0.8, place.mound, unit))
     if place.town:
         for v in (0.09, 0.26, 0.43, 0.6, 0.77, 0.94):
-            if first <= v <= last:
-                street_lamp(road(v, side) + side * 1.3, -LENGTH * v)
-    scatter(side, taken, place.plants, 40 if place.town else 56, unit, first=first, last=last)
+            x, y = road(v, side) + side * 1.3, -LENGTH * v
+            if first <= v <= last and is_dry(x, y, waters, 0.2):
+                street_lamp(x, y)
+    scatter(side, taken, place.plants, 40 if place.town else 56, unit, first=first, last=last, waters=waters, blocked=ways_of(sight_, side))
 
 
 #: So much of a third and of a fourth unit looks like its neighbours, at the top and at the bottom
@@ -1435,7 +1510,7 @@ def between(place, unit):
     lay_road(place, BOTH)
     after = JOURNEY[index + 1]
     half(after, after.first, RIGHT, 2 * index + 3, last=SEAM[0])
-    half(place, place.second, LEFT, 2 * index + 2, first=SEAM[1])
+    half(place, place.second, LEFT, 2 * index + 2, first=SEAM[1], is_full=unit < FOURTH)
     return SEAM
 
 
@@ -1463,7 +1538,8 @@ def third_unit(place, unit):
     if place.town:
         street(place, unit, 0.602)
         taken.append((0, -LENGTH * 0.602, 40, 0.9))
-        for k, (hv, hx, turn) in enumerate(((0.235, 4.75, -14), (0.42, 4.6, -10), (0.71, 4.35, -12), (0.71, -5.1, 14), (0.86, 1.75, -8))):
+        beside = 4.9 if place.green is abroad.oasis else 4.35  # the palms of an oasis need room
+        for k, (hv, hx, turn) in enumerate(((0.235, 4.75, -14), (0.42, 4.6, -10), (0.71, beside, -12), (0.71, -5.1, 14), (0.86, 1.75, -8))):
             put(hv, hx, 3.7, 3.4, turn, lambda: home_of(place, wall_color(place) or pick.choice(("plaster", "white", "sand")), unit * 5 + k))
         put(0.7, 1.35, 3.4, 2.7, 8, lambda: green_of(place, unit, index % 2 == 0))
         put(0.86, -4.5, 3.4, 2.7, -8, lambda: green_of(place, unit + 1, index % 2))
@@ -1483,7 +1559,7 @@ def third_unit(place, unit):
         put(0.28, 4.7, 2.6, 2.6, 0, lambda: hill(0, 0, 3.4, 2.4, 0.8, place.mound, unit))
         if place.home:
             put(0.88, -4.3, 3.4, 3.2, 12, lambda: home_of(place, "plaster", unit + 1))
-    scatter(BOTH, taken, place.plants, 34 if place.town else 46, unit, first=from_, last=to)
+    scatter(BOTH, taken, place.plants, 34 if place.town else 46, unit, first=from_, last=to, waters=rivers_of(place, 2))
 
 
 def fourth_unit(place, unit):
@@ -1528,7 +1604,7 @@ def fourth_unit(place, unit):
         put(0.36, -3.9, 3.6, 3.4, 12, lambda: home_of(place, "plaster", unit))
         put(0.23, -1.7, 3, 3, 0, lambda: herd_of(place, unit))
         put(0.72, -5.0, 2.6, 2.6, 0, lambda: hill(0, 0, 3.4, 2.4, 0.8, place.mound, unit))
-    scatter(BOTH, taken, place.plants, 34 if place.town else 46, unit, first=from_, last=to)
+    scatter(BOTH, taken, place.plants, 34 if place.town else 46, unit, first=from_, last=to, waters=rivers_of(place, 3), blocked=ways_of(sight_, 1))
 
 
 def home_of(place, m, seed):

@@ -748,15 +748,17 @@ def rock(x, y, size=0.4, m="stone_dark", seed=0):
     return ball(size, x, y, size * 0.3, m, (1.2, 1, 0.8), 0.45, seed % 6, 2)
 
 
-def ribbon(points, width, z, m, thick=0.05, shift=0.0, bump=0.0):
-    """A road along the points. `shift` moves it to its side, `bump` lifts its middle like a bridge"""
+def ribbon(points, width, z, m, thick=0.05, shift=0.0, bump=0.0, sink=0.0):
+    """A road along the points. `shift` moves it to its side, `bump` lifts its middle like a bridge, and `sink` lets both of
+    its ends go into the ground, so that no edge is seen there"""
     left, right = [], []
     last = len(points) - 1
     for i, (x, y) in enumerate(points):
         (ax, ay), (bx, by) = points[max(0, i - 1)], points[min(last, i + 1)]
         length = math.hypot(bx - ax, by - ay) or 1
         nx, ny = -(by - ay) / length, (bx - ax) / length
-        up = bump * max(0, math.sin(math.pi * i / last)) ** 0.8
+        high = max(0, math.sin(math.pi * i / last))
+        up = bump * high**0.8 - sink * max(0, 1 - high * 5)
         left.append((x + nx * (shift + width / 2), y + ny * (shift + width / 2), up))
         right.append((x + nx * (shift - width / 2), y + ny * (shift - width / 2), up))
 
@@ -772,13 +774,13 @@ def ribbon(points, width, z, m, thick=0.05, shift=0.0, bump=0.0):
             b.faces.new(end)
         bmesh.ops.recalc_face_normals(b, faces=b.faces)
 
-    return _put(_mesh(("ribbon", tuple(points), width, thick, shift, bump), make), m, z=z)
+    return _put(_mesh(("ribbon", tuple(points), width, thick, shift, bump, sink), make), m, z=z)
 
 
 def bridge(points, width=2.1, bump=0.42):
     """Lies on the road and leads over water"""
-    ribbon(points, width, 0.03, "stone", 0.05, 0, bump)
-    ribbon(points, width * 0.86, 0.035, mat("paving", 2.0), 0.06, 0, bump)
+    ribbon(points, width, 0.03, "stone", 0.05, 0, bump, 0.055)
+    ribbon(points, width * 0.86, 0.035, mat("paving", 2.0), 0.06, 0, bump, 0.055)
     for side in (-1, 1):
         ribbon(points, 0.16, 0.03, "white", 0.32, side * width / 2, bump)
         for i in range(0, len(points), max(1, (len(points) - 1) // 4)):
@@ -900,6 +902,58 @@ def wagon(x, y, z=0.1, turn=0.0, m="white", stripe="turquoise", nose=0, size=1.0
             ball(0.2, nose * 0.93, 0, 0.45, "glass", (1.2, 0.95, 0.62))
         for sx in (-0.5, 0.5):
             box(0.4, 0.44, 0.1, sx, 0, 0, "dark", soft=0.02)
+
+
+#: The ways of trains that move in the app, in the order in which they were built. trains.py reads them. In the pictures of the
+#: map the rails are empty
+tracks = []
+
+
+def track(kind, points, z=0.0, seen=None, count=None, stop=None):
+    """Trains of this kind drive along the points, see trains.py. `seen` says from where to where on their way they are out of
+    a tunnel, and `stop` where the middle of the first wagon waits, both measured along the way. `count` is how many wagons"""
+    here = _stack[-1]
+    size = here.to_scale()[0]
+    seen = [None if end is None else end * size for end in seen or (None, None)]
+    tracks.append({"kind": kind, "points": [here @ Vector((x, y, z)) for x, y in points], "size": size, "seen": seen, "count": count,
+                   "stop": stop and stop * size})
+
+
+def steam_engine():
+    """An old engine that drives to the right"""
+    cyl(0.18, 0.82, -0.22, 0, 0.3, "#23333a", n=24, tilt=(0, 90), soft=0.02)
+    box(0.42, 0.44, 0.52, -0.42, 0, 0.12, "#23333a", soft=0.03)
+    box(0.5, 0.5, 0.05, -0.42, 0, 0.64, "red", soft=0.02)
+    box(0.3, 0.45, 0.17, -0.42, 0, 0.4, lamp("glass", 2.4), soft=0)
+    cyl(0.065, 0.26, 0.44, 0, 0.44, "#23333a", top=0.085, n=16, soft=0)
+    cyl(0.055, 0.12, 0.12, 0, 0.46, "gold", n=16)
+    box(0.08, 0.42, 0.12, 0.62, 0, 0.08, "red", soft=0.02)
+    ball(0.06, 0.63, 0, 0.32, lamp("white", 40.0), detail=2)
+    for sx in (-0.42, -0.12, 0.18, 0.45):
+        for sy in (-0.21, 0.15):
+            cyl(0.115, 0.06, sx, sy + 0.06, 0.12, "red", n=16, tilt=(90, 0), soft=0)
+
+
+def old_carriage():
+    box(1.02, 0.44, 0.44, 0, 0, 0.12, "#a83a30", soft=0.03)
+    box(1.06, 0.48, 0.07, 0, 0, 0.55, "#e9dcc0", soft=0.02)
+    for i in range(5):
+        box(0.13, 0.455, 0.17, -0.4 + i * 0.2, 0, 0.3, lamp("glass", 3.0), soft=0)
+    for sx in (-0.34, 0.34):
+        box(0.26, 0.4, 0.13, sx, 0, 0, "dark", soft=0.03)
+
+
+def tram():
+    """The old red one of Istanbul. Both of its ends look alike"""
+    box(1.5, 0.56, 0.28, 0, 0, 0.12, "red", soft=0.05)
+    box(1.5, 0.56, 0.12, 0, 0, 0.38, "white", soft=0.02)
+    box(1.4, 0.5, 0.34, 0, 0, 0.48, lamp("glass", 2.2), soft=0.02)
+    for i in range(6):
+        box(0.07, 0.54, 0.36, -0.7 + i * 0.28, 0, 0.47, "red", soft=0.01)
+    box(1.6, 0.62, 0.1, 0, 0, 0.82, "white", soft=0.04)
+    box(0.5, 0.2, 0.05, 0, 0, 0.92, "dark", soft=0.01)
+    for sx in (-0.45, 0.45):
+        box(0.4, 0.5, 0.14, sx, 0, 0, "dark", soft=0.04)
 
 
 def plane(x=0.0, y=0.0, z=0.0, turn=0.0, size=1.0, lean=0.0, m="white", tail="turquoise"):

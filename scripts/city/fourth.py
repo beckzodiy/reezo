@@ -6,7 +6,7 @@ import random
 
 from kit import (DOME, LOW_DOME, _band, _roof, arcade, arch, at, ball, battlements, bay, boat, box, bush, cable, camel, car,
                  cottage, cyl, dome, flag, flowers, fountain, gondola, hill, horse, jug, lake, lamp, mat, minaret, mountain, plane,
-                 plaza, portal, pylon, rails, rect, ribbon, rock, slab, stall, street_lamp, tapchan, tree, turned, wagon, wall,
+                 plaza, portal, pylon, rails, rect, ribbon, rock, slab, stall, street_lamp, tapchan, track, tree, turned, wall,
                  water_material)
 
 
@@ -90,32 +90,36 @@ def qamchiq():
     mountain(-1.6, 2.9, 3.5, 3.6, seed=4, snow=0.5)
     mountain(2.0, 3.3, 3.0, 2.8, seed=9, snow=0.42)
     hill(-1.1, 1.5, 4.8, 2.6, 1.9, "#9aa765", 3)
-    way = [(-1.05 + 0.02 * i * i * 0.28, 0.2 - i * 0.36) for i in range(3)]
-    way += [(-0.95 + 3.6 * (1 - math.cos(i / 12 * math.pi / 2)), -0.75 - 2.0 * math.sin(i / 12 * math.pi / 2)) for i in range(13)]
-    rails([(-1.05, 1.2), (-1.05, 0.6)] + way + [(3.4, -2.78), (4.4, -2.84), (5.4, -2.86)], 0.36)
-    with at(-1.05, 0.22):  # the mouth of the tunnel
+    out = -0.75  # so far before the mountain is the mouth of the tunnel. Otherwise the slope fills it
+    turn_ = [i / 16 * math.pi / 2 for i in range(17)]
+    way = [(-1.05, out + 0.6), (-1.05, out)] + [(-1.05 + 3.7 * (1 - math.cos(a)), out - 0.3 - 1.85 * math.sin(a)) for a in turn_]
+    way += [(3.4, -2.93), (4.4, -2.97), (5.4, -2.98)]
+    rails(way, 0.36)
+    with at(-1.05, out):
         hole = arch(1.3, 1.5, rise=0.5)
-        wall([(-1.75, 0), (1.75, 0), (1.55, 1.6), (0.95, 2.15), (-0.95, 2.15), (-1.55, 1.6)], 0.5, 0, 0, 0, "stone", [hole], soft=0.04)
+        wall([(-1.75, 0), (1.75, 0), (1.55, 1.6), (0.95, 2.15), (-0.95, 2.15), (-1.55, 1.6)], 0.8, 0, 0, 0, "stone", [hole], soft=0.04)
         wall(arch(1.62, 1.72, rise=0.5), 0.08, 0, -0.06, 0, "white", [arch(1.3, 1.5, rise=0.5)], soft=0.01)
-        box(1.4, 0.05, 1.5, 0, 0.55, 0, "#2c3438", soft=0)
+        box(1.4, 0.05, 1.5, 0, 0.42, 0, "#1b2226", soft=0)  # from here on it is dark
         box(1.35, 0.06, 0.2, 0, -0.05, 1.8, "cobalt", soft=0.02)
         for s in (-1, 1):
             ball(0.07, s * 0.78, -0.12, 1.32, lamp("white", 40.0), detail=2)
-    with at(-1.05, -0.12, 0.09, -88):
-        wagon(0, 0, 0, 0)
-    with at(-0.55, -1.72, 0.09, -58):
-        wagon(0, 0, 0, 0)
-    with at(0.75, -2.62, 0.09, -20):
-        wagon(0, 0, 0, 0, nose=1)
-    for x, y in ((0.35, -0.9), (-1.75, -1.9), (1.9, -1.85), (2.9, -3.3)):
+
+    track("fast", way, 0.09, seen=(0.35, None), count=3, stop=4.7)  # it waits at the small station
+    for x, y in ((0.35, -0.9), (-1.75, -1.9), (1.9, -1.85), (2.9, -3.65)):
         cyl(0.045, 1.5, x, y, 0, "steel", n=8, soft=0)
         box(0.5, 0.04, 0.04, x + (0.22 if x < 0 or y < -3 else -0.22), y, 1.38, "steel", soft=0)
-    # The old road goes over the mountain
-    ribbon([(3.5, 0.5), (2.6, 0.2), (1.7, 0.7), (1.0, 0.4)], 0.42, 0.0, "slate", 0.05)
-    car(2.6, 0.22, 164, "red", 0.5)
-    for i, (x, y) in enumerate(((-3.3, 0.3), (-2.9, -1.0), (1.6, -0.6), (3.4, -1.1), (-3.2, -2.6), (2.4, 1.3))):
+    with at(-0.35, -3.62, 0, -6):  # a small station, to which the path from the road leads
+        box(2.5, 0.72, 0.14, 0, 0, 0, "stone", soft=0.03)
+        box(2.5, 0.1, 0.03, 0, 0.3, 0.14, "white", soft=0)
+        box(0.62, 0.2, 0.05, -0.55, 0.02, 0.32, "wood", soft=0.01)
+        for s in (-0.24, 0.24):
+            box(0.05, 0.18, 0.2, -0.55 + s, 0.02, 0.14, "dark", soft=0)
+        for s in (-0.34, 0.34):
+            cyl(0.025, 0.72, 0.5 + s, 0.05, 0.14, "steel", n=8, soft=0)
+        box(0.82, 0.05, 0.24, 0.5, 0.05, 0.66, "cobalt", soft=0.02)
+    for i, (x, y) in enumerate(((-3.3, 0.3), (-3.3, -1.25), (1.6, -0.6), (3.4, -1.1), (-3.2, -2.6), (2.5, -0.35))):
         tree(x, y, 0.72, "juniper" if i % 2 else "round", i)
-    for i, (x, y) in enumerate(((-2.4, -2.2), (0.9, -1.35), (-0.4, -3.2))):
+    for i, (x, y) in enumerate(((-2.4, -2.2), (0.9, -1.35), (-2.35, -3.3))):
         rock(x, y, 0.3, "stone_dark", i)
 
 
@@ -250,25 +254,26 @@ def temur_darvozasi():
             for i in range(5):
                 box(0.98 - 0.16 * (i % 2), 0.03, 0.065, 0, -0.09 + 0.0225 * (i + 1), 0.16 + i * 0.16, "#8a6a45", soft=0)
 
-    def way(x, wave, step, deep):
-        """Straight through the gorge, and then to the right and out of the picture"""
+    def way(x, wave, step, deep, high):
+        """From behind the cliff on the right, straight through the gorge, and then to the right and out of the picture"""
         points = [(x + wave * math.sin(i * step), 3.7 - i * 0.44) for i in range(14)]
-        (ex, ey), wide = points[-1], 4.9 - x
-        return points + [(ex + wide * (1 - math.cos(i / 10 * math.pi / 2)), ey - deep * math.sin(i / 10 * math.pi / 2)) for i in range(1, 11)]
+        (ex, ey), turns = points[-1], [i / 12 * math.pi / 2 for i in range(13)]
+        before = [(x + high * (1 - math.cos(a)), 3.7 + high * math.sin(a)) for a in turns[:0:-1]]
+        after = [(ex + deep * (1 - math.cos(a)), ey - deep * math.sin(a)) for a in turns[1:]]
+        return [(4.9, 3.7 + high)] + before + points + after + [(4.9, ey - deep)]
 
-    stream = way(-0.98, 0.18, 0.7, 2.75)
+    stream = way(-0.98, 0.18, 0.7, 2.75, 2.5)
     ribbon(stream, 0.95, 0, "#d9c391", 0.012)
     ribbon(stream, 0.66, 0, water_material(), 0.026)
-    rails(way(0.12, 0.1, 0.5, 1.75), 0.36)
-    ribbon(way(1.0, 0.1, 0.5, 0.9), 0.72, 0, "slate", 0.04)
+    line = way(0.12, 0.1, 0.5, 1.75, 1.6)
+    rails(line, 0.36)
+    track("fast", line, 0.1)
+    ribbon(way(1.0, 0.1, 0.5, 0.9, 0.8), 0.72, 0, "slate", 0.04)
     for i in range(7):
         box(0.05, 0.26, 0.012, 1.0 + 0.1 * math.sin(i), 3.2 - i * 0.78, 0.04, "white", soft=0)
-    for y, turn, nose in ((1.35, -91, 0), (-0.28, -89, 0), (-1.92, -87, 1)):
-        with at(0.12 + 0.1 * math.sin((3.7 - y) / 0.44 * 0.5), y, 0.1, turn):
-            wagon(0, 0, 0, 0, "white", "cobalt", nose)
     car(1.02, 0.4, 90, "yellow", 0.52)
     car(2.35, -2.95, -20, "red", 0.52)
-    for i, (x, y, kind) in enumerate(((-2.2, -3.0, "round"), (-3.2, -2.3, "light"), (-1.75, -2.5, "bush"), (1.75, -2.15, "bush"), (3.3, -4.55, "round"))):
+    for i, (x, y, kind) in enumerate(((-2.2, -3.0, "round"), (-3.2, -2.3, "light"), (-1.75, -2.5, "bush"), (1.75, -2.15, "bush"))):
         bush(x, y, 1.0, "leaf_dark", i) if kind == "bush" else tree(x, y, 0.75, kind, i)
 
 

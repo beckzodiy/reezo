@@ -147,7 +147,7 @@ Ilova har bir o'quvchidan bir marta ingliz tilini qanchalik bilishini so'raydi (
 - Kursni boshlab qo'ygan o'quvchi boshqa darajani tanlasa, hozirgi joyidan yoki yangi darajadan davom etishni o'zi hal qiladi. Bajarilgan missiyalar, XP va seriya har doim joyida qoladi.
 - Javob `users.englishLevel` ustunida (0 — A1, 1 — A2, 2 — B1, 3 — B2, 4 — C1). Yangi darajadan boshlash kerak bo'lsa, u `users.startLevel` da turadi va o'sha yerdagi birinchi missiya tugagach o'chadi. Kursda javobidan yuqoriroq darajaga yetgan o'quvchiga ilova o'sha yangi darajani ko'rsatadi.
 - Navbatdagi missiya va qaysi darslar ochiqligi bitta joyda, `src/lib/coursePlace.ts` faylida hisoblanadi: server ham, ilova ham undan foydalanadi. Oldinroqqa yangi bo'lim qo'shilsa, o'quvchi orqaga qaytarilmaydi: u xaritada "Yangi" belgisi bilan ochiq turadi.
-- Bosh sahifa va xarita faqat o'quvchining o'z darajasini ko'rsatadi, shuning uchun darajalar orasida almashtirgich yo'q. Xaritadagi tugmada daraja va hudud yozilgan, u shu darajaning hududlari ro'yxatini ochadi. Boshqa daraja ro'yxatda faqat unda bajarilgan missiya bo'lsa turadi.
+- Bosh sahifa va xarita faqat o'quvchining o'z darajasini ko'rsatadi, shuning uchun darajalar orasida almashtirgich yo'q. Xaritadagi tugmada daraja va hudud yozilgan, u shu darajaning hududlari ro'yxatini ochadi. Undan pastda oldingi barcha darajalarning hududlari ham turadi: ularning darslarini istalgan payt takrorlash mumkin. Yuqoriroq daraja esa faqat unda bajarilgan missiya bo'lsa ko'rinadi.
 - Javobni keyin profildagi "Ingliz tili darajam" qatorida yoki shu ro'yxatning oxiridagi "Darajani o'zgartirish" tugmasida o'zgartirsa bo'ladi.
 
 ### Reading, Listening, Writing, Speaking va Mock Exam

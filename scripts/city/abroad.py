@@ -8,7 +8,7 @@ import random
 
 from kit import (LOW_DOME, _gable, _roof, arch, at, ball, balloon, bay, boat, box, bus, bush, cable, camel, car, cottage, cyl, dome,
                  flag, flowers, hill, jug, kangaroo, lake, lamp, mat, plaza, rect, ribbon, ring, rock, row, sheep, slab, stall,
-                 street_lamp, tower, tree, turned, wall, water_material)
+                 street_lamp, tower, track, tree, turned, wall, water_material)
 
 HALF_BALL = [(1.0, 0.0), (0.985, 0.17), (0.94, 0.34), (0.866, 0.5), (0.766, 0.643), (0.643, 0.766), (0.5, 0.866), (0.342, 0.94), (0.174, 0.985), (0.02, 1.0)]
 
@@ -406,20 +406,15 @@ def galata():
     for x, y, turn, count, colors, floors in ((-2.75, 1.6, 78, 3, ("#e9b26a", "#d98f6b", "#f0dcb4"), 2), (2.35, 1.9, -84, 3, ("#8fb7bd", "#f0dcb4", "#d9836a"), 3), (-2.2, -1.35, 12, 2, ("#f0dcb4", "#c9d3b0"), 2), (2.5, -0.9, -14, 2, ("#e3a27a", "#f7efdf"), 2)):
         with at(x, y, 0.04, turn, 0.86):
             row(count, colors, "#b8573d", floors)
-    way = [(-3.6, -2.75), (-1.2, -2.35), (1.2, -2.45), (3.6, -2.85)]
+    # The tram goes around the houses and out of the picture on the right
+    way = [(5.4, 3.75), (3.0, 3.75), (0.5, 3.7), (-1.6, 3.5), (-3.2, 2.95), (-4.05, 1.9), (-4.2, 0.5), (-4.15, -1.1), (-3.6, -2.1), (-2.6, -2.4),
+           (-1.2, -2.35), (1.2, -2.45), (3.6, -2.85), (5.4, -3.15)]
+    for _ in range(2):
+        way = way[:1] + [(a[0] * k + b[0] * (1 - k), a[1] * k + b[1] * (1 - k)) for a, b in zip(way, way[1:]) for k in (0.75, 0.25)] + way[-1:]
     ribbon(way, 0.95, 0.04, "#b9b0a0", 0.03)
     for s in (-0.15, 0.15):
         ribbon(way, 0.05, 0.06, "dark", 0.025, s)
-    with at(0.45, -2.42, 0.08, -2, 1.05):  # the old tram
-        box(1.5, 0.56, 0.28, 0, 0, 0.12, "red", soft=0.05)
-        box(1.5, 0.56, 0.12, 0, 0, 0.38, "white", soft=0.02)
-        box(1.4, 0.5, 0.34, 0, 0, 0.48, lamp("glass", 2.2), soft=0.02)
-        for i in range(6):
-            box(0.07, 0.54, 0.36, -0.7 + i * 0.28, 0, 0.47, "red", soft=0.01)
-        box(1.6, 0.62, 0.1, 0, 0, 0.82, "white", soft=0.04)
-        cable((0, 0, 0.9), (-0.35, 0, 1.3), "dark", 0.018)
-        for sx in (-0.45, 0.45):
-            box(0.4, 0.5, 0.14, sx, 0, 0, "dark", soft=0.04)
+    track("tram", way, 0.08)
     for i, (x, y) in enumerate(((-0.4, -1.15), (1.2, -0.35), (-3.3, -0.2))):
         tree(x, y, 0.62, "round" if i else "plane", i)
     pick = random.Random(6)
@@ -821,8 +816,8 @@ def big_ben():
         flag(2.1, 0.35, 0.9, "red", 3.2)
     slab([(-3.8, 1.95), (3.8, 1.95), (3.8, 3.5), (-3.8, 3.3)], 0.05, 0, water_material())  # the Thames
     boat(-1.2, 2.7, 6, "white", "cobalt")
-    ribbon([(-3.6, -1.6), (3.6, -1.9)], 1.15, 0.03, "#7d8388", 0.05)
-    for i in range(8):
+    ribbon([(-5.4, -1.525), (5.5, -1.98)], 1.15, 0.03, "#7d8388", 0.05)  # leads to the road of the map
+    for i in range(-2, 10):
         box(0.4, 0.05, 0.012, -3.2 + i * 0.9, -1.62 - i * 0.037, 0.08, "white", -2.4, 0)
     bus(-0.35, -1.45, -2.4, "red", 1.12)
     with at(1.95, -2.12, 0.05, 177.6):
@@ -1035,11 +1030,15 @@ def lox_ness():
 
 def glenfinnan():
     """Scotland: the viaduct of Glenfinnan with its twenty-one arches, and a steam train"""
-    for x, y, w, d, h, m, i in ((-2.7, 3.5, 4.8, 2.6, 1.7, "#7d9a56", 4), (1.0, 3.9, 5.4, 2.6, 2.1, "#8ea35f", 5), (3.6, 3.0, 3.4, 2.4, 1.4, "#738f50", 6)):
+    for x, y, w, d, h, m, i in ((-2.7, 3.5, 4.8, 2.6, 1.7, "#7d9a56", 4), (1.0, 3.9, 5.4, 2.6, 2.1, "#8ea35f", 5), (3.4, 1.95, 3.2, 3.1, 2.95, "#738f50", 6)):
         hill(x, y, w, d, h, m, i)
     stone, light_ = "#c9bfa9", "#d9d0bc"
     count, high = 15, 1.75
-    place = lambda t: (-3.75 + 7.5 * t, 0.75 - 1.75 * math.sin(math.pi * (0.12 + 0.8 * t)) + 0.75)
+
+    def place(t):  # from outside of the picture on the left to a tunnel in the hill on the right
+        x = -4.75 + 7.5 * t
+        return x, 1.5 - 1.75 * math.sin(math.pi * (0.12 + 0.8 * (x + 3.75) / 7.5))
+
     points = [place(i / count) for i in range(count + 1)]
     for i, ((ax, ay), (bx, by)) in enumerate(zip(points, points[1:])):
         turn, w = math.degrees(math.atan2(by - ay, bx - ax)), math.hypot(bx - ax, by - ay)
@@ -1051,35 +1050,20 @@ def glenfinnan():
         ribbon(points, 0.07, high + 0.06, stone, 0.12, s)
     ribbon(points, 0.4, high + 0.06, "#8b8076", 0.03)
 
-    def on(t):
-        (ax, ay), (bx, by) = place(t - 0.01), place(t + 0.01)
-        return (*place(t), math.degrees(math.atan2(by - ay, bx - ax)))
-
-    x, y, turn = on(0.66)
-    with at(x, y, high + 0.09, turn, 0.92):  # the engine
-        cyl(0.18, 0.82, -0.22, 0, 0.3, "#23333a", n=24, tilt=(0, 90), soft=0.02)
-        box(0.42, 0.44, 0.52, -0.42, 0, 0.12, "#23333a", soft=0.03)
-        box(0.5, 0.5, 0.05, -0.42, 0, 0.64, "red", soft=0.02)
-        box(0.3, 0.45, 0.17, -0.42, 0, 0.4, lamp("glass", 2.4), soft=0)
-        cyl(0.065, 0.26, 0.44, 0, 0.44, "#23333a", top=0.085, n=16, soft=0)
-        cyl(0.055, 0.12, 0.12, 0, 0.46, "gold", n=16)
-        box(0.08, 0.42, 0.12, 0.62, 0, 0.08, "red", soft=0.02)
-        ball(0.06, 0.63, 0, 0.32, lamp("white", 40.0), detail=2)
-        for sx in (-0.42, -0.12, 0.18, 0.45):
-            for sy in (-0.21, 0.15):
-                cyl(0.115, 0.06, sx, sy + 0.06, 0.12, "red", n=16, tilt=(90, 0), soft=0)
-        for i, (dx, up, r) in enumerate(((-0.05, 0.42, 0.12), (-0.32, 0.72, 0.19), (-0.75, 0.98, 0.27), (-1.3, 1.2, 0.36))):
-            ball(r, 0.44 + dx, 0.06 * i, 0.5 + up, "cotton", (1.25, 1, 0.85), 0.3, i, 2)
-    for k in range(3):
-        x, y, turn = on(0.505 - k * 0.148)
-        with at(x, y, high + 0.09, turn, 0.92):
-            box(1.02, 0.44, 0.44, 0, 0, 0.12, "#a83a30", soft=0.03)
-            box(1.06, 0.48, 0.07, 0, 0, 0.55, "#e9dcc0", soft=0.02)
-            for i in range(5):
-                box(0.13, 0.455, 0.17, -0.4 + i * 0.2, 0, 0.3, lamp("glass", 3.0), soft=0)
-            for sx in (-0.34, 0.34):
-                box(0.26, 0.4, 0.13, sx, 0, 0, "dark", soft=0.03)
-    stream = [(0.2 + 0.4 * math.sin(i * 0.7), 1.9 - i * 0.4) for i in range(14)]
+    (ax, ay), (bx, by) = points[-2:]
+    with at(bx, by, 0, math.degrees(math.atan2(by - ay, bx - ax)) - 90):  # the mouth of the tunnel
+        hole = [(x, z + high) for x, z in arch(0.8, 1.05, rise=0.4)]
+        wall([(-0.64, 0), (0.64, 0), (0.6, 2.9), (0.36, 3.08), (-0.36, 3.08), (-0.6, 2.9)], 0.45, 0, 0, 0, stone, [hole], soft=0.03)
+        wall([(x, z + high) for x, z in arch(1.02, 1.17, rise=0.5)], 0.06, 0, -0.05, 0, light_, [hole], soft=0.01)
+        box(0.9, 0.05, 1.1, 0, 0.2, high, "#1b2226", soft=0)
+    way = [place(i / 48) for i in range(49)]
+    far = sum(math.dist(a, b) for a, b in zip(way, way[1:]))
+    way.append((bx + (bx - ax) * 0.8, by + (by - ay) * 0.8))  # it is still seen in the mouth, until it gets dark
+    track("steam", way, high + 0.09, seen=(None, far + 0.28))
+    stream = [(0.2 + 0.4 * math.sin(i * 0.7), 1.9 - i * 0.4) for i in range(13)]
+    bend = [i / 8 * math.pi / 2 for i in range(1, 9)]
+    x, y = stream[-1]
+    stream += [(x - 1.9 * (1 - math.cos(a)), y - 1.6 * math.sin(a)) for a in bend] + [(-3.0, y - 1.66), (-5.2, y - 1.6)]
     ribbon(stream, 0.85, 0, "#c9bd97", 0.012)
     ribbon(stream, 0.6, 0, water_material(), 0.024)
     for i, (x, y) in enumerate(((-3.3, -0.9), (-2.2, -2.0), (-3.5, -2.6), (3.5, -1.5), (2.6, -0.95), (3.4, -2.9), (-1.3, -3.0))):
@@ -1261,7 +1245,7 @@ def kanyon():
     mesa(1.35, 0.55, 1.15, 1.0, 5, 5)
     mesa(3.15, -1.35, 1.6, 1.7, 4, 6)
     mesa(-1.0, 0.95, 0.95, 0.85, 4, 7)
-    way = [(-1.0 + 0.0, 4.0), (-0.45, 2.6), (0.1, 1.6), (0.15, 0.4), (-0.85, -0.6), (-0.9, -1.6), (0.35, -2.3), (1.2, -3.4)]
+    way = [(-1.0 + 0.0, 4.0), (-0.45, 2.6), (0.1, 1.6), (0.15, 0.4), (-0.85, -0.6), (-0.9, -1.6), (0.3, -2.4), (-0.1, -3.35), (-1.5, -3.95), (-3.3, -4.1), (-5.4, -4.15)]
     smooth = []
     for (ax, ay), (bx, by) in zip(way, way[1:]):
         smooth += [(ax + (bx - ax) * i / 5, ay + (by - ay) * i / 5) for i in range(5)]
@@ -1640,7 +1624,7 @@ def oasis(seed):
         slab([(x * 1.2, y * 1.24) for x, y in points], 0.02, 0, "#8fae5a")
         slab([(x * 1.06, y * 1.07) for x, y in points], 0.03, 0, "#dcc08a")
         slab(points, 0.04, 0, water_material())
-        for i, (x, y) in enumerate(((-1.35, 0.55), (1.2, 0.8), (1.45, -0.45))):
+        for i, (x, y) in enumerate(((-1.5, 0.9), (1.3, 1.15), (1.8, -0.5))):
             tree(x, y, 0.85, "palm", seed + i)
 
 

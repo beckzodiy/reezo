@@ -3,6 +3,7 @@ import { MapPin } from "lucide-react";
 import { COURSE } from "@/lib/course";
 import Bota from "../bota/Bota";
 import { useTheme } from "../garden/useTheme";
+import Train from "./Train";
 import { getPicture, getRegion, getSight, getTile, roadAt, sideOf, sightSideOf, stopsOf, type CourseProgress } from "./places";
 import { M } from "./texts";
 
@@ -72,7 +73,8 @@ export default function UnitMap({
         onLoad={() => setLoaded(true)}
         className={`tg-map-picture ${isLoaded ? "" : "opacity-0"}`}
       />
-      {state === "locked" && <div aria-hidden className="tg-mist" data-begins={!wasLocked || undefined} />}
+      {isLoaded && <Train unit={unit.number} isDark={isDark} />}
+      {state === "locked" && <div aria-hidden className="tg-mist" data-begins={!wasLocked || undefined} data-turned={index % 2 > 0 || undefined} />}
 
       <header className="tg-map-sign" style={{ [side < 0 ? "right" : "left"]: "3%" }}>
         <p className="text-[11px] font-bold text-tg-main-text">

@@ -23,4 +23,5 @@ git diff --stat 661e225 -- public/bota scripts/bota src/components/tg/bota \
   ':!src/components/tg/bota/Bota.tsx' ':!src/components/tg/bota/Caption.tsx'
 ```
 
-This must print nothing.
+Until 2026-12-26 this printed nothing. Since then one movement is different, `trophy`: the user saw that its hands went
+through its head. Now the arms go around the head, and the hands hold the cup above the cap. Its sound and length are the same.

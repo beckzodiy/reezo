@@ -35,7 +35,9 @@ const placeOf = (unit: number) => unit - getRegion(unit).units[0];
 /** The landmark beside the road of a unit: its name, and how far down it stands in percent */
 export const getSight = (unit: number) => PLACES.regions[getRegion(unit).index].sights[placeOf(unit)];
 /** Goes up when the pictures are drawn again: phones and the network keep what lies at an address for a week, see public/_headers */
-const EDITION = 3;
+export const EDITION = 4;
+/** Size of a picture of the map */
+export const PICTURE = { width: 1080, height: 1680 };
 /** The part of the map that belongs to a unit. A unit keeps its picture when others are put before it */
 export const getPicture = (unit: number, isDark: boolean) =>
   `/map/${COURSE[unit].number}${isDark ? "-night" : ""}.webp?v=${EDITION}`;

@@ -132,11 +132,26 @@ drawn again when it was put between the third unit and the next region.
 | `panorama.py`, `icons.py` | The town behind the first page, and all small pictures |
 | `places.py` | Writes `src/components/tg/map/places.json`: names of regions and landmarks, and where the lessons lie |
 | `thumbs.py` | The small pictures in the list of regions |
+| `clouds.py <folder>` | `clouds.webp` and `clouds-night.webp`, which lie over units that are still to come |
+| `trains.py <folder> --sheets --ways` | The trains and the tram: every wagon from all sides, and where on the map they are seen |
 
 A change of a landmark: edit its script, draw its unit, grade it. A change of the road: edit `plan.py`, draw all of
 them and run `places.py`. Where the neighbour of a picture changes, its strip at the border has to be drawn again
 (`render.py <folder> <unit> --part 0 0.13` for the upper one, `--part 0.87 1` for the lower one), because bridges, trees
 and shadows reach over it.
+
+Nothing stands in water that does not belong there. `rivers_of` in `regions.py` says where the rivers of a unit are, also
+those at its two ends, which belong to the next region. A house that would stand in one gives way to the bank with reeds,
+bushes and a tapchan (`shore`), and `scatter` leaves out trees there. Where the rails, a tram or a stream of a landmark lead
+out of its place, `WAYS` keeps trees off them. A railway, street or stream never ends in the open: it goes behind a rock, into
+a tunnel or out of the picture.
+
+The rails in the pictures are empty, because the trains drive in the app: a fast train through the tunnel of Qamchiq and the
+Gates of Timur, a steam train over the viaduct of Glenfinnan and the tram of Istanbul. A landmark says with `track` where they
+go. `trains.py` draws each wagon every 5 degrees on one sheet, by day and by night, and for each railway a mask: a train is only
+seen where it is white, so it goes behind cliffs, poles and a tower and comes out of a tunnel. `trains.ts` lays the wagons on
+their way, with their shadows and the smoke. When a railway or something before it changes, draw its way again
+(`trains.py <folder> --ways 48`).
 
 Then `EDITION` in `src/components/tg/map/places.ts` goes up by one. Phones and the network keep a picture for a week, and an
 old picture does not fit to a new neighbour.
@@ -149,12 +164,14 @@ and a keyboard, and the names stay sharp and can be translated.
 - **Level:** the map shows the level of the next mission, and the button at the top says which one it is. There is no switch
   between the levels, because the app has asked every student for the own one.
 - **Zoom:** near is one unit with its five missions; far is the list of the regions of this level, which opens from the
-  button at the top. Another level is in the list only if something is finished there. *Darajani o'zgartirish* below the
-  list asks for the level again.
+  button at the top. All levels below the own one follow in the same list, because their lessons can be done again. A higher
+  level is there only if something is finished in it. *Darajani o'zgartirish* below the list asks for the level again.
 - **States:** done is turquoise with a tick, next is gold with a ring that spreads, locked is sand with a lock. White with
   a turquoise star is *open*: a mission that was left out, because its unit came later or the student has chosen a higher
-  level. The test at the end of a unit has a star. Units that are still to come lie under a light mist.
+  level. The test at the end of a unit has a star. Units that are still to come lie under mist and small clouds.
 - **New units:** a unit that was put before the place where a student already is says "Yangi" on its board. It pulls nobody
   back, and can be played at any time.
+- **Trains:** one train is already there when the unit comes into sight. They are drawn 30 times in a second on a small canvas,
+  and only while they are seen. With "reduce motion" or a phone that saves data a train stands still on the rails.
 - **After a mission:** its tile falls onto the road, the road behind it is laid, the next tile opens. If a chest or a new
   reward comes first, this waits until it is closed.

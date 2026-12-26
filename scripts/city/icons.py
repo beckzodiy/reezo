@@ -576,15 +576,50 @@ def car():
         box(0.06, 0.6, 0.1, 1.0, 0, 0.26, CREAM, soft=0.02)
 
 
+def hose(points, r, m, thin=0.72):
+    """A round handle along the points (x, z), which gets thinner towards its ends"""
+    curve = bpy.data.curves.new("hose", "CURVE")
+    curve.dimensions, curve.bevel_depth, curve.bevel_resolution = "3D", r, 6
+    spline = curve.splines.new("NURBS")
+    spline.points.add(len(points) - 1)
+    for i, (point, (x, z)) in enumerate(zip(spline.points, points)):
+        point.co, point.radius = (x, 0, z, 1), thin + (1 - thin) * math.sin(math.pi * i / (len(points) - 1))
+    spline.use_endpoint_u, spline.order_u, spline.resolution_u = True, 4, 10
+    thing = bpy.data.objects.new("hose", curve)
+    bpy.context.scene.collection.objects.link(thing)
+    bpy.context.view_layer.update()
+    mesh = bpy.data.meshes.new_from_object(thing.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(thing)
+    for face in mesh.polygons:
+        face.use_smooth = True
+    return kit._put(mesh, m)
+
+
 def trophy():
-    turned([(0.42, 0), (0.46, 0.06), (0.4, 0.14), (0.14, 0.24), (0.1, 0.46), (0.2, 0.58), (0.56, 0.86), (0.74, 1.3), (0.76, 1.58), (0.8, 1.64), (0.7, 1.64), (0.66, 1.3)], z=0.32, m=GOLD, n=64)
-    box(1.05, 1.05, 0.34, m=mat("girih", 0.7), soft=0.07)
+    deep = "#e09a1f"
+    box(1.16, 1.16, 0.36, m=mat("girih", 0.62), soft=0.08)
+    # The foot and the stem
+    turned(smooth_line([(0.44, 0), (0.45, 0.05), (0.4, 0.12), (0.22, 0.2), (0.12, 0.32), (0.1, 0.52)]), z=0.36, m=GOLD, n=64)
+    ball(0.17, 0, 0, 0.93, deep, (1, 1, 0.62), detail=4)
+    # The bowl, open at the top
+    wall_ = smooth_line([(0.1, 0.96), (0.3, 1.0), (0.52, 1.14), (0.66, 1.36), (0.72, 1.62), (0.75, 1.92)])
+    turned(wall_ + [(0.81, 1.97), (0.82, 2.02), (0.78, 2.06), (0.7, 2.03)] + smooth_line([(0.68, 1.9), (0.64, 1.62), (0.56, 1.36), (0.36, 1.18), (0.02, 1.1)]), m=GOLD, n=96)
+    # Both ends of the handles are inside its wall
     for s in (-1, 1):
-        ring = [(math.cos(a) * 0.36, math.sin(a) * 0.4) for a in (math.radians(-95 + i * 190 / 20) for i in range(21))]
-        inner = [(math.cos(a) * 0.24, math.sin(a) * 0.28) for a in (math.radians(95 - i * 190 / 20) for i in range(21))]
-        with at(s * 0.66, 0, 1.52, 0 if s > 0 else 180):
-            puff(ring + inner, 0.14, 0.05, "#dd971f")
-    puff(star(0.34, 0.16, 5), 0.1, 0.02, CREAM, 0, -0.72, 1.48, tilt=(-14, 0))
+        hose([(s * x, z) for x, z in ((0.7, 1.84), (0.92, 1.9), (1.16, 1.86), (1.2, 1.58), (1.04, 1.3), (0.8, 1.2), (0.55, 1.22))], 0.085, deep)
+    # The star stands before the wall and leans like it
+    puff(star(0.38, 0.185, 5), 0.13, 0.022, CREAM, 0, -0.75, 1.55, tilt=(-9, 0))
+
+
+def smooth_line(points, steps=5):
+    """A soft line through all points"""
+    line = []
+    ends = [points[0], *points, points[-1]]
+    for a, b, c, d in zip(ends, ends[1:], ends[2:], ends[3:]):
+        for i in range(steps):
+            t = i / steps
+            line.append(tuple(0.5 * (2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - w) * t * t + (3 * q - p - 3 * r + w) * t**3) for p, q, r, w in zip(a, b, c, d)))
+    return line + [points[-1]]
 
 
 def gift():

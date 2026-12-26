@@ -59,13 +59,28 @@
   height: 100%;
   transition: opacity 0.35s;
 }
-/* Lies over everything that is still to come */
-.tg-mist {
+/* Trains, see trains.ts */
+.tg-train {
+  position: absolute;
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
+}
+.tg-train[data-ready] { opacity: 1; }
+/* Mist and clouds lie over everything that is still to come, see scripts/city/clouds.py. Every second time the clouds are
+   turned round, so that they do not look alike */
+.tg-mist, .tg-mist::before, .tg-mist::after {
+  content: "";
   position: absolute;
   inset: 0;
-  background: var(--tg-page);
-  opacity: 0.5;
 }
+.tg-mist::before {
+  background: var(--tg-page);
+  opacity: 0.52;
+}
+.tg-mist::after { background: url("/map/clouds.webp") 0 0 / 100% 100%; }
+[data-theme="dark"] .tg-mist::after { background-image: url("/map/clouds-night.webp"); }
+.tg-mist[data-turned]::after { transform: scaleX(-1); }
 .tg-mist[data-begins] {
   -webkit-mask-image: linear-gradient(transparent, #000 14%);
   mask-image: linear-gradient(transparent, #000 14%);

@@ -851,15 +851,16 @@ const MOVES = {
   /** Holds up a golden cup */
   trophy: {
     length: 1.6,
-    pose: (t, use, { isParty }) => {
+    pose: (t, use, { torso, isParty }) => {
       const s = cycle(t, 0.8);
-      const air = fly(s, 0.22, 0.8, 0.34);
-      const squash = keys(s, [0, 0.95], [0.15, 0.86, "out"], [0.28, 1.07, "out"], [0.6, 1.02], [0.88, 0.88, "out"], [1, 0.95]);
-      const push = keys(s, [0, 0], [0.18, -0.12], [0.4, 0.1, "back"], [0.8, 0.04], [1, 0]);
+      const air = fly(s, 0.22, 0.8, 0.2);
+      const squash = keys(s, [0, 0.95], [0.15, 0.88, "out"], [0.28, 1.05, "out"], [0.6, 1.02], [0.88, 0.9, "out"], [1, 0.95]);
+      const push = keys(s, [0, 0], [0.18, -0.04], [0.4, 0.07, "back"], [0.8, 0.03], [1, 0]);
       const side = swing(t, 1.6);
-      const high = { at: [-0.5, 2.3 + push, 0.5], turn: -6, twist: -50, hand: "flat", bow: 1.02, out: [1, 0.35, 0.15] };
-      const y = 0.5 + 0.93 * (2.62 + push);
-      use("cup", { x: 0.06 - 0.12 * side, y: air + y * squash + 0.36, z: 0.5, turn: 5 * side, yaw: 18 * side, size: 1.22 });
+      // The arms go around the head, and the hands hold the cup above the cap
+      const high = { at: [-0.43, 3.1 + push, 0.12], turn: -48, twist: -20, hand: "flat", bow: 3.5, out: [1, 0.4, 0.15] };
+      const y = 0.5 + 0.93 * (2.98 + push);
+      use("cup", { parent: torso, y: 3.45 + push, z: 0.14, turn: 3 * side, yaw: 14 * side, size: 1.12 });
       for (let i = 0; i < 5; i++) {
         const k = cycle(t, 0.8, i / 5);
         const angle = -0.35 + (i / 4) * (Math.PI + 0.7);
