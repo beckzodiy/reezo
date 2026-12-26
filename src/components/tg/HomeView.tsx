@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { ChevronRight, MapPin } from "lucide-react";
 import Avatar from "@/components/Avatar";
-import { COURSE, COURSE_LESSONS } from "@/lib/course";
+import { LEVELS } from "@/lib/course";
 import { vibrate } from "@/lib/haptics";
 import { splitName, type MyProfile } from "@/lib/profile";
 import { FRIENDS_PER_GIFT } from "@/lib/referrals";
@@ -173,9 +173,9 @@ function Missions({
   onStudy: () => void;
   onOpen: () => void;
 }) {
-  const { currentUnit, current } = readProgress(game);
-  // The map opens there too, so that its picture is not loaded twice
-  const unit = currentUnit < 0 ? COURSE.length - 1 : currentUnit;
+  // The map opens at the same place, so that its picture is not loaded twice
+  const { place: unit, level, current, ofLevel } = readProgress(game);
+  const { done, all } = ofLevel(level);
   const sight = getSight(unit);
   return (
     <section className="tg-missions tg-card">
@@ -191,12 +191,14 @@ function Missions({
           <Art name="missions" className="tg-missions-icon" />
           <span className="min-w-0 flex-1 leading-tight">
             <span className="block font-heading text-xl font-bold">{H.missions.title}</span>
-            <span className="tg-hint mt-0.5 block text-sm">{H.missions.text(game.courseDone.length, COURSE_LESSONS.length)}</span>
+            <span className="tg-hint mt-0.5 block text-sm">
+              <span className="font-bold text-tg-main-text">{H.missions.level(LEVELS[level].name)}</span> · {H.missions.text(done, all)}
+            </span>
           </span>
           <ChevronRight aria-hidden className="h-5 w-5 flex-shrink-0" />
         </span>
         <span aria-hidden className="block px-4 pt-3">
-          <Bar value={game.courseDone.length} max={COURSE_LESSONS.length} />
+          <Bar value={done} max={all} />
         </span>
       </button>
       <div className="flex items-center gap-3 p-4 pt-3.5">

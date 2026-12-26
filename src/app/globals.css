@@ -624,13 +624,12 @@ html:has(.tg-app:not(.tg-inset))::-webkit-scrollbar { display: none; }
   display: grid;
   place-items: center;
   flex: none;
-  width: 3.25rem;
-  height: 3.25rem;
-  border-radius: 1rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
   background: var(--tg-main);
   box-shadow: var(--tg-glaze);
   color: var(--tg-main-ink);
-  font-size: 1.125rem;
 }
 .tg-bubble {
   position: relative;
@@ -663,6 +662,19 @@ html:has(.tg-app:not(.tg-inset))::-webkit-scrollbar { display: none; }
   min-height: 7.25rem;
   row-gap: 0.75rem;
   background: repeating-linear-gradient(transparent 0 3.4rem, var(--tg-line) 3.4rem 3.525rem, transparent 3.525rem 3.625rem);
+}
+/* The same height as low: in tailwind.config.ts */
+@media (max-height: 760px) {
+  .tg-tile {
+    min-height: 2.5rem;
+    padding: 0.3rem 0.75rem;
+    font-size: 1rem;
+  }
+  .tg-lines {
+    min-height: 6.25rem;
+    row-gap: 0.625rem;
+    background: repeating-linear-gradient(transparent 0 2.9rem, var(--tg-line) 2.9rem 3.025rem, transparent 3.025rem 3.125rem);
+  }
 }
 /* While a word is written into a gap, the keyboard leaves little room, so only the questions stay */
 @media (max-height: 26rem) {

@@ -23,6 +23,10 @@
     {
      "name": "Minor masjidi",
      "at": 34
+    },
+    {
+     "name": "Navoiy teatri",
+     "at": 67
     }
    ]
   },
@@ -41,6 +45,10 @@
     {
      "name": "Parkent: Quyosh pechi",
      "at": 34
+    },
+    {
+     "name": "Amirsoy tog' kurorti",
+     "at": 67
     }
    ]
   },
@@ -59,6 +67,10 @@
     {
      "name": "Axsikent qadimgi shahri",
      "at": 34
+    },
+    {
+     "name": "Qamchiq tunneli",
+     "at": 67
     }
    ]
   },
@@ -77,6 +89,10 @@
     {
      "name": "Asaka: avtomobil zavodi",
      "at": 34
+    },
+    {
+     "name": "Marhamat: Mingtepa",
+     "at": 67
     }
    ]
   },
@@ -95,6 +111,10 @@
     {
      "name": "Marg'ilon: ipak va atlas",
      "at": 34
+    },
+    {
+     "name": "Shohimardon: Ko'lqubbon",
+     "at": 67
     }
    ]
   },
@@ -113,6 +133,10 @@
     {
      "name": "Yog'ochli sardoba",
      "at": 32
+    },
+    {
+     "name": "Shirin: issiqlik elektr stansiyasi",
+     "at": 67
     }
    ]
   },
@@ -131,6 +155,10 @@
     {
      "name": "Aydarko'l va o'tovlar",
      "at": 32
+    },
+    {
+     "name": "Temur darvozasi",
+     "at": 67
     }
    ]
   },
@@ -149,6 +177,10 @@
     {
      "name": "Ulug'bek rasadxonasi",
      "at": 34
+    },
+    {
+     "name": "Shohi Zinda",
+     "at": 67
     }
    ]
   },
@@ -167,6 +199,10 @@
     {
      "name": "Qarshi: qadimiy ko'prik",
      "at": 31
+    },
+    {
+     "name": "Maydanak rasadxonasi",
+     "at": 67
     }
    ]
   },
@@ -185,6 +221,10 @@
     {
      "name": "Jarqo'rg'on minorasi",
      "at": 35
+    },
+    {
+     "name": "Sangardak sharsharasi",
+     "at": 67
     }
    ]
   },
@@ -203,6 +243,10 @@
     {
      "name": "Sarmishsoy qoyalari",
      "at": 32
+    },
+    {
+     "name": "Muruntov oltin koni",
+     "at": 67
     }
    ]
   },
@@ -221,6 +265,10 @@
     {
      "name": "Toqi Zargaron",
      "at": 34
+    },
+    {
+     "name": "Ark qal'asi",
+     "at": 67
     }
    ]
   },
@@ -239,6 +287,10 @@
     {
      "name": "Xiva: Toshhovli saroyi",
      "at": 34
+    },
+    {
+     "name": "Xiva: Pahlavon Mahmud maqbarasi",
+     "at": 67
     }
    ]
   },
@@ -257,6 +309,10 @@
     {
      "name": "Chilpiq qal'asi",
      "at": 34
+    },
+    {
+     "name": "Nukus: Savitskiy muzeyi",
+     "at": 67
     }
    ]
   },
@@ -274,6 +330,190 @@
     },
     {
      "name": "Magic City",
+     "at": 34
+    },
+    {
+     "name": "Toshkent aeroporti",
+     "at": 67
+    }
+   ]
+  },
+  {
+   "key": "amirliklar",
+   "name": "Arab Amirliklari",
+   "sights": [
+    {
+     "name": "Dubay: Burj Xalifa",
+     "at": 52
+    },
+    {
+     "name": "Dubay: shamol minoralari",
+     "at": 50
+    },
+    {
+     "name": "Abu-Dabi: Shayx Zoyid masjidi",
+     "at": 34
+    }
+   ]
+  },
+  {
+   "key": "misr",
+   "name": "Misr",
+   "sights": [
+    {
+     "name": "Giza ehromlari va Sfinks",
+     "at": 50
+    },
+    {
+     "name": "Luksor: Karnak ibodatxonasi",
+     "at": 50
+    },
+    {
+     "name": "Nil daryosi",
+     "at": 34
+    }
+   ]
+  },
+  {
+   "key": "turkiya",
+   "name": "Turkiya",
+   "sights": [
+    {
+     "name": "Istanbul: Ko'k masjid",
+     "at": 52
+    },
+    {
+     "name": "Istanbul: Galata minorasi",
+     "at": 52
+    },
+    {
+     "name": "Kappadokiya: havo sharlari",
+     "at": 34
+    }
+   ]
+  },
+  {
+   "key": "italiya",
+   "name": "Italiya",
+   "sights": [
+    {
+     "name": "Rim: Kolizey",
+     "at": 50
+    },
+    {
+     "name": "Piza minorasi",
+     "at": 50
+    },
+    {
+     "name": "Venetsiya: Rialto ko'prigi",
+     "at": 34
+    }
+   ]
+  },
+  {
+   "key": "fransiya",
+   "name": "Fransiya",
+   "sights": [
+    {
+     "name": "Parij: Eyfel minorasi",
+     "at": 54
+    },
+    {
+     "name": "Parij: Zafar arki",
+     "at": 50
+    },
+    {
+     "name": "Mon-Sen-Mishel",
+     "at": 34
+    }
+   ]
+  },
+  {
+   "key": "angliya",
+   "name": "Angliya",
+   "sights": [
+    {
+     "name": "London: Big Ben",
+     "at": 52
+    },
+    {
+     "name": "London: Tauer ko'prigi",
+     "at": 50
+    },
+    {
+     "name": "Stounhenj",
+     "at": 34
+    }
+   ]
+  },
+  {
+   "key": "shotlandiya",
+   "name": "Shotlandiya",
+   "sights": [
+    {
+     "name": "Edinburg qal'asi",
+     "at": 50
+    },
+    {
+     "name": "Lox-Ness ko'li",
+     "at": 50
+    },
+    {
+     "name": "Glenfinnan ko'prigi",
+     "at": 34
+    }
+   ]
+  },
+  {
+   "key": "aqsh-sharqi",
+   "name": "AQSh sharqi",
+   "sights": [
+    {
+     "name": "Nyu-York: Ozodlik haykali",
+     "at": 52
+    },
+    {
+     "name": "Nyu-York: Empayr-Steyt-Bilding",
+     "at": 54
+    },
+    {
+     "name": "Vashington: Kapitoliy",
+     "at": 34
+    }
+   ]
+  },
+  {
+   "key": "aqsh-garbi",
+   "name": "AQSh g'arbi",
+   "sights": [
+    {
+     "name": "Katta kanyon",
+     "at": 50
+    },
+    {
+     "name": "Sekvoya milliy bog'i",
+     "at": 50
+    },
+    {
+     "name": "San-Fransisko: Oltin Darvoza",
+     "at": 34
+    }
+   ]
+  },
+  {
+   "key": "avstraliya",
+   "name": "Avstraliya",
+   "sights": [
+    {
+     "name": "Uluru qoyasi",
+     "at": 50
+    },
+    {
+     "name": "Katta to'siq rifi",
+     "at": 50
+    },
+    {
+     "name": "Sidney opera teatri",
      "at": 34
     }
    ]

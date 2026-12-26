@@ -1,14 +1,18 @@
-"""The fifteen stops of the journey through Uzbekistan, three units of the course each. In the first one the road bends to
-the right and the landmark stands on the left, and in the second one it is the other way round. In the third one it bends
-to the right and then to the left, and the landmark stands at the top on the left.
+"""The stops of the journey: fifteen regions of Uzbekistan with four units of the course each, and ten regions of the world
+beyond it with three units each. In the first unit the road bends to the right and the landmark stands on the left, and in
+the second one it is the other way round. In the third one it bends to the right and then to the left, and the landmark
+stands at the top on the left. In the fourth one the road does the same, and the landmark stands at the bottom on the right.
 
-The third units came later. They have the numbers 31 to 45, because the pictures and lessons before them keep theirs.
+The third and the fourth units came later. They have the numbers 31 to 45 and 46 to 60, because the pictures and lessons
+before them keep theirs. The world beyond has the numbers from 61 on, one after another.
 
 Every landmark was looked up before it got its region, see docs/design/map.md."""
 
 import math
 import random
 
+import abroad
+import fourth
 import kit
 from kit import (BOWL, DOME, LOW_DOME, arcade, arch, at, ball, battlements, bay, boat, box, bridge, bush, cable, camel, car,
                  cyl, dome, flag_line, flowers, fountain, gondola, hill, house, jug, lake, lamp, mat, minaret, mountain, niche,
@@ -46,6 +50,8 @@ def scatter(side, taken, kinds, count, seed, size=(0.8, 1.15), far=6.4, first=0.
         room = 0.25 if kind in ("bush", "scrub", "rock") else 0.55
         if not is_free(x, y, side, taken, room) or any(math.hypot(x - a, y - b) < 1.0 for a, b in placed):
             continue
+        if kind == "palm" and not all(is_free(x, y + back, side, taken, 1.1) for back in (1.0, 1.9)):
+            continue  # its crown would hide what stands behind it
         placed.append((x, y))
         if kind in ("bush", "scrub"):
             low, high, colors = (0.7, 1.3, ["leaf", "leaf_light", "leaf_dark"]) if kind == "bush" else (0.5, 1.0, ["#a7a564", "#93995a", "#b8b073"])
@@ -1182,12 +1188,19 @@ DESERT = ("scrub", "scrub", "rock", "scrub")
 
 
 class Place:
-    """`first`, `second` and `third` are the units. Each has a landmark: its name, what is built, where it stands (v along
-    the unit and x beside the middle), how far it is turned and its size"""
+    """`first`, `second`, `third` and `fourth` are the units. Each has a landmark: its name, what is built, where it stands
+    (v along the unit and x beside the middle), how far it is turned and its size.
 
-    def __init__(self, key, name, ground, first, second, third, plants=CITY, town=True, canal=True):
-        self.key, self.name, self.ground, self.first, self.second, self.third = key, name, ground, first, second, third
-        self.plants, self.town, self.canal = plants, town, canal
+    `canal` is how wide the water is over which the road enters the region. The countries beyond Uzbekistan have their own
+    houses, gardens and animals: `home`, `green` and `herd` get a number and build one. `ground` may be one colour, or one
+    for each unit"""
+
+    def __init__(self, key, name, ground, first, second, third, fourth=None, plants=CITY, town=True, canal=1.1, home=None, green=None, herd=None, mound="#93b765"):
+        self.key, self.name, self.first, self.second, self.third, self.fourth = key, name, first, second, third, fourth
+        self.sights = [s for s in (first, second, third, fourth) if s]
+        self.grounds = [ground] * len(self.sights) if isinstance(ground, str) else list(ground)
+        self.ground = self.grounds[0]
+        self.plants, self.town, self.canal, self.home, self.green, self.herd, self.mound = plants, town, canal, home, green, herd, mound
 
 
 def sight(name, build, v=0.5, x=2.3, turn=20, size=0.86, room=(7, 6.6), extra=()):
@@ -1199,39 +1212,86 @@ def upper(name, build, v=0.335, x=2.75, turn=10, size=0.8, room=(6.4, 8.2)):
     return sight(name, build, v, x, turn, size, room)
 
 
+def lower(name, build, v=0.668, x=-2.75, turn=-10, size=0.8, room=(6.4, 8.2)):
+    """The landmark of a fourth unit stands at the bottom, where the road leaves room on the right"""
+    return sight(name, build, v, x, turn, size, room)
+
+
 JOURNEY = [
     Place("toshkent", "Toshkent", GRASS, sight("Hazrati Imom majmuasi", hazrati_imom), sight("Chorsu bozori", chorsu, size=0.84),
-          upper("Minor masjidi", minor, size=0.78)),
+          upper("Minor masjidi", minor, size=0.78),
+          lower("Navoiy teatri", fourth.navoiy_teatri)),
     Place("toshkent-viloyati", "Toshkent viloyati", MEADOW,
           sight("Chorvoq suv ombori", chorvoq, 0.5, 2.0, 8, 0.9, (8, 9)), sight("Chimyon tog'lari", chimyon, 0.52, 2.2, 10, 0.95, (8, 9)),
-          upper("Parkent: Quyosh pechi", quyosh_pechi, 0.345, turn=6), ("juniper", "round", "light", "bush", "rock"), town=False),
+          upper("Parkent: Quyosh pechi", quyosh_pechi, 0.345, turn=6),
+          lower("Amirsoy tog' kurorti", fourth.amirsoy, x=-3.2, turn=-4, size=0.73), ("juniper", "round", "light", "bush", "rock"), town=False),
     Place("namangan", "Namangan", GRASS, sight("Mulla Qirg'iz madrasasi", mulla_qirgiz), sight("Gullar festivali", gullar, turn=12),
-          upper("Axsikent qadimgi shahri", axsikent), GARDEN),
+          upper("Axsikent qadimgi shahri", axsikent),
+          lower("Qamchiq tunneli", fourth.qamchiq, x=-3.1, turn=-4, size=0.74), GARDEN),
     Place("andijon", "Andijon", GRASS, sight("Jome majmuasi", jome, size=0.82), sight("Bog'ishamol: Bobur bog'i", bobur, turn=10, size=0.9),
-          upper("Asaka: avtomobil zavodi", asaka, size=0.78), GARDEN),
+          upper("Asaka: avtomobil zavodi", asaka, size=0.78),
+          lower("Marhamat: Mingtepa", fourth.mingtepa), GARDEN),
     Place("fargona", "Farg'ona", GRASS, sight("Qo'qon: Xudoyorxon saroyi", qoqon, size=0.84), sight("Rishton kulolchiligi", rishton, size=0.94),
-          upper("Marg'ilon: ipak va atlas", margilon, size=0.84), GARDEN),
+          upper("Marg'ilon: ipak va atlas", margilon, size=0.84),
+          lower("Shohimardon: Ko'lqubbon", fourth.shohimardon, x=-3.2, turn=-4, size=0.73), GARDEN),
     Place("sirdaryo", "Sirdaryo", DRY, sight("Mirzacho'l paxtazorlari", paxtazor, turn=10, size=0.9), sight("Sirdaryo daryosi", sirdaryo, 0.4, 2.2, 6, 0.95, (6, 5.6)),
-          upper("Yog'ochli sardoba", sardoba, 0.32, turn=8), ("poplar", "round", "bush", "light"), canal=False),
+          upper("Yog'ochli sardoba", sardoba, 0.32, turn=8),
+          lower("Shirin: issiqlik elektr stansiyasi", fourth.shirin), ("poplar", "round", "bush", "light"), canal=0),
     Place("jizzax", "Jizzax", MEADOW, sight("Zomin milliy bog'i", zomin, 0.5, 2.0, 6, 0.95, (8, 8)),
           sight("Zomin: osma ko'prik", osma_koprik, 0.5, 2.2, 0, 0.95, (7.6, 12.4)), upper("Aydarko'l va o'tovlar", aydarkol, 0.315, 2.75, 0, 0.8, (6.6, 8.8)),
+          lower("Temur darvozasi", fourth.temur_darvozasi, x=-3.05, turn=0, size=0.78),
           ("juniper", "juniper", "round", "rock", "bush"), town=False),
     Place("samarqand", "Samarqand", GRASS, sight("Registon maydoni", registan, 0.52, 1.55, 12, 0.8, (7.4, 7)), sight("Go'ri Amir maqbarasi", gur_emir, size=1.0),
-          upper("Ulug'bek rasadxonasi", ulugbek, size=0.84)),
+          upper("Ulug'bek rasadxonasi", ulugbek, size=0.84),
+          lower("Shohi Zinda", fourth.shohi_zinda)),
     Place("qashqadaryo", "Qashqadaryo", GRASS, sight("Shahrisabz: Oqsaroy", oqsaroy, size=0.92), sight("Shahrisabz: Ko'k gumbaz", kok_gumbaz, size=0.88),
-          upper("Qarshi: qadimiy ko'prik", qarshi, 0.31, 2.9, 0, 0.84, (6.8, 8)), GARDEN),
+          upper("Qarshi: qadimiy ko'prik", qarshi, 0.31, 2.9, 0, 0.84, (6.8, 8)),
+          lower("Maydanak rasadxonasi", fourth.maydanak, x=-3.2, size=0.74), GARDEN),
     Place("surxondaryo", "Surxondaryo", DRY, sight("Termiz: Hakim at-Termiziy", hakim_termiziy, turn=14, size=0.9), sight("Termiz: Fayoztepa", fayoztepa, turn=12, size=0.9),
-          upper("Jarqo'rg'on minorasi", jarqorgon, 0.35, turn=6, size=0.86), ("round", "juniper", "bush", "rock", "light")),
+          upper("Jarqo'rg'on minorasi", jarqorgon, 0.35, turn=6, size=0.86),
+          lower("Sangardak sharsharasi", fourth.sangardak, x=-3.25, turn=-4, size=0.73), ("round", "juniper", "bush", "rock", "light")),
     Place("navoiy", "Navoiy", STEPPE, sight("Raboti Malik karvonsaroyi", raboti_malik, turn=14, size=0.92), sight("Nurota: Chashma", nurota, turn=12, size=0.9),
-          upper("Sarmishsoy qoyalari", sarmishsoy, 0.32, 2.8, 0, 0.86), ("bush", "scrub", "round", "rock", "poplar")),
+          upper("Sarmishsoy qoyalari", sarmishsoy, 0.32, 2.8, 0, 0.86),
+          lower("Muruntov oltin koni", fourth.muruntov, x=-3.05, turn=-4, size=0.77), ("bush", "scrub", "round", "rock", "poplar")),
     Place("buxoro", "Buxoro", STEPPE, sight("Minorai Kalon", kalon, 0.53, size=0.82), sight("Chor Minor", chor_minor, size=1.05, room=(6.4, 6.4)),
-          upper("Toqi Zargaron", zargaron, size=0.82), ("dark", "round", "bush", "poplar", "scrub")),
+          upper("Toqi Zargaron", zargaron, size=0.82),
+          lower("Ark qal'asi", fourth.ark, x=-3.0, size=0.77), ("dark", "round", "bush", "poplar", "scrub")),
     Place("xorazm", "Xorazm", SAND, sight("Xiva: Kalta Minor", kalta_minor, x=1.95, size=0.86), sight("Xiva: Ichan qal'a", ichan_qala, 0.52, turn=12, size=0.86, room=(8, 7)),
-          upper("Xiva: Toshhovli saroyi", toshhovli, 0.345, turn=6, size=0.78), ("round", "bush", "scrub", "poplar")),
+          upper("Xiva: Toshhovli saroyi", toshhovli, 0.345, turn=6, size=0.78),
+          lower("Xiva: Pahlavon Mahmud maqbarasi", fourth.pahlavon), ("round", "bush", "scrub", "poplar")),
     Place("qoraqalpogiston", "Qoraqalpog'iston", SAND, sight("Mo'ynoq: kemalar", moynoq, turn=6, size=0.96), sight("Ayozqal'a", ayozqala, turn=8, size=0.92, room=(7.4, 8)),
-          upper("Chilpiq qal'asi", chilpiq, 0.335, 2.8, 0, 0.84), DESERT, town=False, canal=False),
+          upper("Chilpiq qal'asi", chilpiq, 0.335, 2.8, 0, 0.84),
+          lower("Nukus: Savitskiy muzeyi", fourth.savitskiy, x=-2.9, size=0.78), DESERT, town=False, canal=0),
     Place("yangi-toshkent", "Bugungi Toshkent", GRASS, sight("Toshkent teleminorasi", teleminora, 0.56, 2.2, 0, 1.0, (6, 6)), sight("Toshkent City", tashkent_city, turn=16, size=0.9),
-          upper("Magic City", magic_city, 0.345, turn=6, size=0.82)),
+          upper("Magic City", magic_city, 0.345, turn=6, size=0.82),
+          lower("Toshkent aeroporti", fourth.aeroport, turn=-6)),
+]
+
+COAST = ("palm", "palm", "scrub", "rock", "scrub")
+SOUTH = ("cypress", "olive", "round", "bush", "dark", "bush")
+NORTH = ("round", "dark", "light", "bush", "round", "bush")
+#: What comes after Uzbekistan: the old Silk Road to the west, and then countries where people speak English
+ABROAD = [
+    Place("amirliklar", "Arab Amirliklari", SAND, sight("Dubay: Burj Xalifa", abroad.burj, 0.52, turn=14, size=0.84), sight("Dubay: shamol minoralari", abroad.fahidi, turn=12, size=0.86),
+          upper("Abu-Dabi: Shayx Zoyid masjidi", abroad.zoyid, size=0.78), None, COAST, canal=0, home=abroad.home_dubai, green=abroad.oasis),
+    Place("misr", "Misr", SAND, sight("Giza ehromlari va Sfinks", abroad.giza, turn=10, size=0.9), sight("Luksor: Karnak ibodatxonasi", abroad.karnak, turn=12, size=0.88),
+          upper("Nil daryosi", abroad.nil, turn=4), None, COAST, canal=1.1, home=abroad.home_misr, green=abroad.oasis),
+    Place("turkiya", "Turkiya", (DRY, DRY, "#cdbd85"), sight("Istanbul: Ko'k masjid", abroad.kok_masjid, 0.52, turn=14, size=0.84), sight("Istanbul: Galata minorasi", abroad.galata, 0.52, turn=12, size=0.88),
+          upper("Kappadokiya: havo sharlari", abroad.kappadokiya, turn=4), None, SOUTH, canal=2.0, home=abroad.home_turkiya, green=abroad.tulips),
+    Place("italiya", "Italiya", "#9fbb68", sight("Rim: Kolizey", abroad.kolizey, turn=10, size=0.88), sight("Piza minorasi", abroad.piza, turn=8, size=0.9),
+          upper("Venetsiya: Rialto ko'prigi", abroad.venetsiya, turn=4, size=0.78), None, SOUTH, home=abroad.home_italiya, green=abroad.vineyard),
+    Place("fransiya", "Fransiya", MEADOW, sight("Parij: Eyfel minorasi", abroad.eyfel, 0.54, turn=16, size=0.92), sight("Parij: Zafar arki", abroad.zafar, turn=14, size=0.9),
+          upper("Mon-Sen-Mishel", abroad.mon, turn=4, size=0.78), None, NORTH, home=abroad.home_fransiya, green=abroad.sunflowers),
+    Place("angliya", "Angliya", "#7fae5c", sight("London: Big Ben", abroad.big_ben, 0.52, turn=10, size=0.86), sight("London: Tauer ko'prigi", abroad.tauer, turn=6, size=0.88),
+          upper("Stounhenj", abroad.stounhenj, turn=0, size=0.82), None, NORTH, canal=2.0, home=abroad.home_angliya, green=abroad.pond),
+    Place("shotlandiya", "Shotlandiya", "#8fa765", sight("Edinburg qal'asi", abroad.edinburg, turn=8, size=0.9), sight("Lox-Ness ko'li", abroad.lox_ness, turn=4, size=0.92, room=(7.4, 7.6)),
+          upper("Glenfinnan ko'prigi", abroad.glenfinnan, turn=0, size=0.8), None, ("pine", "pine", "round", "rock", "bush"), town=False, home=abroad.home_shotlandiya, mound="#8fa765"),
+    Place("aqsh-sharqi", "AQSh sharqi", GRASS, sight("Nyu-York: Ozodlik haykali", abroad.ozodlik, 0.52, turn=8, size=0.92), sight("Nyu-York: Empayr-Steyt-Bilding", abroad.empayr, 0.54, turn=12, size=0.86),
+          upper("Vashington: Kapitoliy", abroad.kapitoliy, size=0.78), None, ("maple", "round", "maple", "dark", "bush", "bush"), canal=2.2, home=abroad.home_nyu_york, green=abroad.court),
+    Place("aqsh-garbi", "AQSh g'arbi", ("#d8a470", "#a8ad63", "#b9b56c"), sight("Katta kanyon", abroad.kanyon, turn=4, size=0.9, room=(7.4, 7.4)), sight("Sekvoya milliy bog'i", abroad.sekvoya, turn=6, size=0.9, room=(7.2, 7.4)),
+          upper("San-Fransisko: Oltin Darvoza", abroad.oltin_darvoza, turn=0, size=0.78), None, ("scrub", "scrub", "rock", "pine", "bush"), town=False, canal=0, home=abroad.home_ranch, herd=abroad.horses, mound="#b9a765"),
+    Place("avstraliya", "Avstraliya", ("#d99a62", "#e6cf9c", "#9dbb68"), sight("Uluru qoyasi", abroad.uluru_, turn=4, size=0.9), sight("Katta to'siq rifi", abroad.rif, turn=4, size=0.9, room=(7.4, 7)),
+          upper("Sidney opera teatri", abroad.sidney, turn=4, size=0.76), None, ("gum", "scrub", "scrub", "gum", "rock"), town=False, canal=2.2, home=abroad.home_avstraliya, herd=abroad.kangaroos, mound="#cbb06c"),
 ]
 
 
@@ -1264,7 +1324,7 @@ def hovuz(x, y, turn=0.0, seed=0):
 
 
 def edge_of(place):
-    return {SAND: "#d3b27a", STEPPE: "#d9bd86"}.get(place.ground, "#dcc593")
+    return {SAND: "#d3b27a", STEPPE: "#d9bd86", "#d8a470": "#e6c394", "#d99a62": "#e6c394"}.get(place.ground, "#dcc593")
 
 
 def lay_road(place, side, last=1.0):
@@ -1313,8 +1373,8 @@ def half(place, sight_, side, unit, first=0.0, last=1.0):
             street(place, unit, 0.262)
         taken.append((0, -LENGTH * 0.262, 40, 0.9))
 
-    if place.canal and unit % 2 and unit > 1 and first <= 0:
-        crossing(side, 0.0, 1.1)
+    if place.canal and sight_ is place.first and place not in (JOURNEY[0], ABROAD[0]) and first <= 0:
+        crossing(side, 0.0, place.canal)
     if sight_["build"] is sirdaryo:
         if whole:
             crossing(side, 0.6, 2.6)
@@ -1332,9 +1392,9 @@ def half(place, sight_, side, unit, first=0.0, last=1.0):
     if place.town:
         colors = [wall_color(place) or pick.choice(("plaster", "white", "sand")) for _ in range(4)]
         for k, (hv, hx, turn) in enumerate(((0.15, -side * 3.6, 10), (0.9, -side * 4.0, 20), (0.955, side * 4.2, -20), (0.05, side * 4.7, -16))):
-            put(hv, hx, 3.7, 3.4, side * turn, lambda: kit_yard(colors[k], unit * 5 + k))
-        put(0.76, -side * 1.6, 3.6, 2.8, side * 10, lambda: (garden if unit % 3 else hovuz)(0, 0, 0, unit))
-        put(0.79, -side * 5.0, 2.6, 2.6, 0, lambda: None if unit % 2 else tree(0, 0, 0.75, "plane", unit))
+            put(hv, hx, 3.7, 3.4, side * turn, lambda: home_of(place, colors[k], unit * 5 + k))
+        put(0.76, -side * 1.6, 3.6, 2.8, side * 10, lambda: green_of(place, unit, unit % 3))
+        put(0.79, -side * 5.0, 2.6, 2.6, 0, lambda: None if side > 0 else tree(0, 0, 0.75, "palm" if "palm" in place.plants else "plane", unit))
     elif place.ground == SAND:
         put(0.86, -side * 3.6, 3, 3, 0, lambda: yurt(0, 0, 0.9, 8))
         put(0.13, -side * 3.4, 3, 3, 0, lambda: [rock(i * 0.6 - 0.6, 0.3 * (i % 2), 0.4, "sand", i) for i in range(3)])
@@ -1346,8 +1406,11 @@ def half(place, sight_, side, unit, first=0.0, last=1.0):
                 if first <= dv <= last:
                     ball(1, dx, -LENGTH * dv, -0.3, "#ead3a2", shape, 0.1, i)
     else:
-        put(0.87, -side * 3.6, 3, 3, 0, lambda: [sheep(0.7 * (i % 3) - 0.7, 0.6 * (i // 3) - 0.3, i * 77) for i in range(5)])
-        put(0.13, -side * 3.8, 3.4, 3.4, side * 14, lambda: kit_yard("plaster", unit))
+        put(0.87, -side * 3.6, 3, 3, 0, lambda: herd_of(place, unit))
+        put(0.13, -side * 3.8, 3.4, 3.4, side * 14, lambda: home_of(place, "plaster", unit))
+        if place.home:
+            put(0.955, side * 4.2, 3.4, 3.4, -side * 14, lambda: home_of(place, "plaster", unit + 1))
+            put(0.05, side * 4.6, 3.2, 3.0, 0, lambda: hill(0, 0, 3.6, 2.6, 0.8, place.mound, unit))
     if place.town:
         for v in (0.09, 0.26, 0.43, 0.6, 0.77, 0.94):
             if first <= v <= last:
@@ -1355,22 +1418,32 @@ def half(place, sight_, side, unit, first=0.0, last=1.0):
     scatter(side, taken, place.plants, 40 if place.town else 56, unit, first=first, last=last)
 
 
-#: So much of a third unit looks like its neighbours, at the top and at the bottom
+#: So much of a third and of a fourth unit looks like its neighbours, at the top and at the bottom
 SEAM = (0.12, 0.93)
 
 
-def third(place, unit):
-    """The third unit of a region. The pictures before and after it had been drawn already as neighbours, so at its top
-    stands what stands at the top of the next region, and at its bottom what stands at the end of this one"""
+def between(place, unit):
+    """What the third and the fourth unit of a region have in common: the road, and what stands at their ends. In Uzbekistan
+    the pictures before and after the third units had been drawn already as neighbours, so at the top stands what stands at
+    the top of the next region, and at the bottom what stands at the end of the second unit. This way every fourth unit fits
+    between them too. Gives back from where to where there is room for plants"""
+    index = JOURNEY.index(place) if place in JOURNEY else -1
+    if place not in JOURNEY or place is JOURNEY[-1]:
+        # The two journeys end in the last place
+        lay_road(place, BOTH, STOPS[-1] if unit in ENDS else 1.0)
+        return 0.02, 0.98
+    lay_road(place, BOTH)
+    after = JOURNEY[index + 1]
+    half(after, after.first, RIGHT, 2 * index + 3, last=SEAM[0])
+    half(place, place.second, LEFT, 2 * index + 2, first=SEAM[1])
+    return SEAM
+
+
+def third_unit(place, unit):
+    """The third unit of a region"""
     pick = random.Random(unit)
-    index = JOURNEY.index(place)
-    is_end = place is JOURNEY[-1]  # here the journey ends in the last place
-    lay_road(place, BOTH, STOPS[-1] if is_end else 1.0)
-    from_, to = (0.02, 0.98) if is_end else SEAM
-    if not is_end:
-        after = JOURNEY[index + 1]
-        half(after, after.first, RIGHT, 2 * index + 3, last=SEAM[0])
-        half(place, place.second, LEFT, 2 * index + 2, first=SEAM[1])
+    index = unit - THIRD if unit < FOURTH else unit
+    from_, to = between(place, unit)
 
     sight_ = place.third
     x, y = spot(sight_["v"], -sight_["x"])
@@ -1391,9 +1464,9 @@ def third(place, unit):
         street(place, unit, 0.602)
         taken.append((0, -LENGTH * 0.602, 40, 0.9))
         for k, (hv, hx, turn) in enumerate(((0.235, 4.75, -14), (0.42, 4.6, -10), (0.71, 4.35, -12), (0.71, -5.1, 14), (0.86, 1.75, -8))):
-            put(hv, hx, 3.7, 3.4, turn, lambda: kit_yard(wall_color(place) or pick.choice(("plaster", "white", "sand")), unit * 5 + k))
-        put(0.7, 1.35, 3.4, 2.7, 8, lambda: (hovuz if index % 2 else garden)(0, 0, 0, unit))
-        put(0.86, -4.5, 3.4, 2.7, -8, lambda: (garden if index % 2 else hovuz)(0, 0, 0, unit + 1))
+            put(hv, hx, 3.7, 3.4, turn, lambda: home_of(place, wall_color(place) or pick.choice(("plaster", "white", "sand")), unit * 5 + k))
+        put(0.7, 1.35, 3.4, 2.7, 8, lambda: green_of(place, unit, index % 2 == 0))
+        put(0.86, -4.5, 3.4, 2.7, -8, lambda: green_of(place, unit + 1, index % 2))
         for v in (0.26, 0.43, 0.6, 0.77):
             street_lamp(road(v, BOTH) + (1.3 if v < 0.5 else -1.3), -LENGTH * v)
     elif place.ground == SAND:
@@ -1405,29 +1478,105 @@ def third(place, unit):
             if abs(dx - road(dv, BOTH)) > 2.4 and (dx > 0 or dv > 0.52):
                 ball(1, dx, -LENGTH * dv, -0.3, "#ead3a2", (pick.uniform(1.5, 2.4), 0.8, 0.55), 0.1, i)
     else:
-        put(0.66, 3.9, 3.6, 3.4, -12, lambda: kit_yard("plaster", unit))
-        put(0.78, 1.9, 3, 3, 0, lambda: [sheep(0.7 * (i % 3) - 0.7, 0.6 * (i // 3) - 0.3, i * 77) for i in range(5)])
-        put(0.28, 4.7, 2.6, 2.6, 0, lambda: hill(0, 0, 3.4, 2.4, 0.8, "#93b765", unit))
+        put(0.66, 3.9, 3.6, 3.4, -12, lambda: home_of(place, "plaster", unit))
+        put(0.78, 1.9, 3, 3, 0, lambda: herd_of(place, unit))
+        put(0.28, 4.7, 2.6, 2.6, 0, lambda: hill(0, 0, 3.4, 2.4, 0.8, place.mound, unit))
+        if place.home:
+            put(0.88, -4.3, 3.4, 3.2, 12, lambda: home_of(place, "plaster", unit + 1))
     scatter(BOTH, taken, place.plants, 34 if place.town else 46, unit, first=from_, last=to)
 
 
-def kit_yard(m, seed):
+def fourth_unit(place, unit):
+    """The fourth unit of a region. Its road is that of the third one, but everything beside it stands the other way round"""
+    pick = random.Random(unit)
+    index = unit - FOURTH
+    from_, to = between(place, unit)
+
+    sight_ = place.fourth
+    x, y = spot(sight_["v"], -sight_["x"])
+    taken = [(x, y, *sight_["room"])]
+    if place.town:
+        ry = y - 2.95
+        ribbon([(road(-ry / LENGTH, BOTH), ry), (x - 0.8, ry + 0.3)], 0.9, 0.0, mat("paving", 1.6), 0.035)
+    with at(x, y, 0, sight_["turn"], sight_["size"]):
+        sight_["build"]()
+
+    def put(v, x, w, d, turn, build):
+        px, py = spot(v, x)
+        taken.append((px, py, w, d))
+        with at(px, py, 0, turn):
+            build()
+
+    if place.town:
+        street(place, unit, 0.432)
+        taken.append((0, -LENGTH * 0.432, 40, 0.9))
+        for k, (hv, hx, turn) in enumerate(((0.2, -4.55, 14), (0.335, -4.75, 12), (0.515, -4.55, 12), (0.655, -5.05, 14), (0.3, 5.1, -14))):
+            put(hv, hx, 3.7, 3.4, turn, lambda: home_of(place, wall_color(place) or pick.choice(("plaster", "white", "sand")), unit * 5 + k))
+        put(0.325, -1.35, 3.4, 2.7, 8, lambda: green_of(place, unit, index % 2))
+        put(0.865, 3.7, 3.4, 2.7, -8, lambda: green_of(place, unit + 1, index % 2 == 0))
+        for v in (0.26, 0.43, 0.6, 0.77):
+            street_lamp(road(v, BOTH) + (1.3 if v < 0.5 else -1.3), -LENGTH * v)
+    elif place.ground == SAND:
+        put(0.33, -3.3, 3, 3, 0, lambda: yurt(0, 0, 0.95, 8))
+        put(0.24, -1.5, 3, 3, 0, lambda: yurt(0, 0, 0.8, -10))
+        put(0.27, -4.9, 2.4, 2, 0, lambda: camel(0, 0, 20, 0.9))
+        for i in range(8):
+            dv, dx = 0.17 + i * 0.1, pick.uniform(3.8, 5.6) * (1 if i % 2 else -1)
+            if abs(dx - road(dv, BOTH)) > 2.4 and (dx < 0 or dv < 0.48):
+                ball(1, dx, -LENGTH * dv, -0.3, "#ead3a2", (pick.uniform(1.5, 2.4), 0.8, 0.55), 0.1, i)
+    else:
+        put(0.36, -3.9, 3.6, 3.4, 12, lambda: home_of(place, "plaster", unit))
+        put(0.23, -1.7, 3, 3, 0, lambda: herd_of(place, unit))
+        put(0.72, -5.0, 2.6, 2.6, 0, lambda: hill(0, 0, 3.4, 2.4, 0.8, place.mound, unit))
+    scatter(BOTH, taken, place.plants, 34 if place.town else 46, unit, first=from_, last=to)
+
+
+def home_of(place, m, seed):
+    if place.home:
+        return place.home(seed)
     with at(size=0.8):
         yard(4.2, 4.0, m, seed)
 
 
-#: The third units begin with this number
+def green_of(place, seed, is_garden):
+    if place.green:
+        return place.green(seed)
+    (garden if is_garden else hovuz)(0, 0, 0, seed)
+
+
+def herd_of(place, seed):
+    if place.herd:
+        return place.herd(seed)
+    for i in range(5):
+        sheep(0.7 * (i % 3) - 0.7, 0.6 * (i // 3) - 0.3, i * 77)
+
+
+#: The first number of the third and of the fourth units, and of the world beyond Uzbekistan
 THIRD = 2 * len(JOURNEY) + 1
+FOURTH = THIRD + len(JOURNEY)
+BEYOND = FOURTH + len(JOURNEY)
+LAST = BEYOND + 3 * len(ABROAD) - 1
+#: Here the road does not go on: at the airport of Tashkent, and in Sydney
+ENDS = (BEYOND - 1, LAST)
+
+
+def where(unit):
+    """The region of a unit, and which of its units it is, from 0"""
+    if unit >= BEYOND:
+        return ABROAD[(unit - BEYOND) // 3], (unit - BEYOND) % 3
+    if unit >= THIRD:
+        return JOURNEY[(unit - THIRD) % len(JOURNEY)], 3 if unit >= FOURTH else 2
+    return JOURNEY[(unit - 1) // 2], (unit - 1) % 2
 
 
 def build(unit):
     """One unit of the course, from 1. The one who calls has moved to its beginning"""
-    if unit >= THIRD:
-        return third(JOURNEY[unit - THIRD], unit)
-    place = JOURNEY[(unit - 1) // 2]
-    half(place, place.second if unit % 2 == 0 else place.first, LEFT if unit % 2 == 0 else RIGHT, unit)
+    place, which = where(unit)
+    if which >= 2:
+        return (third_unit if which == 2 else fourth_unit)(place, unit)
+    half(place, place.sights[which], LEFT if which else RIGHT, unit)
 
 
 def order():
     """The units as they follow each other on the road"""
-    return [unit for i in range(len(JOURNEY)) for unit in (2 * i + 1, 2 * i + 2, THIRD + i)]
+    return [unit for i in range(len(JOURNEY)) for unit in (2 * i + 1, 2 * i + 2, THIRD + i, FOURTH + i)] + list(range(BEYOND, LAST + 1))

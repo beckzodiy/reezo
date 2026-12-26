@@ -78,8 +78,11 @@ NAMES = {
     "Nukus": "nukˈus", "soums": "sˈumz", "Uzbekistan": "ʊzbˈɛkɪstˌæn", "Tashkent": "tˌæʃkˈɛnt",
     "Navoi": "nˌɑvOˈi", "plov": "plˈɔv", "Moynaq": "mˌYnˈɑk", "Aral": "ˈæɹəl", "Afandi": "ˌɑfɑndˈi",
     "caravanserais": "kˌæɹəvˈænsəɹˌIz",
+    "Dubai": "dubˈI", "kangaroo": "kˌæŋɡəɹˈu", "monster": "mˈɑnstəɹ", "wander": "wˈɑndəɹ", "wandered": "wˈɑndəɹd",
+    "protagonist": "pɹOtˈæɡənɪst", "pomegranate": "pˈɑməɡɹˌænət", "pomegranates": "pˈɑməɡɹˌænəts", "refund": "ɹˈifʌnd",
     # Always verbs in our texts, and "used" only in "used to"
     "live": "lˈɪv", "lives": "lˈɪvz", "close": "klˈOz", "used": "jˈust",
+    "conduct": "kəndˈʌkt", "graduate": "ɡɹˈæʤuˌAt", "graduated": "ɡɹˈæʤuˌAɾᵻd", "underestimate": "ˌʌndəɹˈɛstəmˌAt",
     "excuse me": "ɛkskjˈuz mˌi", "Excuse me": "ɛkskjˈuz mˌi", "Hooray": "hʊɹˈA",
 }  # fmt: skip
 

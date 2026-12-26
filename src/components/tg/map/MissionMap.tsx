@@ -1,31 +1,34 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronLeft, MapPin } from "lucide-react";
-import { COURSE, LEVELS } from "@/lib/course";
+import { ChevronDown, ChevronLeft } from "lucide-react";
+import { LEVELS } from "@/lib/course";
 import type { CourseState } from "@/lib/coursePlace";
 import { vibrate } from "@/lib/haptics";
 import { playEffect } from "@/lib/sound";
 import { useBackButton } from "@/lib/telegramWebApp";
 import { HeartCount } from "../Hearts";
 import type { HeartState } from "../types";
-import { Segmented } from "../ui";
 import RegionSheet from "./RegionSheet";
 import UnitMap from "./UnitMap";
-import { getRegion, readProgress, REGIONS } from "./places";
+import { getRegion, readProgress, unitsOf } from "./places";
 import { M } from "./texts";
 import "./map.css";
 
 /** The lessons that were done when the map was open for the last time, so that a new one can be celebrated */
 let seen: string[] | null = null;
 
-/** All lessons on a journey through Uzbekistan. It only shows the course: which lessons are open is decided there. */
+/**
+ * The lessons of the student's level on a journey through Uzbekistan and the world. It only shows the course: which lessons
+ * are open is decided there. Nobody has to look for the own level, because the app has asked for it.
+ */
 export default function MissionMap({
   place,
   hearts,
   isCovered,
   onOpen,
   onShowHearts,
+  onAskLevel,
   onBack,
 }: {
   /** How far the student is in the course */
@@ -35,17 +38,19 @@ export default function MissionMap({
   isCovered: boolean;
   onOpen: (lessonId: string) => void;
   onShowHearts: () => void;
+  /** Opens the question for the level again */
+  onAskLevel: () => void;
   onBack: () => void;
 }) {
   const done = place.courseDone;
   const progress = readProgress(place);
   const { current, currentUnit } = progress;
-  /** Opens at the next lesson, or at the end if the course is finished */
-  const [level, setLevel] = useState(() => getRegion(currentUnit < 0 ? COURSE.length - 1 : currentUnit).level);
+  /** Another one only if the student has chosen a region there */
+  const [level, setLevel] = useState(progress.level);
   /** A unit that the student has chosen. Otherwise the map goes to the next lesson */
   const [goal, setGoal] = useState<number | null>(null);
   /** The unit in the middle of the screen */
-  const [here, setHere] = useState(currentUnit < 0 ? COURSE.length - 1 : currentUnit);
+  const [here, setHere] = useState(progress.place);
   const [isChoosing, setChoosing] = useState(false);
   const [finished] = useState(() => (seen ? done.filter((id) => !seen!.includes(id)) : []));
   const fresh = isCovered ? [] : finished;
@@ -95,10 +100,12 @@ export default function MissionMap({
     setGoal(unit);
     setLevel(index);
   };
-  const units = REGIONS.filter((region) => region.level === level).flatMap((region) => region.units);
   const region = getRegion(here);
+  const levelName = LEVELS[region.level].name;
   const count = progress.ofRegion(region);
+  const missions = M.missions(count.done, count.all);
   const next = LEVELS[level + 1];
+  const nextUnit = next && unitsOf(level + 1)[0];
 
   return (
     <main className="tg-map">
@@ -108,45 +115,52 @@ export default function MissionMap({
           <button type="button" onClick={onBack} aria-label="Orqaga" className="tg-float-card tg-press flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full">
             <ChevronLeft className="h-6 w-6" />
           </button>
-          <Segmented options={LEVELS.map(({ name }, id) => ({ id, label: name }))} value={level} onChange={(id) => show(id)} />
+          <button
+            type="button"
+            onClick={() => setChoosing(true)}
+            aria-label={M.openMap(levelName, region.name, missions)}
+            className="tg-float-card tg-press flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full pl-1.5 pr-3 text-left max-[359px]:gap-2 max-[359px]:pr-2"
+          >
+            <span className="tg-level !h-8 !w-8 !rounded-full text-sm font-bold">{levelName}</span>
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block truncate text-sm font-bold leading-tight max-[359px]:text-[13px]">{region.name}</span>
+              <span className="tg-hint block text-[11px] font-semibold tabular-nums leading-tight">{missions}</span>
+            </span>
+            <ChevronDown aria-hidden className="h-4 w-4 flex-shrink-0 max-[359px]:hidden" />
+          </button>
           <button type="button" onClick={onShowHearts} className="tg-float-card tg-press flex h-11 flex-shrink-0 items-center rounded-full px-3">
             <HeartCount hearts={hearts} />
           </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setChoosing(true)}
-          aria-label={M.openMap(region.name)}
-          className="tg-float-card tg-press mx-auto mt-2 flex h-10 items-center gap-1.5 rounded-full pl-3 pr-2.5 text-sm font-bold"
-        >
-          <MapPin aria-hidden className="h-4 w-4 text-tg-main-text" strokeWidth={2.5} />
-          {region.name}
-          <span className="tg-hint font-semibold tabular-nums">{M.count(count.done, count.all)}</span>
-          <ChevronDown aria-hidden className="h-4 w-4" />
-        </button>
       </div>
 
       <div ref={list}>
-        {units.map((unit) => (
+        {unitsOf(level).map((unit) => (
           <UnitMap key={unit} index={unit} done={done} progress={progress} fresh={fresh} isNear={Math.abs(unit - here) < 2} onOpen={onOpen} />
         ))}
       </div>
 
       <div className="tg-map-end">
-        {next ? (
-          <button type="button" onClick={() => show(level + 1, REGIONS.find((r) => r.level === level + 1)!.units[0])} className="tg-button w-full max-w-xs rounded-full py-3.5 font-heading font-bold">
+        {next && progress.stateOf(nextUnit) !== "locked" ? (
+          <button type="button" onClick={() => show(level + 1, nextUnit)} className="tg-button w-full max-w-xs rounded-full py-3.5 font-heading font-bold">
             {M.nextLevel(next.name, next.title)}
           </button>
         ) : (
-          <p className="max-w-xs text-center text-sm font-semibold">{current ? M.endLocked : M.end}</p>
+          <p className="max-w-xs whitespace-pre-line text-center text-sm font-semibold">
+            {next ? M.nextLocked(next.name, next.title) : current ? M.endLocked : M.end}
+          </p>
         )}
       </div>
 
       {isChoosing && (
         <RegionSheet
           progress={progress}
-          hereKey={region.key}
+          here={region}
           onClose={() => setChoosing(false)}
+          onAskLevel={() => {
+            setChoosing(false);
+            onAskLevel();
+          }}
           onChoose={(chosen) => {
             setChoosing(false);
             // Goes to the next lesson if it is there

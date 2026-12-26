@@ -28,7 +28,7 @@ const ENTRIES: Entry[] = [
   [P.premium.title, P.title, "seal-check", "gold", "premium", "obuna stars"],
   [P.invite.title, P.title, "users", "blue", "invite", "do'st referal havola bepul premium sovg'a"],
   [P.wallet.title, P.title, "wallet", "green", "coins", "tanga pul coin"],
-  [P.level, P.title, "graduation-cap", "main", "level", "a1 a2 b1 english kurs"],
+  [P.level, P.title, "graduation-cap", "main", "level", "a1 a2 b1 b2 c1 english kurs"],
   [P.goal.title, P.title, "target", "red", "goal", "xp reja vazifa"],
   [P.reminders.title, P.title, "bell", "gold", "reminders", "bildirishnoma xabar bot telegram bo'ta"],
   [P.awards.title, P.title, "trophy", "gold", "awards", "yutuqlar"],

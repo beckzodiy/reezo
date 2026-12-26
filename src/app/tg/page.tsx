@@ -91,7 +91,7 @@ export default function TelegramMiniApp() {
   const chestsBefore = useRef(0);
   /** An introduction that the student wants to see again */
   const [replay, setReplay] = useState<Intro | null>(null);
-  /** The question for the level of English: opened from the profile, or put off until the app is opened again */
+  /** The question for the level of English: opened from the profile or the map, or put off until the app is opened again */
   const [levelAnswer, setLevelAnswer] = useState<"asked" | "later" | null>(null);
 
   const send = useApi(token);
@@ -370,11 +370,14 @@ export default function TelegramMiniApp() {
     isMap = true;
     content = (
       <MissionMap
+        // Opens at the new place when the student changes the level there
+        key={game.startLevel}
         place={game}
         hearts={hearts}
         isCovered={dialog !== null || hasNews}
         onOpen={openLesson}
         onShowHearts={() => setDialog("hearts")}
+        onAskLevel={() => setLevelAnswer("asked")}
         onBack={goBack}
       />
     );

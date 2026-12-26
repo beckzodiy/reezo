@@ -19,9 +19,9 @@ places = {
             "key": place.key,
             "name": place.name,
             # The name of the landmark of each unit, and how far down it stands, in percent
-            "sights": [{"name": s["name"], "at": round(s["v"] * 100)} for s in (place.first, place.second, place.third)],
+            "sights": [{"name": s["name"], "at": round(s["v"] * 100)} for s in place.sights],
         }
-        for place in regions.JOURNEY
+        for place in regions.JOURNEY + regions.ABROAD
     ],
 }
 os.makedirs(os.path.dirname(OUT), exist_ok=True)

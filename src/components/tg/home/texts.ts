@@ -6,7 +6,8 @@ export const H = {
 
   missions: {
     title: "Kunlik missiyalar",
-    text: (done: number, all: number) => `O'zbekiston bo'ylab ${all} ta missiya. Bajarildi: ${done}`,
+    level: (name: string) => `${name} daraja`,
+    text: (done: number, all: number) => `${done} / ${all} missiya`,
   },
   cards: { title: "Flashcards", text: "So'z kartochkalari" },
   film: { title: "Film Dictation", text: "Eshitib yozish" },

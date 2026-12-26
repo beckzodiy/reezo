@@ -3,19 +3,23 @@ import { MapPin } from "lucide-react";
 import { COURSE } from "@/lib/course";
 import Bota from "../bota/Bota";
 import { useTheme } from "../garden/useTheme";
-import { getPicture, getRegion, getSight, getTile, roadAt, sideOf, stopsOf, type CourseProgress } from "./places";
+import { getPicture, getRegion, getSight, getTile, roadAt, sideOf, sightSideOf, stopsOf, type CourseProgress } from "./places";
 import { M } from "./texts";
 
 /** Between two lessons a few small tiles lead on. How far below a lesson they lie, in percent of the picture */
 const STUDS = [10.4, 12.6];
-/**
- * How far to the right of the next lesson Bo'ta stands: on the inside of the bend, but not at the first lesson, because the
- * name of the unit is there. Where the road bends to both sides, the landmark is on the left.
- */
-const botaBeside = (side: number, lesson: number) =>
-  side ? side * (lesson ? -BOTA_AWAY : BOTA_CLOSE) : lesson < 2 ? BOTA_CLOSE : BOTA_AWAY;
 const BOTA_AWAY = 26;
 const BOTA_CLOSE = 22;
+/**
+ * How far to the right of the next lesson Bo'ta stands: on the inside of the bend, but not at the first lesson, because the
+ * name of the unit is there. Where the road bends to both sides, it stands on the side without the landmark.
+ */
+function botaBeside(unit: number, lesson: number): number {
+  const side = sideOf(unit);
+  if (side) return side * (lesson ? -BOTA_AWAY : BOTA_CLOSE);
+  if (lesson < 2) return BOTA_CLOSE;
+  return sightSideOf(unit) < 0 ? BOTA_AWAY : lesson === 2 ? -BOTA_AWAY : -BOTA_CLOSE;
+}
 
 /** One unit: a part of the country with a landmark, and its lessons on the road */
 export default function UnitMap({
@@ -41,7 +45,7 @@ export default function UnitMap({
   const unit = COURSE[index];
   const state = progress.stateOf(index);
   const side = sideOf(index);
-  const inside = side < 0 ? "right" : "left";
+  const sightSide = sightSideOf(index);
   const points = stopsOf(index);
   const sight = getSight(index);
   const wasLocked = index > 0 && progress.stateOf(index - 1) === "locked";
@@ -70,7 +74,7 @@ export default function UnitMap({
       />
       {state === "locked" && <div aria-hidden className="tg-mist" data-begins={!wasLocked || undefined} />}
 
-      <header className="tg-map-sign" style={{ [inside]: "3%" }}>
+      <header className="tg-map-sign" style={{ [side < 0 ? "right" : "left"]: "3%" }}>
         <p className="text-[11px] font-bold text-tg-main-text">
           {M.unit(index + 1)} · {M.count(progress.countDone(index), unit.lessons.length)}
           {progress.isNew(index) && <span className="tg-map-new">{M.isNew}</span>}
@@ -81,7 +85,14 @@ export default function UnitMap({
         <p className="tg-hint mt-0.5 text-[11px] leading-tight">{unit.goal}</p>
       </header>
       {/* Where the road bends to both sides, there is less room beside it, so the name may need two lines */}
-      <p className="tg-map-sight" style={{ top: `${isHidden ? botaAt + 8.5 : nameAt}%`, [inside]: "4%", maxWidth: side ? "52%" : "33%" }}>
+      <p
+        className="tg-map-sight"
+        style={{
+          top: `${isHidden ? botaAt + 8.5 : nameAt}%`,
+          [sightSide < 0 ? "left" : "right"]: "4%",
+          maxWidth: side ? "52%" : sightSide < 0 ? "33%" : "42%",
+        }}
+      >
         <MapPin aria-hidden className="h-3 w-3 flex-shrink-0" strokeWidth={2.5} /> {sight.name}
       </p>
 
@@ -133,7 +144,7 @@ export default function UnitMap({
         <div
           aria-hidden
           className="pointer-events-none absolute -translate-x-1/2 -translate-y-[62%]"
-          style={{ left: `${points[nextAt].x + botaBeside(side, nextAt)}%`, top: `${points[nextAt].y}%` }}
+          style={{ left: `${points[nextAt].x + botaBeside(index, nextAt)}%`, top: `${points[nextAt].y}%` }}
         >
           <Bota move="hello" className="w-[5.5rem]" />
         </div>

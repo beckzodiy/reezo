@@ -130,10 +130,10 @@ Havolalar:
 
 ### Ingliz tili kursi
 
-- Kursda 3 ta daraja (A1, A2, B1), har birida 15 tadan bo'lim, har bir bo'limda sinov bilan birga 5 ta missiya bor: jami 225 ta.
+- Kursda 5 ta daraja bor: A1, A2 va B1 da 20 tadan, B2 va C1 da 15 tadan bo'lim. Har bir bo'limda sinov bilan birga 5 ta missiya bor: jami 450 ta.
 - Darslar `src/lib/course` papkasida, har bir daraja alohida faylda: so'zlar, gaplar va Bo'taning tushuntirishlari. Mashqlar ulardan avtomatik tuziladi (`src/lib/exercises.ts`).
 - Yangi darsni bo'lim oxiriga qo'shing. Yangi bo'lim kursning istalgan joyida turishi mumkin, unga keyingi bo'sh raqamni bering. Bor bo'limlarning raqamini hech qachon o'zgartirmang: o'quvchining natijasi ham, xaritadagi rasm ham shu raqam bilan topiladi.
-- Xaritadagi har bir viloyatda 3 tadan bo'lim turadi. Yangi bo'limlarga rasm qanday chizilishi `docs/design/map.md` faylida.
+- Xaritada O'zbekistonning har bir hududida 4 tadan, chet mamlakatlarda (B2 va C1) 3 tadan bo'lim turadi. Yangi bo'limlarga rasm qanday chizilishi `docs/design/map.md` faylida.
 - Har bir so'z va gapning ovozi `public/course` papkasida. Yetishmayotganlarini `uv run scripts/record-course.py` buyrug'i bepul yozib beradi (`uv`, Node.js 23.6+ va `ffmpeg` kerak). Matnni o'zgartirsangiz, avval uning eski yozuvini o'chiring.
 
 ### Ingliz tili darajasi
@@ -142,9 +142,10 @@ Ilova har bir o'quvchidan bir marta ingliz tilini qanchalik bilishini so'raydi (
 
 - Yangi o'quvchi tanlagan darajasining birinchi missiyasidan boshlaydi. Undan oldingi darslar ham ochiq turadi.
 - Kursni boshlab qo'ygan o'quvchi boshqa darajani tanlasa, hozirgi joyidan yoki yangi darajadan davom etishni o'zi hal qiladi. Bajarilgan missiyalar, XP va seriya har doim joyida qoladi.
-- Javob `users.englishLevel` ustunida (0 — A1, 1 — A2, 2 — B1). Yangi darajadan boshlash kerak bo'lsa, u `users.startLevel` da turadi va o'sha yerdagi birinchi missiya tugagach o'chadi.
+- Javob `users.englishLevel` ustunida (0 — A1, 1 — A2, 2 — B1, 3 — B2, 4 — C1). Yangi darajadan boshlash kerak bo'lsa, u `users.startLevel` da turadi va o'sha yerdagi birinchi missiya tugagach o'chadi. Kursda javobidan yuqoriroq darajaga yetgan o'quvchiga ilova o'sha yangi darajani ko'rsatadi.
 - Navbatdagi missiya va qaysi darslar ochiqligi bitta joyda, `src/lib/coursePlace.ts` faylida hisoblanadi: server ham, ilova ham undan foydalanadi. Oldinroqqa yangi bo'lim qo'shilsa, o'quvchi orqaga qaytarilmaydi: u xaritada "Yangi" belgisi bilan ochiq turadi.
-- Javobni keyin profildagi "Ingliz tili darajam" qatorida o'zgartirsa bo'ladi.
+- Bosh sahifa va xarita faqat o'quvchining o'z darajasini ko'rsatadi, shuning uchun darajalar orasida almashtirgich yo'q. Xaritadagi tugmada daraja va hudud yozilgan, u shu darajaning hududlari ro'yxatini ochadi. Boshqa daraja ro'yxatda faqat unda bajarilgan missiya bo'lsa turadi.
+- Javobni keyin profildagi "Ingliz tili darajam" qatorida yoki shu ro'yxatning oxiridagi "Darajani o'zgartirish" tugmasida o'zgartirsa bo'ladi.
 
 ### Reading, Listening, Writing, Speaking va Mock Exam
 

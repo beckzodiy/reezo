@@ -26,7 +26,7 @@ type Random = () => number;
 // Never offered next to each other: both could be right for the same Uzbek sentence, or the other
 // way round, so a good answer would be marked wrong
 const LOOKALIKES = [
-  ["he", "she", "this"],
+  ["he", "she", "this", "it"],
   ["his", "her"],
   ["mother", "woman", "aunt"],
   ["father", "man", "uncle"],
@@ -48,9 +48,9 @@ const LOOKALIKES = [
 const UZBEK_PRONOUNS = ["men", "biz", "siz", "mening", "sizning"];
 
 const NAMES = new RegExp(
-  "^(I|English|TV|Mars|Earth|Ulugh|Beg|Samarkand|Bukhara|Tashkent|Uzbekistan|Navruz|Navoi|(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|" +
+  "^(I|English|Turkish|TV|CV|Nile|Rome|Mars|Earth|Ulugh|Beg|Samarkand|Bukhara|Tashkent|Uzbekistan|Navruz|Navoi|(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|" +
     "January|February|March|April|May|June|July|August|September|October|November|December)$|" +
-    "^(Ali|Laylo|Ulug'bek|Mars|Yer|Samarqand|Buxoro|Toshkent|O'zbekiston|London|Navro'z|Navoiy)"
+    "^(Ali|Laylo|Ulug'bek|Mars|Yer|Samarqand|Buxoro|Toshkent|O'zbekiston|London|Navro'z|Navoiy|Dubay|Dubai|Nil|Rim|Galile|Parij|Paris|Amerika|America)"
 );
 
 export const normalize = (text: string) =>

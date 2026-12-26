@@ -101,13 +101,13 @@ export default function LevelQuestion({
       >
         <div className="mx-auto flex min-h-full max-w-md flex-col justify-center pt-1">
           <div className="flex items-center gap-4">
-            <Bota key={String(asksPlace)} move={asksPlace ? "please" : "think"} className="w-[clamp(3.75rem,12vh,5.5rem)] flex-shrink-0" />
+            <Bota key={String(asksPlace)} move={asksPlace ? "please" : "think"} className="w-[clamp(3.75rem,10vh,5.5rem)] flex-shrink-0" />
             <p className="tg-bubble min-w-0 flex-1 rounded-2xl px-4 py-3 text-sm">
               {asksPlace ? T.place.kept : game.level === null && hasBegun ? T.news : T.text}
             </p>
           </div>
-          <h1 className="mt-5 text-center font-heading text-2xl font-bold leading-tight max-[359px]:mt-3 max-[359px]:text-xl">{title}</h1>
-          <div role="radiogroup" aria-label={title} className="mt-4 space-y-2.5 max-[359px]:mt-3 max-[359px]:space-y-2">
+          <h1 className="mt-3 text-center font-heading text-2xl font-bold leading-tight max-[374px]:text-xl">{title}</h1>
+          <div role="radiogroup" aria-label={title} className="mt-3 space-y-1.5">
             {asksPlace
               ? [
                   { startsThere: false, lesson: here!, label: T.place.here },
@@ -139,7 +139,7 @@ export default function LevelQuestion({
                   </Choice>
                 ))}
           </div>
-          {!asksPlace && <p className="tg-hint mt-4 text-center text-sm">{T.unsure}</p>}
+          {!asksPlace && <p className="tg-hint mt-2 text-center text-[0.8125rem] leading-tight">{T.unsure}</p>}
         </div>
       </Screen>
     </div>
@@ -167,12 +167,12 @@ const Choice = ({
     aria-checked={isChosen}
     data-state={isChosen ? "picked" : undefined}
     onClick={onChoose}
-    className="tg-option tg-press flex w-full items-center gap-3.5 p-3 text-left leading-tight max-[359px]:gap-3 max-[359px]:p-2.5"
+    className="tg-option tg-press flex w-full items-center gap-3 p-1.5 pr-3 text-left"
   >
     {lead}
     <span className="min-w-0 flex-1">
-      <span className="block font-heading text-lg leading-tight max-[359px]:text-base max-[359px]:leading-tight">{label}</span>
-      <span className="mt-1 block text-sm font-medium opacity-90 max-[359px]:text-xs">{children}</span>
+      <span className="block font-heading leading-tight">{label}</span>
+      <span className="mt-0.5 block text-[0.8125rem] font-medium leading-tight opacity-90 max-[374px]:text-xs">{children}</span>
     </span>
   </button>
 );

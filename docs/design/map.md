@@ -1,36 +1,53 @@
 # The map of the missions
 
-The 225 lessons of the course lie on one road through Uzbekistan. The map only shows the course. Which lesson is open,
-what it gives and what a mistake costs is decided elsewhere (`src/lib/coursePlace.ts`, `src/lib/hearts.ts`, the server),
-and nothing about the map is stored.
+The 450 lessons of the course lie on one road: through Uzbekistan, and from the level B2 on through other countries. The
+map only shows the course. Which lesson is open, what it gives and what a mistake costs is decided elsewhere
+(`src/lib/coursePlace.ts`, `src/lib/hearts.ts`, the server), and nothing about the map is stored.
 
 ## The journey
 
-Every three units of the course (15 lessons) lie in one region. The regions are the 12 regions of the country, Qoraqalpog'iston
-and the city of Tashkent. Tashkent stands at the beginning and, as it is today, at the end. Neighbours follow each other
-as far as one road allows.
+The units of A1, A2 and B1 lie in Uzbekistan, four of them (20 lessons) in every region. The regions are the 12 regions of
+the country, Qoraqalpog'iston and the city of Tashkent. Tashkent stands at the beginning and, as it is today, at the end.
+Neighbours follow each other as far as one road allows.
+
+| Units | Level | Region | First landmark | Second landmark | Third landmark | Fourth landmark |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1–4 | A1 | Toshkent | Hazrati Imom majmuasi | Chorsu bozori | Minor masjidi | Navoiy teatri |
+| 5–8 | A1 | Toshkent viloyati | Chorvoq suv ombori | Chimyon tog'lari | Parkent: Quyosh pechi | Amirsoy tog' kurorti |
+| 9–12 | A1 | Namangan | Mulla Qirg'iz madrasasi | Gullar festivali | Axsikent qadimgi shahri | Qamchiq tunneli |
+| 13–16 | A1 | Andijon | Jome majmuasi | Bog'ishamol: Bobur bog'i | Asaka: avtomobil zavodi | Marhamat: Mingtepa |
+| 17–20 | A1 | Farg'ona | Qo'qon: Xudoyorxon saroyi | Rishton kulolchiligi | Marg'ilon: ipak va atlas | Shohimardon: Ko'lqubbon |
+| 21–24 | A2 | Sirdaryo | Mirzacho'l paxtazorlari | Sirdaryo daryosi | Yog'ochli sardoba | Shirin: issiqlik elektr stansiyasi |
+| 25–28 | A2 | Jizzax | Zomin milliy bog'i | Zomin: osma ko'prik | Aydarko'l va o'tovlar | Temur darvozasi |
+| 29–32 | A2 | Samarqand | Registon maydoni | Go'ri Amir maqbarasi | Ulug'bek rasadxonasi | Shohi Zinda |
+| 33–36 | A2 | Qashqadaryo | Shahrisabz: Oqsaroy | Shahrisabz: Ko'k gumbaz | Qarshi: qadimiy ko'prik | Maydanak rasadxonasi |
+| 37–40 | A2 | Surxondaryo | Termiz: Hakim at-Termiziy | Termiz: Fayoztepa | Jarqo'rg'on minorasi | Sangardak sharsharasi |
+| 41–44 | B1 | Navoiy | Raboti Malik karvonsaroyi | Nurota: Chashma | Sarmishsoy qoyalari | Muruntov oltin koni |
+| 45–48 | B1 | Buxoro | Minorai Kalon | Chor Minor | Toqi Zargaron | Ark qal'asi |
+| 49–52 | B1 | Xorazm | Xiva: Kalta Minor | Xiva: Ichan qal'a | Xiva: Toshhovli saroyi | Xiva: Pahlavon Mahmud maqbarasi |
+| 53–56 | B1 | Qoraqalpog'iston | Mo'ynoq: kemalar | Ayozqal'a | Chilpiq qal'asi | Nukus: Savitskiy muzeyi |
+| 57–60 | B1 | Bugungi Toshkent | Toshkent teleminorasi | Toshkent City | Magic City | Toshkent aeroporti |
+
+From the airport of Tashkent the journey goes on abroad. The units of B2 and C1 lie in ten countries or parts of countries,
+three of them (15 lessons) in each, from Dubai to the west and around the world to Sydney.
 
 | Units | Level | Region | First landmark | Second landmark | Third landmark |
 | --- | --- | --- | --- | --- | --- |
-| 1–3 | A1 | Toshkent | Hazrati Imom majmuasi | Chorsu bozori | Minor masjidi |
-| 4–6 | A1 | Toshkent viloyati | Chorvoq suv ombori | Chimyon tog'lari | Parkent: Quyosh pechi |
-| 7–9 | A1 | Namangan | Mulla Qirg'iz madrasasi | Gullar festivali | Axsikent qadimgi shahri |
-| 10–12 | A1 | Andijon | Jome majmuasi | Bog'ishamol: Bobur bog'i | Asaka: avtomobil zavodi |
-| 13–15 | A1 | Farg'ona | Qo'qon: Xudoyorxon saroyi | Rishton kulolchiligi | Marg'ilon: ipak va atlas |
-| 16–18 | A2 | Sirdaryo | Mirzacho'l paxtazorlari | Sirdaryo daryosi | Yog'ochli sardoba |
-| 19–21 | A2 | Jizzax | Zomin milliy bog'i | Zomin: osma ko'prik | Aydarko'l va o'tovlar |
-| 22–24 | A2 | Samarqand | Registon maydoni | Go'ri Amir maqbarasi | Ulug'bek rasadxonasi |
-| 25–27 | A2 | Qashqadaryo | Shahrisabz: Oqsaroy | Shahrisabz: Ko'k gumbaz | Qarshi: qadimiy ko'prik |
-| 28–30 | A2 | Surxondaryo | Termiz: Hakim at-Termiziy | Termiz: Fayoztepa | Jarqo'rg'on minorasi |
-| 31–33 | B1 | Navoiy | Raboti Malik karvonsaroyi | Nurota: Chashma | Sarmishsoy qoyalari |
-| 34–36 | B1 | Buxoro | Minorai Kalon | Chor Minor | Toqi Zargaron |
-| 37–39 | B1 | Xorazm | Xiva: Kalta Minor | Xiva: Ichan qal'a | Xiva: Toshhovli saroyi |
-| 40–42 | B1 | Qoraqalpog'iston | Mo'ynoq: kemalar | Ayozqal'a | Chilpiq qal'asi |
-| 43–45 | B1 | Bugungi Toshkent | Toshkent teleminorasi | Toshkent City | Magic City |
+| 61–63 | B2 | Arab Amirliklari | Dubay: Burj Xalifa | Dubay: shamol minoralari | Abu-Dabi: Shayx Zoyid masjidi |
+| 64–66 | B2 | Misr | Giza ehromlari va Sfinks | Luksor: Karnak ibodatxonasi | Nil daryosi |
+| 67–69 | B2 | Turkiya | Istanbul: Ko'k masjid | Istanbul: Galata minorasi | Kappadokiya: havo sharlari |
+| 70–72 | B2 | Italiya | Rim: Kolizey | Piza minorasi | Venetsiya: Rialto ko'prigi |
+| 73–75 | B2 | Fransiya | Parij: Eyfel minorasi | Parij: Zafar arki | Mon-Sen-Mishel |
+| 76–78 | C1 | Angliya | London: Big Ben | London: Tauer ko'prigi | Stounhenj |
+| 79–81 | C1 | Shotlandiya | Edinburg qal'asi | Lox-Ness ko'li | Glenfinnan ko'prigi |
+| 82–84 | C1 | AQSh sharqi | Nyu-York: Ozodlik haykali | Nyu-York: Empayr-Steyt-Bilding | Vashington: Kapitoliy |
+| 85–87 | C1 | AQSh g'arbi | Katta kanyon | Sekvoya milliy bog'i | San-Fransisko: Oltin Darvoza |
+| 88–90 | C1 | Avstraliya | Uluru qoyasi | Katta to'siq rifi | Sidney opera teatri |
 
 These are the places of the units in the course. The picture of a unit has the *number* of the unit instead
-(`Unit.number`), which never changes: the third units came later and have the numbers 31 to 45, so the third part of the
-road is `31.webp`.
+(`Unit.number`), which never changes. The third units of the regions came later and have the numbers 31 to 45, and the
+fourth ones the numbers 46 to 60. So the third part of the road is `31.webp`, and the fourth one is `46.webp`. The units
+abroad have the numbers 61 to 90.
 
 ## Where every landmark stands
 
@@ -72,10 +89,26 @@ road is `31.webp`.
 | Palace Tash Khauli | Khiva, Khorezm Region | not looked up, generally known |
 | Round fortress Chilpik on its hill | Karakalpakstan | [unesco.org](https://whc.unesco.org/fr/listesindicatives/6902/) |
 | Magic City | Tashkent | [advantour.com](https://www.advantour.com/uzbekistan/tashkent/magic-city.htm) |
+| Navoi theater, 1942–1947, with a fountain like a boll of cotton | Tashkent | [wikipedia](https://en.wikipedia.org/wiki/Navoi_Theater), [tashkent.uz](https://tashkent.uz/en/city/interesting-places/62) |
+| Mountain resort Amirsoy with its ropeway | Tashkent Region | [wikipedia](https://en.wikipedia.org/wiki/Amirsoy_Mountain_Resort), [amirsoy.com](https://www.amirsoy.com/en/about-us) |
+| Railway tunnel of Kamchik, 19.2 km, 2016 | on the way to the Fergana valley, Namangan Region | [wikipedia](https://en.wikipedia.org/wiki/Kamchiq_Tunnel) |
+| Mingtepa, the old town Ershi, known for its horses | Marhamat, Andijan Region | [uzbekistan.travel](https://uzbekistan.travel/en/o/the-ancient-settlement-of-mingtepa), [visitsilkroad.org](https://visitsilkroad.org/destination/remains-of-the-settlement-of-ershi-mingtepa/) |
+| Mountain lake Kurbankul | Shohimardon, Fergana Region | [gov.uz](https://gov.uz/en/uzbektourism/news/view/87004), [eurasia.travel](https://eurasia.travel/uzbekistan/shakhimardan/kurbankul-lake/) |
+| Power plant with a chimney of 350 m | Shirin, Sirdaryo Region | [wikipedia](https://en.wikipedia.org/wiki/Syrdarya_Power_Plant) |
+| Gates of Timur, a gorge with a railway | Jizzakh Region | [uzbek-travel.com](https://uzbek-travel.com/about-uzbekistan/monuments/timur-gates/), [wikiwand](https://www.wikiwand.com/en/articles/Ilan_Uti) |
+| Shah-i-Zinda | Samarkand | not looked up, generally known |
+| Observatory on the mountain Maydanak | Kashkadarya Region | [eurasia.travel](https://eurasia.travel/uzbekistan/kitob/maydanak-observatory/), [uzbekistan.travel](https://uzbekistan.travel/en/o/in-the-way-of-stars-and-quasars-maydanak-high-altitude-observatory) |
+| Waterfall of Sangardak | Surkhandarya Region | [uzbekistan.travel](https://uzbekistan.travel/en/o/sangardak-waterfall) |
+| Gold mine Muruntau | Navoiy Region | [wikipedia](https://en.wikipedia.org/wiki/Muruntau_mine), [nasa.gov](https://earthobservatory.nasa.gov/images/150159/muruntau-gold-mine) |
+| Fortress Ark | Bukhara | not looked up, generally known |
+| Mausoleum of Pahlavon Mahmud | Khiva, Khorezm Region | not looked up, generally known |
+| Museum of Savitsky | Nukus, Karakalpakstan | [wikipedia](https://en.wikipedia.org/wiki/Nukus_Museum_of_Art), [archnet.org](https://archnet.org/sites/16759) |
+| Airport | Tashkent | not looked up, generally known |
+| All 30 landmarks abroad | the country that the map says | not looked up, generally known |
 
 The landmarks are simplified models, not plans: they are recognised by their shape, number of domes and towers, and
 colours. Houses, bridges, fountains, trees and animals between them are invented and have no name on the map. In
-particular the bridge in unit 12 is no real bridge.
+particular the bridge in picture 12 is no real bridge.
 
 The town behind the first page is Samarkand: the Registan in the middle, Gur-e Amir on the left and the mosque of
 Bibi-Khanym on the right.
@@ -85,20 +118,22 @@ Bibi-Khanym on the right.
 `scripts/city` builds the world with Blender (as a Python module) and draws one picture of 1080 × 1680 points for each
 unit, with a fixed camera from above. The road leaves each picture exactly where it enters the next one. In the first unit
 of a region it bends to the right, in the second one to the left, and in the third one to both sides, so that it can go
-on with the first bend again.
+on with the first bend again. The fourth unit has the same road as the third one, and also its ground: so nothing had to be
+drawn again when it was put between the third unit and the next region.
 
 | Script | What it does |
 | --- | --- |
 | `plan.py` | The camera, the road and the places of the five lessons |
 | `kit.py`, `textures.py` | Materials, patterns and parts: domes, portals, houses, trees, lamps … |
-| `regions.py` | The regions and landmarks |
+| `regions.py` | The regions, and the first three landmarks of those in Uzbekistan |
+| `fourth.py`, `abroad.py` | The fourth landmarks, and the landmarks abroad |
 | `render.py <folder> [unit …]` | Draws units; sun, sky and lamps each into a file of their own |
 | `grade.py <folder> public/map [unit …]` | Mixes these lights into a picture by day and one by night |
 | `panorama.py`, `icons.py` | The town behind the first page, and all small pictures |
 | `places.py` | Writes `src/components/tg/map/places.json`: names of regions and landmarks, and where the lessons lie |
 | `thumbs.py` | The small pictures in the list of regions |
 
-A change of a landmark: edit `regions.py`, draw its unit, grade it. A change of the road: edit `plan.py`, draw all of
+A change of a landmark: edit its script, draw its unit, grade it. A change of the road: edit `plan.py`, draw all of
 them and run `places.py`. Where the neighbour of a picture changes, its strip at the border has to be drawn again
 (`render.py <folder> <unit> --part 0 0.13` for the upper one, `--part 0.87 1` for the lower one), because bridges, trees
 and shadows reach over it.
@@ -111,8 +146,11 @@ old picture does not fit to a new neighbour.
 `src/components/tg/map` puts the lessons over the pictures as real buttons, so the map can be used with a screen reader
 and a keyboard, and the names stay sharp and can be translated.
 
-- **Zoom:** near is one unit with its five missions; far is the list of the 15 regions, which opens from the name of
-  the region at the top. The switch A1 / A2 / B1 leads to the three parts of the journey.
+- **Level:** the map shows the level of the next mission, and the button at the top says which one it is. There is no switch
+  between the levels, because the app has asked every student for the own one.
+- **Zoom:** near is one unit with its five missions; far is the list of the regions of this level, which opens from the
+  button at the top. Another level is in the list only if something is finished there. *Darajani o'zgartirish* below the
+  list asks for the level again.
 - **States:** done is turquoise with a tick, next is gold with a ring that spreads, locked is sand with a lock. White with
   a turquoise star is *open*: a mission that was left out, because its unit came later or the student has chosen a higher
   level. The test at the end of a unit has a star. Units that are still to come lie under a light mist.

@@ -44,7 +44,7 @@ export default function ExerciseView({
 }: AnswerProps & { exercise: Exercise; onCannotListen: () => void }) {
   return (
     <>
-      <h1 className="mb-5 font-heading text-xl font-bold">{getTitle(exercise)}</h1>
+      <h1 className="mb-5 font-heading text-xl font-bold low:mb-4">{getTitle(exercise)}</h1>
       {exercise.kind === "picture" && <Pictures exercise={exercise} {...props} />}
       {exercise.kind === "choose" && <Choices exercise={exercise} {...props} />}
       {exercise.kind === "pairs" && <Pairs exercise={exercise} {...props} />}
@@ -139,7 +139,7 @@ function Choices({ exercise, onAnswer, ...props }: AnswerProps & { exercise: Of<
         {isEnglish && <SayButton text={word.en} />}
         {word[from]}
       </Bubble>
-      <div className="mt-6 grid gap-2.5">
+      <div className="mt-6 grid gap-2.5 low:mt-5">
         {exercise.options.map((option) => (
           <Option
             key={option}
@@ -150,7 +150,7 @@ function Choices({ exercise, onAnswer, ...props }: AnswerProps & { exercise: Of<
               if (!isEnglish) void say(option);
               onAnswer(option);
             }}
-            className="px-4 py-3.5 text-left"
+            className="px-4 py-3.5 text-left low:py-3"
           >
             {option}
           </Option>
@@ -164,7 +164,7 @@ function Gap({ exercise, ...props }: AnswerProps & { exercise: Of<"gap"> }) {
   const [before, after] = exercise.sentence.en.split(new RegExp(`\\b${exercise.answer}\\b`));
   return (
     <>
-      <p className="tg-option px-5 py-6 text-center text-xl leading-loose">
+      <p className="tg-option px-5 py-6 text-center text-xl leading-loose low:py-4 low:leading-[1.8]">
         {before}
         <span
           className={`inline-block min-w-[4.5rem] border-b-2 border-dashed border-tg-hint px-1 leading-tight ${
@@ -175,10 +175,10 @@ function Gap({ exercise, ...props }: AnswerProps & { exercise: Of<"gap"> }) {
         </span>
         {after}
       </p>
-      <p className="tg-hint mt-3 text-center">{exercise.sentence.uz}</p>
-      <div className="mt-6 grid gap-2.5">
+      <p className="tg-hint mt-3 text-center low:leading-snug">{exercise.sentence.uz}</p>
+      <div className="mt-6 grid gap-2.5 low:mt-4">
         {exercise.options.map((option) => (
-          <Option key={option} value={option} exercise={exercise} {...props} className="px-4 py-3.5">
+          <Option key={option} value={option} exercise={exercise} {...props} className="px-4 py-3.5 low:py-3">
             {option}
           </Option>
         ))}
@@ -265,7 +265,7 @@ function Listen({
   return (
     <>
       <div className="flex items-center justify-center gap-4">
-        <SayButton text={sentence.en} className="h-20 w-20" />
+        <SayButton text={sentence.en} className="h-20 w-20 low:h-16 low:w-16" />
         <button
           type="button"
           onClick={() => say(sentence.en, { speed: 0.7 })}
@@ -372,12 +372,12 @@ function Tiles({ tiles, onAnswer, verdict }: AnswerProps & { tiles: string[] }) 
 
   return (
     <>
-      <ul aria-label="Javobingiz" className="tg-lines mt-6 flex flex-wrap content-start gap-x-2">
+      <ul aria-label="Javobingiz" className="tg-lines mt-6 flex flex-wrap content-start gap-x-2 low:mt-4">
         {picked.map((i) => (
           <li key={i}>{tile(i, () => change(picked.filter((other) => other !== i)))}</li>
         ))}
       </ul>
-      <ul aria-label="So'zlar" className="mt-6 flex flex-wrap justify-center gap-2.5">
+      <ul aria-label="So'zlar" className="mt-6 flex flex-wrap justify-center gap-2.5 low:mt-4 low:gap-2">
         {tiles.map((text, i) => (
           <li key={i} className="rounded-xl bg-tg-line">
             {picked.includes(i) ? (

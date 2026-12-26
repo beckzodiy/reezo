@@ -9,8 +9,8 @@
 | Lessons: every kind of exercise right and wrong, hearts, combo, saving without a connection, leaving, repeating | in the browser, light and dark, 390 × 844 and 320 × 568 |
 | Reading, Listening, Writing, Speaking, Mock Exam, old mistakes | the same |
 | Server: login, course, XP, hearts, streak with shields, daily bonus, chests, garden, Market, ranking, usernames, Premium, administration, reminders | through the interface, with a pretend Telegram |
-| Map: 75 missions on each part in the order of the course, states, regions, landmarks, *back*, a finished mission with and without a chest, no line where two pictures meet, by day and by night | in the browser |
-| Flashcards: 962 words, turning, throwing, what is not known comes again, kept on the phone, nothing sent to the server | in the browser |
+| Map: 100 missions on each part of A1, A2 and B1 and 75 on B2 and C1 in the order of the course, states, regions, landmarks, *back*, a finished mission with and without a chest, no line where two pictures meet, by day and by night | in the browser |
+| Flashcards: 1928 words, turning, throwing, what is not known comes again, kept on the phone, nothing sent to the server | in the browser |
 | Film Dictation: the voice stops after the line, hint, missing and wrong words, result, nothing sent to the server | in the browser |
 | Sounds: each at its place, never together with Bo'ta, none when switched off | recorded in the browser |
 | Easy to read | contrast of all words on the screen at least 4.5 : 1 |
@@ -70,6 +70,25 @@ the phone prepared its shaders only then. So the picture jumped, and sounds and 
 
 Not tried, because it needs a real phone: how the vibrations feel in the hand. Only their order and their times were checked.
 
+## What they showed later on 26 December 2026
+
+The plan was run once more, on the finished build with 45 new units, the levels B2 and C1, and the map without its switch of
+the levels. What failed was repaired and tried again; at the end nothing failed.
+
+| What | Result |
+| --- | --- |
+| Lessons, old and new | passed, light and dark, large and small phone. Every text has its recording, and a program for speech recognition has listened to all 1679 new ones |
+| Exercises on an iPhone SE | of the sentences that are put together, 57 % in A2 and 98 % in C1 had to be scrolled before, now 0 % and 3 % |
+| The question about the level | passed with five levels. All of them and the hint are seen at once on an iPhone SE |
+| The own level | first page, map and profile say the same. It goes up when a level is finished |
+| Map with 90 units | passed. All 85 places where two pictures meet were looked at, by day and by night. From 360 px on, no name lies over another one |
+| Safari's engine at the size of an iPhone SE | the question, the map, the list of the regions and a lesson of B2 look right and give no errors |
+
+Found and repaired on the way: long sentences did not fit on small phones; names of lessons with three lines covered the next
+tile; the longest names of regions were cut on phones that are 320 px wide.
+
+Not tried: a real iPhone.
+
 ## How to undo it
 
 The redesign of 25 December changes neither the server nor the database. To go back, revert its commit and push: progress,
@@ -79,3 +98,13 @@ stays on the phone.
 The changes of 26 December add two columns and one table (`migrations/0013_levels_and_referrals.sql`). Older versions of the
 app ignore them, so they can stay when the commit is reverted. Results, hearts and Premium stay too. But an older version
 sends everybody to the first lesson that is not finished, also those who have started at a higher level.
+
+The levels B2 and C1 need nothing new in the database. `migrations/0014_ask_again.sql` only makes the app ask those again who
+had chosen B1 while it was the highest level. An older version of the app does not know the two levels, so before the commit is
+reverted these numbers have to become B1:
+
+```sql
+UPDATE users SET englishLevel = min(englishLevel, 2), startLevel = min(startLevel, 2);
+```
+
+Results of the lessons of B2 and C1 stay in the database and come back with the levels.

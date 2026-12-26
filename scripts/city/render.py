@@ -185,11 +185,15 @@ def ground(scene, top, bottom, color_at, moved=None):
 SOFT = 0.1
 
 
-def ground_color(index, share, other):
-    """The colour of a region, with some of the one beside it"""
-    colors = [kit._linear(place.ground) for place in regions.JOURNEY]
+def mixed(colors, index, share, other):
+    """One of the colours, with some of the one beside it"""
     other = max(0, min(len(colors) - 1, other))
-    return tuple(a + (b - a) * share for a, b in zip(colors[index], colors[other]))
+    return tuple(a + (b - a) * share for a, b in zip(kit._linear(colors[index]), kit._linear(colors[other])))
+
+
+def ground_color(index, share, other):
+    """The colour of a region of Uzbekistan, with some of the one beside it"""
+    return mixed([place.ground for place in regions.JOURNEY], index, share, other)
 
 
 def old_ground(index):
@@ -207,7 +211,7 @@ def old_ground(index):
 
 
 def new_ground(index, begin):
-    """A third unit begins at `begin`. At both of its ends the next region already comes through, as it does there"""
+    """A third or fourth unit begins at `begin`. At both of its ends the next region already comes through, as it does there"""
 
     def color_at(y):
         v = (begin - y) / LENGTH
@@ -218,6 +222,42 @@ def new_ground(index, begin):
     return begin + LENGTH * 2, begin - LENGTH * 3, color_at
 
 
+#: The same for the world beyond Uzbekistan, where some countries have a colour for each unit
+SOFT_BEYOND = 0.16
+
+
+def ground_beyond(number):
+    """All of these units lie one after another. `number` counts them from 0"""
+    colors = [color for place in regions.ABROAD for color in place.grounds]
+
+    def color_at(y):
+        far = -y / LENGTH
+        here = max(0, min(len(colors) - 1, math.floor(far)))
+        inside = far - here
+        if inside < 0.5:
+            return mixed(colors, here, max(0, 0.5 - inside / SOFT_BEYOND / 2), here - 1)
+        return mixed(colors, here, max(0, 0.5 - (1 - inside) / SOFT_BEYOND / 2), here + 1)
+
+    return -(number - 1) * LENGTH, -(number + 2) * LENGTH, color_at
+
+
+def around(unit):
+    """Where a unit begins, and its neighbours with their places: one that is above it, itself and one that is below it"""
+    order = regions.order()
+    i = order.index(unit)
+    before, after = order[i - 1] if i else None, order[i + 1] if i + 1 < len(order) else None
+    if unit >= regions.BEYOND:
+        top = -(unit - regions.BEYOND) * LENGTH
+        before = before if before and before >= regions.BEYOND else None
+    elif unit >= regions.THIRD:
+        index = (unit - regions.THIRD) % len(regions.JOURNEY)
+        top = -(2 * index + 2) * LENGTH  # where the next region begins otherwise
+        after = after if after < regions.BEYOND else None
+    else:
+        top = -(unit - 1) * LENGTH
+    return top, [(near, y) for near, y in ((before, top + LENGTH), (unit, top), (after, top - LENGTH)) if near]
+
+
 def draw(unit, folder, share, samples, threads, part=None):
     """`unit` counts from 1, like in the course. `part` draws only a strip: from the first to the second share of the height"""
     clear()
@@ -225,18 +265,8 @@ def draw(unit, folder, share, samples, threads, part=None):
     light(scene)
     home = bpy.data.collections.new("world")
     scene.collection.children.link(home)
-    is_third = unit >= regions.THIRD
-    index = unit - regions.THIRD if is_third else (unit - 1) // 2
-    last = regions.THIRD - 1  # nothing but its third unit follows on it
-    if is_third:
-        top = -(2 * index + 2) * LENGTH  # where the next region begins otherwise
-        around = [(2 * index + 2, top + LENGTH), (unit, top)] + ([(2 * index + 3, top - LENGTH)] if 2 * index + 2 < last else [])
-    else:
-        top = -(unit - 1) * LENGTH
-        around = [(near, -(near - 1) * LENGTH) for near in (unit - 1, unit, unit + 1) if 1 <= near <= last]
-        if unit == last:
-            around.append((regions.THIRD + index, top - LENGTH))
-    for near, y in around:
+    top, near_ones = around(unit)
+    for near, y in near_ones:
         kit.begin(home, Matrix.Translation((0, y, 0)))
         regions.build(near)
     bpy.context.view_layer.update()
@@ -246,10 +276,12 @@ def draw(unit, folder, share, samples, threads, part=None):
         beside = 5 if thing.lightgroup == "lamps" else 0.3  # lamps shine into it from outside
         if max(seen) < top - LENGTH - beside or min(seen) > top + beside:
             bpy.data.objects.remove(thing)
-    if is_third:
-        ground(scene, *new_ground(index, top), moved=(top - LENGTH / 2, LENGTH))
+    if unit >= regions.BEYOND:
+        ground(scene, *ground_beyond(unit - regions.BEYOND))
+    elif unit >= regions.THIRD:
+        ground(scene, *new_ground((unit - regions.THIRD) % len(regions.JOURNEY), top), moved=(top - LENGTH / 2, LENGTH))
     else:
-        ground(scene, *old_ground(index))
+        ground(scene, *old_ground((unit - 1) // 2))
     look(scene, 0, top - LENGTH / 2)
     if part:
         scene.render.use_border, scene.render.use_crop_to_border = True, False

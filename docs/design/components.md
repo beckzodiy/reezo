@@ -44,7 +44,8 @@ Sizes: 24 (title of a screen), 20, 18 (heading), 16 (text), 14, 12 (notes), 11 (
 | Second button `.tg-button-plain` | beside a main one | tint of turquoise | smaller | – | – | – | – |
 | `SectionCard` | first page | card with tint and picture | smaller | – | – | – | no number yet |
 | `TabBar` | below every tab | glass, the page shines through | the drop grows, light runs along the edge; it can be pulled to another tab | drop of turquoise glass, filled icon | – | – | – |
-| `Segmented` | ranking, map, cards | card | – | turquoise tile slides there | – | – | – |
+| `Segmented` | ranking, cards | card | – | turquoise tile slides there | – | – | – |
+| Place, in `MissionMap` | top of the map | card: level in a turquoise circle, region, finished missions | smaller | – | – | – | – |
 | Answer `.tg-option` | lessons | card with hairline | smaller | cobalt edge and tint | faded | – | red edge and tint |
 | `Feedback` | after an answer | slides up, green or red | – | – | – | – | – |
 | Mission `.tg-stop` | map | tile on the road | sinks in | gold with a ring | sand, lock | – | – |

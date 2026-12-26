@@ -38,6 +38,7 @@ export default function Sheet({ label, onClose, children }: { label: string; onC
         <div className="tg-float-card rounded-[1.75rem]">
           {/* Scrolls on very small phones and with very large letters */}
           <div
+            data-scroll
             className="overflow-y-auto rounded-[inherit] p-5 text-center"
             style={{ maxHeight: "calc(100vh - var(--tg-top) - var(--tg-bottom) - 1.5rem)" }}
           >

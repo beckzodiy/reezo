@@ -1,30 +1,47 @@
+import { useEffect, useRef } from "react";
 import { Check, Lock } from "lucide-react";
 import { LEVELS } from "@/lib/course";
 import Sheet from "../Sheet";
 import { REGIONS, type CourseProgress, type Region } from "./places";
 import { M } from "./texts";
 
-/** The whole journey at one glance. A tap leads to a region */
+/**
+ * The regions of the student's level at one glance, and below them those of other levels in which something is finished. A tap
+ * leads to a region
+ */
 export default function RegionSheet({
   progress,
-  hereKey,
+  here,
   onChoose,
+  onAskLevel,
   onClose,
 }: {
   progress: CourseProgress;
   /** The region that is seen on the map */
-  hereKey: string;
+  here: Region;
   onChoose: (region: Region) => void;
+  onAskLevel: () => void;
   onClose: () => void;
 }) {
+  const others = LEVELS.map((_, level) => level)
+    .filter((level) => level !== progress.level && (level === here.level || progress.ofLevel(level).done > 0))
+    .reverse();
+  const hereRow = useRef<HTMLButtonElement>(null);
+  // The list can be long, so it opens at the region that is seen on the map
+  useEffect(() => {
+    const row = hereRow.current;
+    const list = row?.closest("[data-scroll]");
+    if (!row || !list) return;
+    list.scrollTop += row.getBoundingClientRect().top - list.getBoundingClientRect().top - (list.clientHeight - row.offsetHeight) / 2;
+  }, []);
   return (
     <Sheet label={M.map} onClose={onClose}>
       <h2 className="font-heading text-xl font-bold">{M.map}</h2>
-      <p className="tg-hint mt-1 text-sm">{M.mapText(progress.ofRegion(REGIONS[0]).all)}</p>
-      {LEVELS.map(({ name, title }, level) => (
-        <section key={name} className="mt-5 text-left">
+      <p className="tg-hint mt-1 text-sm">{M.mapText}</p>
+      {[progress.level, ...others].map((level) => (
+        <section key={level} className="mt-5 text-left">
           <h3 className="tg-hint mb-2 text-sm font-bold">
-            {name} · {title}
+            {LEVELS[level].name} · {LEVELS[level].title}
           </h3>
           <ul className="space-y-2">
             {REGIONS.filter((region) => region.level === level).map((region) => {
@@ -34,9 +51,10 @@ export default function RegionSheet({
               return (
                 <li key={region.key}>
                   <button
+                    ref={region === here ? hereRow : undefined}
                     type="button"
                     onClick={() => onChoose(region)}
-                    aria-current={region.key === hereKey || undefined}
+                    aria-current={region === here || undefined}
                     className="tg-region tg-press"
                     data-here={isHere || undefined}
                   >
@@ -66,7 +84,10 @@ export default function RegionSheet({
           </ul>
         </section>
       ))}
-      <button type="button" onClick={onClose} className="mt-5 w-full rounded-full py-3 font-heading font-bold">
+      <button type="button" onClick={onAskLevel} className="tg-button-plain mt-5 w-full rounded-full px-4 py-3 text-sm font-bold">
+        {M.changeLevel}
+      </button>
+      <button type="button" onClick={onClose} className="mt-2 w-full rounded-full py-3 font-heading font-bold">
         Yopish
       </button>
     </Sheet>

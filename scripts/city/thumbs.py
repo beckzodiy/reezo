@@ -3,6 +3,8 @@
 import json
 import os
 
+import bpy  # noqa: F401  (regions needs it)
+import regions
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -12,8 +14,9 @@ WIDE, TALL = 304, 224  # twice as large as in the app, see RegionSheet.tsx
 PART = 0.7
 
 places = json.load(open(os.path.join(HERE, "../../src/components/tg/map/places.json")))
-for i, region in enumerate(places["regions"]):
-    with Image.open(os.path.join(MAP, f"{i * 2 + 1}.webp")) as image:
+first = {regions.where(unit)[0].key: unit for unit in regions.order() if regions.where(unit)[1] == 0}
+for region in places["regions"]:
+    with Image.open(os.path.join(MAP, f"{first[region['key']]}.webp")) as image:
         w, h = image.size
         # The landmark of the first unit stands on the left
         wide, tall = w * PART, w * PART * TALL / WIDE

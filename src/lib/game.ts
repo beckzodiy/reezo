@@ -1,7 +1,7 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { getCoins } from "./coins";
-import { COURSE_LESSONS } from "./course";
-import type { CourseState } from "./coursePlace";
+import { COURSE_LESSONS, LEVELS } from "./course";
+import { findPlace, levelOf, type CourseState } from "./coursePlace";
 import { getStage, type GardenState } from "./garden";
 import { getGarden } from "./gardenStore";
 import { getIntro, type Intro } from "./gifts";
@@ -49,7 +49,10 @@ export interface GameState extends CourseState {
   premiumGiver: string | null;
   /** What the student has to see first, before anything else */
   intro: Intro | null;
-  /** The level of English that the student has chosen, from 0 for A1. Null if nobody has asked yet */
+  /**
+   * The level of English that the student has chosen, or a higher one that was reached in the course since then. From 0 for
+   * A1. Null if nobody has asked yet
+   */
   level: number | null;
   /** Ids of the finished exercises, and of the exam if it was passed */
   exercisesDone: string[];
@@ -250,9 +253,12 @@ export async function getGameState(userId: string): Promise<GameState> {
     toResults(userId, progress, garden, isPremium),
     saveShields(userId, progress.newlyUsed),
   ]);
+  const { level, startLevel } = levels.results[0] as Pick<GameState, "level" | "startLevel">;
+  const { current } = findPlace({ courseDone: progress.state.courseDone, startLevel });
   return {
     ...progress.state,
-    ...(levels.results[0] as Pick<GameState, "level" | "startLevel">),
+    level: level === null ? null : Math.max(level, current ? levelOf(current) : LEVELS.length - 1),
+    startLevel,
     bonusXp: isPremium ? PREMIUM_BONUS_XP : BONUS_XP,
     premiumUntil: premium?.until ?? null,
     premiumGiver: premium && !premium.isPaid ? premium.giver : null,

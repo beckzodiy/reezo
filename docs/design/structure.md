@@ -28,15 +28,16 @@ Before all that, once: the introduction, and then the question *Ingliz tilini qa
 **Look at the journey.** *Kunlik missiyalar* → the map opens at the next mission → tap on its tile → lesson → back on the
 map, the tile is laid and the next one opens. Without hearts, the sheet with the hearts opens instead, as before.
 
-**Start at the right level.** First opening → introduction → A1, A2 or B1 → the first page offers the first mission of that
-level. Who has already begun and chooses another level is asked once more: go on here, or at the new level. *Profil* →
-*Ingliz tili darajam* opens the same question again.
+**Start at the right level.** First opening → introduction → one of the five levels → the first page offers its first
+mission. Who has already begun and chooses another level is asked once more: go on here, or at the new level. *Profil* →
+*Ingliz tili darajam* opens the same question again, and so does the last button in the list of the regions. The first page
+and the map show this level alone, so nobody has to look for it.
 
 **Get Premium for friends.** Last row of the first page, *Profil*, *QOODUQ Premium* or the sheet of the empty hearts →
 *Do'stlarni taklif qilish* → send the link → the seventh new friend switches a week on, and Bo'ta writes it.
 
-**Go somewhere else on the map.** Name of the region at the top → list of all 15 regions with their progress → tap. Locked
-regions can be looked at, but not played.
+**Go somewhere else on the map.** Button with level and region at the top → list of the regions of the level with their
+progress → tap. Locked regions can be looked at, but not played.
 
 **Practise words.** *Flashcards* → deck of a unit → see, remember, turn → *Bilaman* or *Takrorlayman*. What is not known
 comes again until it is.

@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 const config: Config = {
   content: [
@@ -97,7 +98,10 @@ const config: Config = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // Phones on which an exercise with a long sentence would not fit on the screen. In globals.css it is the same height
+    plugin(({ addVariant }) => addVariant("low", "@media (max-height: 760px)")),
+  ],
 };
 
 export default config;

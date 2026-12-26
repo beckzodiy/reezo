@@ -130,8 +130,10 @@ def begin(collection, matrix=None):
 
 
 @contextmanager
-def at(x=0.0, y=0.0, z=0.0, turn=0.0, size=1.0):
-    _stack.append(_stack[-1] @ Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(turn), 4, "Z") @ Matrix.Scale(size, 4))
+def at(x=0.0, y=0.0, z=0.0, turn=0.0, size=1.0, lean=0.0):
+    """`lean` tips everything over to the right, in degrees"""
+    turned_ = Matrix.Rotation(math.radians(turn), 4, "Z") @ Matrix.Rotation(math.radians(lean), 4, "Y")
+    _stack.append(_stack[-1] @ Matrix.Translation((x, y, z)) @ turned_ @ Matrix.Scale(size, 4))
     yield
     _stack.pop()
 
@@ -381,8 +383,9 @@ LOW_DOME = [(1.0, 0.0), (0.99, 0.12), (0.94, 0.3), (0.84, 0.48), (0.68, 0.65), (
 def dome(r, x=0.0, y=0.0, z=0.0, m="turquoise", ribs=0, drum=0.0, drum_m="girih", low=False, spike=True):
     """`drum` is the height of the round wall under it"""
     if drum:
-        cyl(r * 0.96, drum, x, y, z, mat(drum_m, r) if drum_m not in PLAIN else drum_m, n=48)
-        cyl(r * 1.03, drum * 0.12, x, y, z + drum * 0.94, "cobalt" if drum_m not in PLAIN else drum_m, n=48)
+        is_plain = drum_m in PLAIN or drum_m.startswith("#")
+        cyl(r * 0.96, drum, x, y, z, drum_m if is_plain else mat(drum_m, r), n=48)
+        cyl(r * 1.03, drum * 0.12, x, y, z + drum * 0.94, drum_m if is_plain else "cobalt", n=48)
     shape = LOW_DOME if low else DOME
     turned(shape, x, y, z + drum, m, 96 if ribs else 48, ribs, 0.1, r)
     if spike:
@@ -459,6 +462,51 @@ def _roof(w, d, h, z, m):
     _put(_mesh(("roof", w, d, h), make), m, z=z)
 
 
+def _gable(w, d, h, z, m):
+    def make(b):
+        low = [b.verts.new((x * w / 2, y * d / 2, 0)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        left, right = b.verts.new((-w / 2, 0, h)), b.verts.new((w / 2, 0, h))
+        for face in ((low[0], low[1], right, left), (low[1], low[2], right), (low[2], low[3], left, right), (low[3], low[0], left), low[::-1]):
+            b.faces.new(face)
+
+    _put(_mesh(("gable", w, d, h), make), m, z=z)
+
+
+def saddle(w, d, h, z=0.0, m="#b9583c", over=0.12, thick=0.07):
+    """A roof of two sides that meet at the top. It lies on walls that are w long and d deep"""
+    lean, half_ = math.atan2(h, d / 2), d / 2 + over
+    for k in (-1, 1):
+        box(w + 2 * over, half_ / math.cos(lean), thick, 0, k * half_ / 2, z + h - half_ / 2 * math.tan(lean), m, soft=0.015, tilt=(-k * math.degrees(lean), 0))
+
+
+def cottage(w=2.0, d=1.5, h=1.05, m="white", roof="#b9583c", pitch=0.7, door="wood", windows=3, floors=1, chimney=True, frame="white"):
+    """A house with a steep roof, as they stand in Europe. One of the windows of the ground floor is the door"""
+    high = h * floors
+    box(w, d, high, m=m, soft=0.03)
+    _gable(w * 0.985, d * 0.985, pitch, high - 0.01, m)
+    saddle(w, d, pitch, high, roof)
+    if chimney:
+        box(0.2, 0.2, pitch * 0.75 + 0.2, w * 0.3, d * 0.16, high + pitch * 0.45, "brick_dark", soft=0.02)
+    shine = lamp()
+    for f in range(floors):
+        for i in range(windows):
+            x, z = -w / 2 + w * (i + 0.5) / windows, f * h + h * 0.36
+            if f == 0 and i == windows // 2:
+                box(0.34, 0.06, h * 0.68, x, -d / 2, 0, door, soft=0.01)
+                continue
+            box(0.32, 0.04, 0.42, x, -d / 2, z - 0.04, frame, soft=0.01)
+            box(0.24, 0.06, 0.34, x, -d / 2 - 0.005, z, shine, soft=0.01)
+    for s in (-1, 1):
+        box(0.05, 0.28, 0.34, s * w / 2, 0, h * 0.4, shine, soft=0.01)
+
+
+def row(count=3, colors=("#e8b48a", "#f3e3c0", "#d98f6b"), roof="#b9583c", floors=2, w=1.02, d=1.35, pitch=0.55):
+    """Narrow houses in a row"""
+    for i in range(count):
+        with at((i - (count - 1) / 2) * w):
+            cottage(w - 0.02, d, 0.78, colors[i % len(colors)], roof, pitch, ("wood", "turquoise", "cobalt")[i % 3], 2, floors, i % 2 == 0)
+
+
 def yard(w=4.2, d=4.0, m="plaster", seed=0):
     """A house with its courtyard, a tree and a low table under the vine"""
     pick = random.Random(seed)
@@ -527,9 +575,36 @@ def tree(x=0.0, y=0.0, size=1.0, kind="round", seed=0, z=0.0):
                 a = i * math.pi / 3
                 ball(0.72, math.cos(a) * 0.72, math.sin(a) * 0.72, 1.55 + 0.18 * (i % 2), "leaf_dark" if i % 2 else "leaf", (1, 1, 0.82), 0.28, shape + i)
             ball(0.85, 0, 0, 2.05, "leaf", (1, 1, 0.8), 0.28, shape)
+        elif kind == "palm":
+            bend = [(0.05 * i * i * 0.35, 0, i * 0.42) for i in range(6)]
+            for i, (a, b) in enumerate(zip(bend, bend[1:])):
+                cable(a, b, "#a9835a" if i % 2 else "#997449", 0.085 - i * 0.007)
+            for i in range(11):
+                _put(_mesh(("palm",), _palm_leaf), "#5f9a4a" if i % 2 else "#74ab53", *bend[-1], turn=i * 33 + pick.uniform(-8, 8), scale=(1, 1, 1.0 if i % 3 else 0.35))
+            for i in range(5):  # dates
+                a = i * 1.257
+                ball(0.07, bend[-1][0] + math.cos(a) * 0.12, math.sin(a) * 0.12, 2.0, "#b5682f", detail=1)
+        elif kind == "cypress":
+            cyl(0.06, 0.3, 0, 0, 0, "wood_dark", n=8, soft=0)
+            ball(0.3, 0, 0, 1.3, "#3f6f4a", (0.86, 0.86, 3.7), 0.16, shape)
+        elif kind == "pine":
+            cyl(0.1, 0.8, 0, 0, 0, "wood", n=8, soft=0)
+            for i in range(4):
+                turned([(0.62 - i * 0.13, 0), (0.42 - i * 0.09, 0.2), (0.03, 0.86 - i * 0.07)], 0, 0, 0.45 + i * 0.48, ("#3d6b4a", "#477a52")[i % 2], 18, 9, 0.2)
+        elif kind == "gum":  # eucalyptus
+            cable((0, 0, 0), (0.08, 0, 0.8), "#e9e0d0", 0.075)
+            cable((0.08, 0, 0.75), (-0.2, 0.05, 1.3), "#e9e0d0", 0.045)
+            cable((0.08, 0, 0.75), (0.34, -0.04, 1.35), "#e9e0d0", 0.045)
+            for i, (px, py, pz, r) in enumerate(((-0.28, 0.05, 1.42, 0.4), (0.38, 0, 1.5, 0.42), (0.05, 0.1, 1.72, 0.42))):
+                ball(r, px, py, pz, "#8fae74" if i % 2 else "#7f9f66", (1.15, 1.1, 0.66), 0.32, shape + i)
+        elif kind == "cactus":
+            for (a, b) in (((0, 0, 0), (0, 0, 1.25)), ((0, 0, 0.5), (0.3, 0, 0.56)), ((0.3, 0, 0.53), (0.3, 0, 0.98)), ((0, 0, 0.36), (-0.27, 0, 0.42)), ((-0.27, 0, 0.4), (-0.27, 0, 0.74))):
+                cable(a, b, "#5d9058", 0.12 if a[0] == b[0] == 0 else 0.08)
+                ball(0.12 if a[0] == b[0] == 0 else 0.08, *b, "#5d9058", detail=2)
         else:
             cyl(0.085, 0.55, 0, 0, 0, "wood_dark", top=0.06, n=8, soft=0)
-            crown = {"round": "leaf", "dark": "leaf_dark", "light": "leaf_light", "blossom": "blossom", "apricot": "leaf"}[kind]
+            crown = {"round": "leaf", "dark": "leaf_dark", "light": "leaf_light", "blossom": "blossom", "apricot": "leaf", "olive": "#a3b27f",
+                     "maple": ("#dd6b35", "#e58f36", "#cf4a33", "#eab544")[shape]}[kind]
             ball(0.52, 0, 0, 0.98, crown, (1, 1, 0.92), 0.3, shape)
             ball(0.36, 0.32, 0.1, 0.84, crown, (1, 1, 0.92), 0.3, shape + 1)
             ball(0.33, -0.3, -0.1, 0.88, crown, (1, 1, 0.92), 0.3, shape + 2)
@@ -537,6 +612,17 @@ def tree(x=0.0, y=0.0, size=1.0, kind="round", seed=0, z=0.0):
                 for i in range(9):
                     a, up = pick.uniform(3.4, 6.0), pick.uniform(-0.25, 0.4)
                     ball(0.065, math.cos(a) * 0.56, math.sin(a) * 0.56, 0.98 + up, "apricot", detail=2)
+
+
+def _palm_leaf(b):
+    rows = []
+    for i in range(9):
+        t = i / 8
+        x, z, w = t * 1.12, 0.62 * t - 1.02 * t * t, 0.19 * math.sin(math.pi * (0.1 + 0.88 * t)) ** 0.8
+        rows.append([b.verts.new(p) for p in ((x, -w, z - 0.09 * w / 0.19), (x, 0, z), (x, w, z - 0.09 * w / 0.19))])
+    for one, two in zip(rows, rows[1:]):
+        for i in range(2):
+            b.faces.new((one[i], two[i], two[i + 1], one[i + 1]))
 
 
 def bush(x, y, size=1.0, m="leaf", seed=0):
@@ -670,7 +756,7 @@ def ribbon(points, width, z, m, thick=0.05, shift=0.0, bump=0.0):
         (ax, ay), (bx, by) = points[max(0, i - 1)], points[min(last, i + 1)]
         length = math.hypot(bx - ax, by - ay) or 1
         nx, ny = -(by - ay) / length, (bx - ax) / length
-        up = bump * math.sin(math.pi * i / last) ** 0.8
+        up = bump * max(0, math.sin(math.pi * i / last)) ** 0.8
         left.append((x + nx * (shift + width / 2), y + ny * (shift + width / 2), up))
         right.append((x + nx * (shift - width / 2), y + ny * (shift - width / 2), up))
 
@@ -699,7 +785,7 @@ def bridge(points, width=2.1, bump=0.42):
             (ax, ay), (bx, by) = points[max(0, i - 1)], points[min(len(points) - 1, i + 1)]
             length = math.hypot(bx - ax, by - ay) or 1
             x, y = points[i][0] - (by - ay) / length * side * width / 2, points[i][1] + (bx - ax) / length * side * width / 2
-            up = bump * math.sin(math.pi * i / (len(points) - 1)) ** 0.8
+            up = bump * max(0, math.sin(math.pi * i / (len(points) - 1))) ** 0.8
             box(0.26, 0.26, up + 0.46, x, y, 0, "white", soft=0.04)
             ball(0.12, x, y, up + 0.56, "turquoise", detail=2)
 
@@ -751,6 +837,113 @@ def camel(x, y, turn=0.0, size=1.0, cloth="ikat"):
         cable((-0.46, 0, 0.72), (-0.56, 0, 0.42), "#c08a4c", 0.03)
 
 
+def horse(x, y, turn=0.0, size=1.0, m="#b5713c", mane="#5a3521", cloth=None):
+    """It looks to the right"""
+    with at(x, y, 0, turn, size):
+        for sx, bend in ((-0.32, -0.05), (0.27, 0.03)):
+            for sy in (-0.11, 0.11):
+                cable((sx, sy, 0.5), (sx + bend, sy, 0.0), m, 0.045)
+                cyl(0.055, 0.07, sx + bend, sy, 0, mane, n=10, soft=0)
+        ball(0.26, 0, 0, 0.62, m, (1.75, 0.8, 0.86), 0.03, 1)
+        cable((0.34, 0, 0.66), (0.58, 0, 1.06), m, 0.12)
+        ball(0.12, 0.56, 0, 1.08, m, detail=2)
+        ball(0.1, 0.7, 0, 1.03, m, (1.75, 0.8, 0.85), detail=2)
+        for sy in (-0.05, 0.05):
+            cyl(0.03, 0.11, 0.53, sy, 1.17, m, top=0.0, n=6, soft=0)
+        for i in range(5):
+            ball(0.07, 0.29 + i * 0.055, 0, 0.78 + i * 0.085, mane, (0.9, 0.7, 1.2), detail=2)
+        cable((-0.42, 0, 0.7), (-0.6, 0, 0.3), mane, 0.05)
+        if cloth:
+            box(0.34, 0.46, 0.05, -0.02, 0, 0.82, mat(cloth, 0.5), soft=0.02)
+            for sy in (-0.215, 0.215):
+                box(0.34, 0.04, 0.22, -0.02, sy, 0.62, mat(cloth, 0.5), soft=0.01)
+
+
+def kangaroo(x, y, turn=0.0, size=1.0, m="#b97b4c"):
+    """It looks to the right"""
+    with at(x, y, 0, turn, size):
+        for sy in (-0.1, 0.1):
+            ball(0.15, -0.06, sy, 0.27, m, (1.15, 0.6, 1.1), detail=2)
+            box(0.42, 0.09, 0.06, 0.08, sy, 0, m, soft=0.02)
+        ball(0.2, 0.0, 0, 0.42, m, (0.95, 0.85, 1.15), detail=2)
+        cable((0.03, 0, 0.45), (0.16, 0, 0.84), m, 0.12)
+        ball(0.1, 0.22, 0, 0.98, m, (1.35, 0.85, 0.9), detail=2)
+        for sy in (-0.05, 0.05):
+            ball(0.05, 0.15, sy, 1.12, m, (0.55, 0.7, 1.7), detail=2)
+            cable((0.16, sy, 0.72), (0.31, sy, 0.6), m, 0.03)
+        ball(0.12, 0.13, 0, 0.46, "#e9cfa8", (0.7, 0.8, 1.2), detail=2)
+        cable((-0.12, 0, 0.33), (-0.42, 0, 0.08), m, 0.06)
+        cable((-0.4, 0, 0.08), (-0.72, 0, 0.05), m, 0.04)
+
+
+def rails(points, width=0.34, bed="stone"):
+    """A railway along the points"""
+    ribbon(points, width * 2.3, 0.0, bed, 0.05)
+    for side in (-1, 1):
+        ribbon(points, 0.05, 0.05, "slate", 0.06, side * width / 2)
+    for (ax, ay), (bx, by) in zip(points, points[1:]):
+        step, turn = math.hypot(bx - ax, by - ay), math.degrees(math.atan2(by - ay, bx - ax))
+        for i in range(max(1, round(step / 0.24))):
+            t = (i + 0.5) / max(1, round(step / 0.24))
+            box(0.09, width * 1.8, 0.05, ax + (bx - ax) * t, ay + (by - ay) * t, 0.03, "wood_dark", turn, 0)
+
+
+def wagon(x, y, z=0.1, turn=0.0, m="white", stripe="turquoise", nose=0, size=1.0):
+    """A part of a fast train. `nose` is 1 for one that ends on the right, and -1 on the left"""
+    with at(x, y, z, turn, size):
+        box(1.5, 0.52, 0.52, 0, 0, 0.1, m, soft=0.1)
+        box(1.51, 0.53, 0.1, 0, 0, 0.17, stripe, soft=0.02)
+        for i in range(5):
+            box(0.19, 0.535, 0.17, -0.56 + i * 0.28, 0, 0.36, lamp("glass", 2.4), soft=0.01)
+        if nose:
+            ball(0.27, nose * 0.72, 0, 0.35, m, (1.9, 0.95, 0.94))
+            ball(0.2, nose * 0.93, 0, 0.45, "glass", (1.2, 0.95, 0.62))
+        for sx in (-0.5, 0.5):
+            box(0.4, 0.44, 0.1, sx, 0, 0, "dark", soft=0.02)
+
+
+def plane(x=0.0, y=0.0, z=0.0, turn=0.0, size=1.0, lean=0.0, m="white", tail="turquoise"):
+    """It flies to the right"""
+    with at(x, y, z, turn, size, lean):
+        ball(0.3, 0, 0, 0.42, m, (5.2, 0.92, 0.95))
+        ball(0.17, 1.36, 0, 0.47, "glass", (0.8, 0.8, 0.6))
+        for i in range(9):
+            box(0.07, 0.56, 0.07, -0.72 + i * 0.2, 0, 0.45, lamp("glass", 3.0), soft=0.01)
+        for s in (-1, 1):
+            slab([(0.35, s * 0.15), (-0.18, s * 0.15), (-0.75, s * 1.62), (-0.5, s * 1.62)][:: s], 0.05, 0.32, m)
+            slab([(-1.05, s * 0.05), (-1.35, s * 0.05), (-1.62, s * 0.6), (-1.45, s * 0.6)][:: s], 0.04, 0.5, m)
+            cyl(0.13, 0.46, -0.05, s * 0.66, 0.2, tail, n=20, tilt=(0, 90), soft=0.02)
+        wall([(-1.02, 0.55), (-1.5, 0.55), (-1.68, 1.28), (-1.45, 1.28)], 0.05, 0, -0.025, 0, tail, soft=0.005)
+
+
+def balloon(x, y, z, size=1.0, m="stripes", scale=1.4):
+    """A balloon in the air. z is where its basket is"""
+    with at(x, y, z, 0, size):
+        turned([(0.14, 0.62), (0.4, 0.95), (0.74, 1.45), (0.88, 1.95), (0.8, 2.4), (0.52, 2.72), (0.2, 2.86), (0.02, 2.89)], m=m if m.startswith("#") or m in PLAIN else mat(m, scale), n=40, ribs=20, depth=0.05)
+        cyl(0.15, 0.1, z=0.55, m="wood_dark", n=16, soft=0)
+        box(0.3, 0.3, 0.24, m="wood", soft=0.03)
+        for sx in (-0.13, 0.13):
+            for sy in (-0.13, 0.13):
+                cable((sx, sy, 0.22), (sx * 0.8, sy * 0.8, 0.62), "wood_dark", 0.012)
+
+
+def flag(x, y, h=1.6, m="red", z=0.0, size=1.0):
+    cyl(0.03 * size, h, x, y, z, "white", n=8, soft=0)
+    wall([(0, 0), (0.62 * size, 0.05), (0.62 * size, 0.4 * size), (0, 0.38 * size)], 0.02, x + 0.02, y, z + h - 0.42 * size, m, soft=0)
+
+
+def bus(x, y, turn=0.0, m="red", size=1.0, floors=2):
+    """It drives to the right"""
+    with at(x, y, 0, turn, size):
+        box(1.35, 0.5, 0.42 * floors + 0.12, 0, 0, 0.1, m, soft=0.07)
+        for f in range(floors):
+            box(1.22, 0.515, 0.17, 0.02 if f else -0.05, 0, 0.32 + f * 0.42, lamp("glass", 2.5), soft=0.01)
+            box(1.365, 0.4, 0.17, 0, 0, 0.32 + f * 0.42, lamp("glass", 2.5), soft=0.01)
+        for sx in (-0.42, 0.42):
+            for sy in (-0.26, 0.19):
+                cyl(0.13, 0.07, sx, sy + 0.07, 0.13, "dark", n=16, tilt=(90, 0), soft=0)
+
+
 def car(x, y, turn=0.0, m="white", size=1.0):
     """A small car. It drives to the right"""
     with at(x, y, 0, turn, size):
@@ -767,6 +960,17 @@ def car(x, y, turn=0.0, m="white", size=1.0):
 def ring(r, width, thick, x=0.0, y=0.0, z=0.0, m="brick", n=48):
     """A round wall"""
     return ribbon([(x + math.cos(i * 2 * math.pi / n) * r, y + math.sin(i * 2 * math.pi / n) * r) for i in range(n + 1)], width, z, m, thick)
+
+
+def _band(ring_, m, n):
+    """The side of a pit: from the first (radius, height) to the second"""
+
+    def make(b):
+        rows = [[b.verts.new((math.cos(2 * math.pi * i / n) * r, math.sin(2 * math.pi * i / n) * r, z)) for i in range(n)] for r, z in ring_]
+        for i in range(n):
+            b.faces.new((rows[0][i], rows[0][(i + 1) % n], rows[1][(i + 1) % n], rows[1][i]))
+
+    _put(_mesh(("band", ring_, n), make), m)
 
 
 def lake(points, bank="sand", wide=0.4):

@@ -1,7 +1,7 @@
 /* The map of the missions. Everything lies over pictures in fixed places, given in percent, see places.ts */
 .tg-map {
   /* As high as the buttons that lie over the map */
-  --bar: calc(var(--tg-top) + 6.25rem);
+  --bar: calc(var(--tg-top) + 3.75rem);
   position: relative;
   max-width: 30rem;
   margin: 0 auto;
@@ -26,8 +26,8 @@
   z-index: -1;
   inset: calc(-1 * (var(--tg-top) + 0.625rem)) calc(50% - 50vw) -2.25rem;
   background: var(--tg-page);
-  -webkit-mask-image: linear-gradient(#000 calc(var(--tg-top) + 1rem), rgba(0, 0, 0, 0.9) calc(100% - 4.5rem), transparent);
-  mask-image: linear-gradient(#000 calc(var(--tg-top) + 1rem), rgba(0, 0, 0, 0.9) calc(100% - 4.5rem), transparent);
+  -webkit-mask-image: linear-gradient(#000 calc(var(--tg-top) + 1rem), rgba(0, 0, 0, 0.9) calc(100% - 3.25rem), transparent);
+  mask-image: linear-gradient(#000 calc(var(--tg-top) + 1rem), rgba(0, 0, 0, 0.9) calc(100% - 3.25rem), transparent);
 }
 .tg-map-bar button, .tg-map-bar .tg-float-card { pointer-events: auto; }
 .tg-map-unit {
@@ -46,9 +46,11 @@
   -webkit-mask-image: linear-gradient(transparent, #000 4rem);
   mask-image: linear-gradient(transparent, #000 4rem);
 }
-.tg-map-unit[data-region="xorazm"], .tg-map-unit[data-region="qoraqalpogiston"] { --ground: #ecd5a4; }
+.tg-map-unit[data-region="xorazm"], .tg-map-unit[data-region="qoraqalpogiston"], .tg-map-unit[data-region="amirliklar"],
+.tg-map-unit[data-region="misr"] { --ground: #ecd5a4; }
 .tg-map-unit[data-region="sirdaryo"], .tg-map-unit[data-region="surxondaryo"], .tg-map-unit[data-region="navoiy"],
-.tg-map-unit[data-region="buxoro"] { --ground: #cfca86; }
+.tg-map-unit[data-region="buxoro"], .tg-map-unit[data-region="turkiya"], .tg-map-unit[data-region="aqsh-garbi"],
+.tg-map-unit[data-region="avstraliya"] { --ground: #cfca86; }
 [data-theme="dark"] .tg-map-unit { --ground: #14302d; }
 .tg-map-picture {
   position: absolute;

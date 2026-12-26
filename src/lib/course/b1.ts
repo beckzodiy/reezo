@@ -1,4 +1,4 @@
-// Units 21 to 30, and 41 to 45 between them. How a lesson is written is explained in make.ts
+// Units 21 to 30, and 41 to 45 and 56 to 60 between them. How a lesson is written is explained in make.ts
 
 import { or, s, unit, w } from "./make";
 
@@ -257,6 +257,77 @@ export const B1 = [
       ],
     },
   ]),
+  unit(56, "🛍️", "Xaridor haq!", "Onlayn xarid, shikoyat va savdolashish", [
+    {
+      title: "Onlayn xarid",
+      tip: "“As soon as” — …ishi bilan. Gap kelajak haqida bo'lsa ham, undan keyin hozirgi zamon keladi: “as soon as it comes” — u kelishi bilan.",
+      words: [
+        w("parcel", "posilka", "📦"),
+        w("courier", "kuryer", "🛵"),
+        w("online", "onlayn", "🛒"),
+        w("discount", "chegirma"),
+        w("as soon as", "…ishi bilan"),
+      ],
+      sentences: [
+        s("My parcel hasn't come yet.", "Posilkam hali kelmadi.", "yet", "already", "just"),
+        or(s("The courier has just called me.", "Kuryer menga hozirgina qo'ng'iroq qildi.", "just", "yet", "ago"), "Kuryer hozirgina menga qo'ng'iroq qildi."),
+        s("Have you ever bought shoes online?", "Siz hech onlayn poyabzal sotib olganmisiz?", "bought", "buy", "buys"),
+        s("I will call you as soon as it comes.", "U kelishi bilan sizga qo'ng'iroq qilaman.", "soon", "long", "well"),
+      ],
+    },
+    {
+      title: "Qaytarib bermoqchiman",
+      tip: "“Too” — haddan tashqari: “too long” — haddan tashqari uzun. “Not … enough” — yetarlicha … emas: “not big enough” — yetarlicha katta emas.",
+      words: [
+        w("refund", "qaytarilgan pul", "💸"),
+        w("customer", "xaridor", "🧍"),
+        w("complain", "shikoyat qilmoq", "😤"),
+        w("sleeve", "yeng"),
+        w("faulty", "nosoz"),
+      ],
+      sentences: [
+        s("The sleeves are too long for me.", "Yenglari menga juda uzun.", "too", "enough", "than"),
+        s("This jacket isn't big enough.", "Bu kurtka yetarlicha katta emas.", "enough", "too", "very"),
+        s("Can I get a refund, please?", "Pulimni qaytarib olsam bo'ladimi, iltimos?", "refund", "receipt", "discount"),
+        s("The customer complained about the faulty phone.", "Xaridor nosoz telefondan shikoyat qildi.", "about", "for", "at"),
+      ],
+    },
+    {
+      title: "Buzilib qoldi",
+      tip: "Ikki so'zli fe'llar alohida ma'no beradi: “break down” — buzilib qolmoq (o'tgan zamonda “broke down”), “turn on” — yoqmoq, “run out of” — tugab qolmoq.",
+      words: [
+        w("washing machine", "kir yuvish mashinasi", "🧺"),
+        w("gas", "benzin", "⛽"),
+        w("repair", "ta'mirlamoq", "🛠️"),
+        w("break down", "buzilib qolmoq"),
+        w("turn on", "yoqmoq (chiroqni)"),
+        w("run out of", "tugab qolmoq"),
+      ],
+      sentences: [
+        s("Our washing machine has broken down.", "Kir yuvish mashinamiz buzilib qoldi.", "broken", "break", "broke"),
+        s("We have run out of gas.", "Benzinimiz tugab qoldi.", "out", "off", "down"),
+        s("Could you turn on the light?", "Chiroqni yoqa olasizmi?", "on", "in", "up"),
+        s("It will take two days to repair it.", "Uni ta'mirlashga ikki kun ketadi.", "repair", "repaired", "repairing"),
+      ],
+    },
+    {
+      title: "Bozorda savdolashamiz",
+      tip: "“Afford” — puli yetmoq: “I can't afford it” — bunga pulim yetmaydi. “Worth” — arzigulik: “It is worth the money” — Puliga arziydi.",
+      words: [
+        w("seller", "sotuvchi", "🧑‍💼"),
+        w("bargain", "savdolashmoq", "🗣️"),
+        w("carpet", "gilam", "🧶"),
+        w("afford", "puli yetmoq"),
+        w("worth", "arzigulik"),
+      ],
+      sentences: [
+        s("I can't afford this violin.", "Bu skripkaga pulim yetmaydi.", "afford", "spend", "pay"),
+        s("This carpet is worth the money.", "Bu gilam puliga arziydi.", "worth", "cheap", "price"),
+        s("Did the seller give you a discount?", "Sotuvchi sizga chegirma qilib berdimi?", "give", "gave", "given"),
+        s("We bargained for half an hour.", "Biz yarim soat savdolashdik.", "for", "since", "ago"),
+      ],
+    },
+  ]),
   unit(23, "🩺", "Maslahat", "Maslahat berish va sog'liq haqida gapirish", [
     {
       title: "Nima qilish kerak?",
@@ -489,6 +560,76 @@ export const B1 = [
         s("They exchanged silk for spices.", "Ular ipakni ziravorlarga almashtirgan.", "for", "at", "of"),
         or(s("The caravan stopped in Samarkand.", "Karvon Samarqandda to'xtadi.", "stopped", "stop", "stopping"), "Samarqandda karvon to'xtadi."),
         or(s("She sold her jewelry at the market.", "U taqinchoqlarini bozorda sotdi."), "U bozorda taqinchoqlarini sotdi."),
+      ],
+    },
+  ]),
+  unit(57, "🌍", "Tabiat bizga muhtoj", "Tabiiy ofatlar, shahar hayoti va tejamkorlik", [
+    {
+      title: "Tabiatning kuchi",
+      tip: "Kim qilganini aytmoqchi bo'lsak, “by” ishlatamiz: “The bridge was destroyed by the flood” — Ko'prikni suv toshqini vayron qildi.",
+      words: [
+        w("earthquake", "zilzila", "🏚️"),
+        w("flood", "suv toshqini", "🌊"),
+        w("drought", "qurg'oqchilik", "🏜️"),
+        w("destroy", "vayron qilmoq"),
+        w("survive", "omon qolmoq"),
+      ],
+      sentences: [
+        s("The bridge was destroyed by the flood.", "Ko'prikni suv toshqini vayron qildi.", "by", "with", "from"),
+        or(s("Everyone survived the earthquake.", "Zilzilada hamma omon qoldi.", "survived", "survive", "surviving"), "Hamma zilzilada omon qoldi."),
+        or(s("The drought has lasted since April.", "Qurg'oqchilik apreldan beri davom etyapti.", "since", "for", "ago"), "Apreldan beri qurg'oqchilik davom etyapti."),
+        s("What should we do during an earthquake?", "Zilzila paytida nima qilishimiz kerak?", "during", "while", "until"),
+      ],
+    },
+    {
+      title: "Shahar va qishloq",
+      tip: "“Although” — garchi …sa ham. Undan keyin “but” kelmaydi: “Although it is noisy, I love this city” — Shovqinli bo'lsa ham, bu shaharni yaxshi ko'raman.",
+      words: [
+        w("noisy", "shovqinli", "📢"),
+        w("crowded", "gavjum", "👥"),
+        w("pollution", "ifloslanish", "🏭"),
+        w("public transport", "jamoat transporti"),
+        w("although", "garchi … bo'lsa ham"),
+      ],
+      sentences: [
+        or(s("Although it is noisy, I love this city.", "Shovqinli bo'lsa ham, bu shaharni yaxshi ko'raman.", "Although", "Because", "So"), "I love this city although it is noisy.", "Bu shaharni shovqinli bo'lsa ham, yaxshi ko'raman."),
+        or(s("The metro is always crowded in the morning.", "Ertalab metro doim gavjum bo'ladi.", "crowded", "empty", "lonely"), "In the morning the metro is always crowded.", "Metro ertalab doim gavjum bo'ladi."),
+        or(s("Air pollution is a big problem here.", "Havoning ifloslanishi bu yerda katta muammo.", "pollution", "weather", "wind"), "Bu yerda havoning ifloslanishi katta muammo."),
+        s("I would like to use public transport more often.", "Men jamoat transportidan ko'proq foydalanmoqchiman.", "use", "used", "using"),
+      ],
+    },
+    {
+      title: "Energiyani tejaymiz",
+      tip: "Maqsadni “so that” bilan bildiramiz: “Turn off the light so that we don't waste electricity” — Elektrni isrof qilmasligimiz uchun chiroqni o'chiring.",
+      words: [
+        w("electricity", "elektr", "🔌"),
+        w("solar panel", "quyosh paneli", "☀️"),
+        w("waste", "isrof qilmoq", "🚱"),
+        w("reduce", "kamaytirmoq"),
+        w("so that", "… uchun (maqsad)"),
+      ],
+      sentences: [
+        or(s("Turn off the light so that we don't waste electricity.", "Elektrni isrof qilmasligimiz uchun chiroqni o'chiring.", "waste", "save", "charge"), "Chiroqni elektrni isrof qilmasligimiz uchun o'chiring."),
+        s("Solar panels make electricity from sunlight.", "Quyosh panellari quyosh nuridan elektr hosil qiladi.", "make", "makes", "making"),
+        s("We need to reduce plastic waste.", "Biz plastik chiqindilarni kamaytirishimiz kerak.", "reduce", "grow", "build"),
+        s("If we recycle more, we will waste less.", "Ko'proq qayta ishlasak, kamroq isrof qilamiz.", "will", "would", "did"),
+      ],
+    },
+    {
+      title: "Ko'ngillilar",
+      tip: "“Be able to” — qo'lidan kelmoq: “We were able to plant forty trees” — Biz qirqta daraxt eka oldik. “As well as” — bundan tashqari … ham.",
+      words: [
+        w("volunteer", "ko'ngilli", "🙋"),
+        w("collect", "yig'moq", "🗑️"),
+        w("leaflet", "varaqa", "📄"),
+        w("environment", "atrof-muhit"),
+        w("be able to", "qo'lidan kelmoq"),
+      ],
+      sentences: [
+        s("Volunteers collect trash on the beach.", "Ko'ngillilar sohilda axlat yig'ishadi.", "collect", "collects", "collecting"),
+        s("We were able to plant forty trees.", "Biz qirqta daraxt eka oldik.", "able", "can", "could"),
+        s("Are you interested in protecting the environment?", "Atrof-muhitni himoya qilish sizni qiziqtiradimi?", "protecting", "protect", "protected"),
+        s("They gave leaflets to the drivers.", "Ular haydovchilarga varaqa tarqatishdi.", "gave", "give", "given"),
       ],
     },
   ]),
@@ -735,6 +876,77 @@ export const B1 = [
       ],
     },
   ]),
+  unit(58, "👨‍🍳", "Oshxona sirlari", "Retseptlar, did va taassurotlar", [
+    {
+      title: "Retsept",
+      tip: "Retseptda buyruq fe'llari ketma-ket keladi: “First, peel the potatoes, then boil them” — Avval kartoshkani arching, keyin qaynating.",
+      words: [
+        w("recipe", "retsept", "📝"),
+        w("boil", "qaynatmoq", "♨️"),
+        w("fry", "qovurmoq", "🍳"),
+        w("peel", "po'stini archmoq"),
+        w("slice", "yupqa to'g'ramoq"),
+        w("bake", "pechda pishirmoq"),
+      ],
+      sentences: [
+        s("First, peel the potatoes, then boil them.", "Avval kartoshkani arching, keyin qaynating.", "peel", "mix", "drink"),
+        s("Fry the onions until they are golden.", "Piyozni oltin rangga kirguncha qovuring.", "until", "since", "because"),
+        or(s("The bread was baked this morning.", "Non bugun ertalab yopilgan.", "baked", "bake", "baking"), "This morning the bread was baked.", "Bugun ertalab non yopilgan."),
+        s("Do you know the recipe for this salad?", "Bu salatning retseptini bilasizmi?", "for", "to", "at"),
+      ],
+    },
+    {
+      title: "Didlar har xil",
+      tip: "“Prefer … to …” — …dan ko'ra …ni afzal ko'rmoq: “I prefer tea to coffee” — Men qahvadan ko'ra choyni afzal ko'raman.",
+      words: [
+        w("taste", "ta'm", "👅"),
+        w("bitter", "taxir", "😖"),
+        w("fresh", "yangi uzilgan", "🥬"),
+        w("raw", "xom"),
+        w("prefer", "afzal ko'rmoq"),
+      ],
+      sentences: [
+        s("I prefer tea to coffee.", "Men qahvadan ko'ra choyni afzal ko'raman.", "to", "than", "from"),
+        s("This medicine has a bitter taste.", "Bu dorining ta'mi taxir.", "has", "have", "is"),
+        s("Never eat raw meat!", "Hech qachon xom go'sht yemang!", "raw", "sweet", "fresh"),
+        s("The vegetables in the village are always fresh.", "Qishloqdagi sabzavotlar doim yangi uzilgan bo'ladi.", "fresh", "raw", "bitter"),
+      ],
+    },
+    {
+      title: "Men ham shunday",
+      tip: "Gapga qo'shilamiz: “I love plov.” “So do I.” — Men ham yaxshi ko'raman. Inkorda: “I don't eat meat.” “Neither do I.” — Men ham yemayman.",
+      words: [
+        w("vegetarian", "go'sht yemaydigan odam", "🥗"),
+        w("portion", "portsiya", "🍛"),
+        w("stew", "dimlama", "🍲"),
+        w("starving", "o'lgudek och"),
+        w("neither", "… ham emas"),
+      ],
+      sentences: [
+        s("My sister is a vegetarian and so am I.", "Opam go'sht yemaydi, men ham shundayman.", "so", "too", "neither"),
+        s("He doesn't like stew and neither do I.", "U dimlamani yoqtirmaydi, men ham shunday.", "neither", "so", "too"),
+        s("Could we have two portions of stew?", "Bizga ikki portsiya dimlama bera olasizmi?", "portions", "portion", "pieces"),
+        s("I am starving, let's order something!", "O'lgudek ochman, keling, biror narsa buyuramiz!", "something", "nothing", "everyone"),
+      ],
+    },
+    {
+      title: "Asar haqida fikr",
+      tip: "Fikrni yumshoq aytamiz: “In my opinion” — menimcha. “The novel was not only funny but also sad” — Roman nafaqat kulgili, balki qayg'uli ham edi.",
+      words: [
+        w("novel", "roman", "📚"),
+        w("comedy", "komediya", "🎬"),
+        w("review", "taqriz", "⭐"),
+        w("plot", "syujet"),
+        w("opinion", "fikr"),
+      ],
+      sentences: [
+        s("In my opinion, the plot was too simple.", "Menimcha, syujeti juda sodda edi.", "opinion", "review", "answer"),
+        or(s("The novel was not only funny but also sad.", "Roman nafaqat kulgili, balki qayg'uli ham edi.", "also", "so", "too"), "The novel was not only sad but also funny."),
+        or(s("Did you see the review before you bought the ticket?", "Chipta sotib olishdan oldin taqrizni ko'rdingizmi?", "before", "until", "unless"), "Taqrizni chipta sotib olishdan oldin ko'rdingizmi?"),
+        s("It is the best novel I have ever read.", "Bu men o'qigan eng yaxshi roman.", "ever", "never", "yet"),
+      ],
+    },
+  ]),
   unit(27, "🎓", "Maktab va xotiralar", "Fanlar, imtihon va avvalgi odatlar", [
     {
       title: "Fanlar",
@@ -976,6 +1188,76 @@ export const B1 = [
       ],
     },
   ]),
+  unit(59, "💼", "Ish qidiramiz", "Rezyume, suhbat va ofis hayoti", [
+    {
+      title: "Rezyume",
+      tip: "“Apply for a job” — ishga ariza topshirmoq. “For” so'zidan keyin nima uchunligi aytiladi: “I applied for this job last week”.",
+      words: [
+        w("CV", "rezyume", "📃"),
+        w("manager", "menejer", "🧑‍💼"),
+        w("employee", "xodim", "👔"),
+        w("skill", "ko'nikma"),
+        w("apply", "ariza topshirmoq"),
+      ],
+      sentences: [
+        or(s("I applied for this job last week.", "Men o'tgan hafta bu ishga ariza topshirdim.", "for", "at", "on"), "Last week I applied for this job.", "O'tgan hafta men bu ishga ariza topshirdim.", "Men bu ishga o'tgan hafta ariza topshirdim."),
+        or(s("Please send your CV to the manager.", "Iltimos, rezyumengizni menejerga yuboring.", "send", "sends", "sent"), "Rezyumengizni menejerga yuboring, iltimos."),
+        s("What skills do you have?", "Sizda qanday ko'nikmalar bor?", "skills", "skill", "rules"),
+        s("All the employees speak two languages.", "Hamma xodimlar ikki tilda gapiradi.", "speak", "speaks", "speaking"),
+      ],
+    },
+    {
+      title: "Ish suhbati",
+      tip: "Xushmuomala savolda so'z tartibi oddiy gapdagidek: “Could you tell me when the interview starts?” — Suhbat qachon boshlanishini ayta olasizmi?",
+      words: [
+        w("confident", "o'ziga ishongan", "😎"),
+        w("strength", "kuchli tomon", "💪"),
+        w("weakness", "kuchsiz tomon", "🥀"),
+        w("punctual", "vaqtida keladigan"),
+        w("hire", "ishga olmoq"),
+      ],
+      sentences: [
+        s("Could you tell me when the interview starts?", "Suhbat qachon boshlanishini ayta olasizmi?", "starts", "start", "starting"),
+        or(s("They hired her because she was confident.", "Uni o'ziga ishongani uchun ishga olishdi.", "hired", "hire", "hires"), "Because she was confident they hired her."),
+        s("My biggest strength is that I am punctual.", "Eng kuchli tomonim shuki, men vaqtida kelaman.", "strength", "weakness", "mistake"),
+        s("He asked me what my weaknesses were.", "U mendan kuchsiz tomonlarim nimaligini so'radi.", "asked", "said", "told"),
+      ],
+    },
+    {
+      title: "Ofisda bir kun",
+      tip: "“Either … or” — yo … yo: “We meet either on Monday or on Friday”. “Both … and” — ham … ham: “both the boss and the employees”.",
+      words: [
+        w("meeting", "yig'ilish", "👥"),
+        w("document", "hujjat", "📄"),
+        w("printer", "printer", "🖨️"),
+        w("boss", "boshliq"),
+        w("colleague", "hamkasb"),
+      ],
+      sentences: [
+        or(s("We meet either on Monday or on Friday.", "Biz yo dushanba, yo juma kuni uchrashamiz.", "either", "both", "neither"), "We meet either on Friday or on Monday.", "Biz yo juma, yo dushanba kuni uchrashamiz."),
+        or(s("The printer has been broken since Tuesday.", "Printer seshanbadan beri buzuq.", "since", "for", "from"), "Seshanbadan beri printer buzuq."),
+        s("My colleagues are preparing the documents.", "Hamkasblarim hujjatlarni tayyorlashyapti.", "preparing", "prepare", "prepared"),
+        s("The boss put off the meeting.", "Boshliq yig'ilishni keyinga qoldirdi.", "off", "on", "up"),
+      ],
+    },
+    {
+      title: "Taslim bo'lma!",
+      tip: "“Keep”dan keyin “-ing” keladi: “Keep trying!” — Harakat qilaver! “Give up” — taslim bo'lmoq: “Never give up” — Hech qachon taslim bo'lma.",
+      words: [
+        w("promotion", "lavozimda ko'tarilish", "📈"),
+        w("achieve", "erishmoq", "🎯"),
+        w("career", "martaba", "📊"),
+        w("challenge", "sinov (qiyin vazifa)"),
+        w("give up", "taslim bo'lmoq"),
+      ],
+      sentences: [
+        s("Keep trying and never give up.", "Harakat qilavering va hech qachon taslim bo'lmang.", "trying", "try", "tried"),
+        or(s("She got a promotion after only one year.", "U atigi bir yildan keyin yuqoriroq lavozimga ko'tarildi.", "got", "get", "getting"), "After only one year she got a promotion."),
+        or(s("You can achieve your goals if you work hard.", "Tirishib ishlasangiz, maqsadlaringizga erisha olasiz.", "achieve", "achieved", "achieving"), "If you work hard you can achieve your goals.", "Maqsadlaringizga tirishib ishlasangiz, erisha olasiz."),
+        s("This job is a real challenge for me.", "Bu ish men uchun haqiqiy sinov.", "challenge", "promotion", "salary"),
+      ],
+    },
+  ]),
   unit(29, "🚀", "Orzular", "Xayol, ehtimol va kelajak haqida gapirish", [
     {
       title: "Agar raketam bo'lganida…",
@@ -1211,6 +1493,79 @@ export const B1 = [
         or(s("If we had practiced, we would have won.", "Agar mashq qilganimizda, biz g'alaba qozongan bo'lardik.", "won", "win", "winning"), "We would have won if we had practiced.", "Agar biz mashq qilganimizda, g'alaba qozongan bo'lardik."),
         s("It was a good experience for us.", "Bu biz uchun yaxshi tajriba bo'ldi.", "for", "at", "of"),
         s("We are happy with the result.", "Biz natijadan xursandmiz."),
+      ],
+    },
+  ]),
+  unit(60, "🤝", "Do'stlik va yo'l", "Munosabatlar, fikrlar va katta safar oldidan", [
+    {
+      title: "Do'stlik sirlari",
+      tip: "“Get along with” — til topishmoq: “I get along with my cousins” — Amakivachchalarim bilan til topishaman. “Each other” — bir-birini.",
+      words: [
+        w("argue", "janjallashmoq", "😤"),
+        w("apologize", "uzr so'ramoq", "🙇"),
+        w("trust", "ishonch bildirmoq", "🤞"),
+        w("forgive", "kechirmoq"),
+        w("get along with", "til topishmoq"),
+        w("each other", "bir-birini"),
+      ],
+      sentences: [
+        s("I get along with my cousins.", "Amakivachchalarim bilan til topishaman.", "along", "up", "down"),
+        s("Good friends trust each other.", "Yaxshi do'stlar bir-biriga ishonadi.", "each", "every", "both"),
+        s("He apologized for being late.", "U kechikkani uchun uzr so'radi.", "being", "be", "was"),
+        s("We argued, but she forgave me.", "Biz janjallashdik, lekin u meni kechirdi.", "but", "so", "because"),
+      ],
+    },
+    {
+      title: "Fe'l-atvor",
+      tip: "“-ful” va “-ish” qo'shimchalari sifat yasaydi: “cheer” — “cheerful” (quvnoq), “self” — “selfish” (xudbin). “Seem” — ko'rinmoq, tuyulmoq.",
+      words: [
+        w("cheerful", "quvnoq", "😄"),
+        w("patient", "sabrli", "🧘"),
+        w("stubborn", "qaysar", "🐐"),
+        w("generous", "saxiy"),
+        w("selfish", "xudbin"),
+        w("seem", "tuyulmoq"),
+      ],
+      sentences: [
+        s("She seems shy, but she is very cheerful.", "U uyatchan tuyuladi, lekin juda quvnoq.", "seems", "seem", "seeming"),
+        s("A teacher needs to be patient.", "O'qituvchi sabrli bo'lishi kerak.", "patient", "selfish", "noisy"),
+        s("My stubborn brother never listens to advice.", "Qaysar akam hech qachon maslahatga quloq solmaydi.", "listens", "listen", "listening"),
+        s("He is as generous as his grandfather.", "U bobosidek saxiy.", "generous", "selfish", "stubborn"),
+      ],
+    },
+    {
+      title: "Ikki tomonlama fikr",
+      tip: "“However” — biroq, yangi gapni boshlaydi. “In spite of” — …ga qaramay, undan keyin ot keladi: “in spite of the rain” — yomg'irga qaramay.",
+      words: [
+        w("advantage", "afzallik", "👍"),
+        w("disadvantage", "kamchilik", "👎"),
+        w("argument", "dalil (bahsda)", "⚖️"),
+        w("however", "biroq"),
+        w("in spite of", "…ga qaramay"),
+        w("disagree", "qo'shilmaslik"),
+      ],
+      sentences: [
+        or(s("We went out in spite of the rain.", "Yomg'irga qaramay, biz tashqariga chiqdik.", "spite", "front", "case"), "In spite of the rain we went out.", "Biz yomg'irga qaramay, tashqariga chiqdik."),
+        s("The main advantage is the low price.", "Asosiy afzalligi narxining pastligi.", "advantage", "challenge", "mistake"),
+        s("I see your point. However, I disagree.", "Fikringizni tushunaman. Biroq men qo'shilmayman.", "However", "Because", "Although"),
+        s("There are strong arguments on both sides.", "Ikkala tomonda ham kuchli dalillar bor.", "both", "either", "each"),
+      ],
+    },
+    {
+      title: "Katta safar oldidan",
+      tip: "“Look forward to” — intizorlik bilan kutmoq. Undan keyin “-ing” keladi: “I look forward to seeing you” — Siz bilan ko'rishishni intizorlik bilan kutyapman.",
+      words: [
+        w("adventure", "sarguzasht", "🧭"),
+        w("culture", "madaniyat", "🎎"),
+        w("miss", "sog'inmoq", "🥺"),
+        w("departure", "jo'nab ketish"),
+        w("look forward to", "intizorlik bilan kutmoq"),
+      ],
+      sentences: [
+        s("I look forward to seeing you.", "Siz bilan ko'rishishni intizorlik bilan kutyapman.", "seeing", "see", "saw"),
+        s("By the time we arrived, the gate had closed.", "Biz yetib borgunimizcha, chiqish joyi yopilgan edi.", "had", "has", "have"),
+        or(s("I will miss my family when I am abroad.", "Chet elda bo'lganimda, oilamni sog'inaman.", "miss", "forget", "lose"), "When I am abroad I will miss my family.", "Oilamni chet elda bo'lganimda, sog'inaman."),
+        s("Traveling helps us understand other cultures.", "Sayohat boshqa madaniyatlarni tushunishga yordam beradi.", "understand", "understands", "understood"),
       ],
     },
   ]),

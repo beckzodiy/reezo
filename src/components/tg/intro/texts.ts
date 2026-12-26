@@ -15,16 +15,18 @@ export const I = {
     rating: { title: "Reytingda ko'tariling", text: "XP to'plang va do'stlaringiz bilan bellashing." },
   },
 
-  /** The question how much English the student knows. The three levels are the ones of the course */
+  /** The question how much English the student knows. The levels are the ones of the course */
   level: {
     title: "Ingliz tilini qanchalik bilasiz?",
     text: "Keling, darslarni sizga mos joydan boshlaymiz!",
     /** For those who were here before the question */
-    news: "Yangilik! Kursga 75 ta yangi missiya qo'shildi. Sizga qaysilari mos ekanini birga aniqlaymiz.",
+    news: "Yangilik! Kursga 300 ta missiya va 2 ta daraja qo'shildi: B2 va C1. Sizga mosini birga topamiz.",
     levels: [
       { about: "Endi boshlayapman", example: "Hello! My name is Ali." },
       { about: "Oddiy gaplarni tushunaman", example: "I went to the park yesterday." },
       { about: "Bemalol gaplasha olaman", example: "If I had time, I would travel more." },
+      { about: "Fikrimni erkin bayon qilaman", example: "She might have missed the train." },
+      { about: "Deyarli ona tilimdek bilaman", example: "Rarely have I seen such a view." },
     ],
     unsure: "Ikkilansangiz, birinchisini tanlang. Keyin uni Profilda o'zgartirsa bo'ladi.",
     go: "Davom etish",

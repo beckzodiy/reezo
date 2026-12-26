@@ -3,8 +3,9 @@
 export const M = {
   title: "Kunlik missiyalar",
   map: "Sayohat xaritasi",
-  mapText: (missions: number) => `Har bir viloyatda ${missions} ta missiya bor. Istalganini bosib, xaritada ko'ring.`,
-  openMap: (region: string) => `${region}. Hududni tanlash`,
+  mapText: "Istalgan joyni bosib, xaritada ko'ring.",
+  openMap: (level: string, region: string, missions: string) => `${level} daraja, ${region}, ${missions}. Hududni tanlash`,
+  changeLevel: "Darajani o'zgartirish",
   unit: (n: number) => `${n}-bo'lim`,
   count: (done: number, all: number) => `${done}/${all}`,
   missions: (done: number, all: number) => `${done} / ${all} missiya`,
@@ -12,6 +13,7 @@ export const M = {
   isNew: "Yangi",
   you: "Siz shu yerdasiz",
   nextLevel: (name: string, title: string) => `${name} · ${title} darajasiga o'tish`,
-  end: "Sayohat shu yerda tugaydi. Butun O'zbekistonni kezib chiqdingiz!",
+  nextLocked: (name: string, title: string) => `Bu daraja shu yerda tugaydi.\nKeyingisi: ${name} · ${title}`,
+  end: "Sayohat shu yerda tugaydi. O'zbekistonni ham, dunyoni ham kezib chiqdingiz!",
   endLocked: "Sayohat shu yerda tugaydi. Sizni kutib turibmiz!",
 };

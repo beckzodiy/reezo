@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { A as ADMIN } from "@/components/admin/texts";
-import { COURSE, COURSE_LESSONS, LEVELS } from "@/lib/course";
+import { LEVELS } from "@/lib/course";
 import { useDeviceSettings } from "@/lib/deviceSettings";
 import { isUnlocked, listRewards } from "@/lib/rewards";
 import { openTelegramLink, useSwipeLock } from "@/lib/telegramWebApp";
@@ -132,10 +132,10 @@ export default function ProfileView({ panel, onClosePanel }: { panel: PanelKind 
   );
 }
 
-/** How far the student is: the same numbers as on the first page */
+/** How far the student is */
 function Progress() {
   const { game, navigate } = useProfileApp();
-  const { currentUnit } = readProgress(game);
+  const { place } = readProgress(game);
   const L = P.learned;
   return (
     <Group title={L.title}>
@@ -143,7 +143,7 @@ function Progress() {
         {[
           { picture: "flame", value: game.streak, label: L.streak },
           { picture: "xp", value: formatXp(game.xp), label: L.xp },
-          { picture: "missions", value: `${game.courseDone.length}/${COURSE_LESSONS.length}`, label: L.missions },
+          { picture: "missions", value: game.courseDone.length, label: L.missions },
         ].map(({ picture, value, label }) => (
           <div key={picture}>
             <dt>{label}</dt>
@@ -154,7 +154,7 @@ function Progress() {
       </dl>
       <LinkRow
         icon="flag"
-        label={getRegion(currentUnit < 0 ? COURSE.length - 1 : currentUnit).name}
+        label={getRegion(place).name}
         sub={L.place}
         onClick={() => navigate("course")}
       />

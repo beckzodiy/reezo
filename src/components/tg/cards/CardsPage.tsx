@@ -23,8 +23,7 @@ export default function CardsPage({
   onBack: () => void;
 }) {
   // Begins there
-  const { currentUnit } = readProgress(place);
-  const [level, setLevel] = useState(() => Math.max(0, LEVELS.findIndex(({ units }) => units.includes(COURSE[currentUnit]))));
+  const [level, setLevel] = useState(() => readProgress(place).level);
   const total = countKnown();
   return (
     <>
@@ -34,12 +33,10 @@ export default function CardsPage({
         <p className="mb-1.5 text-sm font-bold">{C.known(total.done, total.all)}</p>
         <Bar value={total.done} max={total.all} />
       </div>
-      <Segmented
-        options={LEVELS.map(({ name, title }, id) => ({ id, label: name, note: title }))}
-        value={level}
-        onChange={setLevel}
-        className="mb-4"
-      />
+      <Segmented options={LEVELS.map(({ name }, id) => ({ id, label: name }))} value={level} onChange={setLevel} />
+      <h2 className="mb-3 mt-5 font-heading text-lg font-bold">
+        {LEVELS[level].name} · {LEVELS[level].title}
+      </h2>
       <ul className="grid grid-cols-2 gap-3">
         {LEVELS[level].units.map((unit) => {
           const index = COURSE.indexOf(unit);
