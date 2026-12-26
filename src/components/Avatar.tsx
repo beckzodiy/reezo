@@ -17,6 +17,7 @@ export default function Avatar({ name, photoUrl, className }: { name: string; ph
         <img
           src={photoUrl}
           alt=""
+          loading="lazy" // the ranking has all students
           referrerPolicy="no-referrer"
           onLoad={() => setLoadedUrl(photoUrl)}
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${

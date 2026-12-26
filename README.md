@@ -167,7 +167,7 @@ Ilova har bir o'quvchidan bir marta ingliz tilini qanchalik bilishini so'raydi (
 - "Muz qalqon" (`src/lib/streak.ts`) 10 QCOIN turadi, ko'pi bilan 2 tasini saqlash mumkin. O'quvchi bir kun kelmasa, qalqon o'zi ishlaydi va seriya uzilmaydi. O'tib ketgan kunni keyin sotib olingan qalqon bilan yopib bo'lmaydi.
 - Xato javob berilgan so'z va gaplar `mistakes` jadvalida yig'iladi va "Xatolar ustida ishlash" mashqida qayta so'raladi. To'g'ri javobdan keyin ro'yxatdan chiqadi.
 - Mukofotlar va ularning shartlari `src/lib/rewards.ts` faylida.
-- Reytingda (`src/lib/rating.ts`) birinchi 50 o'quvchi va o'quvchining o'z o'rni ko'rinadi. Strelka kechagi o'ringa nisbatan o'zgarishni bildiradi.
+- Reytingda (`src/lib/rating.ts`) hamma o'quvchi ko'rinadi, XP'si yo'qlar ham: ular ro'yxat oxirida, o'rin raqamisiz turadi. Sahifa 100 tadan yuklaydi. O'quvchining o'z o'rni pastda doim ko'rinib turadi. Strelka kechagi o'ringa nisbatan o'zgarishni bildiradi.
 - Telefon tebranishi butun ilovada bitta funksiya orqali ishlaydi: `src/lib/haptics.ts` faylidagi `vibrate`. Faqat muhim narsalar bitta turtki bilan seziladi, qolgani jim. To'liq ro'yxat: `docs/design/haptics.md`.
 
 ### Bo'ta

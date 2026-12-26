@@ -7,7 +7,8 @@ import { addDays, getWeekday, tashkentDay } from "./time";
 export const PERIODS = ["week", "month", "all"] as const;
 export type Period = (typeof PERIODS)[number];
 
-const TOP_SIZE = 50;
+/** How many students come at once. The page asks for the next ones when somebody scrolls that far */
+const PAGE_SIZE = 100;
 
 export interface RatingEntry {
   place: number;
@@ -26,7 +27,9 @@ export interface RatingEntry {
 
 export interface Rating {
   top: RatingEntry[];
-  /** The own entry, also if it is not among the first ones, and the XP of the student one place higher */
+  /** How many students there are in all */
+  count: number;
+  /** The own entry, also if it is not among these, and the XP of the student one place higher. Null only for the main admin */
   me: (RatingEntry & { nextXp: number | null }) | null;
 }
 
@@ -36,31 +39,35 @@ function getStart(period: Period): string {
   return period === "month" ? `${today.slice(0, 7)}-01` : "";
 }
 
-export async function getRating(userId: string, period: Period): Promise<Rating> {
+/** Every student has a place, also without XP. `after` is the last place that the page has already */
+export async function getRating(userId: string, period: Period, after = 0): Promise<Rating> {
   const { results } = await getRequestContext()
     .env.DB.prepare(
       `WITH sums AS (
          SELECT userId, sum(xp) AS xp, sum(CASE WHEN day < ?1 THEN xp ELSE 0 END) AS before
-         FROM xp_events WHERE day >= ?2 GROUP BY userId HAVING sum(xp) > 0
-       ), places AS (
-         SELECT u.id, u.publicId, u.name, u.photoUrl, s.xp, s.before,
-                row_number() OVER now AS place, lag(s.xp) OVER now AS nextXp,
-                row_number() OVER (ORDER BY s.before DESC, u.createdAt, u.id) AS placeBefore
-         FROM sums s JOIN users u ON u.id = s.userId
+         FROM xp_events WHERE day >= ?2 GROUP BY userId
+       ), students AS (
+         -- A fine can cost more than somebody has earned in this period
+         SELECT u.id, u.publicId, u.name, u.photoUrl, u.createdAt, max(coalesce(s.xp, 0), 0) AS xp, max(coalesce(s.before, 0), 0) AS before
+         FROM users u LEFT JOIN sums s ON s.userId = u.id
          WHERE ${IS_SHOWN}
-         WINDOW now AS (ORDER BY s.xp DESC, u.createdAt, u.id)
+       ), places AS (
+         SELECT *, count(*) OVER () AS count, row_number() OVER now AS place, lag(xp) OVER now AS nextXp,
+                row_number() OVER (ORDER BY before DESC, createdAt, id) AS placeBefore
+         FROM students
+         WINDOW now AS (ORDER BY xp DESC, createdAt, id)
        )
-       SELECT u.id, u.publicId, u.name, u.xp, u.place, u.nextXp,
-              CASE WHEN u.before > 0 THEN u.placeBefore - u.place END AS moved,
+       SELECT u.id, u.publicId, u.name, u.xp, u.place, u.nextXp, u.count,
+              CASE WHEN u.before > 0 AND u.xp > 0 THEN u.placeBefore - u.place END AS moved,
               ${SHOWN_PHOTO} AS photoUrl,
               (SELECT name FROM usernames WHERE userId = u.id AND isMain = 1) AS username,
               CASE WHEN EXISTS (SELECT 1 FROM premium WHERE userId = u.id AND expiresAt > ?3)
                    THEN coalesce(p.badge, ?4) END AS badge
        FROM places u LEFT JOIN profiles p ON p.userId = u.id LEFT JOIN photos ph ON ph.userId = u.id
-       WHERE u.place <= ?5 OR u.id = ?6 ORDER BY u.place`
+       WHERE (u.place > ?5 AND u.place <= ?5 + ${PAGE_SIZE}) OR u.id = ?6 ORDER BY u.place`
     )
-    .bind(tashkentDay(), getStart(period), new Date().toISOString(), DEFAULT_BADGE, TOP_SIZE, userId)
-    .all<Omit<RatingEntry, "isMe"> & { id: string; nextXp: number | null }>();
+    .bind(tashkentDay(), getStart(period), new Date().toISOString(), DEFAULT_BADGE, after, userId)
+    .all<Omit<RatingEntry, "isMe"> & { id: string; nextXp: number | null; count: number }>();
 
   const toEntry = ({ id, publicId, name, username, photoUrl, xp, place, badge, moved }: (typeof results)[number]): RatingEntry => ({
     place,
@@ -75,7 +82,8 @@ export async function getRating(userId: string, period: Period): Promise<Rating>
   });
   const mine = results.find((r) => r.id === userId);
   return {
-    top: results.filter((r) => r.place <= TOP_SIZE).map(toEntry),
+    top: results.filter((r) => r.place > after && r.place <= after + PAGE_SIZE).map(toEntry),
+    count: results[0]?.count ?? 0,
     me: mine ? { ...toEntry(mine), nextXp: mine.nextXp } : null,
   };
 }

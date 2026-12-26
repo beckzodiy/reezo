@@ -128,6 +128,15 @@ it, and Telegram refuses to send on a deleted one ("wrong story file specified")
 
 Not tried, because only a real channel can show it: how Telegram answers when the bot takes somebody out.
 
+## What they showed for the ranking with everybody in it
+
+| What | Result |
+| --- | --- |
+| Places | every active student has one, also without XP or after a fine. A dash stands there instead of a number |
+| Pages of 100 | every place once, a button if the internet is gone, 5,000 students in 0.27 s |
+| The podium | only for students with XP. On a Monday morning Bo'ta invites to be the first, above the list |
+| In the browser | light 375 × 667, dark 320 × 568, and Safari's engine |
+
 ## How to undo it
 
 The redesign of 25 December changes neither the server nor the database. To go back, revert its commit and push: progress,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { ChevronDown, ChevronUp, Search } from "lucide-react";
 import Avatar from "@/components/Avatar";
@@ -9,7 +9,7 @@ import Bota from "./bota/Bota";
 import { Badge } from "./profile/parts";
 import { P } from "./profile/texts";
 import { formatXp } from "./progress";
-import { Art, ErrorState, Header, Segmented } from "./ui";
+import { Art, Dots, ErrorState, Header, Segmented } from "./ui";
 import type { Send } from "./useApi";
 
 const PERIODS: { id: Period; label: string; about: string; empty: string }[] = [
@@ -36,7 +36,7 @@ const PODIUM = [
 ];
 const RISE = { type: "spring", stiffness: 260, damping: 22 } as const;
 
-/** The students with the most XP */
+/** All students, those with the most XP first */
 export default function RatingView({
   send,
   onSearch,
@@ -57,18 +57,32 @@ export default function RatingView({
   const { about, empty } = PERIODS.find((p) => p.id === period)!;
   const rating = ratings[period];
 
+  /** Loads the first places, or those after a place, and leaves the others as they are */
+  const fetchPlaces = useCallback(
+    async (after: number) => {
+      const loaded = await send<Rating>(`/api/rating?period=${period}&after=${after}`);
+      setRatings((all) => {
+        const old = all[period]?.top ?? [];
+        const top = [...old.slice(0, after), ...loaded.top, ...old.slice(after + loaded.top.length)].slice(0, loaded.count);
+        return { ...all, [period]: { ...loaded, top } };
+      });
+    },
+    [send, period]
+  );
   const load = useCallback(() => {
     setFailed(false);
-    send<Rating>(`/api/rating?period=${period}`).then(
-      (loaded) => setRatings((old) => ({ ...old, [period]: loaded })),
-      () => setFailed(true)
-    );
-  }, [send, period]);
+    fetchPlaces(0).catch(() => setFailed(true));
+  }, [fetchPlaces]);
   useEffect(load, [load]);
 
   let content: ReactNode;
-  if (rating?.top.length) content = <Places key={period} rating={rating} onOpen={onOpen} onStudy={onStudy} />;
-  else if (rating) content = <Nobody text={empty} onStudy={onStudy} />;
+  if (rating)
+    content = (
+      <>
+        {!rating.top[0]?.xp && <Nobody text={empty} onStudy={onStudy} />}
+        <Places key={period} rating={rating} onMore={fetchPlaces} onOpen={onOpen} onStudy={onStudy} />
+      </>
+    );
   else if (failed) content = <ErrorState message="" onRetry={load} />;
   else content = <Skeleton />;
 
@@ -90,7 +104,21 @@ export default function RatingView({
   );
 }
 
-function Places({ rating: { top, me }, onOpen, onStudy }: { rating: Rating; onOpen: (entry: RatingEntry) => void; onStudy: () => void }) {
+function Places({
+  rating: { top, count, me },
+  onMore,
+  onOpen,
+  onStudy,
+}: {
+  rating: Rating;
+  /** Loads what comes after a place */
+  onMore: (after: number) => Promise<void>;
+  onOpen: (entry: RatingEntry) => void;
+  onStudy: () => void;
+}) {
+  // Nobody stands on the podium without XP
+  const winners = top.slice(0, PODIUM.length).filter(({ xp }) => xp > 0);
+  const others = top.slice(winners.length);
   /** The own place on the podium or in the list, if it is there */
   const [mine, setMine] = useState<HTMLElement | null>(null);
   const [seesMine, setSeesMine] = useState(!!me && me.place <= top.length);
@@ -107,53 +135,55 @@ function Places({ rating: { top, me }, onOpen, onStudy }: { rating: Rating; onOp
 
   return (
     <>
-      <div className="mx-auto mb-6 grid max-w-sm grid-cols-3 items-end">
-        {PODIUM.map(({ place, avatar, ...step }) => {
-          const entry = top[place - 1];
-          if (!entry) return <div key={place} />;
-          return (
-            <button
-              key={place}
-              ref={entry.isMe ? setMine : undefined}
-              type="button"
-              disabled={!entry.publicId}
-              onClick={() => onOpen(entry)}
-              aria-label={describe(entry)}
-              className="tg-press flex min-w-0 flex-col items-center"
-            >
-              <motion.span
-                className={`flex w-full flex-col items-center px-1 ${place === 1 ? "pt-8" : ""}`}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ ...RISE, delay: step.delay + 0.18 }}
+      {winners.length > 0 && (
+        <div className="mx-auto mb-6 grid max-w-sm grid-cols-3 items-end">
+          {PODIUM.map(({ place, avatar, ...step }) => {
+            const entry = winners[place - 1];
+            if (!entry) return <div key={place} />;
+            return (
+              <button
+                key={place}
+                ref={entry.isMe ? setMine : undefined}
+                type="button"
+                disabled={!entry.publicId}
+                onClick={() => onOpen(entry)}
+                aria-label={describe(entry)}
+                className="tg-press flex min-w-0 flex-col items-center"
               >
-                <span className="relative rounded-full p-1" style={{ background: step.color }}>
-                  <Avatar name={entry.name} photoUrl={entry.photoUrl} className={avatar} />
-                  {place === 1 && <Crown />}
-                  <Art name={`medal${place}`} className="absolute -bottom-2 -right-2 w-8" />
-                </span>
-                <Name entry={entry} className={`mt-2.5 max-w-full text-sm font-bold ${entry.isMe ? "text-tg-gold-text" : ""}`} />
-                <span className="font-heading text-sm font-bold text-tg-gold-text">{formatXp(entry.xp)} XP</span>
-              </motion.span>
-              <span className="mt-2 block w-full overflow-hidden px-0.5" style={{ height: step.height }}>
                 <motion.span
-                  className="flex h-full items-center justify-center rounded-t-xl border-t-[5px] font-heading text-2xl font-bold"
-                  style={{ background: step.color, borderColor: step.edge, color: step.ink }}
-                  initial={{ y: "100%" }}
-                  animate={{ y: 0 }}
-                  transition={{ ...RISE, delay: step.delay }}
+                  className={`flex w-full flex-col items-center px-1 ${place === 1 ? "pt-8" : ""}`}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ ...RISE, delay: step.delay + 0.18 }}
                 >
-                  {place}
+                  <span className="relative rounded-full p-1" style={{ background: step.color }}>
+                    <Avatar name={entry.name} photoUrl={entry.photoUrl} className={avatar} />
+                    {place === 1 && <Crown />}
+                    <Art name={`medal${place}`} className="absolute -bottom-2 -right-2 w-8" />
+                  </span>
+                  <Name entry={entry} className={`mt-2.5 max-w-full text-sm font-bold ${entry.isMe ? "text-tg-gold-text" : ""}`} />
+                  <span className="font-heading text-sm font-bold text-tg-gold-text">{formatXp(entry.xp)} XP</span>
                 </motion.span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
+                <span className="mt-2 block w-full overflow-hidden px-0.5" style={{ height: step.height }}>
+                  <motion.span
+                    className="flex h-full items-center justify-center rounded-t-xl border-t-[5px] font-heading text-2xl font-bold"
+                    style={{ background: step.color, borderColor: step.edge, color: step.ink }}
+                    initial={{ y: "100%" }}
+                    animate={{ y: 0 }}
+                    transition={{ ...RISE, delay: step.delay }}
+                  >
+                    {place}
+                  </motion.span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-      {top.length > 3 && (
+      {others.length > 0 && (
         <ol className="tg-card overflow-hidden rounded-3xl">
-          {top.slice(3).map((entry) => (
+          {others.map((entry) => (
             <li
               key={entry.place}
               ref={entry.isMe ? setMine : undefined}
@@ -165,10 +195,44 @@ function Places({ rating: { top, me }, onOpen, onStudy }: { rating: Rating; onOp
         </ol>
       )}
 
-      {!seesMine && <Mine me={me} onOpen={onOpen} onStudy={onStudy} />}
+      {top.length < count && <More key={top.length} onSeen={() => onMore(top.length)} />}
+
+      {!seesMine && me && winners.length > 0 && <Mine me={me} onOpen={onOpen} onStudy={onStudy} />}
       {/* So that it does not cover the end of the list */}
-      {(top.length > 3 || !mine) && <div className="h-16" />}
+      {(others.length > 0 || !mine) && <div className="h-16" />}
     </>
+  );
+}
+
+/** The end of what is loaded. The next places come by themselves before anybody gets there */
+function More({ onSeen }: { onSeen: () => Promise<void> }) {
+  const [end, setEnd] = useState<HTMLElement | null>(null);
+  const [failed, setFailed] = useState(false);
+  const seen = useRef(onSeen);
+  seen.current = onSeen;
+  useEffect(() => {
+    if (!end || failed) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries[entries.length - 1].isIntersecting) return;
+        observer.disconnect();
+        seen.current().catch(() => setFailed(true));
+      },
+      { rootMargin: "0px 0px 900px" }
+    );
+    observer.observe(end);
+    return () => observer.disconnect();
+  }, [end, failed]);
+  return (
+    <div ref={setEnd} className="flex h-16 items-center justify-center">
+      {failed ? (
+        <button type="button" onClick={() => setFailed(false)} className="tg-button-plain rounded-full px-6 py-2.5 text-sm font-bold">
+          Yana ko&apos;rsatish
+        </button>
+      ) : (
+        <Dots />
+      )}
+    </div>
   );
 }
 
@@ -199,7 +263,7 @@ const Crown = () => (
   </motion.svg>
 );
 
-const describe = (entry: RatingEntry) => `${entry.place}-o'rin: ${entry.isMe ? "Siz" : entry.name}, ${entry.xp} XP`;
+const describe = (entry: RatingEntry) => `${entry.xp ? `${entry.place}-o'rin: ` : ""}${entry.isMe ? "Siz" : entry.name}, ${entry.xp} XP`;
 
 function Line({ entry, note, onOpen }: { entry: RatingEntry; note?: string; onOpen: (entry: RatingEntry) => void }) {
   const small = note ?? (entry.username && `@${entry.username}`);
@@ -211,7 +275,9 @@ function Line({ entry, note, onOpen }: { entry: RatingEntry; note?: string; onOp
       aria-label={describe(entry)}
       className="flex w-full items-center gap-3 px-3 py-2.5 text-left"
     >
-      <span className="w-7 flex-shrink-0 text-center font-heading font-bold tabular-nums">{entry.place}</span>
+      <span className={`min-w-[1.75rem] flex-shrink-0 text-center font-heading font-bold tabular-nums ${entry.xp ? "" : "tg-hint"}`}>
+        {entry.xp ? entry.place : "–"}
+      </span>
       <Avatar name={entry.name} photoUrl={entry.photoUrl} className="h-10 w-10" />
       <span className="min-w-0 flex-1 leading-tight">
         <Name entry={entry} className="font-bold" />
@@ -227,15 +293,15 @@ function Line({ entry, note, onOpen }: { entry: RatingEntry; note?: string; onOp
 }
 
 /** The own place, which stays above the tab bar as long as it is not seen in the list */
-function Mine({ me, onOpen, onStudy }: { me: Rating["me"]; onOpen: (entry: RatingEntry) => void; onStudy: () => void }) {
+function Mine({ me, onOpen, onStudy }: { me: NonNullable<Rating["me"]>; onOpen: (entry: RatingEntry) => void; onStudy: () => void }) {
   return (
     <div className="tg-mine fixed inset-x-0 z-30 mx-auto max-w-xl px-3">
       <div className="overflow-hidden rounded-3xl border-2 border-tg-gold-border bg-tg-gold-tint shadow-lg">
-        {me ? (
+        {me.xp > 0 ? (
           <Line entry={me} note={getGap(me)} onOpen={onOpen} />
         ) : (
           <div className="flex items-center gap-3 py-2 pl-4 pr-2">
-            <p className="min-w-0 flex-1 text-sm font-semibold">Bitta dars qiling va reytingga qo&apos;shiling!</p>
+            <p className="min-w-0 flex-1 text-sm font-semibold">Bitta dars qiling va yuqoriga ko&apos;tariling!</p>
             <button type="button" onClick={onStudy} className="tg-button mb-1 flex-shrink-0 rounded-full px-5 py-2.5 text-sm font-bold">
               Boshlash
             </button>
