@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { getPublicProfile } from "@/lib/profileStore";
+import { checkGift, createGiftInvoice } from "@/lib/giftStore";
+import { STUDENT_GIFTS } from "@/lib/premium";
+import { findStudent, getPublicProfile } from "@/lib/profileStore";
+import { readBody, refuse, withUser } from "@/lib/respond";
 
 export const dynamic = "force-dynamic";
 export const runtime = "edge";
@@ -20,3 +23,17 @@ export async function GET(_request: Request, { params }: { params: { publicId: s
     return NextResponse.json({ error: "Tizimda xatolik yuz berdi" }, { status: 500 });
   }
 }
+
+/** Creates the invoice for Premium as a gift to this student. Body: { days } */
+export const POST = (request: Request, { params }: { params: { publicId: string } }) =>
+  withUser(async (user) => {
+    const { days } = await readBody(request);
+    const gift = STUDENT_GIFTS.find((option) => option.days === days);
+    if (!gift) return refuse("Noto'g'ri so'rov", 400);
+    if (!user.id.startsWith("tg-")) return refuse("Premium faqat Telegram orqali sovg'a qilinadi", 400);
+    const student = await findStudent(params.publicId);
+    if (!student) return refuse("Bunday profil topilmadi", 404);
+    const problem = await checkGift({ giverId: user.id, userId: student.id }, user.id);
+    if (problem) return refuse(problem, 409);
+    return NextResponse.json({ invoiceUrl: await createGiftInvoice(user, student, gift) });
+  });

@@ -318,7 +318,15 @@ Asosiy sahifadagi "Video darslar" qatori faqat Premium o'quvchilarga ochiladi va
 - Narx: `src/lib/premium.ts` faylidagi `PREMIUM_STARS` (30 kunlik obuna, avtomatik yangilanadi).
 - Birinchi marta "Premium olish" bosilganda yoki kechki eslatmalar yuborilayotganda bot webhooki (`/api/telegram/webhook`) avtomatik o'rnatiladi. Shundan keyin `/start`, `/stop`, `/terms` va `/paysupport` ham ishlaydi.
 - To'lovlar `star_payments`, adminlar bergan sovg'alar `premium_gifts` jadvalida saqlanadi. Ikkalasini `premium` ko'rinishi (view) birlashtiradi: Premium bor-yo'qligi faqat undan o'qiladi.
-- Admin faqat sovg'a qilingan Premiumni o'chira oladi. Stars bilan to'langani o'z muddatigacha ishlaydi.
+- Admin faqat o'zi yoki do'stlar uchun berilgan Premiumni o'chira oladi. Stars bilan to'langani, boshqa o'quvchining sovg'asi ham, o'z muddatigacha ishlaydi.
+
+**O'quvchidan o'quvchiga sovg'a** (`src/lib/giftStore.ts`):
+
+- Haftalik, oylik yoki umumiy reytingda birinchi 10 talikka kirgan o'quvchining profilida "Premium sovg'a qilish" qatori chiqadi (`GIFT_PLACES`). O'ziga sovg'a qilib bo'lmaydi.
+- 7 kun 7 Stars, 30 kun 30 Stars turadi (`STUDENT_GIFTS`, `src/lib/premium.ts`). Bir marta to'lanadi, o'zi yangilanmaydi.
+- Sovg'a qilganning ismi va rasmi olgan o'quvchining profilida sovg'a muddati davomida turadi: 7 yoki 30 kun (`premium_gifts.shownUntil`).
+- Olgan o'quvchiga bot yozadi va ilovada sovg'a qutisi ochiladi. Premiumi borga sovg'a uning oxiriga qo'shiladi, obunasi yangilansa, sovg'a ham u bilan suriladi.
+- Shartlar to'lovdan oldin yana tekshiriladi. Pul qaytarilsa, sovg'a tugaydi, ism ham o'chadi. Olgan hisob shu orada o'chirilgan bo'lsa, bot Stars'ni o'zi qaytaradi.
 
 O'quvchini to'xtatish uchun admin panelda uni **bloklang**: o'chirilgan Telegram hisobi keyingi kirishda qayta yaratiladi.
 

@@ -9,6 +9,8 @@ import { M } from "./texts";
 
 /** Between two lessons a few small tiles lead on. How far below a lesson they lie, in percent of the picture */
 const STUDS = [10.4, 12.6];
+/** How far below the next lesson the clouds begin, in percent of the picture */
+const CLEAR = 9;
 const BOTA_AWAY = 26;
 const BOTA_CLOSE = 22;
 /**
@@ -44,13 +46,14 @@ export default function UnitMap({
   const isDark = useTheme() === "dark";
   const [isLoaded, setLoaded] = useState(false);
   const unit = COURSE[index];
-  const state = progress.stateOf(index);
   const side = sideOf(index);
   const sightSide = sightSideOf(index);
   const points = stopsOf(index);
   const sight = getSight(index);
-  const wasLocked = index > 0 && progress.stateOf(index - 1) === "locked";
   const nextAt = unit.lessons.indexOf(progress.current!);
+  const isAhead = (number: number) => COURSE[number].lessons.some((lesson) => progress.stateOfLesson(lesson) === "locked");
+  /** Where the clouds begin: behind the next lesson, or where the unit does. Null if those of the unit before go on */
+  const cloudsFrom = nextAt >= 0 ? points[nextAt].y + CLEAR : index > 0 && isAhead(index - 1) ? null : 0;
   // The name of the landmark makes room for Bo'ta
   const nameAt = sight.at + 13;
   const botaAt = points[nextAt]?.y;
@@ -74,7 +77,15 @@ export default function UnitMap({
         className={`tg-map-picture ${isLoaded ? "" : "opacity-0"}`}
       />
       {isLoaded && <Train unit={unit.number} isDark={isDark} />}
-      {state === "locked" && <div aria-hidden className="tg-mist" data-begins={!wasLocked || undefined} data-turned={index % 2 > 0 || undefined} />}
+      {isAhead(index) && (
+        <div
+          aria-hidden
+          className="tg-mist"
+          data-turned={index % 2 > 0 || undefined}
+          data-begins={cloudsFrom !== null || undefined}
+          style={{ "--from": `${cloudsFrom}%` } as CSSProperties}
+        />
+      )}
 
       <header className="tg-map-sign" style={{ [side < 0 ? "right" : "left"]: "3%" }}>
         <p className="text-[11px] font-bold text-tg-main-text">

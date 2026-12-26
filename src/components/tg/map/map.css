@@ -67,8 +67,8 @@
   pointer-events: none;
 }
 .tg-train[data-ready] { opacity: 1; }
-/* Mist and clouds lie over everything that is still to come, see scripts/city/clouds.py. Every second time the clouds are
-   turned round, so that they do not look alike */
+/* Mist and clouds lie over all lessons that are still to come, see scripts/city/clouds.py. In every second unit the clouds
+   are turned round, so that they do not look alike */
 .tg-mist, .tg-mist::before, .tg-mist::after {
   content: "";
   position: absolute;
@@ -78,12 +78,12 @@
   background: var(--tg-page);
   opacity: 0.52;
 }
-.tg-mist::after { background: url("/map/clouds.webp") 0 0 / 100% 100%; }
-[data-theme="dark"] .tg-mist::after { background-image: url("/map/clouds-night.webp"); }
+.tg-mist::after { background: url("/map/clouds.webp?v=2") 0 0 / 100% 100%; }
+[data-theme="dark"] .tg-mist::after { background-image: url("/map/clouds-night.webp?v=2"); }
 .tg-mist[data-turned]::after { transform: scaleX(-1); }
 .tg-mist[data-begins] {
-  -webkit-mask-image: linear-gradient(transparent, #000 14%);
-  mask-image: linear-gradient(transparent, #000 14%);
+  -webkit-mask-image: linear-gradient(transparent var(--from), #000 calc(var(--from) + 14%));
+  mask-image: linear-gradient(transparent var(--from), #000 calc(var(--from) + 14%));
 }
 .tg-map-sign {
   position: absolute;

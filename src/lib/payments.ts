@@ -1,7 +1,9 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { appButton, callBotApi, ensureWebhook, toUserId } from "./botApi";
 import { connectChannel, onChannelMember, onSubscription, type MemberUpdate, type SharedChat } from "./channelStore";
-import { PREMIUM_PERIOD_SECONDS, PREMIUM_STARS } from "./premium";
+import { checkGift, onGiftPaid, onGiftRefunded, readGift } from "./giftStore";
+import { toIsoSql } from "./gifts";
+import { PREMIUM_PERIOD_SECONDS, PREMIUM_STARS, STUDENT_GIFTS } from "./premium";
 import { onMembership, setReachable } from "./reach";
 import { switchReminders, welcome } from "./reminders";
 import { onStory, type StoryMessage } from "./storyStore";
@@ -102,7 +104,8 @@ const TERMS_TEXT = `Qooduq Premium shartlari
 
 • Narxi: ${PREMIUM_STARS} Telegram Stars, 30 kunga.
 • Obuna har 30 kunda avtomatik yangilanadi.
-• Uni istalgan vaqtda Telegram sozlamalarida, "Stars" bo'limida bekor qilish mumkin. Premium to'langan muddat oxirigacha ishlaydi.
+• Sovg'a qilingan Premium (${STUDENT_GIFTS.map(({ days, stars }) => `${days} kun: ${stars} Stars`).join(", ")}) bir marta to'lanadi va o'zi yangilanmaydi.
+• Obunani istalgan vaqtda Telegram sozlamalarida, "Stars" bo'limida bekor qilish mumkin. Premium to'langan muddat oxirigacha ishlaydi.
 • 18 yoshga to'lmagan bo'lsangiz, to'lovdan oldin ota-onangizdan ruxsat oling.
 • Savollar va pulni qaytarish: /paysupport`;
 
@@ -113,6 +116,11 @@ const STOP_TEXT =
 export async function handleUpdate(update: Update): Promise<object | null> {
   const checkout = update.pre_checkout_query;
   if (checkout) {
+    const gift = readGift(checkout.invoice_payload);
+    if (gift) {
+      const error = await checkGift(gift, toUserId(checkout.from.id));
+      return { method: "answerPreCheckoutQuery", pre_checkout_query_id: checkout.id, ok: !error, ...(error && { error_message: error }) };
+    }
     // An invoice link can be forwarded, but it must be paid by the account that gets Premium
     const ok = checkout.invoice_payload === `${PAYLOAD_PREFIX}tg-${checkout.from.id}`;
     return {
@@ -140,33 +148,41 @@ export async function handleUpdate(update: Update): Promise<object | null> {
   if (!message) return null;
 
   const payment = message.successful_payment;
+  const gift = payment && readGift(payment.invoice_payload);
+  if (gift) {
+    await onGiftPaid(gift, payment.telegram_payment_charge_id, payment.total_amount);
+    return null;
+  }
   if (payment?.invoice_payload.startsWith(PAYLOAD_PREFIX)) {
     const expires = payment.subscription_expiration_date ?? message.date + PREMIUM_PERIOD_SECONDS;
     // Premium is celebrated when it was bought, and not when Telegram renews it
     const isNew = !payment.is_recurring || !!payment.is_first_recurring;
+    const userId = payment.invoice_payload.slice(PAYLOAD_PREFIX.length);
+    const [until, paidAt] = [expires, message.date].map((seconds) => new Date(seconds * 1000).toISOString());
     // Telegram repeats an update until it is answered, so saving it twice must be harmless
-    await d1()
-      .prepare(
-        `INSERT INTO star_payments (chargeId, userId, stars, expiresAt, createdAt, isNew) VALUES (?, ?, ?, ?, ?, ?)
-         ON CONFLICT(chargeId) DO UPDATE SET expiresAt = max(expiresAt, excluded.expiresAt), renews = 1`
-      )
-      .bind(
-        payment.telegram_payment_charge_id,
-        payment.invoice_payload.slice(PAYLOAD_PREFIX.length),
-        payment.total_amount,
-        new Date(expires * 1000).toISOString(),
-        new Date(message.date * 1000).toISOString(),
-        isNew ? 1 : 0
-      )
-      .run();
+    await d1().batch([
+      // Gifts come after what was paid for. When a subscription goes on, they move with it, or else they would be lost
+      d1()
+        .prepare(
+          `UPDATE premium_gifts SET expiresAt = ${toIsoSql("julianday(expiresAt) + max(0, julianday(?2) - julianday(paid.until))")}
+           FROM (SELECT max(coalesce(max(expiresAt), ''), ?3) AS until FROM star_payments WHERE userId = ?1 AND refunded = 0) AS paid
+           WHERE userId = ?1 AND endedAt IS NULL AND expiresAt > paid.until`
+        )
+        .bind(userId, until, paidAt),
+      d1()
+        .prepare(
+          `INSERT INTO star_payments (chargeId, userId, stars, expiresAt, createdAt, isNew) VALUES (?, ?, ?, ?, ?, ?)
+           ON CONFLICT(chargeId) DO UPDATE SET expiresAt = max(expiresAt, excluded.expiresAt), renews = 1`
+        )
+        .bind(payment.telegram_payment_charge_id, userId, payment.total_amount, until, paidAt, isNew ? 1 : 0),
+    ]);
     return null;
   }
 
   if (message.refunded_payment) {
-    await d1()
-      .prepare("UPDATE star_payments SET refunded = 1 WHERE chargeId = ?")
-      .bind(message.refunded_payment.telegram_payment_charge_id)
-      .run();
+    const chargeId = message.refunded_payment.telegram_payment_charge_id;
+    await d1().prepare("UPDATE star_payments SET refunded = 1 WHERE chargeId = ?").bind(chargeId).run();
+    await onGiftRefunded(chargeId);
     return null;
   }
 

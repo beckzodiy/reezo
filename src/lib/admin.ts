@@ -201,7 +201,7 @@ export async function getSchoolNumbers(): Promise<SchoolNumbers> {
          (SELECT count(*) FROM xp_events WHERE day = ?5 AND ${IS_LEARNING}) AS lessonsToday,
          (SELECT count(DISTINCT userId) FROM premium WHERE expiresAt > ?6) AS premium,
          (SELECT count(DISTINCT userId) FROM premium WHERE expiresAt > ?6 AND giver IS NULL) AS premiumPaid,
-         (SELECT coalesce(sum(stars), 0) FROM star_payments WHERE refunded = 0) AS stars`
+         (SELECT coalesce(sum(stars), 0) FROM star_payments WHERE refunded = 0) + (SELECT coalesce(sum(stars), 0) FROM premium_gifts) AS stars`
     )
     .bind(
       midnight,

@@ -39,6 +39,29 @@ function getStart(period: Period): string {
   return period === "month" ? `${today.slice(0, 7)}-01` : "";
 }
 
+/** The best of the places that a student has in the rankings of the three periods */
+export async function getBestPlace(userId: string): Promise<number | null> {
+  // The same order as in getRating()
+  const row = await getRequestContext()
+    .env.DB.prepare(
+      `WITH sums AS (
+         SELECT userId, sum(xp) AS ever, sum(CASE WHEN day >= ?1 THEN xp ELSE 0 END) AS month, sum(CASE WHEN day >= ?2 THEN xp ELSE 0 END) AS week
+         FROM xp_events GROUP BY userId
+       ), places AS (
+         SELECT u.id,
+                row_number() OVER (ORDER BY max(coalesce(s.ever, 0), 0) DESC, u.createdAt, u.id) AS ever,
+                row_number() OVER (ORDER BY max(coalesce(s.month, 0), 0) DESC, u.createdAt, u.id) AS month,
+                row_number() OVER (ORDER BY max(coalesce(s.week, 0), 0) DESC, u.createdAt, u.id) AS week
+         FROM users u LEFT JOIN sums s ON s.userId = u.id
+         WHERE ${IS_SHOWN}
+       )
+       SELECT min(ever, month, week) AS place FROM places WHERE id = ?3`
+    )
+    .bind(getStart("month"), getStart("week"), userId)
+    .first<{ place: number }>();
+  return row && row.place;
+}
+
 /** Every student has a place, also without XP: with the same XP, who joined first is higher. `after` is the last place that the page has already */
 export async function getRating(userId: string, period: Period, after = 0): Promise<Rating> {
   const { results } = await getRequestContext()

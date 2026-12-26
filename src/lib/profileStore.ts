@@ -1,8 +1,10 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { listCollectibles } from "./collectionStore";
-import { IS_SHOWN, PHOTO_URL, updateUser, type User } from "./db";
+import { IS_SHOWN, PHOTO_URL, toUser, updateUser, type User, type UserRow } from "./db";
 import { getResults } from "./game";
 import { seeTree } from "./gardenStore";
+import { listGivers } from "./gifts";
+import { canGetGift } from "./giftStore";
 import { getPremiumUntil } from "./payments";
 import {
   BIO_LENGTH,
@@ -70,7 +72,7 @@ const findProfile = (condition: string, value: string) =>
 const toLook = ({ badge, emoji, color, pattern }: Row) => ({ badge: badge ?? DEFAULT_BADGE, emoji, color, pattern });
 
 export async function getMyProfile(userId: string): Promise<MyProfile> {
-  const [row, usernames] = await Promise.all([findProfile("u.id = ?", userId), listNames(userId)]);
+  const [row, usernames, givers] = await Promise.all([findProfile("u.id = ?", userId), listNames(userId), listGivers(userId)]);
   if (!row) throw new Error("There is no such user");
   return {
     ...toLook(row),
@@ -92,7 +94,14 @@ export async function getMyProfile(userId: string): Promise<MyProfile> {
     showTelegram: row.showTelegram === 1,
     goal: row.goal ?? GOALS[0],
     reminders: row.reminders !== 0,
+    givers,
   };
+}
+
+/** The account behind a profile that others can open */
+export async function findStudent(publicId: string): Promise<User | null> {
+  const row = await d1().prepare(`SELECT u.* FROM users u WHERE u.publicId = ? AND ${IS_SHOWN}`).bind(publicId).first<UserRow>();
+  return row && toUser(row);
 }
 
 /** What everybody may see of a student. What the student does not show never leaves the server. */
@@ -100,11 +109,13 @@ export async function getPublicProfile(publicId: string): Promise<PublicProfile 
   const row = await findProfile(`u.publicId = ? AND ${IS_SHOWN}`, publicId);
   if (!row) return null;
   const isPremium = (await getPremiumUntil(row.id)) !== null;
-  const [usernames, tree, results, things] = await Promise.all([
+  const [usernames, tree, results, things, givers, takesGifts] = await Promise.all([
     listNames(row.id),
     row.showTree === 0 ? null : seeTree(row.id, isPremium),
     row.showAwards === 0 ? null : getResults(row.id, isPremium),
     row.showThings === 0 ? [] : listCollectibles(row.id),
+    listGivers(row.id),
+    canGetGift(row.id),
   ]);
   return {
     name: row.name.split(" ")[0],
@@ -118,6 +129,8 @@ export async function getPublicProfile(publicId: string): Promise<PublicProfile 
     items: things
       .filter((c) => c.onProfile && !c.hidden)
       .map(({ id, item, variant, number, quantity, createdAt }) => ({ id, item, variant, number, quantity, createdAt })),
+    givers,
+    takesGifts,
   };
 }
 

@@ -55,6 +55,7 @@ export interface MyProfile extends Look {
   goal: Goal;
   /** The bot writes when the student stays away */
   reminders: boolean;
+  givers: Giver[];
 }
 
 /** What students can change themselves */
@@ -62,6 +63,17 @@ export type ProfileChanges = Partial<
   Look &
     Pick<MyProfile, "name" | "bio" | "showPhoto" | "showTree" | "showAwards" | "showThings" | "showTelegram" | "goal" | "reminders">
 >;
+
+/** Somebody who has given Premium to a student. For as long as the gift is, everybody sees it on that student's profile */
+export interface Giver {
+  publicId: string;
+  /** First name only */
+  name: string;
+  photoUrl: string | null;
+  days: number;
+  /** When the name goes away, in milliseconds */
+  shownUntil: number;
+}
 
 /** The profile of a student as other students see it */
 export interface PublicProfile {
@@ -79,6 +91,9 @@ export interface PublicProfile {
   /** Ids of the rewards */
   awards: string[];
   items: PublicCollectible[];
+  givers: Giver[];
+  /** Others can give Premium to this student, see STUDENT_GIFTS */
+  takesGifts: boolean;
 }
 
 /** Other students see only the first name, which ends at the first space. This keeps two first names together. */

@@ -12,7 +12,7 @@ import { FRIENDS_PER_GIFT } from "@/lib/referrals";
 import { EXAM, SKILL_NAMES } from "@/lib/skills";
 import { playEffect } from "@/lib/sound";
 import { TEST_PARAM } from "@/lib/tests";
-import { getWebApp, supports, useBackButton, type InvoiceStatus } from "@/lib/telegramWebApp";
+import { getWebApp, supports, useBackButton } from "@/lib/telegramWebApp";
 import CollectionView from "@/components/tg/CollectionView";
 import ItemPanel, { type Shown } from "@/components/tg/collection/ItemPanel";
 import { useCollection } from "@/components/tg/collection/useCollection";
@@ -32,6 +32,7 @@ import LessonView from "@/components/tg/LessonView";
 import MissionMap from "@/components/tg/map/MissionMap";
 import { preloadTiles } from "@/components/tg/map/places";
 import MistakesPlayer from "@/components/tg/MistakesPlayer";
+import { pay, waitForPayment } from "@/components/tg/pay";
 import type { PlayerApp } from "@/components/tg/player/ExercisePlayer";
 import { ProfileProvider, type PanelKind, type ProfileApp, type Say, type Screen } from "@/components/tg/profile/context";
 import { SYMBOLS } from "@/components/tg/profile/parts";
@@ -284,22 +285,11 @@ export default function TelegramMiniApp() {
   }, [hasNews, tab]);
 
   const buyPremium = async (): Promise<string | null> => {
-    const app = supports("6.1");
-    if (!app) return "Telegram ilovangizni yangilang";
     try {
-      const { invoiceUrl } = await send<{ invoiceUrl: string }>("/api/premium", "POST");
-      const status = await new Promise<InvoiceStatus>((resolve) => app.openInvoice(invoiceUrl, resolve));
-      if (status === "cancelled") return null;
-      if (status === "failed") return "To'lov amalga oshmadi";
-
-      // Telegram confirms the payment to the server separately, usually within seconds
-      for (let attempt = 0; attempt < 8; attempt++) {
-        const state = await progress.refresh().catch(() => null);
-        // The celebration follows, see `intro`
-        if (state?.premiumUntil) return null;
-        await new Promise((resolve) => setTimeout(resolve, 1500));
-      }
-      return "To'lov tekshirilmoqda. Ilovani birozdan so'ng qayta oching.";
+      if (!(await pay(() => send("/api/premium", "POST")))) return null;
+      // The celebration follows, see `intro`
+      const hasArrived = await waitForPayment(async () => !!(await progress.refresh()).premiumUntil);
+      return hasArrived ? null : "To'lov tekshirilmoqda. Ilovani birozdan so'ng qayta oching.";
     } catch (problem) {
       return toMessage(problem);
     }

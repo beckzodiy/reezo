@@ -132,7 +132,7 @@ drawn again when it was put between the third unit and the next region.
 | `panorama.py`, `icons.py` | The town behind the first page, and all small pictures |
 | `places.py` | Writes `src/components/tg/map/places.json`: names of regions and landmarks, and where the lessons lie |
 | `thumbs.py` | The small pictures in the list of regions |
-| `clouds.py <folder>` | `clouds.webp` and `clouds-night.webp`, which lie over units that are still to come |
+| `clouds.py <folder>` | `clouds.webp` and `clouds-night.webp`, which lie over all lessons that are still to come |
 | `trains.py <folder> --sheets --ways` | The trains and the tram: every wagon from all sides, and where on the map they are seen |
 
 A change of a landmark: edit its script, draw its unit, grade it. A change of the road: edit `plan.py`, draw all of
@@ -172,7 +172,8 @@ and a keyboard, and the names stay sharp and can be translated.
   level is there only if something is finished in it. *Darajani o'zgartirish* below the list asks for the level again.
 - **States:** done is turquoise with a tick, next is gold with a ring that spreads, locked is sand with a lock. White with
   a turquoise star is *open*: a mission that was left out, because its unit came later or the student has chosen a higher
-  level. The test at the end of a unit has a star. Units that are still to come lie under mist and small clouds.
+  level. The test at the end of a unit has a star. All that is still to come lies under
+  mist and heaps of clouds. They begin right behind the next lesson, so each lesson clears a piece of the road.
 - **New units:** a unit that was put before the place where a student already is says "Yangi" on its board. It pulls nobody
   back, and can be played at any time.
 - **Trains:** one train is already there when the unit comes into sight. They are drawn 30 times in a second on a small canvas,

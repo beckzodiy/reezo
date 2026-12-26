@@ -170,6 +170,18 @@ Not tried, because only a real channel can show it: how Telegram answers when th
 | A dry tree without water in the warehouse | the next lesson waters it. With water in the warehouse it does not |
 | In the browser | both ends with their XP, the hard words, the conversation, "Yana bir marta", the goals: light 375 × 667 and dark 320 × 568 |
 
+### Gifts between students, and more clouds (27 December 2026)
+
+| What | Result |
+| --- | --- |
+| Who can get Premium as a gift | the first ten of the week, the month or all time. Not oneself, not the eleventh. Asked again right before the payment |
+| The invoice | 7 Stars for 7 days, 30 for 30, once. Only the student who has asked for it can pay it |
+| After the payment | told three times by Telegram: one gift, one message of the bot. The name stands on both views of the profile for 7 or 30 days, then it is gone |
+| Two gifts at the same moment, or one for a subscription | they follow each other. When the subscription goes on, the gift moves with it |
+| The money goes back | the gift ends and the name goes. If the account was deleted meanwhile, the bot gives the money back |
+| Clouds | begin behind the next lesson, and go on over the borders of the units |
+| In the browser | light 375 × 667, dark 320 × 568, and Safari's engine. A real payment with Stars was not tried |
+
 ## How to undo it
 
 The redesign of 25 December changes neither the server nor the database. To go back, revert its commit and push: progress,
@@ -203,3 +215,6 @@ DROP TRIGGER friend_xp;
 The changes of 27 December need nothing new in the database. An older version does not know the kinds `cards` and `film` in
 `xp_events`: their XP stay in the ranking, but not in the streak, and the gardens then leave out as many of the next lessons as
 there are such rows, because they count by the number of rows.
+
+`migrations/0020_student_gifts.sql` only adds columns. An older version of the app goes on with the Premium of the gifts, but
+does not show who has given them, and an admin could end them.

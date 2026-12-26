@@ -11,6 +11,7 @@ import type { Shown } from "../collection/ItemPanel";
 import Shelf from "../collection/Shelf";
 import { RewardPicture } from "../ui";
 import { useLoaded, useProfileApp } from "./context";
+import { Givers, GiftPremium } from "./GiftPremium";
 import Page from "./Page";
 import { Badge, Group, HeadButton, Icon, Row, SwitchRow, Waiting } from "./parts";
 import ProfileHeader from "./ProfileHeader";
@@ -36,6 +37,8 @@ export function MineScreen() {
         tree: me.showTree ? see(game.garden, game.garden.species) : null,
         awards: rewards.map((r) => r.id),
         items: things.map(({ hidden, ...thing }) => thing),
+        givers: me.givers,
+        takesGifts: false,
       }}
       line={formatPhone(me.phone) || me.course}
       phone={formatPhone(me.phone)}
@@ -86,7 +89,9 @@ function ForOthers() {
 
 /** The profile of another student. The server sends only what that student shows to others. */
 export function StudentScreen({ publicId }: { publicId: string }) {
-  const { load } = useProfileApp();
+  const { load, me } = useProfileApp();
+  /** After a gift */
+  const [changed, setChanged] = useState<PublicProfile | null>(null);
   const { data, failed, retry } = useLoaded(() => load<{ profile: PublicProfile }>(`/api/students/${publicId}`));
   if (!data)
     return (
@@ -94,23 +99,33 @@ export function StudentScreen({ publicId }: { publicId: string }) {
         <Waiting failed={failed && P.student.failed} onRetry={retry} />
       </Page>
     );
-  const { profile } = data;
-  const isEmpty = !profile.bio && !profile.tree && !profile.telegram && profile.usernames.length + profile.awards.length + profile.items.length === 0;
+  const profile = changed ?? data.profile;
+  const isEmpty = !profile.bio && !profile.tree && !profile.telegram && profile.usernames.length + profile.awards.length + profile.items.length + profile.givers.length === 0;
   return (
-    <ProfilePage profile={profile} publicId={publicId} line={P.student.title} toShown={(thing) => ({ from: "student", thing, owner: profile.name })}>
+    <ProfilePage
+      profile={profile}
+      publicId={publicId}
+      line={P.student.title}
+      toShown={(thing) => ({ from: "student", thing, owner: profile.name })}
+      gift={
+        profile.takesGifts &&
+        publicId !== me.publicId && <GiftPremium publicId={publicId} name={profile.name} givers={profile.givers} onGiven={setChanged} />
+      }
+    >
       {isEmpty && <p className="px-10 py-6 text-center text-[var(--pf-soft)]">{P.student.nothing(profile.name)}</p>}
     </ProfilePage>
   );
 }
 
 function ProfilePage({
-  profile: { name, usernames, telegram, photoUrl, bio, look, tree, awards, items },
+  profile: { name, usernames, telegram, photoUrl, bio, look, tree, awards, items, givers },
   publicId,
   line,
   phone,
   toShown,
   right,
   switches,
+  gift,
   children,
 }: {
   profile: PublicProfile;
@@ -123,6 +138,8 @@ function ProfilePage({
   right?: ReactNode;
   /** Only of the own profile */
   switches?: ReactNode;
+  /** Only of one of the best students */
+  gift?: ReactNode;
   children?: ReactNode;
 }) {
   const { openThing, say } = useProfileApp();
@@ -154,6 +171,8 @@ function ProfilePage({
         </Group>
       )}
       {switches}
+      {givers.length > 0 && <Givers givers={givers} />}
+      {gift}
       {tree && <TreeCard owner={publicId} tree={tree} />}
       {rewards.length > 0 && (
         <section className="pf-section">

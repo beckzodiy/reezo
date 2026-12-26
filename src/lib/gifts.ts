@@ -1,5 +1,6 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
-import { getPremiumUntil } from "./payments";
+import { SHOWN_PHOTO } from "./db";
+import type { Giver } from "./profile";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -11,34 +12,67 @@ export interface Gift {
   /** The same id never gives Premium twice */
   id: string;
   userId: string;
-  /** Who has given it: the id of an admin, or "referrals" for friends who came, see referralStore.ts */
+  /** Who has given it: the id of an admin, "referrals" for friends who came, see referralStore.ts, or "stars" */
   adminId: string;
   /** The name that the student reads */
   giver: string;
   message: string;
   days: number;
+  /** Another student has paid for it */
+  paid?: { giverId: string; stars: number };
 }
 
+/** SQL for a date as toISOString() writes it, so that both can be compared */
+export const toIsoSql = (...date: string[]) => `strftime('%Y-%m-%dT%H:%M:%fZ', ${date.join(", ")})`;
+
 /** Gives Premium to a student. It is added to the end of what the student already has. Returns false if it was given before. */
-export async function giveGift({ id, userId, adminId, giver, message, days }: Gift): Promise<boolean> {
+export async function giveGift({ id, userId, adminId, giver, message, days, paid }: Gift): Promise<boolean> {
   const now = Date.now();
-  const until = await getPremiumUntil(userId);
-  const start = until ? Date.parse(until) : now;
   const { meta } = await d1()
     .prepare(
-      `INSERT OR IGNORE INTO premium_gifts (id, userId, giver, message, adminId, createdAt, expiresAt)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`
+      // In one step, so that two gifts at the same moment follow each other
+      `INSERT OR IGNORE INTO premium_gifts (id, userId, giver, message, adminId, createdAt, expiresAt, giverId, stars, shownUntil)
+       SELECT ?1, ?2, ?3, ?4, ?5, ?6, ${toIsoSql("max(coalesce(max(expiresAt), ''), ?7)", "?8")}, ?9, ?10, ?11
+       FROM premium WHERE userId = ?2`
     )
-    .bind(id, userId, giver, message, adminId, now, new Date(start + days * DAY_MS).toISOString())
+    .bind(
+      id,
+      userId,
+      giver,
+      message,
+      adminId,
+      now,
+      new Date(now).toISOString(),
+      `+${days} days`,
+      paid?.giverId ?? null,
+      paid?.stars ?? 0,
+      paid ? now + days * DAY_MS : null
+    )
     .run();
   return meta.changes > 0;
 }
 
-/** Ends all gifts of a student. Premium that was paid for goes on. */
+/** Those who have given Premium to this student not longer ago than their gift lasts, the latest ones first */
+export async function listGivers(userId: string): Promise<Giver[]> {
+  const { results } = await d1()
+    .prepare(
+      `SELECT u.publicId, u.name, ${SHOWN_PHOTO} AS photoUrl, g.shownUntil,
+              CAST(round((g.shownUntil - g.createdAt) / ${DAY_MS}.0) AS INTEGER) AS days, max(g.createdAt) AS latest
+       FROM premium_gifts g JOIN users u ON u.id = g.giverId
+       LEFT JOIN profiles p ON p.userId = u.id LEFT JOIN photos ph ON ph.userId = u.id
+       WHERE g.userId = ? AND g.shownUntil > ? AND g.endedAt IS NULL AND u.status = 'active'
+       GROUP BY u.id ORDER BY latest DESC`
+    )
+    .bind(userId, Date.now())
+    .all<Giver & { latest: number }>();
+  return results.map(({ latest, ...giver }) => ({ ...giver, name: giver.name.split(" ")[0] }));
+}
+
+/** Ends the gifts of admins and those for friends who came. Premium that somebody has paid for goes on. */
 export async function endGifts(userId: string): Promise<void> {
   const now = new Date();
   await d1()
-    .prepare("UPDATE premium_gifts SET endedAt = ? WHERE userId = ? AND endedAt IS NULL AND expiresAt > ?")
+    .prepare("UPDATE premium_gifts SET endedAt = ? WHERE userId = ? AND giverId IS NULL AND endedAt IS NULL AND expiresAt > ?")
     .bind(now.getTime(), userId, now.toISOString())
     .run();
 }
@@ -50,7 +84,7 @@ export type Intro =
   | { kind: "welcome" }
   /** Premium was just bought */
   | { kind: "premium" }
-  /** Premium from an admin, or for friends who came */
+  /** Premium from an admin or another student, or for friends who came */
   | { kind: "gift"; id: string; giver: string; message: string };
 
 /** The next introduction that the student has not seen yet. Gifts come first. */
