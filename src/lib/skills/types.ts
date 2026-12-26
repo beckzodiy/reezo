@@ -1,7 +1,7 @@
 import type { Word } from "../course";
 
-/** 1 for beginners, 3 is the hardest */
-export type Level = 1 | 2 | 3;
+/** 1 for beginners, 4 is the hardest, for students of B2 and C1 */
+export type Level = 1 | 2 | 3 | 4;
 
 /** What the list of a skill shows */
 export interface Topic {

@@ -60,7 +60,7 @@ VOICES = {
     "boy": ("am_eric", 0.73, 1.36),
 }
 # Beginners need slow speech and time to think. For each level: pace, and seconds after a sentence
-LEVELS = {1: (0.88, 0.6), 2: (0.94, 0.45), 3: (1, 0.35)}
+LEVELS = {1: (0.88, 0.6), 2: (0.94, 0.45), 3: (1, 0.35), 4: (1.04, 0.3)}
 AFTER_PART = 0.25  # more seconds before the next paragraph or the next speaker
 RATE = 24000
 
@@ -78,6 +78,7 @@ NAMES = {
     "Nukus": "nukˈus", "soums": "sˈumz", "Uzbekistan": "ʊzbˈɛkɪstˌæn", "Tashkent": "tˌæʃkˈɛnt",
     "Navoi": "nˌɑvOˈi", "plov": "plˈɔv", "Moynaq": "mˌYnˈɑk", "Aral": "ˈæɹəl", "Afandi": "ˌɑfɑndˈi",
     "caravanserais": "kˌæɹəvˈænsəɹˌIz",
+    "Karimova": "kəɹˈiməvə", "Jadav": "ʤˈɑdəv", "tandoor": "tændˈʊɹ",
     "Dubai": "dubˈI", "kangaroo": "kˌæŋɡəɹˈu", "monster": "mˈɑnstəɹ", "wander": "wˈɑndəɹ", "wandered": "wˈɑndəɹd",
     "protagonist": "pɹOtˈæɡənɪst", "pomegranate": "pˈɑməɡɹˌænət", "pomegranates": "pˈɑməɡɹˌænəts", "refund": "ɹˈifʌnd",
     # Always verbs in our texts, and "used" only in "used to"

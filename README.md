@@ -151,7 +151,7 @@ Ilova har bir o'quvchidan bir marta ingliz tilini qanchalik bilishini so'raydi (
 
 ### Reading, Listening, Writing, Speaking va Mock Exam
 
-- Har bir bo'limda 12 tadan mashq bor. Matnlar `src/lib/skills` papkasida, har bir bo'lim alohida faylda. Yangi mashqni ro'yxat oxiriga qo'shing (natija uning tartib raqami bilan saqlanadi) va `index.ts` faylidagi sonini oshiring.
+- Har bir bo'limda 24 tadan mashq bor, to'rt darajada: oson, o'rtacha, qiyin va juda qiyin (B2 va C1 uchun). Matnlar `src/lib/skills` papkasida, har bir bo'lim alohida faylda. Yangi mashqni ro'yxat oxiriga qo'shing (natija uning tartib raqami bilan saqlanadi) va `index.ts` faylidagi sonini oshiring.
 - Reading matnidagi so'z bosilganda chiqadigan tarjimalar `dictionary.ts` faylida.
 - Ovozlar `public/skills` papkasida. Ularni ham `record-course.py` yozadi, har bir qism qaysi soniyada boshlanishini esa `times.json` fayliga qo'yadi.
 - Mashqlar boshidan ochiq va yurak olmaydi. Mock Exam 15 daqiqa davom etadi, undan o'tish uchun 70% kerak (`EXAM_PASS`).

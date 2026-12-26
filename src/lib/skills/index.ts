@@ -2,7 +2,7 @@
 // and the first page need no more. The texts are in the other files, which are loaded when somebody opens them.
 
 /** Number of exercises. The ids are reading-1, reading-2 and so on, so new ones go to the end. */
-export const SKILLS = { reading: 12, listening: 12, writing: 12, speaking: 12 } as const;
+export const SKILLS = { reading: 24, listening: 24, writing: 24, speaking: 24 } as const;
 
 export type Skill = keyof typeof SKILLS;
 

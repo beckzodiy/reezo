@@ -33,7 +33,7 @@ export const SKILL_TEXTS: Record<Skill | "exam", { title: string; subtitle: stri
   },
 };
 
-export const LEVELS: Record<Level, string> = { 1: "Oson", 2: "O'rtacha", 3: "Qiyin" };
+export const LEVELS: Record<Level, string> = { 1: "Oson", 2: "O'rtacha", 3: "Qiyin", 4: "Juda qiyin" };
 
 /** Explains what a text still needs. English stands in “quotation marks” */
 export function explain(slip: Slip): string {
