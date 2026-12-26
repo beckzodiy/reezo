@@ -39,7 +39,7 @@ function getStart(period: Period): string {
   return period === "month" ? `${today.slice(0, 7)}-01` : "";
 }
 
-/** Every student has a place, also without XP. `after` is the last place that the page has already */
+/** Every student has a place, also without XP: with the same XP, who joined first is higher. `after` is the last place that the page has already */
 export async function getRating(userId: string, period: Period, after = 0): Promise<Rating> {
   const { results } = await getRequestContext()
     .env.DB.prepare(

@@ -263,7 +263,11 @@ const Crown = () => (
   </motion.svg>
 );
 
-const describe = (entry: RatingEntry) => `${entry.xp ? `${entry.place}-o'rin: ` : ""}${entry.isMe ? "Siz" : entry.name}, ${entry.xp} XP`;
+const describe = (entry: RatingEntry) => `${entry.place}-o'rin: ${entry.isMe ? "Siz" : entry.name}, ${entry.xp} XP`;
+
+const Place = ({ children }: { children: number }) => (
+  <span className="min-w-[1.75rem] flex-shrink-0 text-center font-heading font-bold tabular-nums">{children}</span>
+);
 
 function Line({ entry, note, onOpen }: { entry: RatingEntry; note?: string; onOpen: (entry: RatingEntry) => void }) {
   const small = note ?? (entry.username && `@${entry.username}`);
@@ -275,9 +279,7 @@ function Line({ entry, note, onOpen }: { entry: RatingEntry; note?: string; onOp
       aria-label={describe(entry)}
       className="flex w-full items-center gap-3 px-3 py-2.5 text-left"
     >
-      <span className={`min-w-[1.75rem] flex-shrink-0 text-center font-heading font-bold tabular-nums ${entry.xp ? "" : "tg-hint"}`}>
-        {entry.xp ? entry.place : "–"}
-      </span>
+      <Place>{entry.place}</Place>
       <Avatar name={entry.name} photoUrl={entry.photoUrl} className="h-10 w-10" />
       <span className="min-w-0 flex-1 leading-tight">
         <Name entry={entry} className="font-bold" />
@@ -300,7 +302,8 @@ function Mine({ me, onOpen, onStudy }: { me: NonNullable<Rating["me"]>; onOpen: 
         {me.xp > 0 ? (
           <Line entry={me} note={getGap(me)} onOpen={onOpen} />
         ) : (
-          <div className="flex items-center gap-3 py-2 pl-4 pr-2">
+          <div className="flex items-center gap-3 py-2 pl-3 pr-2">
+            <Place>{me.place}</Place>
             <p className="min-w-0 flex-1 text-sm font-semibold">Bitta dars qiling va yuqoriga ko&apos;tariling!</p>
             <button type="button" onClick={onStudy} className="tg-button mb-1 flex-shrink-0 rounded-full px-5 py-2.5 text-sm font-bold">
               Boshlash

@@ -132,7 +132,7 @@ Not tried, because only a real channel can show it: how Telegram answers when th
 
 | What | Result |
 | --- | --- |
-| Places | every active student has one, also without XP or after a fine. A dash stands there instead of a number |
+| Places | every active student has one, also without XP or after a fine. With the same XP, who joined first is higher |
 | Pages of 100 | every place once, a button if the internet is gone, 5,000 students in 0.27 s |
 | The podium | only for students with XP. On a Monday morning Bo'ta invites to be the first, above the list |
 | In the browser | light 375 × 667, dark 320 × 568, and Safari's engine |
