@@ -114,7 +114,6 @@ function Question({
   const choice = (value: string) => ({
     type: "button" as const,
     "aria-pressed": answer === value,
-    "data-vibrate": "select",
     "data-state": answer === value ? "picked" : undefined,
     onClick: () => onAnswer(answer === value ? "" : value),
   });

@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
 import { ChevronRight, MapPin } from "lucide-react";
 import Avatar from "@/components/Avatar";
 import { LEVELS } from "@/lib/course";
-import { vibrate } from "@/lib/haptics";
 import { splitName, type MyProfile } from "@/lib/profile";
 import { FRIENDS_PER_GIFT } from "@/lib/referrals";
 import { EXAM, SKILLS, type Skill } from "@/lib/skills";
@@ -27,9 +25,6 @@ import { Art, Bar } from "./ui";
 import type { GameState, HeartState, TgLesson, View } from "./types";
 import "./home/home.css";
 
-/** Only once until the app is opened again */
-let hasWarned = false;
-
 /** The main menu: first the seven ways to learn, and under them how it goes */
 export default function HomeView({
   me,
@@ -43,6 +38,7 @@ export default function HomeView({
   onShowStreak,
   onShowHearts,
   onShowChest,
+  onShowStory,
   onNavigate,
 }: {
   me: MyProfile;
@@ -58,18 +54,12 @@ export default function HomeView({
   onShowStreak: () => void;
   onShowHearts: () => void;
   onShowChest: () => void;
+  onShowStory: () => void;
   onNavigate: (view: View) => void;
 }) {
   const { inCourse, video } = getNextLesson(game, lessons);
   const greeting = greet(game, splitName(me.name).first, me.goal, !!(inCourse ?? video), tashkentHour());
   const isDark = useTheme() === "dark";
-
-  const { isWorried } = greeting;
-  useEffect(() => {
-    if (!isWorried || hasWarned) return;
-    hasWarned = true;
-    vibrate("warning");
-  }, [isWorried]);
 
   const skill = (id: Skill, accent: Accent) => {
     const done = game.exercisesDone.filter((exercise) => exercise.startsWith(`${id}-`)).length;
@@ -145,6 +135,7 @@ export default function HomeView({
           onBonus={onBonus}
           onChest={onShowChest}
           onTree={() => onNavigate("tree")}
+          onPost={onShowStory}
         />
       </section>
 
@@ -213,7 +204,6 @@ function Missions({
         <button
           type="button"
           onClick={onStudy}
-          data-vibrate="press"
           className={`tg-button flex-shrink-0 rounded-full px-6 py-3 font-heading font-bold leading-tight ${next ? "" : "w-full"}`}
         >
           {next ? (game.results.lessons ? H.go : H.start) : H.repeat}
@@ -238,7 +228,7 @@ const Row = ({
   note?: string;
   onClick: () => void;
 }) => (
-  <button type="button" onClick={onClick} data-vibrate="press" className="flex w-full items-center gap-3 py-3 text-left">
+  <button type="button" onClick={onClick} className="flex w-full items-center gap-3 py-3 text-left">
     <Art name={picture} className="h-12 w-12 flex-shrink-0" />
     <span className="min-w-0 flex-1 leading-tight">
       <span className="block font-heading font-bold">{title}</span>

@@ -43,7 +43,7 @@ export default function CardsPage({
           const { done: known, all } = countKnown(DECKS[index]);
           return (
             <li key={unit.title}>
-              <button type="button" data-vibrate="press" onClick={() => onOpen(`cards-${index + 1}`)} className="tg-deck tg-press">
+              <button type="button" onClick={() => onOpen(`cards-${index + 1}`)} className="tg-deck tg-press">
                 <span className="flex items-start justify-between">
                   <span aria-hidden className="text-3xl leading-none">
                     {unit.emoji}

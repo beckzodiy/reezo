@@ -159,25 +159,28 @@ export function getAudio(): AudioContext | null {
   return getDeviceSettings().sound && (navigator.userActivation?.hasBeenActive ?? isTouched) ? wake() : null;
 }
 
-/** The files in public/sfx, see docs/design/sounds.md. scripts/sfx.py makes them. Each can also be felt, see haptics.ts */
+/**
+ * The files in public/sfx, see docs/design/sounds.md. scripts/sfx.py makes them. What counts can also be felt: how, and with
+ * which of the notes, in seconds
+ */
 const EFFECTS = {
-  right: "answer-right",
-  wrong: "answer-wrong",
-  match: "answer-match",
-  unlock: "chest-unlock",
-  lid: "chest-lid",
-  reveal: "chest-reveal",
-  water: "garden-water",
-  feed: "garden-feed",
-  cure: "garden-cure",
-  grow: "garden-grow",
-  reward: "reward-item",
-  xp: "reward-xp",
-  coins: "reward-coins",
-  streak: "streak-up",
-  mission: "mission-done",
-  flip: "card-flip",
-} satisfies Partial<Record<Vibration, string>>;
+  right: ["answer-right", "light", 0],
+  wrong: ["answer-wrong", "wrong", 0],
+  match: ["answer-match"],
+  unlock: ["chest-unlock"],
+  lid: ["chest-lid"],
+  reveal: ["chest-reveal", "medium", 0.44],
+  water: ["garden-water"],
+  feed: ["garden-feed"],
+  cure: ["garden-cure"],
+  grow: ["garden-grow", "light", 0.4],
+  reward: ["reward-item", "medium", 0.2],
+  xp: ["reward-xp", "light", 0.22],
+  coins: ["reward-coins", "medium", 0.34],
+  streak: ["streak-up", "medium", 0.54],
+  mission: ["mission-done", "medium", 0],
+  flip: ["card-flip"],
+} satisfies Record<string, [file: string, feel?: Vibration, at?: number]>;
 export type Effect = keyof typeof EFFECTS;
 
 /** A sound that comes later than this does not belong to what is seen any more */
@@ -190,7 +193,7 @@ let effectsOut: AudioNode | undefined;
 function loadEffect(audio: AudioContext, name: Effect): Promise<AudioBuffer | null> {
   let effect = effects.get(name);
   if (!effect) {
-    effect = fetch(`/sfx/${EFFECTS[name]}.mp3`)
+    effect = fetch(`/sfx/${EFFECTS[name][0]}.mp3`)
       .then(async (res) => (res.ok ? await audio.decodeAudioData(await res.arrayBuffer()) : null))
       .catch(() => null);
     effects.set(name, effect);
@@ -217,12 +220,10 @@ export function preloadEffects() {
   if (audio) (Object.keys(EFFECTS) as Effect[]).forEach((name) => void loadEffect(audio, name));
 }
 
-/**
- * Plays a short effect, now or after some seconds, and lets the hand feel its notes. A pitch above 1 makes it higher.
- * `feel` is another vibration than its own.
- */
-export function playEffect(name: Effect, { pitch = 1, delay = 0, feel = name }: { pitch?: number; delay?: number; feel?: Vibration } = {}) {
-  vibrate(feel, { delay });
+/** Plays a short effect, now or after some seconds. A pitch above 1 makes it higher. */
+export function playEffect(name: Effect, { pitch = 1, delay = 0 } = {}) {
+  const [, feel, at = 0]: readonly [string, Vibration?, number?] = EFFECTS[name];
+  if (feel) vibrate(feel, { delay: delay + at });
   const audio = getAudio();
   if (!audio) return;
   const asked = Date.now();

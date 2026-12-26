@@ -23,6 +23,9 @@ export const XP = {
 
 export type Learning = keyof typeof XP;
 
+/** SQL for events that count as learning, unlike the daily bonus and a story with the video of Bo'ta (see story.ts) */
+export const IS_LEARNING = "kind NOT IN ('bonus', 'story')";
+
 /** Percent that are needed to pass the exam */
 export const EXAM_PASS = 70;
 

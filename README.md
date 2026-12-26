@@ -20,6 +20,8 @@
   - O'quvchiga Telegram orqali yuborish uchun tayyor shablonli **bir bosishda nusxa olish (Copy Credentials)**.
   - O'quvchilarni bloklash / faollashtirish, tahrirlash va o'chirish.
   - **"Boshqarish"** tugmasi: o'quvchining statistikasi, Premium sovg'a qilish yoki o'chirish, username'larini olib tashlash, yangi admin tayinlash.
+  - **"Xabar yuborish"** bo'limi: hamma o'quvchiga botdan xabar, kim botni bloklagani va yuborilgan xabarlar natijasi.
+  - **"Hikoya topshirig'i"** bo'limi: topshiriq kimga ko'rinishi va oxirgi hikoyalar.
   - **"Username'lar"** bo'limi: qo'shimcha username narxi va sotuvdagi maxsus username'lar.
   - Xuddi shu imkoniyatlar Mini App ichida ham bor: **Profil** → **Boshqaruv** (faqat adminlarga ko'rinadi).
 - **Login sahifasi** (`/login`):
@@ -158,14 +160,14 @@ Ilova har bir o'quvchidan bir marta ingliz tilini qanchalik bilishini so'raydi (
 
 ### XP, kunlik maqsad va seriya
 
-- Nima uchun qancha XP berilishi `src/lib/xp.ts` faylida: yangi dars yoki video 50 XP, Reading, Listening, Writing va Speaking mashqlari 30 XP, sinovdan o'tish 100 XP, xatolar ustida ishlash 20 XP (kuniga 3 martagacha), tugatilgan darsni takrorlash 10 XP (har bir dars uchun kuniga bir marta).
+- Nima uchun qancha XP berilishi `src/lib/xp.ts` faylida: yangi dars yoki video 50 XP, Reading, Listening, Writing va Speaking mashqlari 30 XP, sinovdan o'tish 100 XP, xatolar ustida ishlash 20 XP (kuniga 3 martagacha), tugatilgan darsni takrorlash 10 XP (har bir dars uchun kuniga bir marta), hikoya joylash 120 XP (kuniga bir marta).
 - Kunlik maqsadni (50, 100, 150 yoki 250 XP) o'quvchi profilda tanlaydi. Kunlik bonus reytingga qo'shiladi, maqsadga esa qo'shilmaydi.
 - Seriya — ketma-ket o'rganilgan kunlar. Kun hisobga o'tishi uchun bitta tugatilgan mashg'ulot yoki olingan kunlik bonus kifoya. Kun Toshkent vaqti bilan almashadi.
 - "Muz qalqon" (`src/lib/streak.ts`) 10 QCOIN turadi, ko'pi bilan 2 tasini saqlash mumkin. O'quvchi bir kun kelmasa, qalqon o'zi ishlaydi va seriya uzilmaydi. O'tib ketgan kunni keyin sotib olingan qalqon bilan yopib bo'lmaydi.
 - Xato javob berilgan so'z va gaplar `mistakes` jadvalida yig'iladi va "Xatolar ustida ishlash" mashqida qayta so'raladi. To'g'ri javobdan keyin ro'yxatdan chiqadi.
 - Mukofotlar va ularning shartlari `src/lib/rewards.ts` faylida.
 - Reytingda (`src/lib/rating.ts`) birinchi 50 o'quvchi va o'quvchining o'z o'rni ko'rinadi. Strelka kechagi o'ringa nisbatan o'zgarishni bildiradi.
-- Telefon tebranishi butun ilovada bitta funksiya orqali ishlaydi: `src/lib/haptics.ts` faylidagi `vibrate`. Har bir holatning o'z tebranishi bor, ular alohida-alohida turtkilardan tuzilgan. To'liq ro'yxat: `docs/design/haptics.md`.
+- Telefon tebranishi butun ilovada bitta funksiya orqali ishlaydi: `src/lib/haptics.ts` faylidagi `vibrate`. Faqat muhim narsalar bitta turtki bilan seziladi, qolgani jim. To'liq ro'yxat: `docs/design/haptics.md`.
 
 ### Bo'ta
 
@@ -189,11 +191,29 @@ Dars qilmagan o'quvchiga Bo'ta kechqurun soat 19:00 da (Toshkent) botdan yozadi:
 - Matnlar `src/lib/reminderTexts.ts`, kimga qachon yozilishi `src/lib/reminders.ts` faylida.
 - O'quvchi eslatmalarni botga `/stop` deb yozib yoki **Profil** → **Eslatmalar** sahifasida o'chiradi, `/start` ularni yana yoqadi. Adminlar shu sahifada o'zlariga namuna yubora oladi.
 - Bot stikerlarni emojisidan, u mos kelmasa, to'plamdagi o'rnidan topadi (`src/lib/botApi.ts`). To'plam topilmasa, xabar stikersiz ketadi.
-- Cloudflare Pages belgilangan vaqtda o'zi ishga tusha olmaydi, shuning uchun saytni kichik taymer chaqiradi: `workers/reminders`. Uni alohida joylash kerak, o'zgartirilsa — yana:
+- Cloudflare Pages belgilangan vaqtda o'zi ishga tusha olmaydi, shuning uchun saytni kichik taymer chaqiradi: `workers/reminders`. U kechqurun eslatmalarni boshlaydi, har 10 daqiqada esa hikoyalarni tekshirtiradi va chala qolgan xabarlarni davom ettiradi. Uni alohida joylash kerak, o'zgartirilsa — yana:
 
   ```bash
   npx wrangler deploy --config workers/reminders/wrangler.toml
   ```
+
+### Hammaga xabar yuborish
+
+Admin **Xabar yuborish** sahifasidan (`/admin` yoki Mini App → **Profil** → **Boshqaruv**) barcha o'quvchilarga botdan yozadi: tugmasiz, havolali tugma bilan yoki ilovani ochadigan tugma bilan. Avval xabarni o'ziga yuborib ko'rishi mumkin.
+
+- Sahifada nechta o'quvchi xabar olishi, nechtasi botni bloklagani va nechtasining chati yo'qligi ko'rinadi. Har bir yuborilgan xabarning natijasi ham saqlanadi (`broadcasts`, `broadcast_receivers`).
+- Botni bloklaganlar `unreachable` jadvalida turadi va ularga boshqa yozilmaydi, eslatmalar ham. Bot buni Telegram xabaridan, yuborish paytida yoki "Kim bloklaganini tekshirish" tugmasidan biladi. O'quvchi botni qayta ochsa, ro'yxatdan o'zi chiqadi.
+- `/stop` yozganlarga ham yuborilmaydi. Soat 21:00 dan 8:00 gacha xabar ovozsiz boradi.
+- Xabar 30 kishidan bo'lib ketadi (`src/lib/broadcastStore.ts`) va hech kimga ikki marta bormaydi. Sahifa yopilsa, qolganlariga taymer yuboradi.
+
+### Hikoya topshirig'i
+
+O'quvchi Bo'taning videosini (`public/story`) Telegram hikoyasiga joylab, matnida @Qooduqbot ni qoldirsa, kuniga bir marta 120 XP oladi (`src/lib/story.ts`, `src/lib/storyStore.ts`). Bu XP reytingga qo'shiladi, kunlik maqsad va seriyaga esa qo'shilmaydi.
+
+- Bot hikoyani o'zi belgilanganda yoki o'quvchi uni botga ulashganda ko'radi. Faqat o'quvchining o'z yangi hikoyasi hisoblanadi. Unda aynan shu video borligini bot tekshira olmaydi.
+- Telegram hikoya o'chirilganini aytmaydi. Shuning uchun bot 1, 3 va 6 soatdan keyin hikoyali xabarni nusxalab ko'radi (o'quvchi buni sezmaydi). Hikoya 6 soat o'tmasdan o'chirilgan bo'lsa, 120 XP qaytarib olinadi va bot sababini yozadi. Aniq bilib bo'lmasa, XP o'quvchida qoladi.
+- Topshiriq avval faqat adminlarga ko'rinadi. Uni hammaga **Boshqaruv** → **Hikoya topshirig'i** sahifasi ochadi, oxirgi hikoyalar ham o'sha yerda.
+- Videoni almashtirsangiz, faylga yangi nom bering va `story.ts` dagi manzilni yangilang.
 
 ### Tanishuv sahifalari
 
@@ -217,7 +237,7 @@ Havolasi orqali 7 ta yangi o'quvchi olib kelgan o'quvchiga 1 haftalik Premium o'
 
 ### Yuraklar
 
-Yangi darsda har bir xato bitta yurak oladi. Yurak 4 soatda qaytadi, beshtasi 20 soatda (`src/lib/hearts.ts`). Takrorlashda yurak ketmaydi, Premium bilan yuraklar cheksiz.
+Kurs darsida har bir xato bitta yurak oladi, tugatilgan dars takrorlanganda ham. Yurak 4 soatda qaytadi, beshtasi 20 soatda (`src/lib/hearts.ts`). Mashqlar, kartalar va xatolar ustida ishlashda yurak ketmaydi, Premium bilan yuraklar cheksiz.
 
 ### Hayot daraxti
 

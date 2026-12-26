@@ -29,6 +29,8 @@ import {
 } from "lucide-react";
 import AccountPanel from "@/components/admin/AccountPanel";
 import NamesPanel from "@/components/admin/NamesPanel";
+import SendPanel from "@/components/admin/SendPanel";
+import StoriesPanel from "@/components/admin/StoriesPanel";
 import { A } from "@/components/admin/texts";
 import Avatar from "@/components/Avatar";
 import Toast from "@/components/tg/profile/Toast";
@@ -52,9 +54,15 @@ interface LessonItem {
 /** The cookie of the website tells who asks, so there is no token */
 const send = <T,>(path: string, method?: string, body?: object) => request<T>(null, path, method, body);
 
+const PANELS = [
+  ["send", A.send.title, SendPanel],
+  ["stories", A.story.title, StoriesPanel],
+  ["usernames", A.names.title, NamesPanel],
+] as const;
+
 export default function AdminPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"users" | "usernames" | "lessons">("users");
+  const [activeTab, setActiveTab] = useState<"users" | "lessons" | (typeof PANELS)[number][0]>("users");
 
   // Stats
   const [stats, setStats] = useState({
@@ -413,7 +421,7 @@ export default function AdminPage() {
         <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden mb-8">
           <div className="p-6 border-b border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
             {/* Tabs */}
-            <div className="flex items-center gap-2 p-1 bg-gray-100 rounded-2xl w-full sm:w-auto">
+            <div className="flex flex-wrap items-center gap-2 p-1 bg-gray-100 rounded-2xl w-full sm:w-auto">
               <button
                 onClick={() => setActiveTab("users")}
                 className={`flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-sm font-bold transition ${
@@ -424,16 +432,17 @@ export default function AdminPage() {
               >
                 O&apos;quvchilar ({users.filter((u) => u.role === "student").length})
               </button>
-              <button
-                onClick={() => setActiveTab("usernames")}
-                className={`flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-sm font-bold transition ${
-                  activeTab === "usernames"
-                    ? "bg-white text-gray-900 shadow-sm"
-                    : "text-gray-500 hover:text-gray-900"
-                }`}
-              >
-                {A.names.title}
-              </button>
+              {PANELS.map(([tab, title]) => (
+                <button
+                  key={tab}
+                  onClick={() => setActiveTab(tab)}
+                  className={`flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-sm font-bold transition ${
+                    activeTab === tab ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-900"
+                  }`}
+                >
+                  {title}
+                </button>
+              ))}
               <button
                 onClick={() => setActiveTab("lessons")}
                 className={`flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-sm font-bold transition ${
@@ -615,11 +624,14 @@ export default function AdminPage() {
             </div>
           )}
 
-          {/* USERNAMES: prices and the special ones for sale */}
-          {activeTab === "usernames" && (
-            <Panel className="mx-auto max-w-xl py-6">
-              <NamesPanel send={send} say={say} />
-            </Panel>
+          {/* The same panels as in the Mini App */}
+          {PANELS.map(
+            ([tab, , Content]) =>
+              activeTab === tab && (
+                <Panel key={tab} className="mx-auto max-w-xl py-6">
+                  <Content send={send} say={say} />
+                </Panel>
+              )
           )}
 
           {/* TAB 2: LESSONS LIST */}

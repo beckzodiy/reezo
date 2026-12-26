@@ -1,7 +1,9 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
-import { appButton, callBotApi, ensureWebhook } from "./botApi";
+import { appButton, callBotApi, ensureWebhook, toUserId } from "./botApi";
 import { PREMIUM_PERIOD_SECONDS, PREMIUM_STARS } from "./premium";
+import { onMembership, setReachable } from "./reach";
 import { switchReminders, welcome } from "./reminders";
+import { onStory, type StoryMessage } from "./storyStore";
 
 const PAYLOAD_PREFIX = "premium:";
 
@@ -69,7 +71,9 @@ export async function createPremiumInvoice(userId: string): Promise<string> {
 
 interface Update {
   pre_checkout_query?: { id: string; from: { id: number }; invoice_payload: string };
+  my_chat_member?: { chat: { id: number; type: string }; new_chat_member: { status: string } };
   message?: {
+    message_id: number;
     date: number;
     chat: { id: number; type: string };
     text?: string;
@@ -82,6 +86,7 @@ interface Update {
       is_first_recurring?: boolean;
     };
     refunded_payment?: { telegram_payment_charge_id: string };
+    story?: StoryMessage["story"];
   };
 }
 
@@ -111,6 +116,11 @@ export async function handleUpdate(update: Update): Promise<object | null> {
       ok,
       ...(!ok && { error_message: "Bu to'lov boshqa hisob uchun yaratilgan. Premiumni o'z ilovangizdan oling." }),
     };
+  }
+
+  if (update.my_chat_member) {
+    await onMembership(update.my_chat_member);
+    return null;
   }
 
   const message = update.message;
@@ -148,6 +158,8 @@ export async function handleUpdate(update: Update): Promise<object | null> {
   }
 
   if (message.chat.type !== "private") return null;
+  await setReachable(toUserId(message.chat.id)); // somebody who writes has not blocked the bot
+  if (message.story) return onStory({ ...message, story: message.story });
   const reply = (text: string, extra: object = {}) => ({
     method: "sendMessage",
     chat_id: message.chat.id,

@@ -4,8 +4,6 @@ import type { Move } from "../bota/moves";
 export interface Greeting {
   move: Move;
   text: string;
-  /** The streak will be lost if nothing is done today */
-  isWorried: boolean;
 }
 
 // Every list has several lines, so that Bo'ta does not repeat itself
@@ -58,11 +56,7 @@ export function greet(game: GameState, name: string, goal: number, hasNext: bool
     // Another one every day and after every lesson
     const lines = LINES[kind];
     const text = lines[(game.weekday + game.results.lessons + game.thisWeek.lessons) % lines.length];
-    return {
-      move,
-      text: text.replace("{name}", name).replace("{streak}", String(game.streak)),
-      isWorried: kind === "risk" || kind === "lateRisk",
-    };
+    return { move, text: text.replace("{name}", name).replace("{streak}", String(game.streak)) };
   };
 
   if (game.results.lessons === 0) return say("first", "hello");

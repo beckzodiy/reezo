@@ -1,4 +1,5 @@
 // All texts of the first page in one place, so that another language only needs another copy of this list.
+import { BOT_NAME, STORY_XP } from "@/lib/story";
 import { MAX_SHIELDS } from "@/lib/streak";
 
 export const H = {
@@ -29,6 +30,26 @@ export const H = {
     text: "Har kuni bir marta beriladi",
     take: (xp: number) => `+${xp} XP`,
     taken: (xp: number) => `Bonus olindi: +${xp} XP`,
+  },
+  /** The daily task to post the video of Bo'ta */
+  story: {
+    title: "Hikoya joylang",
+    text: "Bo'taning videosi bilan",
+    take: `+${STORY_XP} XP`,
+    taken: `Hikoya uchun olindi: +${STORY_XP} XP`,
+    deleted: `Hikoya o'chirildi: −${STORY_XP} XP. Ertaga yana joylashingiz mumkin`,
+    about: `Bo'taning videosini Telegram hikoyangizga joylang va +${STORY_XP} XP oling. Matndagi ${BOT_NAME} yozuvini o'chirmang.`,
+    post: "Hikoyaga joylash",
+    waits: "Joyladingizmi? Hikoyangizni qidiryapman…",
+    help: `Hali ko'rinmadi. Hikoyangizni oching, "Ulashish" tugmasini bosing va uni ${BOT_NAME} ga yuboring.`,
+    toBot: "Botni ochish",
+    bot: `https://t.me/${BOT_NAME.slice(1)}`,
+    again: "Qayta joylash",
+    later: "Keyinroq",
+    thanks: `+${STORY_XP} XP!`,
+    seen: "Hikoyangizni ko'rdim, rahmat! Ertaga yana joylashingiz mumkin.",
+    good: "Zo'r!",
+    onPhone: "Hikoya faqat telefondagi Telegramdan joylanadi. Ilovani telefonda oching yoki Telegramni yangilang.",
   },
   toTree: "Ko'rish",
   chest: {

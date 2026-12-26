@@ -80,7 +80,6 @@ export default function IeltsPlayer({
           footer={
             <button
               type="button"
-              data-vibrate="press"
               onClick={() => setDraft({ answers: {}, endsAt: Date.now() + IELTS_MINUTES * 60_000 })}
               className={BUTTON}
             >
@@ -232,7 +231,6 @@ export default function IeltsPlayer({
             {(side === "questions" || (isTest && isLast)) && (
               <button
                 type="button"
-                data-vibrate="press"
                 onClick={() => {
                   if (!isLast) goTo(open + 1);
                   else if (answered < all) setAsking(true);

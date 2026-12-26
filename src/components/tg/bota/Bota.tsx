@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { vibrate } from "@/lib/haptics";
 import { createStage, type Stage } from "./films";
-import { KNOCKS } from "./knocks";
 import { getAddress, getPlace, type Move } from "./moves";
 import { playSound, preloadSound, stopSound } from "./sounds";
 
@@ -22,7 +20,7 @@ export default function Bota({
   className = "",
 }: {
   move: Move;
-  /** The movement is heard and felt too, once when it begins */
+  /** The movement is heard too, once when it begins */
   isLoud?: boolean;
   /** Called when the movement is over for the first time. It repeats itself until there is another one */
   onEnd?: () => void;
@@ -40,13 +38,9 @@ export default function Bota({
   useEffect(() => {
     const it = canvas.current;
     if (!it) return;
-    let calm = () => {};
     const onStart = (isFilm: boolean) => {
       const { move, isLoud } = latest.current;
-      const knocks = KNOCKS[move];
-      calm();
       if (isLoud) void playSound(move);
-      if (isLoud && knocks) calm = vibrate(knocks);
       if (!isFilm) return; // the single picture stays, or the movement before
       const isThere = !still.current || getComputedStyle(still.current).opacity !== "0";
       it.animate(isThere ? HOP : POP, { duration: isThere ? 240 : 320, easing: "ease-out" });
@@ -55,7 +49,6 @@ export default function Bota({
     stage.current = createStage(it, onStart, () => latest.current.onEnd?.());
     return () => {
       stage.current?.leave();
-      calm();
       if (latest.current.isLoud) stopSound();
     };
   }, []);

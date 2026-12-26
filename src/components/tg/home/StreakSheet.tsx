@@ -76,7 +76,7 @@ export default function StreakSheet({
             {S.poor(missing)}. <span className="text-tg-blue-text">{S.howTo}</span>
           </button>
         ) : (
-          <button type="button" disabled={busy} onClick={buy} data-vibrate="press" className="tg-button mt-3 w-full rounded-full py-3 font-heading font-bold">
+          <button type="button" disabled={busy} onClick={buy} className="tg-button mt-3 w-full rounded-full py-3 font-heading font-bold">
             {busy ? <Dots /> : S.buy(SHIELD_PRICE)}
           </button>
         )}

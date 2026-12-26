@@ -54,7 +54,6 @@ export default function SpeakingPlayer({
           footer={
             <button
               type="button"
-              data-vibrate="press"
               onClick={() => setPosition(0)}
               className={BUTTON}
             >
@@ -94,7 +93,7 @@ function Sentence({ text: [en, uz], onDone }: { text: [string, string]; onDone: 
     <Screen
       footer={
         isReady ? (
-          <button type="button" data-vibrate="press" onClick={onDone} className={BUTTON}>
+          <button type="button" onClick={onDone} className={BUTTON}>
             {K.next}
           </button>
         ) : (
@@ -140,7 +139,6 @@ function Sentence({ text: [en, uz], onDone }: { text: [string, string]; onDone: 
         <div className="my-auto py-4">
           <button
             type="button"
-            data-vibrate="press"
             disabled={status === "asking"}
             onClick={isRecording ? stop : () => void start()}
             className="tg-mic"

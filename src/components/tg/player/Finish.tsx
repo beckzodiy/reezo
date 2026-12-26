@@ -75,7 +75,7 @@ export default function Finish({
     hasStarted.current = true;
     void save();
     void preloadMoves(["idle", "happy"]); // for the tree
-    if (!isWon) vibrate("warning"); // otherwise Bo'ta's dance can be felt
+    if (isWon) vibrate("medium");
   });
 
   // Bo'ta is heard first, so the flame waits until it is silent

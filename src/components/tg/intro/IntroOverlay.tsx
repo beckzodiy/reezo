@@ -75,7 +75,6 @@ export default function IntroOverlay({
       const { seconds = 0, ...state } = states[i];
       // Another kind stays for the other pages, because a new tree would have to grow first
       setTree((old) => ({ species: old.species, stage: 6, basket: 0, ...state }));
-      if (i) vibrate("tap");
       if (i + 1 < states.length) timer = window.setTimeout(show, seconds * 1000, i + 1);
     };
     show(0);
@@ -85,14 +84,11 @@ export default function IntroOverlay({
   // ─── The celebration ───
 
   const onBeat = useCallback((beat: Beat) => {
-    if (beat === "land") vibrate("drop");
-    else if (beat === "shake") vibrate("shake");
-    else if (beat === "tick") vibrate("tap");
+    if (beat === "land") vibrate("light");
     else if (beat === "burst") {
-      vibrate("heavy");
       playEffect("reveal");
       setOpen(true);
-    } else playEffect("reward");
+    } else if (beat === "end") playEffect("reward");
   }, []);
 
   const hasCelebrated = useRef(false);
@@ -170,13 +166,11 @@ export default function IntroOverlay({
     finger.current = null;
     if (!from) return;
     const [dx, dy] = [clientX - from.x, clientY - from.y];
-    if (Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(dy) * 1.3 && turnTo(page + (dx < 0 ? 1 : -1))) vibrate("tap");
+    if (Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(dy) * 1.3) turnTo(page + (dx < 0 ? 1 : -1));
     // The finger has turned the island a little: it goes back to its side
     else if (Math.abs(dx) > 8) scene.current?.reset();
   };
-  const onTap = () => {
-    if (turnTo(page + 1)) vibrate("tap");
-  };
+  const onTap = () => void turnTo(page + 1);
   const onKeyDown = ({ key }: KeyboardEvent) => {
     if (key === "Escape") close();
     if (key === "ArrowRight") turnTo(page + 1);
@@ -263,7 +257,6 @@ export default function IntroOverlay({
               type="button"
               aria-label={I.page(i + 1)}
               aria-current={i === page ? "step" : undefined}
-              data-vibrate="select"
               disabled={!isOpen}
               onClick={() => turnTo(i)}
               className="grid h-11 w-9 place-items-center"

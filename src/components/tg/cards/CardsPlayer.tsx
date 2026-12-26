@@ -45,9 +45,8 @@ export default function CardsPlayer({ number, onClose }: { number: number; onClo
   const decide = (knows: boolean) => {
     remember(card, knows);
     if (knows) playEffect("match");
-    else vibrate("tap");
     if (!knows && !hard.includes(card)) setHard([...hard, card]);
-    if (knows && cards.length === 1) vibrate("success", { delay: 0.2 });
+    if (knows && cards.length === 1) vibrate("medium", { delay: 0.2 });
     setCards(knows ? cards.slice(1) : [...cards.slice(1), card]);
     setFlipped(false);
     setTurn(turn + 1);
@@ -108,7 +107,14 @@ export default function CardsPlayer({ number, onClose }: { number: number; onClo
         footer={
           isFlipped ? (
             <div className="grid grid-cols-2 gap-3">
-              <button type="button" onClick={() => decide(false)} className="tg-button-plain flex items-center justify-center gap-2 rounded-full py-3.5 font-heading font-bold">
+              <button
+                type="button"
+                onClick={() => {
+                  vibrate("tick"); // like the other one, although it is no main button
+                  decide(false);
+                }}
+                className="tg-button-plain flex items-center justify-center gap-2 rounded-full py-3.5 font-heading font-bold"
+              >
                 <RotateCcw aria-hidden className="h-5 w-5" strokeWidth={2.5} /> {C.again}
               </button>
               <button type="button" onClick={() => decide(true)} className="tg-button flex items-center justify-center gap-2 rounded-full py-3.5 font-heading font-bold">
@@ -116,7 +122,7 @@ export default function CardsPlayer({ number, onClose }: { number: number; onClo
               </button>
             </div>
           ) : (
-            <button type="button" onClick={flip} className={BUTTON}>
+            <button type="button" data-quiet onClick={flip} className={BUTTON}>
               {C.flip}
             </button>
           )
@@ -146,10 +152,10 @@ function Turning({
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-200, 200], [-9, 9]);
   const isFar = useRef(false);
-  /** It clicks into place where it can be let go, and out again */
+  /** It ticks where it can be let go */
   const onDrag = (_: unknown, { offset }: PanInfo) => {
     const now = Math.abs(offset.x) > FAR;
-    if (now !== isFar.current) vibrate(now ? "press" : "select");
+    if (now && !isFar.current) vibrate("tick");
     isFar.current = now;
   };
   return (

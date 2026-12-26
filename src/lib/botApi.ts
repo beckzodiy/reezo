@@ -12,7 +12,8 @@ export class BotApiError extends Error {
     method: string,
     /** Like the status of HTTP: 403 if the student has blocked the bot, 429 if it writes too fast */
     readonly code: number | undefined,
-    description: string | undefined
+    /** What Telegram says, in English */
+    readonly description = "no answer"
   ) {
     super(`Telegram ${method} failed: ${description}`);
   }
@@ -36,19 +37,21 @@ export async function getWebhookSecret(): Promise<string> {
   return toHex(await hmacSha256(requireSecret("AUTH_SECRET"), "telegram-webhook"));
 }
 
-/** From then on the bot hears of commands and payments. */
+/** From then on the bot hears of commands, payments, and who blocks it. */
 export async function ensureWebhook() {
   const { url } = await callBotApi<{ url: string }>("getWebhookInfo");
   if (url && url !== WEBHOOK_URL) throw new Error("The bot already has a webhook of another service");
   await callBotApi("setWebhook", {
     url: WEBHOOK_URL,
     secret_token: await getWebhookSecret(),
-    allowed_updates: ["message", "pre_checkout_query"],
+    allowed_updates: ["message", "pre_checkout_query", "my_chat_member"],
   });
 }
 
 /** A button under a message that opens the Mini App */
 export const appButton = (text: string) => ({ inline_keyboard: [[{ text, web_app: { url: MINI_APP_URL } }]] });
+/** And one that opens an address */
+export const linkButton = (text: string, url: string) => ({ inline_keyboard: [[{ text, url }]] });
 
 // ─── Bo'ta ───
 

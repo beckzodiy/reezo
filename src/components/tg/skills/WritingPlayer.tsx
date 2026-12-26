@@ -294,7 +294,7 @@ function Compare({
       onSubmit={onDone}
       footer={
         <>
-          <button type="submit" data-vibrate="press" className={BUTTON}>
+          <button type="submit" className={BUTTON}>
             {K.next}
           </button>
           <button type="button" onClick={onBack} className={QUIET_BUTTON}>

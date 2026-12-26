@@ -79,8 +79,8 @@ export function HeartsPanel({
           )}
           <p className="tg-hint mt-1 text-sm">
             {isFull
-              ? "Yangi darsda har bir xato bitta yurak oladi. U 4 soatda qaytadi."
-              : "Har 4 soatda bitta yurak qaytadi, 20 soatda hammasi to'ladi. Tugatgan darslaringizni yuraksiz ham takrorlaysiz."}
+              ? "Darsda har bir xato bitta yurak oladi. U 4 soatda qaytadi."
+              : "Har 4 soatda bitta yurak qaytadi, 20 soatda hammasi to'ladi. Mashqlar bo'limida esa yurak ketmaydi."}
           </p>
         </>
       )}

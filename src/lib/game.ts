@@ -11,6 +11,8 @@ import { getPremium, getPremiumUntil } from "./payments";
 import { BONUS_XP, PREMIUM_BONUS_XP } from "./premium";
 import type { Results } from "./rewards";
 import { EXAM, SKILL_NAMES } from "./skills";
+import type { StoryTask } from "./story";
+import { getStoryTask } from "./storyStore";
 import { assignShields, countBestStreak, countStreak, type Shield } from "./streak";
 import { addDays, getWeekday, tashkentDay } from "./time";
 import { MISTAKES_PER_DAY, XP } from "./xp";
@@ -25,7 +27,7 @@ export interface Week {
 
 export interface GameState extends CourseState {
   xp: number;
-  /** XP for learning today. The daily bonus does not count for the goal of the day */
+  /** XP for learning today. The daily bonus and the story do not count for the goal of the day */
   todayXp: number;
   streak: number;
   /** Something was done today, so the streak goes on */
@@ -43,6 +45,8 @@ export interface GameState extends CourseState {
   bonusClaimed: boolean;
   /** What today's bonus is worth for this user */
   bonusXp: number;
+  /** Today's story with the video of Bo'ta, or null if there is no such task */
+  story: StoryTask | null;
   /** ISO date, or null without Premium */
   premiumUntil: string | null;
   /** Who has given the Premium, or null if the student pays for it */
@@ -105,6 +109,7 @@ export async function loseHeart(userId: string): Promise<Hearts> {
 
 // ─── Progress ───
 
+const isLearning = ({ kind }: LearningEvent) => kind !== "bonus" && kind !== "story";
 const EXERCISE_KINDS: string[] = [...SKILL_NAMES, EXAM, "ielts"];
 
 /** Everything a student has done, and the streak that comes from it */
@@ -117,7 +122,8 @@ async function getProgress(userId: string) {
   ]);
   const events = eventRows.results as LearningEvent[];
   const today = tashkentDay();
-  const active = new Set(events.map((e) => e.day));
+  // A story is no learning, so it changes nothing but the XP
+  const active = new Set(events.filter((e) => e.kind !== "story").map((e) => e.day));
 
   const old = shieldRows.results as Shield[];
   const newlyUsed = assignShields(active, old, today);
@@ -127,9 +133,9 @@ async function getProgress(userId: string) {
   const getWeek = (monday: string): Week => {
     const inWeek = events.filter((e) => e.day >= monday && e.day < addDays(monday, 7));
     return {
-      lessons: inWeek.filter((e) => e.kind !== "bonus").length,
+      lessons: inWeek.filter(isLearning).length,
       xp: inWeek.reduce((sum, e) => sum + e.xp, 0),
-      days: new Set(inWeek.map((e) => e.day)).size,
+      days: Array.from(active).filter((day) => day >= monday && day < addDays(monday, 7)).length,
     };
   };
   const weekday = getWeekday(today);
@@ -141,7 +147,7 @@ async function getProgress(userId: string) {
     newlyUsed,
     state: {
       xp: events.reduce((sum, e) => sum + e.xp, 0),
-      todayXp: events.filter((e) => e.day === today && e.kind !== "bonus").reduce((sum, e) => sum + e.xp, 0),
+      todayXp: events.filter((e) => e.day === today && isLearning(e)).reduce((sum, e) => sum + e.xp, 0),
       streak: countStreak(active, saved, today),
       isTodayDone: active.has(today),
       calendar: Array.from({ length: 7 }, (_, i) => {
@@ -237,12 +243,13 @@ export async function getGameState(userId: string): Promise<GameState> {
   const db = d1();
   const premium = await getPremium(userId);
   const isPremium = premium !== null;
-  const [progress, garden, hearts, coins, intro, [mistakes, seen, levels]] = await Promise.all([
+  const [progress, garden, hearts, coins, intro, story, [mistakes, seen, levels]] = await Promise.all([
     getProgress(userId),
     getGarden(userId, isPremium),
     getHeartCount(userId),
     getCoins(userId),
     getIntro(userId),
+    getStoryTask(userId),
     db.batch([
       db.prepare("SELECT item FROM mistakes WHERE userId = ? ORDER BY createdAt, item").bind(userId),
       db.prepare("SELECT reward FROM rewards_seen WHERE userId = ?").bind(userId),
@@ -260,6 +267,7 @@ export async function getGameState(userId: string): Promise<GameState> {
     level: level === null ? null : Math.max(level, current ? levelOf(current) : LEVELS.length - 1),
     startLevel,
     bonusXp: isPremium ? PREMIUM_BONUS_XP : BONUS_XP,
+    story,
     premiumUntil: premium?.until ?? null,
     premiumGiver: premium && !premium.isPaid ? premium.giver : null,
     intro,

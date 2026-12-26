@@ -1,20 +1,17 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
-import { findStickers, sendMessage, toChat, type Message } from "./botApi";
+import { findStickers, sendMessage, type Message } from "./botApi";
 import { SHOWN_PHOTO, type User } from "./db";
 import { giveGift } from "./gifts";
 import { getMiniAppLink } from "./payments";
 import { PROFILE_PARAM, toFirstName } from "./profile";
 import { DAYS_PER_GIFT, FRIENDS_PER_GIFT, INVITE_PARAM, type Referrals } from "./referrals";
-import { tashkentHour } from "./time";
+import { writeTo } from "./reach";
+import { isNight } from "./time";
 
 /** An account is new for so long. Otherwise a friend would be lost if the very first answer does not arrive */
 const NEW_MS = 10 * 60 * 1000;
 /** How many friends the student sees */
 const SHOWN = 50;
-/** The bot writes at any time, but it only rings between these hours in Tashkent */
-const FROM_HOUR = 8;
-const TO_HOUR = 21;
-
 const GIVER = "Qooduq";
 /** Stands where otherwise the id of an admin stands */
 const NO_ADMIN = "referrals";
@@ -73,11 +70,10 @@ async function rewardFriends(inviterId: string): Promise<void> {
       days: DAYS_PER_GIFT,
     });
     if (!isNew) continue;
-    const hour = tashkentHour();
-    const isNight = hour < FROM_HOUR || hour >= TO_HOUR;
     const news = writeNews(toFirstName(inviter.name), count);
     // Whoever has never started the bot, or has blocked it, sees the gift in the app
-    await sendMessage(toChat(inviterId), news, await findStickers().catch(() => ({})), isNight).catch((error) =>
+    const stickers = await findStickers().catch(() => ({}));
+    await writeTo(inviterId, (chat) => sendMessage(chat, news, stickers, isNight())).catch((error) =>
       console.error("Referral message error:", error)
     );
   }

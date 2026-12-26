@@ -78,7 +78,7 @@ export default function TabBar({ active, onSelect }: { active: Tab; onSelect: (t
       if (!hold.isPulled) return;
       drop.current!.go(place, true, true);
       const over = Math.round(place);
-      if (over !== hold.over) vibrate("select");
+      if (over !== hold.over) vibrate("tick");
       hold.over = over;
     } else if (event.pointerType === "mouse") {
       light(true);
@@ -91,7 +91,6 @@ export default function TabBar({ active, onSelect }: { active: Tab; onSelect: (t
     setTimeout(() => (ignoresClick.current = false), 400);
     const { top, bottom } = bar.current!.getBoundingClientRect();
     if (event.clientY < top - NEAR || event.clientY > bottom + NEAR) return cancel();
-    if (held.current.isPulled) vibrate("tap"); // the drop falls into its place
     held.current = null;
     if (event.pointerType !== "mouse") light(false);
     const chosen = Math.round(placeOf(event));

@@ -30,7 +30,7 @@ export default function Question({
     <Sheet label={title} onClose={onClose}>
       <h2 className="font-heading text-xl font-bold [overflow-wrap:anywhere]">{title}</h2>
       {text && <p className="mt-2 text-[var(--pf-soft)] [overflow-wrap:anywhere]">{text}</p>}
-      <button type="button" onClick={onYes} disabled={isBusy} data-vibrate="press" className={`pf-main mt-5 ${isRisky ? "!bg-[#c2362e] !text-white !shadow-none" : ""}`}>
+      <button type="button" onClick={onYes} disabled={isBusy} className={`pf-main mt-5 ${isRisky ? "!bg-[#c2362e] !text-white !shadow-none" : ""}`}>
         {isBusy ? <Dots /> : yes}
       </button>
       <button type="button" onClick={onClose} className="mt-1 h-12 w-full rounded-full font-semibold text-[var(--pf-blue)]">

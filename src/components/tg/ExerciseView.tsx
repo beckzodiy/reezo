@@ -204,7 +204,7 @@ function Pairs({ exercise, onAnswer }: AnswerProps & { exercise: Of<"pairs"> }) 
       if (all.length === exercise.words.length * 2) onAnswer("done");
       else playEffect("match");
     } else {
-      vibrate("mismatch");
+      vibrate("wrong");
       setMismatch(pair);
     }
   };
@@ -353,7 +353,6 @@ function Tiles({ tiles, onAnswer, verdict }: AnswerProps & { tiles: string[] }) 
   const locked = verdict !== null;
 
   const change = (next: number[]) => {
-    vibrate("land");
     setPicked(next);
     onAnswer(next.map((i) => tiles[i]).join(" "));
   };

@@ -236,7 +236,7 @@ function Mine({ me, onOpen, onStudy }: { me: Rating["me"]; onOpen: (entry: Ratin
         ) : (
           <div className="flex items-center gap-3 py-2 pl-4 pr-2">
             <p className="min-w-0 flex-1 text-sm font-semibold">Bitta dars qiling va reytingga qo&apos;shiling!</p>
-            <button type="button" onClick={onStudy} data-vibrate="press" className="tg-button mb-1 flex-shrink-0 rounded-full px-5 py-2.5 text-sm font-bold">
+            <button type="button" onClick={onStudy} className="tg-button mb-1 flex-shrink-0 rounded-full px-5 py-2.5 text-sm font-bold">
               Boshlash
             </button>
           </div>
@@ -278,7 +278,7 @@ function Nobody({ text, onStudy }: { text: string; onStudy: () => void }) {
     <div className="flex flex-col items-center py-8 text-center">
       <Bota move="hello" className="w-32" />
       <p className="mt-5 max-w-xs font-semibold">{text}</p>
-      <button type="button" onClick={onStudy} data-vibrate="press" className="tg-button mt-5 rounded-full px-8 py-3 font-heading font-bold">
+      <button type="button" onClick={onStudy} className="tg-button mt-5 rounded-full px-8 py-3 font-heading font-bold">
         Darsni boshlash
       </button>
     </div>

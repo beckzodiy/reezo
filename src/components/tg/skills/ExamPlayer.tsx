@@ -19,7 +19,6 @@ import { Speakers } from "./ListeningPlayer";
 import { Clock, ShowText, TextSheet } from "./parts";
 import TextField from "./TextField";
 import { explain, K, SKILL_TEXTS } from "./texts";
-import { useLastSeconds } from "./useCountdown";
 import { useRecording } from "./useRecording";
 
 type Part = "reading" | "listening" | "writing";
@@ -78,7 +77,6 @@ export default function ExamPlayer({
     if (isTimeOver) submit();
     else if (isLastMinute) vibrate("warning");
   }, [isLastMinute, isTimeOver]);
-  useLastSeconds(left);
 
   const isRight = (part: Part, question: number) =>
     checkAnswer(questions[part][question], answers[`${part} ${question}`] ?? "") === "right";
@@ -184,7 +182,6 @@ export default function ExamPlayer({
               )}
               <button
                 type="button"
-                data-vibrate="press"
                 onClick={() => {
                   if (!isLast) go(1);
                   else if (open > 0 || words < EXAM_WRITING.least) setSheet("submit");

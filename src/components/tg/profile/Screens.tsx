@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "framer-motion";
 import { A } from "@/components/admin/texts";
 import { useBackButton, useSwipeLock } from "@/lib/telegramWebApp";
-import { AccountScreen, AdminNamesScreen, AdminScreen } from "./AdminScreens";
+import { AccountScreen, AdminNamesScreen, AdminScreen, AdminSendScreen, AdminStoriesScreen } from "./AdminScreens";
 import AwardsScreen from "./AwardsScreen";
 import { CloseProvider, TopProvider, type Screen } from "./context";
 import CropScreen from "./CropScreen";
@@ -60,6 +60,8 @@ const LABELS: Record<Screen["name"], string> = {
   find: P.find.title,
   admin: A.title,
   adminNames: A.names.title,
+  adminSend: A.send.title,
+  adminStories: A.story.title,
   account: A.account.title,
   student: P.student.title,
   crop: P.photo.crop,
@@ -109,6 +111,10 @@ function drawScreen(screen: Screen): ReactNode {
       return <AdminScreen />;
     case "adminNames":
       return <AdminNamesScreen />;
+    case "adminSend":
+      return <AdminSendScreen />;
+    case "adminStories":
+      return <AdminStoriesScreen />;
     case "account":
       return <AccountScreen id={screen.id} />;
     case "student":

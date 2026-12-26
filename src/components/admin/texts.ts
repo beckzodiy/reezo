@@ -100,6 +100,67 @@ export const A = {
     staysPaid: "Stars bilan to'langan Premium o'z muddatigacha ishlaydi, uni o'chirib bo'lmaydi.",
   },
 
+  send: {
+    title: "Xabar yuborish",
+    reach: "Kimga boradi",
+    receivers: "Xabar oladi",
+    blocked: "Bloklagan",
+    closed: "Chati yo'q",
+    reachNote: (silent: number) =>
+      "Bloklaganlarga xabar yuborilmaydi. Botni qayta ochgan o'quvchi ro'yxatga o'zi qaytadi." +
+      (silent ? ` Yana ${silent} kishi /stop yozgan yoki eslatmalarni o'chirgan, ularga ham bormaydi.` : ""),
+    check: "Kim bloklaganini tekshirish",
+    checking: "Tekshirilmoqda…",
+    checked: "Tekshirildi",
+
+    message: "Yangi xabar",
+    text: "Matn",
+    button: "Tugma",
+    buttons: { none: "Tugmasiz", link: "Havola", app: "Ilova" },
+    buttonNotes: {
+      none: "Xabar ostida tugma bo'lmaydi.",
+      link: "Tugma siz yozgan havolani ochadi.",
+      app: "Tugma Qooduq ilovasini ochadi.",
+    },
+    label: "Tugmadagi so'z",
+    labels: { link: "Ochish", app: "🚀 Ilovani ochish" },
+    link: "Havola",
+    linkHint: "https://t.me/...",
+    wrongLink: "Havola noto'g'ri. Masalan: https://t.me/qooduq",
+    preview: "Ko'rinishi",
+    try: "O'zimga yuborib ko'rish",
+    tried: "Bot sizga yubordi",
+    send: (count: number) => `${count} kishiga yuborish`,
+    ask: (count: number) => `Xabar ${count} kishiga yuborilsinmi?`,
+    askText: "Yuborilgan xabarni qaytarib bo'lmaydi.",
+    askQuiet: "Yuborilgan xabarni qaytarib bo'lmaydi. Hozir kech, shuning uchun u ovozsiz boradi.",
+    yes: "Ha, yuborilsin",
+    sending: (done: number, all: number) => `Yuborilmoqda: ${done} / ${all}`,
+    sendingNote: "Sahifani yopsangiz ham, qolganlariga 10-20 daqiqada o'zi yuboriladi.",
+    done: (count: number) => `${count} kishi oldi`,
+
+    history: "Yuborilganlar",
+    arrived: "Oldi",
+    missed: "Yetmadi",
+    refused: (problem: string) => `Telegram qabul qilmadi: ${problem}`,
+  },
+
+  story: {
+    title: "Hikoya topshirig'i",
+    forAll: "Hamma o'quvchiga ko'rinsin",
+    forAllText: "O'chiq bo'lsa, faqat adminlar ko'radi",
+    note: (xp: number) => `O'quvchi videoni hikoyasiga joylab, botni belgilasa, kuniga bir marta +${xp} XP oladi.`,
+    last: "Oxirgi hikoyalar",
+    none: "Hali hikoya yo'q",
+    states: {
+      started: "Oynani ochdi, hikoya hali ko'rinmadi",
+      seen: "Joylandi",
+      stayed: "6 soat turdi",
+      deleted: "O'chirildi, XP qaytarildi",
+      unchecked: "Joylandi, o'chirilganini bilib bo'lmaydi",
+    },
+  },
+
   names: {
     title: "Username'lar",
     prices: "Qo'shimcha username narxi, QCOIN",

@@ -4,9 +4,11 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { BotApiError, callBotApi, ensureWebhook, findStickers, sendMessage, toChat, toUserId, type Stickers } from "./botApi";
 import { toFirstName } from "./profile";
+import { IS_REACHABLE, writeTo } from "./reach";
 import { FIRST_STEPS, STEPS, writeReminder, type Occasion, type Step } from "./reminderTexts";
 import { countStreak } from "./streak";
-import { tashkentDay, tashkentHour } from "./time";
+import { tashkentDay, tashkentHour, tashkentMidnight } from "./time";
+import { IS_LEARNING } from "./xp";
 
 /** Hours in Tashkent. At night nobody gets a message, whenever the timer may ask for it */
 const FROM_HOUR = 17;
@@ -58,7 +60,7 @@ async function getStreaks(ids: string[], today: string): Promise<Map<string, num
   const marks = ids.map(() => "?").join(", ");
   const db = d1();
   const [events, shields] = await db.batch([
-    db.prepare(`SELECT DISTINCT userId, day FROM xp_events WHERE userId IN (${marks})`).bind(...ids),
+    db.prepare(`SELECT DISTINCT userId, day FROM xp_events WHERE kind <> 'story' AND userId IN (${marks})`).bind(...ids),
     db.prepare(`SELECT userId, usedFor AS day FROM shields WHERE usedFor IS NOT NULL AND userId IN (${marks})`).bind(...ids),
   ]);
   const daysOf = (id: string, rows: unknown[]) =>
@@ -67,8 +69,8 @@ async function getStreaks(ids: string[], today: string): Promise<Map<string, num
 }
 
 /**
- * Writes to some of the students who have not learned for a while. `next` is where the next call has to go on, and
- * null if everybody has had a turn.
+ * Writes to some of the students who have not learned for a while, and have not got a message of an admin today. `next`
+ * is where the next call has to go on, and null if everybody has had a turn.
  */
 export async function sendReminders(after: string): Promise<{ next: string | null; sent: number }> {
   const hour = tashkentHour();
@@ -79,12 +81,15 @@ export async function sendReminders(after: string): Promise<{ next: string | nul
   const { results: students } = await d1()
     .prepare(
       `SELECT u.id, u.name, coalesce(p.reminders, 1) AS isOn, date(u.createdAt, '+5 hours') AS joined, r.day, r.step,
-              (SELECT max(day) FROM xp_events WHERE userId = u.id) AS lastDay,
-              EXISTS (SELECT 1 FROM xp_events WHERE userId = u.id AND kind <> 'bonus') AS hasLearned
+              (SELECT max(day) FROM xp_events WHERE userId = u.id AND kind <> 'story') AS lastDay,
+              EXISTS (SELECT 1 FROM xp_events WHERE userId = u.id AND ${IS_LEARNING}) AS hasLearned
        FROM users u LEFT JOIN profiles p ON p.userId = u.id LEFT JOIN reminders r ON r.userId = u.id
-       WHERE u.id LIKE 'tg-%' AND u.id > ? AND u.status = 'active' ORDER BY u.id LIMIT ?`
+       WHERE u.id > ? AND ${IS_REACHABLE} AND NOT EXISTS (
+         SELECT 1 FROM broadcasts b JOIN broadcast_receivers br ON br.broadcastId = b.id
+         WHERE b.createdAt >= ? AND br.userId = u.id AND br.state = 'sent')
+       ORDER BY u.id LIMIT ?`
     )
-    .bind(after, LOOK_AT)
+    .bind(after, tashkentMidnight(), LOOK_AT)
     .all<Student>();
   const due = students.flatMap((student) => {
     const step = getStep(student, today);
@@ -130,10 +135,8 @@ async function remind(student: Student, step: Step, today: string, { streak, sti
     .run();
   if (meta.changes === 0) return false;
   try {
-    await sendMessage(toChat(student.id), message, stickers);
-    return true;
+    return (await writeTo(student.id, (chat) => sendMessage(chat, message, stickers))) === null;
   } catch (error) {
-    // The student has blocked the bot, for example
     if (error instanceof BotApiError && error.code !== 429) return false;
     // It is not because of the student, so the timer has to try again later
     await d1()

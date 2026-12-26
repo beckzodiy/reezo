@@ -1,5 +1,14 @@
 /* The main menu, see HomeView.tsx */
 
+/* The picture of the video, like a new story in Telegram */
+.tg-story {
+  border: 2px solid var(--tg-card);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--tg-gold);
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+
 /* The town behind the greeting. The sky is drawn here, so that the picture can end anywhere */
 .tg-city {
   position: absolute;

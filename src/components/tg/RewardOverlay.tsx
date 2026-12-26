@@ -26,8 +26,7 @@ export default function RewardOverlay({
 }) {
   useBackButton(onClose);
   useSwipeLock();
-  // Every picture is felt when it pops up
-  useEffect(() => vibrate(Object.fromEntries(rewards.map((_, i) => [(DELAY + i * STEP) * 1000 + 80, "medium"] as const))), []);
+  useEffect(() => vibrate("medium", { delay: DELAY }), []);
 
   const isOne = rewards.length === 1;
   const title = isOne ? "Yangi mukofot!" : `${rewards.length} ta yangi mukofot!`;

@@ -46,7 +46,6 @@ function Ielts({ game, onOpen }: { game: GameState; onOpen: (id: string) => void
             <li key={id}>
               <button
                 type="button"
-                data-vibrate="press"
                 onClick={() => onOpen(id)}
                 className="tg-card tg-press flex w-full items-center gap-3 rounded-2xl p-4 text-left"
               >
@@ -108,7 +107,6 @@ function Own({ game, onOpen }: { game: GameState; onOpen: (id: string) => void }
       )}
       <button
         type="button"
-        data-vibrate="press"
         onClick={() => onOpen(EXAM)}
         className="tg-button w-full rounded-full py-4 font-heading text-lg font-bold"
       >

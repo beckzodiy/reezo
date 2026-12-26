@@ -25,7 +25,7 @@ export default function FilmPage({ onOpen, onBack }: { onOpen: (id: string) => v
           const result = getResult(i + 1);
           return (
             <li key={title}>
-              <button type="button" data-vibrate="press" onClick={() => onOpen(`film-${i + 1}`)} className="tg-card tg-press flex w-full items-center gap-3.5 rounded-3xl p-3 text-left">
+              <button type="button" onClick={() => onOpen(`film-${i + 1}`)} className="tg-card tg-press flex w-full items-center gap-3.5 rounded-3xl p-3 text-left">
                 <span aria-hidden className="tg-reel h-[4.5rem] w-24 flex-shrink-0">
                   <span className="text-3xl">{emoji}</span>
                 </span>

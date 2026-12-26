@@ -88,7 +88,7 @@ export default function FilmPlayer({ number, onClose }: { number: number; onClos
     setText("");
     setHint(false);
     setIndex(index + 1);
-    if (index + 1 === scene.lines.length) vibrate("success");
+    if (index + 1 === scene.lines.length) vibrate("medium");
   };
 
   return (

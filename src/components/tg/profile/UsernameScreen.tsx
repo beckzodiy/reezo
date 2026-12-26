@@ -85,7 +85,7 @@ export default function UsernameScreen({ for: purpose }: { for: "free" | "extra"
     <Page
       title={title}
       footer={
-        <button type="button" onClick={isBought ? () => setAsks(true) : save} disabled={!canSave || isSaving || missing > 0} data-vibrate="press" className="pf-main">
+        <button type="button" onClick={isBought ? () => setAsks(true) : save} disabled={!canSave || isSaving || missing > 0} className="pf-main">
           {isSaving ? <Dots /> : !isBought ? U.save : missing > 0 ? U.poor(missing) : U.buy(price)}
         </button>
       }

@@ -124,7 +124,6 @@ export default function UnitMap({
                 type="button"
                 disabled={state === "locked"}
                 onClick={() => onOpen(lesson.id)}
-                data-vibrate="press"
                 data-state={state}
                 data-fresh={fresh.includes(lesson.id) || undefined}
                 data-opens={(isNext && fresh.length > 0) || undefined}

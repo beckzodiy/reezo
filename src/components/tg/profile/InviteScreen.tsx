@@ -29,7 +29,7 @@ export default function InviteScreen() {
     <Page
       title={T.title}
       footer={
-        <button type="button" onClick={share} disabled={!data} data-vibrate="press" className="pf-main">
+        <button type="button" onClick={share} disabled={!data} className="pf-main">
           {T.share}
         </button>
       }

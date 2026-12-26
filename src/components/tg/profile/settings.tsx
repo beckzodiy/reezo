@@ -182,7 +182,7 @@ export function SoundScreen() {
           isOn={vibration}
           onChange={(isOn) => {
             changeDeviceSettings({ vibration: isOn });
-            vibrate("best"); // so that it is felt what was switched on
+            vibrate("light"); // so that it is felt what was switched on
           }}
         />
       </Group>

@@ -16,7 +16,7 @@ export default function CoursePlayer({
   ...app
 }: PlayerApp & {
   lesson: CourseLesson;
-  /** Finished before, so it costs no hearts and gives fewer XP */
+  /** Finished before, so it gives fewer XP. A wrong answer costs a heart like in a new lesson */
   isRepeat: boolean;
   onFinish: (outcome: Outcome) => Promise<unknown>;
   onLeave: (mistakes: string[]) => void;
@@ -25,7 +25,7 @@ export default function CoursePlayer({
   return (
     <ExercisePlayer
       build={() => buildExercises(lesson)}
-      costsHearts={!isRepeat}
+      costsHearts
       startLabel={isRepeat ? "Boshlash" : `Boshlash +${XP.course} XP`}
       intro={<Intro lesson={lesson} unit={unit} isRepeat={isRepeat} />}
       title={lesson.isReview ? `${unit + 1}-bo'lim yakunlandi!` : "Dars yakunlandi!"}
@@ -52,7 +52,7 @@ function Intro({ lesson, unit, isRepeat }: { lesson: CourseLesson; unit: number;
       </div>
       {isRepeat && (
         <p className="mb-4 rounded-2xl bg-tg-blue-tint p-4 text-sm font-semibold text-tg-blue-text">
-          🌱 Takrorlashda yurak ketmaydi, daraxtingiz esa o&apos;sadi. Kuniga bir marta +{XP.practice} XP!
+          🌱 Bu darsni tugatgansiz. Takrorlasangiz, daraxtingiz o&apos;sadi va kuniga bir marta +{XP.practice} XP olasiz.
         </p>
       )}
       <p className="tg-card mb-4 rounded-2xl p-4 leading-relaxed">

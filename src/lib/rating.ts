@@ -41,7 +41,7 @@ export async function getRating(userId: string, period: Period): Promise<Rating>
     .env.DB.prepare(
       `WITH sums AS (
          SELECT userId, sum(xp) AS xp, sum(CASE WHEN day < ?1 THEN xp ELSE 0 END) AS before
-         FROM xp_events WHERE day >= ?2 AND xp > 0 GROUP BY userId
+         FROM xp_events WHERE day >= ?2 GROUP BY userId HAVING sum(xp) > 0
        ), places AS (
          SELECT u.id, u.publicId, u.name, u.photoUrl, s.xp, s.before,
                 row_number() OVER now AS place, lag(s.xp) OVER now AS nextXp,

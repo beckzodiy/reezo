@@ -7,6 +7,7 @@ import { getPremium, listPremium, type PremiumStatus } from "./payments";
 import { refuse, withUser } from "./respond";
 import { addDays, tashkentDay, tashkentMidnight } from "./time";
 import type { OwnUsername } from "./usernames";
+import { IS_LEARNING } from "./xp";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -196,8 +197,8 @@ export async function getSchoolNumbers(): Promise<SchoolNumbers> {
          (SELECT count(DISTINCT userId) FROM sessions WHERE lastSeen >= ?1) AS seenToday,
          (SELECT count(DISTINCT userId) FROM sessions WHERE lastSeen >= ?2) AS seenThisWeek,
          (SELECT count(*) FROM users WHERE createdAt >= ?3 AND id <> ?4) AS newThisWeek,
-         (SELECT count(DISTINCT userId) FROM xp_events WHERE day = ?5 AND kind <> 'bonus') AS learnedToday,
-         (SELECT count(*) FROM xp_events WHERE day = ?5 AND kind <> 'bonus') AS lessonsToday,
+         (SELECT count(DISTINCT userId) FROM xp_events WHERE day = ?5 AND ${IS_LEARNING}) AS learnedToday,
+         (SELECT count(*) FROM xp_events WHERE day = ?5 AND ${IS_LEARNING}) AS lessonsToday,
          (SELECT count(DISTINCT userId) FROM premium WHERE expiresAt > ?6) AS premium,
          (SELECT count(DISTINCT userId) FROM premium WHERE expiresAt > ?6 AND giver IS NULL) AS premiumPaid,
          (SELECT coalesce(sum(stars), 0) FROM star_payments WHERE refunded = 0) AS stars`

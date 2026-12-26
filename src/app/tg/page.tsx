@@ -23,6 +23,7 @@ import HomeView from "@/components/tg/HomeView";
 import Introduction from "@/components/tg/intro/Introduction";
 import LevelQuestion from "@/components/tg/intro/LevelQuestion";
 import { savesData } from "@/components/tg/intro/tries";
+import StorySheet from "@/components/tg/home/StorySheet";
 import StreakSheet from "@/components/tg/home/StreakSheet";
 import { H } from "@/components/tg/home/texts";
 import LessonsView from "@/components/tg/LessonsView";
@@ -86,7 +87,7 @@ export default function TelegramMiniApp() {
   /** The video that is open */
   const [lessonId, setLessonId] = useState<string | null>(null);
   const [playing, setPlaying] = useState<Playing | null>(null);
-  const [dialog, setDialog] = useState<"hearts" | "streak" | "chest" | null>(null);
+  const [dialog, setDialog] = useState<"hearts" | "streak" | "chest" | "story" | null>(null);
   /** Chests before the lesson. A new one is shown when the lesson closes */
   const chestsBefore = useRef(0);
   /** An introduction that the student wants to see again */
@@ -310,7 +311,7 @@ export default function TelegramMiniApp() {
     await send("/api/lessons/complete", "POST", { lessonId: id, completed });
     setLessons((all) => all.map((l) => (l.id === id ? { ...l, isCompleted: completed } : l)));
     if (!completed) return;
-    vibrate("success");
+    vibrate("medium");
     const chests = game?.garden.chests ?? 0;
     progress.refresh().then(
       (state) => state.garden.chests > chests && setDialog("chest"),
@@ -325,10 +326,9 @@ export default function TelegramMiniApp() {
 
   const openLesson = (id: string) => {
     const isRepeat = !!game?.courseDone.includes(id);
-    if (!isRepeat && hearts?.left === 0) {
-      setDialog("hearts");
-      vibrate("warning");
-    } else play({ kind: "lesson", lesson: COURSE_LESSONS.find((l) => l.id === id)!, isRepeat });
+    // Also a lesson that was finished before, or nobody would have to think about an answer there
+    if (hearts?.left === 0) setDialog("hearts");
+    else play({ kind: "lesson", lesson: COURSE_LESSONS.find((l) => l.id === id)!, isRepeat });
   };
 
   const closePlayer = () => {
@@ -430,6 +430,7 @@ export default function TelegramMiniApp() {
         onShowStreak={() => setDialog("streak")}
         onShowHearts={() => setDialog("hearts")}
         onShowChest={() => setDialog("chest")}
+        onShowStory={() => setDialog("story")}
         onNavigate={navigate}
       />
     );
@@ -529,6 +530,14 @@ export default function TelegramMiniApp() {
                 game={game}
                 onBuyShield={progress.buyShield}
                 onCoins={() => navigate("coins")}
+                onClose={() => setDialog(null)}
+              />
+            )}
+            {dialog === "story" && game?.story && (
+              <StorySheet
+                task={game.story}
+                onStart={() => send("/api/story", "POST")}
+                onRefresh={progress.refresh}
                 onClose={() => setDialog(null)}
               />
             )}

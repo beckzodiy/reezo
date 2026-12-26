@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import type { GameState } from "@/lib/game";
 import { getCondition, isBasketFull } from "@/lib/garden";
+import { STORY_PICTURE } from "@/lib/story";
 import { MAX_SHIELDS } from "@/lib/streak";
 import { describeGarden } from "../garden/texts";
 import { Art, Dots, Ring } from "../ui";
@@ -16,6 +17,7 @@ export default function DayCard({
   onBonus,
   onChest,
   onTree,
+  onPost,
 }: {
   game: GameState;
   goal: number;
@@ -24,6 +26,8 @@ export default function DayCard({
   onBonus: () => Promise<void>;
   onChest: () => void;
   onTree: () => void;
+  /** Opens the task with the story */
+  onPost: () => void;
 }) {
   const { todayXp, streak, isTodayDone, shields, garden } = game;
   const isReached = todayXp >= goal;
@@ -82,6 +86,22 @@ export default function DayCard({
         <Task picture={<Art name="gift" className="h-11 w-11" />} title={H.bonus.title} text={H.bonus.text}>
           <TaskButton label={H.bonus.take(game.bonusXp)} onClick={onBonus} />
         </Task>
+      )}
+      {game.story === "open" ? (
+        <Task
+          // eslint-disable-next-line @next/next/no-img-element
+          picture={<img src={STORY_PICTURE} alt="" className="tg-story h-11 w-11" />}
+          title={H.story.title}
+          text={H.story.text}
+        >
+          <TaskButton label={H.story.take} onClick={onPost} />
+        </Task>
+      ) : (
+        game.story && (
+          <p className="tg-hint py-3.5 text-center text-sm font-semibold">
+            {game.story === "done" ? `✓ ${H.story.taken}` : H.story.deleted}
+          </p>
+        )
       )}
     </section>
   );

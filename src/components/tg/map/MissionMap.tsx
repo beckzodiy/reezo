@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronLeft } from "lucide-react";
 import { LEVELS } from "@/lib/course";
 import type { CourseState } from "@/lib/coursePlace";
-import { vibrate } from "@/lib/haptics";
 import { playEffect } from "@/lib/sound";
 import { useBackButton } from "@/lib/telegramWebApp";
 import { HeartCount } from "../Hearts";
@@ -78,17 +77,13 @@ export default function MissionMap({
     return () => cancelAnimationFrame(frame);
   }, [level, goal]);
 
-  // Which region is seen. The border to the next one can be felt
+  // Which region is seen
   useEffect(() => {
-    let last: number | undefined;
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries.find((e) => e.isIntersecting);
         if (!entry) return;
-        const unit = Number((entry.target as HTMLElement).dataset.unit);
-        if (last !== undefined && getRegion(last) !== getRegion(unit)) vibrate("select");
-        last = unit;
-        setHere(unit);
+        setHere(Number((entry.target as HTMLElement).dataset.unit));
       },
       { rootMargin: "-49% 0px -49% 0px" }
     );

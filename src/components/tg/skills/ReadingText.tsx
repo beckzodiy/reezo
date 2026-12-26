@@ -69,7 +69,6 @@ export default function ReadingText({
                   {before}
                   <button
                     type="button"
-                    data-vibrate="select"
                     data-picked={hint?.id === id || undefined}
                     onClick={(event) => show(event.currentTarget, id, meaning)}
                     className="tg-word"

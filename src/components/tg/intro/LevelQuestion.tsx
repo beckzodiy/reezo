@@ -88,7 +88,7 @@ export default function LevelQuestion({
                 {problem}
               </p>
             )}
-            <button type="button" onClick={goOn} disabled={isSaving || (asksPlace ? isStart : level) === null} data-vibrate="press" className={BUTTON}>
+            <button type="button" onClick={goOn} disabled={isSaving || (asksPlace ? isStart : level) === null} className={BUTTON}>
               {isSaving ? <Dots /> : T.go}
             </button>
             {(canPutOff || asksPlace || game.level !== null) && (

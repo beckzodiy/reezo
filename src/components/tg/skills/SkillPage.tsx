@@ -87,7 +87,6 @@ function TopicCard({
     <li>
       <button
         type="button"
-        data-vibrate="press"
         onClick={onOpen}
         className="tg-card tg-press flex w-full items-center gap-3 rounded-2xl p-3 text-left"
       >

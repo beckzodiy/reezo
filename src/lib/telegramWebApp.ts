@@ -20,6 +20,8 @@ export interface TelegramWebApp {
   setBackgroundColor(color: string): void;
   setBottomBarColor(color: string): void;
   openTelegramLink(url: string): void;
+  /** Opens the window for a new story. Nobody is told whether it was posted */
+  shareToStory(mediaUrl: string, params?: { text?: string }): void;
   /** `event.response` is signed by Telegram. It is missing if the answer took too long */
   requestContact(callback: (shared: boolean, event: { response?: string }) => void): void;
   requestWriteAccess(callback: (isAllowed: boolean) => void): void;

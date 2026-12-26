@@ -160,6 +160,9 @@ const USER_TABLES = [
   "usernames",
   "reminders",
   "referrals",
+  "unreachable",
+  "broadcast_receivers",
+  "stories",
 ];
 
 /** Returns false if there was no such user. */

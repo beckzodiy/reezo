@@ -253,7 +253,7 @@ function GiftForm({ giver: usual, isBusy, onGive }: { giver: string; isBusy: boo
         </div>
       </Group>
       <div className="mx-4 -mt-2 mb-7">
-        <button type="submit" disabled={isBusy || !giver.trim()} data-vibrate="press" className="pf-main">
+        <button type="submit" disabled={isBusy || !giver.trim()} className="pf-main">
           {isBusy ? <Dots /> : G.give}
         </button>
       </div>

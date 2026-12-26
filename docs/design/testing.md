@@ -17,7 +17,9 @@
 | Easy to press | all buttons at least 40 px, important ones 44 px or more |
 | The question about the level: new students, students with and without finished lessons, without a connection, changing it in the profile; nobody loses anything | in the browser and through the interface |
 | Invitations: each way in, twice, oneself, an old or a blocked account, seven at the same moment, the present and the message of the bot | through the interface, with a pretend Telegram |
-| What the hand feels: which knock comes when, nothing while scrolling, nothing when switched off, nothing after leaving | recorded in the browser |
+| What the hand feels: only what is in the table of [haptics.md](haptics.md), nothing while scrolling, nothing when switched off | recorded in the browser |
+| Messages to all students: nobody twice, nobody who has blocked the bot or said `/stop`, each kind of button, a pause that Telegram asks for, a closed page | through the interface, with a pretend Telegram |
+| The story of the day: XP once a day, only for one's own new story, what happens when it is deleted, and no fine without proof | the same |
 | Tab bar: the drop runs on while the page is kept busy on purpose | in the browser and in Safari's engine |
 | Reduced motion | no animation runs |
 | Without pictures, without sounds, with a slow connection | the app can still be used |
@@ -89,6 +91,21 @@ tile; the longest names of regions were cut on phones that are 320 px wide.
 
 Not tried: a real iPhone.
 
+## What they showed in the evening of 26 December 2026
+
+The calmer vibrations, messages to all students, the story of the day and hearts in repeated lessons, on the finished build.
+
+| What | Result |
+| --- | --- |
+| What the hand feels | a whole lesson: one tick for a choice, one knock for the answer, one for the end. Pages, tabs, scrolling and Bo'ta are quiet |
+| Messages to 70 pretend students, three calls at the same moment | everybody got it once. Who had blocked the bot was counted and left out the next time |
+| The story of the day | 120 XP once a day, back after it was deleted, no fine when the bot can't look |
+| Hearts | a wrong answer costs one in a finished lesson too, whatever level was chosen |
+| The new pages | light 375 × 667 and dark 320 × 568, and on the website |
+
+Not tried, because Telegram has no test server for it: whether a bot is told about a story that mentions it, and whether it is
+refused a story that was deleted. The task is only shown to admins until somebody has tried that with a real story.
+
 ## How to undo it
 
 The redesign of 25 December changes neither the server nor the database. To go back, revert its commit and push: progress,
@@ -108,3 +125,6 @@ UPDATE users SET englishLevel = min(englishLevel, 2), startLevel = min(startLeve
 ```
 
 Results of the lessons of B2 and C1 stay in the database and come back with the levels.
+
+`migrations/0015_broadcasts_and_stories.sql` only adds tables, which older versions ignore. For them the XP of a story count as
+learning: they are part of the streak. The timer in `workers/reminders` has to go back together with the app.

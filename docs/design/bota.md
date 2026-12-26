@@ -3,9 +3,6 @@
 Bo'ta was **not** redesigned, redrawn or changed. All files in `public/bota` and `src/components/tg/bota` were the same
 after the redesign as before: look, movements, timing, what it does when, its captions and its sounds.
 
-Since 26 December its loud movements can also be felt in the hand: `Bota.tsx` starts the knocks of `knocks.ts` together
-with the sound, see [haptics.md](haptics.md). Nothing about its look or its sounds is different.
-
 Only what stands around it is new: the card under it, the border and colour of its speech bubble, and its place on the
 screen.
 
@@ -23,7 +20,7 @@ How to check that nothing has changed:
 
 ```sh
 git diff --stat 661e225 -- public/bota scripts/bota src/components/tg/bota \
-  ':!src/components/tg/bota/Bota.tsx' ':!src/components/tg/bota/knocks.ts' ':!src/components/tg/bota/Caption.tsx'
+  ':!src/components/tg/bota/Bota.tsx' ':!src/components/tg/bota/Caption.tsx'
 ```
 
 This must print nothing.

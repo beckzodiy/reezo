@@ -5,6 +5,8 @@
 import { useState } from "react";
 import AccountPanel from "@/components/admin/AccountPanel";
 import NamesPanel from "@/components/admin/NamesPanel";
+import SendPanel from "@/components/admin/SendPanel";
+import StoriesPanel from "@/components/admin/StoriesPanel";
 import { Numbers } from "@/components/admin/parts";
 import { A } from "@/components/admin/texts";
 import Avatar from "@/components/Avatar";
@@ -65,6 +67,8 @@ export function AdminScreen() {
         />
       </Group>
       <Group>
+        <LinkRow icon="plane" color="blue" label={A.send.title} onClick={() => open({ name: "adminSend" })} />
+        <LinkRow icon="image" color="green" label={A.story.title} onClick={() => open({ name: "adminStories" })} />
         <LinkRow icon="tag" color="gold" label={A.names.title} onClick={() => open({ name: "adminNames" })} />
       </Group>
       <SearchField value={query} label={A.find} onChange={setQuery} className="!mx-4 !mb-6" />
@@ -107,6 +111,24 @@ export function AccountScreen({ id }: { id: string }) {
   return (
     <Page title={A.account.title}>
       <AccountPanel id={id} giver={splitName(me.name).first} send={load} say={say} />
+    </Page>
+  );
+}
+
+export function AdminSendScreen() {
+  const { load, say } = useProfileApp();
+  return (
+    <Page title={A.send.title}>
+      <SendPanel send={load} say={say} />
+    </Page>
+  );
+}
+
+export function AdminStoriesScreen() {
+  const { load, say } = useProfileApp();
+  return (
+    <Page title={A.story.title}>
+      <StoriesPanel send={load} say={say} />
     </Page>
   );
 }

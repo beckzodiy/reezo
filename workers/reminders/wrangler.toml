@@ -1,4 +1,4 @@
-# The timer of the reminders. It is not part of the site, because Cloudflare Pages has no timers:
+# The timer of the site. It is not part of it, because Cloudflare Pages has no timers:
 #   npx wrangler deploy --config workers/reminders/wrangler.toml
 name = "qooduq-reminders"
 main = "index.js"
@@ -8,11 +8,13 @@ compatibility_flags = ["global_fetch_strictly_public"]
 workers_dev = false
 
 [triggers]
-# 19:00, 19:20 and 19:40 in Tashkent. The later ones only reach those who were left out before
-crons = ["0,20,40 14 * * *"]
+# The reminders at 19:00, 19:20 and 19:40 in Tashkent. The later ones only reach those who were left out before.
+# And every ten minutes the stories and unfinished messages, never at the same time as the reminders
+crons = ["0,20,40 14 * * *", "5-55/10 * * * *"]
 
 [vars]
-REMINDERS_URL = "https://qooduq.beckzodiy.com/api/telegram/reminders"
+REMINDERS_CRON = "0,20,40 14 * * *"
+SITE_URL = "https://qooduq.beckzodiy.com/api/telegram/"
 
 [[d1_databases]]
 binding = "DB"

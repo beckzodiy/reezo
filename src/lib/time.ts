@@ -5,6 +5,9 @@ const tashkentTime = () => new Date(Date.now() + 5 * HOUR_MS);
 
 export const tashkentHour = () => tashkentTime().getUTCHours();
 
+/** The bot writes at any time, but at night it does not ring */
+export const isNight = () => tashkentHour() < 8 || tashkentHour() >= 21;
+
 /** YYYY-MM-DD in Tashkent */
 export const tashkentDay = (offsetDays = 0) => addDays(tashkentTime().toISOString().slice(0, 10), offsetDays);
 

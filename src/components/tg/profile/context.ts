@@ -30,7 +30,9 @@ export type Screen =
         | "usernames"
         | "find"
         | "admin"
-        | "adminNames";
+        | "adminNames"
+        | "adminSend"
+        | "adminStories";
     }
   /** Takes or changes the free username, or buys another one: any, or a special one that is offered */
   | { name: "username"; for: "free" | "extra" | UsernameOffer }

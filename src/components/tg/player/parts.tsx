@@ -193,6 +193,7 @@ export function Feedback({
       <button
         ref={buttonRef}
         type="submit"
+        data-quiet
         className="tg-button mt-4 w-full rounded-full py-3.5 font-heading font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-tg-text"
       >
         Davom etish
