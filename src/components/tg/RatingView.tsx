@@ -122,23 +122,14 @@ function Places({ rating: { top, me }, onOpen, onStudy }: { rating: Rating; onOp
               className="tg-press flex min-w-0 flex-col items-center"
             >
               <motion.span
-                className="flex w-full flex-col items-center px-1"
+                className={`flex w-full flex-col items-center px-1 ${place === 1 ? "pt-8" : ""}`}
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ ...RISE, delay: step.delay + 0.18 }}
               >
-                {place === 1 && (
-                  <motion.span
-                    className="-mb-2 block w-11"
-                    initial={{ opacity: 0, y: -26, rotate: -18 }}
-                    animate={{ opacity: 1, y: 0, rotate: 0 }}
-                    transition={{ ...RISE, delay: 0.7 }}
-                  >
-                    <Art name="crown" className="w-full" />
-                  </motion.span>
-                )}
                 <span className="relative rounded-full p-1" style={{ background: step.color }}>
                   <Avatar name={entry.name} photoUrl={entry.photoUrl} className={avatar} />
+                  {place === 1 && <Crown />}
                   <Art name={`medal${place}`} className="absolute -bottom-2 -right-2 w-8" />
                 </span>
                 <Name entry={entry} className={`mt-2.5 max-w-full text-sm font-bold ${entry.isMe ? "text-tg-gold-text" : ""}`} />
@@ -180,6 +171,33 @@ function Places({ rating: { top, me }, onOpen, onStudy }: { rating: Rating; onOp
     </>
   );
 }
+
+/** Sits on the ring around the picture of the winner. The ring is a circle around (40, 40) here, so the crown bends with it */
+const Crown = () => (
+  <motion.svg
+    aria-hidden
+    viewBox="0 0 80 80"
+    strokeWidth="2"
+    strokeLinejoin="round"
+    className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+    initial={{ opacity: 0, y: -26, rotate: -18 }}
+    animate={{ opacity: 1, y: 0, rotate: 0 }}
+    transition={{ ...RISE, delay: 0.7 }}
+  >
+    <path d="M22.5 5.6 11.1-19.3 28.8-12.8 40-31 51.2-12.8 68.9-19.3 57.5 5.6A38.6 38.6 0 0 0 22.5 5.6Z" fill="#ffc94d" stroke="#ffc94d" />
+    <path d="M22.5 5.6 19.4-1.1A46 46 0 0 1 60.6-1.1L57.5 5.6A38.6 38.6 0 0 0 22.5 5.6Z" fill="#d9901a" stroke="#d9901a" />
+    <g fill="#f2b134">
+      <circle cx="10.4" cy="-20.7" r="2.8" />
+      <circle cx="40" cy="-32.5" r="2.8" />
+      <circle cx="69.6" cy="-20.7" r="2.8" />
+    </g>
+    <circle cx="40" cy="-2.7" r="2.3" fill="#d8483f" />
+    <g fill="#1ba7b5">
+      <circle cx="29.7" cy="-1.4" r="1.8" />
+      <circle cx="50.3" cy="-1.4" r="1.8" />
+    </g>
+  </motion.svg>
+);
 
 const describe = (entry: RatingEntry) => `${entry.place}-o'rin: ${entry.isMe ? "Siz" : entry.name}, ${entry.xp} XP`;
 
