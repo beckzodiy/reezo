@@ -149,6 +149,18 @@ export const P = {
     tree: "Hayot daraxti",
     awards: "Mukofotlar",
     things: "Kolleksiya",
+    telegram: "telegram",
+    others: "Boshqalar uchun",
+    findable: "Profilimni topish mumkin",
+    findableText: "Reyting va qidiruv orqali",
+    showTelegram: "Telegram profilim ko'rinsin",
+    noTelegram: "Telegram'da username'ingiz yo'q",
+    openTelegram: "Telegram sozlamalarida username oching, keyin Qooduqni qayta oching",
+    telegramAsk: "Telegram profilingiz hammaga ko'rinsinmi?",
+    telegramText:
+      "Qooduqdagi profilingizni ochgan har kim Telegram profilingizga o'tib, sizga yoza oladi. Yoshingiz kichik bo'lsa, avval ota-onangizdan so'rang.",
+    telegramYes: "Ha, ko'rinsin",
+    othersNote: "Birinchisini o'chirsangiz, profilingiz faqat QR kodingiz orqali ochiladi. Reytingdagi ismingiz va o'rningiz esa qoladi.",
     note: "Boshqalar profilingizni shunday ko'radi, faqat familiya va raqamingizsiz.",
   },
   student: {
@@ -269,6 +281,7 @@ export const P = {
     everybody: "Hamma",
     nobody: "Hech kim",
     onlyMe: "Faqat siz",
+    telegram: "Telegram profili",
     seeNote: "O'zgartirish uchun qatorni bosing.",
     security: "Xavfsizlik",
     securityNote:

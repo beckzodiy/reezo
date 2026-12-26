@@ -1,18 +1,20 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { getItem, type PublicCollectible } from "@/lib/collectibles";
 import { see } from "@/lib/garden";
-import type { PublicProfile } from "@/lib/profile";
+import { toTelegramLink, type PublicProfile } from "@/lib/profile";
 import { isUnlocked, listRewards, REWARDS } from "@/lib/rewards";
+import { openTelegramLink } from "@/lib/telegramWebApp";
 import { OwnedCard } from "../collection/Card";
 import type { Shown } from "../collection/ItemPanel";
 import Shelf from "../collection/Shelf";
 import { RewardPicture } from "../ui";
 import { useLoaded, useProfileApp } from "./context";
 import Page from "./Page";
-import { Badge, HeadButton, Group, Row, Waiting } from "./parts";
+import { Badge, Group, HeadButton, Icon, Row, SwitchRow, Waiting } from "./parts";
 import ProfileHeader from "./ProfileHeader";
+import Question from "./Question";
 import { formatNames, formatPhone, P } from "./texts";
 import TreeCard from "./TreeCard";
 
@@ -27,6 +29,7 @@ export function MineScreen() {
       profile={{
         name: me.name,
         usernames: me.usernames,
+        telegram: me.showTelegram ? me.telegram : null,
         photoUrl: me.photoUrl,
         bio: me.bio,
         look: isPremium ? me : null,
@@ -38,9 +41,47 @@ export function MineScreen() {
       phone={formatPhone(me.phone)}
       toShown={(thing) => ({ from: "mine", thing: things.find((c) => c.id === thing.id)! })}
       right={<HeadButton icon="pencil" aria-label={P.edit} onClick={() => open({ name: "edit" })} />}
+      switches={<ForOthers />}
     >
       <Group note={P.mine.note} />
     </ProfilePage>
+  );
+}
+
+/** Whether others can open the profile, and the one in Telegram */
+function ForOthers() {
+  const { me, change, say } = useProfileApp();
+  const [asks, setAsks] = useState(false);
+  const M = P.mine;
+  const turnTelegram = (isOn: boolean) => {
+    if (!isOn) void change({ showTelegram: false });
+    else if (me.telegram) setAsks(true);
+    else say(M.openTelegram, true);
+  };
+  return (
+    <>
+      <Group title={M.others} note={M.othersNote}>
+        <SwitchRow label={M.findable} sub={M.findableText} isOn={me.findable} onChange={(findable) => change({ findable })} />
+        <SwitchRow
+          label={M.showTelegram}
+          sub={me.telegram ? `@${me.telegram}` : M.noTelegram}
+          isOn={me.showTelegram && me.telegram !== null}
+          onChange={turnTelegram}
+        />
+      </Group>
+      {asks && (
+        <Question
+          title={M.telegramAsk}
+          text={M.telegramText}
+          yes={M.telegramYes}
+          onYes={() => {
+            setAsks(false);
+            void change({ showTelegram: true });
+          }}
+          onClose={() => setAsks(false)}
+        />
+      )}
+    </>
   );
 }
 
@@ -55,7 +96,7 @@ export function StudentScreen({ publicId }: { publicId: string }) {
       </Page>
     );
   const { profile } = data;
-  const isEmpty = !profile.bio && !profile.tree && profile.usernames.length + profile.awards.length + profile.items.length === 0;
+  const isEmpty = !profile.bio && !profile.tree && !profile.telegram && profile.usernames.length + profile.awards.length + profile.items.length === 0;
   return (
     <ProfilePage profile={profile} publicId={publicId} line={P.student.title} toShown={(thing) => ({ from: "student", thing, owner: profile.name })}>
       {isEmpty && <p className="px-10 py-6 text-center text-[var(--pf-soft)]">{P.student.nothing(profile.name)}</p>}
@@ -64,12 +105,13 @@ export function StudentScreen({ publicId }: { publicId: string }) {
 }
 
 function ProfilePage({
-  profile: { name, usernames, photoUrl, bio, look, tree, awards, items },
+  profile: { name, usernames, telegram, photoUrl, bio, look, tree, awards, items },
   publicId,
   line,
   phone,
   toShown,
   right,
+  switches,
   children,
 }: {
   profile: PublicProfile;
@@ -80,6 +122,8 @@ function ProfilePage({
   phone?: string;
   toShown: (thing: PublicCollectible) => Shown;
   right?: ReactNode;
+  /** Only of the own profile */
+  switches?: ReactNode;
   children?: ReactNode;
 }) {
   const { openThing, say } = useProfileApp();
@@ -98,13 +142,19 @@ function ProfilePage({
       <ProfileHeader name={name} photoUrl={photoUrl} look={look}>
         {line}
       </ProfileHeader>
-      {(usernames.length > 0 || phone || bio) && (
+      {(usernames.length > 0 || telegram || phone || bio) && (
         <Group>
           {usernames.length > 0 && <Detail label={P.mine.username}>{formatNames(usernames)}</Detail>}
+          {telegram && (
+            <Detail label={P.mine.telegram} onClick={() => openTelegramLink(toTelegramLink(telegram))}>
+              {`@${telegram}`}
+            </Detail>
+          )}
           {phone && <Detail label={P.mine.phone}>{phone}</Detail>}
           {bio && <Detail label={P.mine.bio}>{bio}</Detail>}
         </Group>
       )}
+      {switches}
       {tree && <TreeCard owner={publicId} tree={tree} />}
       {rewards.length > 0 && (
         <section className="pf-section">
@@ -135,13 +185,21 @@ function ProfilePage({
   );
 }
 
-const Detail = ({ label, children }: { label: string; children: string }) => (
+/** With `onClick` it leads out of the app */
+const Detail = ({ label, children, onClick }: { label: string; children: string; onClick?: () => void }) => (
   <Row
     label={
       <>
         <span className="pf-sub !mt-0">{label}</span>
-        {children}
+        <span className={onClick && "text-[var(--pf-blue)]"}>{children}</span>
       </>
     }
-  />
+    onClick={onClick}
+  >
+    {onClick && (
+      <span className="text-[var(--pf-blue)]">
+        <Icon name="plane" size={22} />
+      </span>
+    )}
+  </Row>
 );

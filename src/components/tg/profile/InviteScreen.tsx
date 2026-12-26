@@ -82,14 +82,14 @@ export default function InviteScreen() {
           </Group>
           {data.count > 0 && (
             <Group title={T.friends(data.count)}>
-              {data.friends.map(({ publicId, name, photoUrl }) => (
+              {data.friends.map(({ publicId, name, photoUrl }, i) => (
                 <Row
-                  key={publicId}
+                  key={publicId ?? i}
                   lead={<Avatar name={name} photoUrl={photoUrl} className="pf-face" />}
                   label={name}
-                  onClick={() => open({ name: "student", publicId })}
+                  onClick={publicId === null ? undefined : () => open({ name: "student", publicId })}
                 >
-                  <Chevron />
+                  {publicId !== null && <Chevron />}
                 </Row>
               ))}
             </Group>

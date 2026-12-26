@@ -19,6 +19,8 @@ export interface User {
   completedLessons: string[];
   /** Telegram profile picture */
   photoUrl?: string | null;
+  /** Username in Telegram, without @. Others see it only if the student shows it */
+  telegram?: string | null;
 }
 
 export interface Lesson {
@@ -60,6 +62,9 @@ export const PHOTO_URL = "coalesce('/api/photo/' || ph.id, u.photoUrl)";
 /** The same for others, if the student shows it (profiles p) */
 export const SHOWN_PHOTO = `CASE WHEN p.showPhoto = 0 THEN NULL ELSE ${PHOTO_URL} END`;
 
+/** SQL for whether the profile (profiles p) can be opened from the ranking and found by its username */
+export const IS_FINDABLE = "coalesce(p.findable, 1) = 1";
+
 /** SQL for the accounts (users u) that students can see. Admins learn here too, but the main admin is only a login */
 export const IS_SHOWN = `u.status = 'active' AND u.id <> '${MAIN_ADMIN_ID}'`;
 
@@ -83,8 +88,8 @@ export async function listUsers(): Promise<User[]> {
 
 // The public id opens the profile for others, who must not see the Telegram id
 const insertUserSql = `INSERT INTO users
-  (id, username, passwordHash, plainPassword, name, phone, role, status, course, notes, completedLessons, createdAt, lastLogin, photoUrl, publicId)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, lower(hex(randomblob(8))))`;
+  (id, username, passwordHash, plainPassword, name, phone, role, status, course, notes, completedLessons, createdAt, lastLogin, photoUrl, telegram, publicId)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, lower(hex(randomblob(8))))`;
 
 function bindUser(statement: D1PreparedStatement, u: User) {
   return statement.bind(
@@ -101,7 +106,8 @@ function bindUser(statement: D1PreparedStatement, u: User) {
     JSON.stringify(u.completedLessons),
     u.createdAt,
     u.lastLogin ?? null,
-    u.photoUrl ?? null
+    u.photoUrl ?? null,
+    u.telegram ?? null
   );
 }
 
@@ -109,10 +115,10 @@ export async function insertUser(user: User): Promise<void> {
   await bindUser(d1().prepare(insertUserSql), user).run();
 }
 
-/** Creates the user, or only updates lastLogin and the photo if the id is already registered. */
+/** Creates the user, or only updates lastLogin and what Telegram tells if the id is already registered. */
 export async function insertOrTouchUser(user: User): Promise<User> {
   const sql = `${insertUserSql} ON CONFLICT(id) DO UPDATE SET lastLogin = excluded.lastLogin,
-    photoUrl = excluded.photoUrl, publicId = coalesce(publicId, excluded.publicId) RETURNING *`;
+    photoUrl = excluded.photoUrl, telegram = excluded.telegram, publicId = coalesce(publicId, excluded.publicId) RETURNING *`;
   const row = await bindUser(d1().prepare(sql), user).first<UserRow>();
   if (!row) throw new Error("User was not saved");
   return toUser(row);

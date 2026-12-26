@@ -128,5 +128,6 @@ export function loginTelegramUser(profile: TelegramProfile): Promise<User> {
     lastLogin: now,
     completedLessons: [],
     photoUrl: profile.photoUrl?.startsWith("https://") ? profile.photoUrl : null,
+    telegram: profile.username ?? null,
   });
 }

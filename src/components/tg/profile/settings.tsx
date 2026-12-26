@@ -13,7 +13,7 @@ import Bota from "../bota/Bota";
 import { toMessage } from "../useApi";
 import { useLoaded, useProfileApp } from "./context";
 import Page from "./Page";
-import { Group, Icon, Row, SwitchRow, Tile, Waiting } from "./parts";
+import { Chevron, Group, Icon, Row, SwitchRow, Tile, Waiting } from "./parts";
 import { formatMoment, P } from "./texts";
 
 export function SessionsScreen() {
@@ -136,7 +136,7 @@ export function RemindersScreen() {
 }
 
 export function PrivacyScreen() {
-  const { me, change } = useProfileApp();
+  const { me, change, open } = useProfileApp();
   const V = P.privacy;
   const rows = [
     { key: "showPhoto", label: V.photo },
@@ -152,6 +152,10 @@ export function PrivacyScreen() {
             <span className="text-[var(--pf-blue)]">{me[key] ? V.everybody : V.nobody}</span>
           </Row>
         ))}
+        <Row label={V.telegram} onClick={() => open({ name: "mine" })}>
+          <span className="text-[var(--pf-blue)]">{me.showTelegram && me.telegram ? V.everybody : V.nobody}</span>
+          <Chevron />
+        </Row>
         <Row label={V.phone}>
           <span className="pf-value">{V.onlyMe}</span>
         </Row>

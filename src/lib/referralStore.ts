@@ -1,6 +1,6 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { findStickers, sendMessage, type Message } from "./botApi";
-import { SHOWN_PHOTO, type User } from "./db";
+import { IS_FINDABLE, SHOWN_PHOTO, type User } from "./db";
 import { giveGift } from "./gifts";
 import { getMiniAppLink } from "./payments";
 import { PROFILE_PARAM, toFirstName } from "./profile";
@@ -95,7 +95,7 @@ export async function getReferrals(userId: string): Promise<Referrals> {
       .bind(userId),
     db
       .prepare(
-        `SELECT u.publicId, u.name, ${SHOWN_PHOTO} AS photoUrl
+        `SELECT CASE WHEN ${IS_FINDABLE} THEN u.publicId END AS publicId, u.name, ${SHOWN_PHOTO} AS photoUrl
          FROM referrals r JOIN users u ON u.id = r.userId
          LEFT JOIN profiles p ON p.userId = u.id LEFT JOIN photos ph ON ph.userId = u.id
          WHERE r.inviterId = ? AND u.status = 'active' ORDER BY r.createdAt DESC, u.id LIMIT ?`

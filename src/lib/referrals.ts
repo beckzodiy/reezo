@@ -14,8 +14,8 @@ export interface Referrals {
   count: number;
   /** The last ones of them, the newest first */
   friends: {
-    /** Opens the profile, see /api/students */
-    publicId: string;
+    /** Opens the profile, see /api/students. Null if the friend does not want that */
+    publicId: string | null;
     /** First name only, and the picture if it is shown to others */
     name: string;
     photoUrl: string | null;

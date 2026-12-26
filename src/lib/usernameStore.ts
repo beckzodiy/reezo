@@ -1,5 +1,5 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
-import { IS_SHOWN, SHOWN_PHOTO } from "./db";
+import { IS_FINDABLE, IS_SHOWN, SHOWN_PHOTO } from "./db";
 import { getPremiumUntil } from "./payments";
 import { DEFAULT_BADGE } from "./profile";
 import {
@@ -158,7 +158,7 @@ export async function buyUsername(
 
 const MOST_FOUND = 20;
 
-/** Students whose username begins with these letters, the shortest names first */
+/** Students who want to be found and whose username begins with these letters, the shortest names first */
 export async function findStudents(letters: string): Promise<FoundStudent[]> {
   // The sign ~ comes after everything that can be in a username
   const { results } = await d1()
@@ -168,7 +168,7 @@ export async function findStudents(letters: string): Promise<FoundStudent[]> {
                    THEN coalesce(p.badge, ?3) END AS badge
        FROM usernames n JOIN users u ON u.id = n.userId
             LEFT JOIN profiles p ON p.userId = u.id LEFT JOIN photos ph ON ph.userId = u.id
-       WHERE n.name >= ?1 AND n.name < ?1 || '~' AND u.publicId IS NOT NULL AND ${IS_SHOWN}
+       WHERE n.name >= ?1 AND n.name < ?1 || '~' AND u.publicId IS NOT NULL AND ${IS_SHOWN} AND ${IS_FINDABLE}
        ORDER BY length(n.name), n.name LIMIT ?4`
     )
     .bind(letters, new Date().toISOString(), DEFAULT_BADGE, MOST_FOUND * 2)

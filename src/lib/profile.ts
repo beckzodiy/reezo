@@ -45,6 +45,12 @@ export interface MyProfile extends Look {
   showTree: boolean;
   showAwards: boolean;
   showThings: boolean;
+  /** Username in Telegram, without @. Null if there is none */
+  telegram: string | null;
+  /** Others can open the profile in Telegram. Off until the student wants it */
+  showTelegram: boolean;
+  /** Others can open the profile from the ranking and find it by the username. The own QR code always opens it */
+  findable: boolean;
   /** XP that the student wants to earn every day */
   goal: Goal;
   /** The bot writes when the student stays away */
@@ -53,7 +59,11 @@ export interface MyProfile extends Look {
 
 /** What students can change themselves */
 export type ProfileChanges = Partial<
-  Look & Pick<MyProfile, "name" | "bio" | "showPhoto" | "showTree" | "showAwards" | "showThings" | "goal" | "reminders">
+  Look &
+    Pick<
+      MyProfile,
+      "name" | "bio" | "showPhoto" | "showTree" | "showAwards" | "showThings" | "showTelegram" | "findable" | "goal" | "reminders"
+    >
 >;
 
 /** The profile of a student as other students see it */
@@ -61,6 +71,8 @@ export interface PublicProfile {
   /** First name only */
   name: string;
   usernames: string[];
+  /** Username in Telegram, or null if the student does not show it */
+  telegram: string | null;
   photoUrl: string | null;
   bio: string;
   /** Null without Premium */
@@ -84,6 +96,9 @@ export function splitName(name: string): { first: string; last: string } {
 export const NO_NAME = "O'quvchi";
 /** What the bot calls a student, or an empty text if we do not know the name */
 export const toFirstName = (name: string) => (name === NO_NAME ? "" : splitName(name).first);
+
+/** Opens the profile in Telegram, and not the chat */
+export const toTelegramLink = (telegram: string) => `https://t.me/${telegram}?profile`;
 
 /** t.me/<bot>?startapp=u_<public id> opens a profile */
 export const PROFILE_PARAM = "u_";

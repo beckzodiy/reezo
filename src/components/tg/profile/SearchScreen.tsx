@@ -13,6 +13,8 @@ type Entry = [title: string, path: string, icon: string, color: TileColor, targe
 
 const ENTRIES: Entry[] = [
   [P.mine.title, P.title, "user", "main", "mine"],
+  [P.mine.findable, P.mine.title, "users", "blue", "mine", "yashirish reyting qidiruv maxfiylik"],
+  [P.mine.showTelegram, P.mine.title, "plane", "blue", "mine", "maxfiylik yashirish"],
   [P.premium.emoji, P.title, "smiley", "main", "emoji", "status kayfiyat"],
   [P.premium.badge, P.title, "seal-check", "gold", "badge", "badge"],
   [P.look.title, P.title, "palette", "main", "look"],

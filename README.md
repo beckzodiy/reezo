@@ -265,6 +265,8 @@ Do'kon "Market" bo'limida, o'quvchining o'z buyumlari esa profildagi "Kolleksiya
 ### Profil
 
 - Boshqa o'quvchilar faqat ism, username, rasm, bio, hayot daraxti, mukofotlar, buyumlar va (Premium bilan) ko'rinishni ko'radi. Familiya va telefon serverdan chiqmaydi. Rasm, daraxt, mukofot va buyumlarni o'quvchi "Maxfiylik" bo'limida yashira oladi.
+- "Mening profilim" sahifasida ikkita tugma bor. "Profilimni topish mumkin" o'chirilsa, profil reytingdan, qidiruvdan va taklif qilingan do'stlar ro'yxatidan ochilmaydi, faqat o'quvchining QR kodi orqali ochiladi. Reytingdagi ism va o'rin qoladi.
+- "Telegram profilim ko'rinsin" yoqilsa, profilni ochganlar Telegram profiliga ham o'ta oladi. U boshida o'chiq va yoqishdan oldin so'raladi, chunki bolalarga notanish odamlar yozishi mumkin. O'chiq bo'lsa, Telegram username'i serverdan chiqmaydi. Username har kirishda yangilanadi (`users.telegram`). Username'i yo'q odamga havola qilib bo'lmaydi.
 - Daraxt boshqalarga egasi ko'rgandek ko'rinadi: turi, bosqichi, savati va holati bilan. Unga qarash hech narsani o'zgartirmaydi (`seeTree`, `src/lib/gardenStore.ts`).
 - Ism va bioga havola, @username yoki telefon raqam yozib bo'lmaydi (`src/lib/profile.ts`). Baribir nomaqbul narsa paydo bo'lsa, admin panelda o'quvchi yonidagi tugma yuklangan rasm va bioni o'chiradi.
 - Belgi va emojilar ro'yxati `src/lib/symbols.ts` faylida, fon ranglari va naqshlar `src/lib/profile.ts` faylida, ularning tuslari `src/components/tg/profile/profile.css` faylida. Tanlangan `id` lar bazada saqlanadi, shuning uchun ularni o'zgartirmang.
