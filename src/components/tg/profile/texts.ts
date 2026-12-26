@@ -250,7 +250,7 @@ export const P = {
   goal: {
     title: "Kunlik maqsad",
     names: { 50: "Yengil", 100: "O'rtacha", 150: "Jiddiy", 250: "Kuchli" },
-    lessons: (count: number) => `Kuniga ${count} ta dars`,
+    tasks: (missions: number, exercises: number) => `Kuniga ${missions} ta missiya${exercises ? ` va ${exercises} ta mashq` : ""}`,
     note: "Darslar va mashqlardan olgan XP maqsadga qo'shiladi, kunlik bonus esa qo'shilmaydi. Asosiy sahifadagi halqa shu maqsadni ko'rsatadi.",
   },
   reminders: {

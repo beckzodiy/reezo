@@ -159,6 +159,17 @@ Not tried, because only a real channel can show it: how Telegram answers when th
 | The cup | new reward, awards, daily goal. Bo'ta at the end of a lesson: a program measures that no hand and no arm is inside the head |
 | In the browser | light 375 × 667, dark 320 × 568, and Safari's engine |
 
+### XP by accuracy, and fewer gifts (27 December 2026)
+
+| What | Result |
+| --- | --- |
+| XP on the server | as many percent as answers were right: a mission at 95 % brings 71 of 75, a text for reading at 67 % brings 34 of 50, a scene at 60 % brings 18 of 30, mistakes at 50 % bring 10 of 20. Nothing right brings nothing, and the scene stays open |
+| *Flashcards* | 20 XP for each of three decks a day. The same deck again and a fourth one bring nothing, also when six come at the same moment |
+| Ids that do not exist | `film-25`, `cards-91` and others like them are refused |
+| Gifts | 4 after 40 lessons, on the days that the rule names. Over 150 000 counted lessons exactly 10 %, and nobody waits longer than 19 lessons |
+| A dry tree without water in the warehouse | the next lesson waters it. With water in the warehouse it does not |
+| In the browser | both ends with their XP, the hard words, the conversation, "Yana bir marta", the goals: light 375 × 667 and dark 320 × 568 |
+
 ## How to undo it
 
 The redesign of 25 December changes neither the server nor the database. To go back, revert its commit and push: progress,
@@ -188,3 +199,7 @@ learning: they are part of the streak. The timer in `workers/reminders` has to g
 ```sql
 DROP TRIGGER friend_xp;
 ```
+
+The changes of 27 December need nothing new in the database. An older version does not know the kinds `cards` and `film` in
+`xp_events`: their XP stay in the ranking, but not in the streak, and the gardens then leave out as many of the next lessons as
+there are such rows, because they count by the number of rows.

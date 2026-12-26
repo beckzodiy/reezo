@@ -6,6 +6,7 @@ export const F = {
   scenes: (done: number, all: number) => `${done} / ${all} sahna tayyor`,
   scene: (n: number) => `${n}-sahna`,
   lines: (n: number) => `${n} ta gap`,
+  xp: (xp: number) => `Har bir sahna uchun +${xp} XP gacha: qancha ko'p so'z to'g'ri bo'lsa, shuncha ko'p.`,
 
   play: "Gapni eshitish",
   again: "Yana eshitish",
@@ -18,7 +19,6 @@ export const F = {
   right: (right: number, all: number) => `${all} ta so'zdan ${right} tasi to'g'ri`,
 
   finished: "Sahna tugadi!",
-  result: (percent: number) => `So'zlarning ${percent}% ini to'g'ri yozdingiz.`,
   script: "Butun suhbat",
   scriptHint: "Gapni bossangiz, o'sha joydan eshitiladi.",
   close: "Tayyor",

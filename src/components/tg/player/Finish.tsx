@@ -166,6 +166,9 @@ export default function Finish({
             </p>
             <Bar value={game.todayXp} max={goal} />
           </div>
+          {accuracy !== undefined && accuracy < 100 && won > 0 && (
+            <p className="tg-hint mt-3 max-w-xs text-sm">XP aniqlikka qarab beriladi: 100% bo&apos;lsa, hammasi sizniki!</p>
+          )}
           {children}
         </Message>
       </Screen>

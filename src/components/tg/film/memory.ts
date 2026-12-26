@@ -1,6 +1,7 @@
-// The best result of every scene, in percent. It stays on the phone: the dictation gives no XP and costs no hearts.
+// The best result of every scene, in percent. The server knows it too (`scores` in GameState), but not the results from
+// before 27 December 2026, when the dictation gave no XP.
 
-import { SKILLS } from "@/lib/skills";
+import { SCENES } from "@/lib/skills";
 
 const KEY = "qooduq-film";
 let results: Record<number, number> | undefined;
@@ -15,8 +16,13 @@ function read(): Record<number, number> {
   return results;
 }
 
+type Scores = Record<string, number>;
+
 /** Undefined if the scene was not finished yet */
-export const getResult = (scene: number): number | undefined => read()[scene];
+export function getResult(scene: number, scores: Scores = {}): number | undefined {
+  const [here, there] = [read()[scene], scores[`film-${scene}`]];
+  return here === undefined ? there : Math.max(here, there ?? 0);
+}
 
 export function saveResult(scene: number, percent: number) {
   results = { ...read(), [scene]: Math.max(percent, getResult(scene) ?? 0) };
@@ -27,4 +33,7 @@ export function saveResult(scene: number, percent: number) {
   }
 }
 
-export const countScenes = () => ({ done: Object.keys(read()).length, all: SKILLS.listening });
+export const countScenes = (scores: Scores) => ({
+  done: Array.from({ length: SCENES }, (_, i) => getResult(i + 1, scores)).filter((result) => result !== undefined).length,
+  all: SCENES,
+});

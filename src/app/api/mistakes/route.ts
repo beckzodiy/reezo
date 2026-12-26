@@ -13,10 +13,10 @@ export const PUT = (request: Request) =>
     return NextResponse.json({ success: true });
   });
 
-/** Rewards a session with old mistakes. `solved` are the ones that were answered right this time. */
+/** Rewards a session with old mistakes. `solved` are the ones that were answered right this time, `score` is in percent. */
 export const POST = (request: Request) =>
   withUser(async (user) => {
-    const { solved } = await readBody(request);
-    await finishMistakes(user.id, solved);
+    const { solved, score } = await readBody(request);
+    await finishMistakes(user.id, solved, score);
     return NextResponse.json(await getGameState(user.id));
   });

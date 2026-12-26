@@ -66,6 +66,11 @@ const Device = ({ session: { device, inTelegram, lastSeen, isCurrent } }: { sess
 export function GoalScreen() {
   const { me, change } = useProfileApp();
   const G = P.goal;
+  /** What brings about that much XP */
+  const describe = (goal: number) => {
+    const missions = Math.max(1, Math.floor(goal / XP.course));
+    return G.tasks(missions, Math.max(0, Math.ceil((goal - missions * XP.course) / XP.listening)));
+  };
   return (
     <Page title={G.title}>
       <Group note={G.note}>
@@ -76,7 +81,7 @@ export function GoalScreen() {
               role="radio"
               aria-checked={me.goal === goal}
               label={G.names[goal]}
-              sub={G.lessons(goal / XP.course)}
+              sub={describe(goal)}
               onClick={() => change({ goal })}
             >
               <span className="pf-value">{goal} XP</span>

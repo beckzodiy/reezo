@@ -1,13 +1,13 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
-import { COURSE_LESSONS } from "./course";
+import { COURSE, COURSE_LESSONS } from "./course";
 import { canFinish, isPastStart } from "./coursePlace";
 import { getItem } from "./exercises";
 import { getPremiumUntil } from "./payments";
 import { BONUS_XP, PREMIUM_BONUS_XP } from "./premium";
-import { EXAM, getIelts, getSkill } from "./skills";
+import { EXAM, getIelts, getSkill, isOneOf, SCENES } from "./skills";
 import { MAX_SHIELDS, SHIELD_PRICE } from "./streak";
 import { tashkentDay } from "./time";
-import { EXAM_PASS, IELTS_LEAST, MISTAKES_PER_DAY, XP, type Learning } from "./xp";
+import { DECKS_PER_DAY, EXAM_PASS, getXp, IELTS_LEAST, MISTAKES_PER_DAY, XP, type Learning } from "./xp";
 
 /** One thing that a student has done. The row in the database makes sure that nothing counts twice. */
 export interface LearningEvent {
@@ -41,15 +41,26 @@ export async function claimDailyBonus(userId: string) {
   await award(userId, "bonus", tashkentDay(), isPremium ? PREMIUM_BONUS_XP : BONUS_XP).run();
 }
 
+/** What an id like "film-3" stands for, apart from the lessons of the course */
+function getExerciseKind(id: string) {
+  if (id === EXAM) return "exam";
+  const ielts = getIelts(id);
+  if (ielts) return ielts.passage ? "reading" : "ielts";
+  return isOneOf(id, "film", SCENES) ? "film" : getSkill(id);
+}
+
 /**
- * Rewards a lesson of the course, an exercise or the exam. Returns false if the student can't open that lesson yet.
- * `score` is in percent, and `mistakes` are the names of what was answered wrong.
+ * Rewards a lesson of the course, an exercise, a deck of flashcards or the exam. Returns false if the student can't open
+ * that lesson yet. `score` is in percent, and `mistakes` are the names of what was answered wrong.
  */
 export async function finishLesson(userId: string, id: unknown, score: unknown, mistakes: unknown): Promise<boolean> {
   if (typeof id !== "string") return false;
+  if (isOneOf(id, "cards", COURSE.length)) {
+    await finishDeck(userId, id);
+    return true;
+  }
   const isCourse = COURSE_LESSONS.some((l) => l.id === id);
-  const ielts = getIelts(id);
-  const kind = isCourse ? "course" : id === EXAM ? "exam" : ielts ? (ielts.passage ? "reading" : "ielts") : getSkill(id);
+  const kind = isCourse ? "course" : getExerciseKind(id);
   if (!kind) return false;
   const db = d1();
   const [events, users] = await db.batch([
@@ -62,16 +73,30 @@ export async function finishLesson(userId: string, id: unknown, score: unknown, 
   if (isCourse && !isRepeat && !canFinish(place, id)) return false;
 
   const percent = toPercent(score);
-  const isFailed = (percent ?? 0) < (kind === "exam" ? EXAM_PASS : ielts ? IELTS_LEAST : 0);
+  // Every line of a scene can be skipped, and that is worth nothing
+  if (percent === 0) return true;
+  const isFailed = (percent ?? 0) < (kind === "exam" ? EXAM_PASS : getIelts(id) ? IELTS_LEAST : 0);
   await db.batch([
     isRepeat || isFailed
-      ? award(userId, "practice", `${id} ${tashkentDay()}`, XP.practice)
-      : award(userId, kind, id, XP[kind]),
+      ? award(userId, "practice", `${id} ${tashkentDay()}`, getXp("practice", percent))
+      : award(userId, kind, id, getXp(kind, percent)),
     ...(isCourse && isPastStart(place, id) ? [db.prepare("UPDATE users SET startLevel = NULL WHERE id = ?").bind(userId)] : []),
     ...saveScore(userId, id, percent),
     ...rememberMistakes(userId, mistakes),
   ]);
   return true;
+}
+
+/** Rewards a deck of flashcards: each one once a day, and only a few of them */
+async function finishDeck(userId: string, id: string) {
+  await d1()
+    .prepare(
+      `INSERT OR IGNORE INTO xp_events (userId, kind, ref, xp, day)
+       SELECT ?1, 'cards', ?2 || ' ' || ?3, ?4, ?3
+       WHERE (SELECT count(*) FROM xp_events WHERE userId = ?1 AND kind = 'cards' AND day = ?3) < ?5`
+    )
+    .bind(userId, id, tashkentDay(), XP.cards, DECKS_PER_DAY)
+    .run();
 }
 
 /** Saves how much English the student knows. With `isStart` the course goes on from the beginning of that level. */
@@ -117,7 +142,7 @@ export async function saveMistakes(userId: string, names: unknown) {
 }
 
 /** Rewards a session with old mistakes, and forgets the ones that were answered right this time. */
-export async function finishMistakes(userId: string, solved: unknown) {
+export async function finishMistakes(userId: string, solved: unknown, score: unknown) {
   const db = d1();
   await db.batch([
     // Only for somebody who really had mistakes, and only a few times a day
@@ -128,7 +153,7 @@ export async function finishMistakes(userId: string, solved: unknown) {
          FROM (SELECT count(*) + 1 AS n FROM xp_events WHERE userId = ?1 AND kind = 'mistakes' AND day = ?2)
          WHERE n <= ?4 AND EXISTS (SELECT 1 FROM mistakes WHERE userId = ?1)`
       )
-      .bind(userId, tashkentDay(), XP.mistakes, MISTAKES_PER_DAY),
+      .bind(userId, tashkentDay(), getXp("mistakes", toPercent(score)), MISTAKES_PER_DAY),
     db
       .prepare("DELETE FROM mistakes WHERE userId = ? AND item IN (SELECT value FROM json_each(?))")
       .bind(userId, JSON.stringify(toItemNames(solved))),

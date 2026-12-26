@@ -1,4 +1,4 @@
-// Which words a student knows. It stays on the phone: the cards are for practice, so they give no XP and cost no hearts.
+// Which words a student knows. It stays on the phone: the server only learns that a deck is finished, and gives XP for it.
 
 import { COURSE, type CourseLesson, type Sentence, type Word } from "@/lib/course";
 

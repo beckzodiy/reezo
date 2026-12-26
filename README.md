@@ -161,7 +161,7 @@ Ilova har bir o'quvchidan bir marta ingliz tilini qanchalik bilishini so'raydi (
 
 ### XP, kunlik maqsad va seriya
 
-- Nima uchun qancha XP berilishi `src/lib/xp.ts` faylida: yangi dars yoki video 50 XP, Reading, Listening, Writing va Speaking mashqlari 30 XP, sinovdan o'tish 100 XP, xatolar ustida ishlash 20 XP (kuniga 3 martagacha), tugatilgan darsni takrorlash 10 XP (har bir dars uchun kuniga bir marta), hikoya joylash 120 XP (kuniga bir marta).
+- Nima uchun ko'pi bilan qancha XP berilishi `src/lib/xp.ts` faylida. Aniqlik necha foiz bo'lsa, shu XP'ning shuncha foizi beriladi (`getXp`): 95% aniqlik bilan 75 XP'lik missiya 71 XP beradi. Yangi missiya 75 XP, video 50 XP, Reading mashqi 50 XP, Listening, Writing va Speaking mashqlari 30 XP, Film Dictation sahnasi 30 XP, Flashcards to'plami 20 XP (kuniga 3 tagacha, `DECKS_PER_DAY`, chunki so'zni bilishini o'quvchining o'zi aytadi), sinovdan o'tish 100 XP, xatolar ustida ishlash 20 XP (kuniga 3 martagacha), tugatilgan darsni takrorlash 10 XP (har bir dars uchun kuniga bir marta), hikoya joylash 120 XP (kuniga bir marta).
 - Kunlik maqsadni (50, 100, 150 yoki 250 XP) o'quvchi profilda tanlaydi. Kunlik bonus reytingga qo'shiladi, maqsadga esa qo'shilmaydi.
 - Seriya — ketma-ket o'rganilgan kunlar. Kun hisobga o'tishi uchun bitta tugatilgan mashg'ulot yoki olingan kunlik bonus kifoya. Kun Toshkent vaqti bilan almashadi.
 - "Muz qalqon" (`src/lib/streak.ts`) 10 QCOIN turadi, ko'pi bilan 2 tasini saqlash mumkin. O'quvchi bir kun kelmasa, qalqon o'zi ishlaydi va seriya uzilmaydi. O'tib ketgan kunni keyin sotib olingan qalqon bilan yopib bo'lmaydi.
@@ -246,7 +246,7 @@ Tugatilmagan darsda har bir xato bitta yurak oladi, tanlangan darajadan pastdagi
 
 - Hamma qoidalar bitta joyda: `src/lib/garden.ts` faylidagi `RULES` va `HARVEST`. Yangi dars yoki mashq daraxtga 1 ball, sinovdan o'tish 2 ball beradi, 24 ballda hosil pishadi. Hosil sotilgach, daraxt yana gullaydi.
 - Daraxt suv, o'g'it va dori bilan parvarish qilinadi. Qarovsiz qolsa so'lib boradi, lekin hech qachon butunlay o'lmaydi.
-- Darsdan keyin sandiq ochiladi (kuniga 3 tagacha). Undan daraxtga eng kerakli mahsulot ko'proq chiqadi, QCOIN chiqmaydi.
+- Har 10 ta mashg'ulotdan bittasi sandiq beradi (`RULES.chests.oneIn`), qaysi biri ekani har o'ntalikda o'zgaradi. Undan daraxtga eng kerakli mahsulot ko'proq chiqadi, QCOIN chiqmaydi. Suv tugab, daraxt qurib qolsa, keyingi mashg'ulot uni sug'oradi, shuning uchun o'qiyotgan o'quvchining daraxti sandiq kutib so'limaydi.
 - Olma daraxti hammaga, qolgan sakkiztasi Premium bilan. Premium tugasa, yana olma daraxti ko'rinadi: o'sish, ombor va QCOIN saqlanadi.
 - 3D fayllar `public/garden` papkasida (tekstura va modellar: Poly Haven va ambientCG, CC0), sahna `src/components/tg/garden/scene` papkasida. 3D ishlamaydigan yoki juda sekin telefonda uning o'rniga rasm ko'rinadi.
 

@@ -34,10 +34,12 @@ export const RULES = {
       course: 1,
       practice: 0.5,
       mistakes: 0.5,
+      cards: 0.5,
       reading: 1,
       listening: 1,
       writing: 1,
       speaking: 1,
+      film: 1,
       exam: 2,
       ielts: 2,
     } satisfies Record<Learning, number>,
@@ -78,9 +80,8 @@ export const RULES = {
   },
   start: { hydration: 80, nutrition: 70, supplies: { water: 2, food: 1, medicine: 0 } },
   chests: {
-    /** Most chests in one day, and how many of them for what was only practiced */
-    perDay: 3,
-    practicePerDay: 1,
+    /** One of this many finished things brings a chest */
+    oneIn: 10,
     /** Chances before the needs of the tree are looked at */
     weights: { water: 60, food: 28, medicine: 12 },
     /** The warehouse holds this many of each */
@@ -202,6 +203,17 @@ export function care(tree: Tree, supply: Supply): Tree {
 }
 
 // ─── Chests ───
+
+/**
+ * Does the lesson with this number bring a chest? One of every ten does, and which one changes from ten to ten.
+ * It is not left to chance, because then some would wait for a very long time.
+ */
+export function bringsChest(userId: string, number: number): boolean {
+  const { oneIn } = RULES.chests;
+  let mix = 2166136261; // FNV-1a
+  for (const letter of `${userId} ${Math.floor(number / oneIn)}`) mix = Math.imul(mix ^ letter.charCodeAt(0), 16777619);
+  return number % oneIn === ((mix ^ (mix >>> 15)) >>> 0) % oneIn;
+}
 
 /** The chance of each product, from 0 to 1. Null if there is no room left for any of them. */
 export function getChances(tree: Tree, supplies: Supplies): Supplies | null {

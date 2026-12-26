@@ -55,4 +55,5 @@ with the sentence that proves it. The same texts stand in *Reading*, one at a ti
 - The map does not open by itself. The first page stays the way in, the map has one job.
 - One way for each thing: what the tab bar leads to has no second card on the first page.
 - Flashcards and scenes are all open from the start, like the other exercises.
-- What a student knows in *Flashcards* and the best results in *Film Dictation* stay on the phone (`localStorage`).
+- What a student knows in *Flashcards* stays on the phone (`localStorage`). The server only learns that a deck or a scene is
+  finished, gives XP for it, and keeps the best result of a scene.

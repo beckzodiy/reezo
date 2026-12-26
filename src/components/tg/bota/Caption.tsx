@@ -5,6 +5,8 @@ const CAPTIONS = {
   done: ["Lesson complete! Great job!", "Dars yakunlandi! Barakalla!"],
   perfect: ["Perfect! No mistakes!", "A'lo! Bironta ham xato yo'q!"],
   mistakes: ["Let's fix your mistakes!", "Keling, xatolarni tuzatamiz!"],
+  cards: ["Great! You know these words!", "Zo'r! Bu so'zlarni bilasiz!"],
+  film: ["You have good ears! Well done!", "Yaxshi eshitdingiz! Barakalla!"],
   passed: ["You passed! Congratulations!", "Sinovdan o'tdingiz! Tabriklayman!"],
   tryAgain: ["Good try! Let's practice more!", "Yaxshi urinish! Keling, yana mashq qilamiz!"],
   ielts: ["Well done! That was hard work!", "Barakalla! Bu oson ish emas edi!"],

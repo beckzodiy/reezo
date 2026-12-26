@@ -73,7 +73,7 @@ export default function HomeView({
     skill("speaking", "red"),
     { view: EXAM, picture: EXAM, accent: "gold", title: SKILL_TEXTS.exam.title, text: SKILL_TEXTS.exam.subtitle, note: best === undefined ? undefined : `${best}%` },
     { view: "cards", picture: "flashcards", accent: "green", ...H.cards, ...countKnown() },
-    { view: "film", picture: "film", accent: "clay", ...H.film, ...countScenes() },
+    { view: "film", picture: "film", accent: "clay", ...H.film, ...countScenes(game.scores) },
   ] as const;
 
   return (

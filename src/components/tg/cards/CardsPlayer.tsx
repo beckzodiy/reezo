@@ -5,10 +5,12 @@ import { motion, useMotionValue, useTransform, type PanInfo } from "framer-motio
 import { Check, RotateCcw } from "lucide-react";
 import { vibrate } from "@/lib/haptics";
 import { playEffect, preload, say } from "@/lib/sound";
+import { DECKS_PER_DAY } from "@/lib/xp";
 import { SayButton } from "../ExerciseView";
-import { BUTTON, Message, PICTURE, Player, QUIET_BUTTON, Screen } from "../player/parts";
-import { Art } from "../ui";
-import { countKnown, DECKS, isKnown, remember, type Card } from "./memory";
+import type { PlayerApp } from "../player/ExercisePlayer";
+import Finish from "../player/Finish";
+import { BUTTON, Player, QUIET_BUTTON, Screen } from "../player/parts";
+import { DECKS, isKnown, remember, type Card } from "./memory";
 import { C } from "./texts";
 import "./cards.css";
 
@@ -22,11 +24,21 @@ const begin = (deck: Card[]) => {
 };
 
 /** Shows the words of a unit one after another. What is not known yet comes again at the end. */
-export default function CardsPlayer({ number, onClose }: { number: number; onClose: () => void }) {
+export default function CardsPlayer({
+  number,
+  game,
+  goal,
+  onFinish,
+  onClose,
+}: PlayerApp & { number: number; onFinish: () => Promise<unknown> }) {
+  /** How things were at the start */
+  const [before, setBefore] = useState(game);
   const deck = DECKS[number - 1];
   const [cards, setCards] = useState(() => begin(deck));
   const [count, setCount] = useState(cards.length);
   const [hard, setHard] = useState<Card[]>([]);
+  /** After the result, the hard words are shown once more */
+  const [isReview, setReview] = useState(false);
   const [isFlipped, setFlipped] = useState(false);
   /** Counts the cards, so that each comes in anew */
   const [turn, setTurn] = useState(0);
@@ -46,21 +58,21 @@ export default function CardsPlayer({ number, onClose }: { number: number; onClo
     remember(card, knows);
     if (knows) playEffect("match");
     if (!knows && !hard.includes(card)) setHard([...hard, card]);
-    if (knows && cards.length === 1) vibrate("medium", { delay: 0.2 });
     setCards(knows ? cards.slice(1) : [...cards.slice(1), card]);
     setFlipped(false);
     setTurn(turn + 1);
   };
 
   const restart = () => {
+    setBefore(game);
     setCards(deck);
     setCount(deck.length);
     setHard([]);
+    setReview(false);
     setTurn(turn + 1);
   };
 
-  if (!card) {
-    const { done, all } = countKnown(deck);
+  if (!card && isReview)
     return (
       <Player progress={null} isFree onClose={onClose}>
         <Screen
@@ -75,24 +87,36 @@ export default function CardsPlayer({ number, onClose }: { number: number; onClo
             </>
           }
         >
-          <Message picture={<Art name="flashcards" className={PICTURE} />} title={C.finished} text={C.result(done, all)}>
-            {hard.length > 0 && (
-              <div className="mt-6 w-full max-w-sm text-left">
-                <p className="tg-hint mb-2 text-sm font-bold">{C.hard}</p>
-                <ul className="tg-card divide-y divide-tg-line rounded-2xl px-3">
-                  {hard.map(({ en, uz }) => (
-                    <li key={en} className="flex items-center gap-3 py-2.5">
-                      <SayButton text={en} className="h-10 w-10" />
-                      <b lang="en">{en}</b>
-                      <span className="tg-hint ml-auto text-right text-sm">{uz}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </Message>
+          <h1 className="mb-3 font-heading text-xl font-bold">{C.hard}</h1>
+          <ul className="tg-card divide-y divide-tg-line rounded-2xl px-3">
+            {hard.map(({ en, uz }) => (
+              <li key={en} className="flex items-center gap-3 py-2.5">
+                <SayButton text={en} className="h-10 w-10" />
+                <b lang="en">{en}</b>
+                <span className="tg-hint ml-auto text-right text-sm">{uz}</span>
+              </li>
+            ))}
+          </ul>
         </Screen>
       </Player>
+    );
+  if (!card) {
+    const { decksToday } = before;
+    const isPaid = decksToday.includes(`cards-${number}`);
+    return (
+      <Finish
+        title={C.finished}
+        caption="cards"
+        before={before}
+        game={game}
+        goal={goal}
+        onSave={onFinish}
+        onClose={() => (hard.length > 0 ? setReview(true) : onClose())}
+      >
+        {(isPaid || decksToday.length >= DECKS_PER_DAY) && (
+          <p className="tg-hint mt-4 max-w-xs text-sm font-semibold">{isPaid ? C.isPaid : C.enough(DECKS_PER_DAY)}</p>
+        )}
+      </Finish>
     );
   }
 

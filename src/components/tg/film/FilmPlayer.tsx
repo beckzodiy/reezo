@@ -2,21 +2,33 @@
 
 import { useEffect, useState, type SyntheticEvent } from "react";
 import { Pause, Play } from "lucide-react";
-import { vibrate } from "@/lib/haptics";
 import { checkDictation, toBlanks, toHint, type CheckedWord } from "@/lib/skills/dictation";
 import { LISTENING } from "@/lib/skills/listening";
 import { playEffect, stopTalking } from "@/lib/sound";
-import { BUTTON, Feedback, Message, PICTURE, Player, QUIET_BUTTON, Screen } from "../player/parts";
+import type { PlayerApp } from "../player/ExercisePlayer";
+import Finish from "../player/Finish";
+import { BUTTON, Feedback, Player, QUIET_BUTTON, Screen } from "../player/parts";
 import Transcript, { FACES } from "../skills/Transcript";
 import { useRecording } from "../skills/useRecording";
 import { K } from "../skills/texts";
-import { Art, Dots } from "../ui";
+import { Dots } from "../ui";
 import { saveResult } from "./memory";
 import { F } from "./texts";
 import "./film.css";
 
+/** Percent from which there is something to celebrate */
+const GOOD = 50;
+
 /** A conversation as a scene of a film. The student hears it line by line, and writes what was said. */
-export default function FilmPlayer({ number, onClose }: { number: number; onClose: () => void }) {
+export default function FilmPlayer({
+  number,
+  game,
+  goal,
+  onFinish,
+  onClose,
+}: PlayerApp & { number: number; onFinish: (score: number) => Promise<unknown> }) {
+  /** How things were at the start */
+  const [before, setBefore] = useState(game);
   const scene = LISTENING[number - 1];
   const clip = useRecording(`listening-${number}`);
   const [index, setIndex] = useState(0);
@@ -25,6 +37,8 @@ export default function FilmPlayer({ number, onClose }: { number: number; onClos
   const [checked, setChecked] = useState<{ words: CheckedWord[]; right: number } | null>(null);
   /** Words of the lines before */
   const [score, setScore] = useState({ right: 0, all: 0 });
+  /** After the result, the whole conversation is shown */
+  const [isReview, setReview] = useState(false);
   const isOver = index === scene.lines.length;
   const percent = score.all ? Math.round((score.right / score.all) * 100) : 0;
 
@@ -39,7 +53,7 @@ export default function FilmPlayer({ number, onClose }: { number: number; onClos
     if (isOver) saveResult(number, percent);
   }, [isOver, number, percent]);
 
-  if (isOver)
+  if (isOver && isReview)
     return (
       <Player progress={null} isFree onClose={onClose}>
         <Screen
@@ -52,7 +66,9 @@ export default function FilmPlayer({ number, onClose }: { number: number; onClos
                 type="button"
                 onClick={() => {
                   stopTalking();
+                  setBefore(game);
                   setScore({ right: 0, all: 0 });
+                  setReview(false);
                   setIndex(0);
                 }}
                 className={QUIET_BUTTON}
@@ -62,15 +78,29 @@ export default function FilmPlayer({ number, onClose }: { number: number; onClos
             </>
           }
         >
-          <div className="pb-6">
-            <Message picture={<Art name="film" className={PICTURE} />} title={F.finished} text={F.result(percent)} />
-          </div>
-          <h2 className="font-heading text-lg font-bold">{F.script}</h2>
+          <h1 className="font-heading text-xl font-bold">{F.script}</h1>
           <p className="tg-hint mb-3 text-sm">{F.scriptHint}</p>
           <Transcript conversation={scene} clip={clip} />
         </Screen>
       </Player>
     );
+  if (isOver) {
+    const isGood = percent >= GOOD;
+    return (
+      <Finish
+        title={F.finished}
+        caption={isGood ? "film" : "tryAgain"}
+        move={isGood ? "dance" : "happy"}
+        isWon={isGood}
+        accuracy={percent}
+        before={before}
+        game={game}
+        goal={goal}
+        onSave={() => onFinish(percent)}
+        onClose={() => setReview(true)}
+      />
+    );
+  }
 
   const [name, line, meaning] = scene.lines[index];
   const submit = (event: SyntheticEvent) => {
@@ -88,7 +118,6 @@ export default function FilmPlayer({ number, onClose }: { number: number; onClos
     setText("");
     setHint(false);
     setIndex(index + 1);
-    if (index + 1 === scene.lines.length) vibrate("medium");
   };
 
   return (

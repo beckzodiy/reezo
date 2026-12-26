@@ -118,10 +118,10 @@ export const T = {
     open: "Omborxona",
     amount: (n: number) => `${n} ta`,
     inStock: (n: number) => `Omborda ${n} ta`,
-    empty: "Omborda qolmadi. U darsdan keyingi sandiqlardan chiqadi.",
+    empty: "Omborda qolmadi. U ba'zi darslardan keyin ochiladigan sandiqlardan chiqadi.",
     yes: "Ha",
     no: "Bekor qilish",
-    from: "Mahsulotlar darsdan keyingi sandiqlardan chiqadi va omborda saqlanadi.",
+    from: "Mahsulotlar ba'zi darslardan keyin ochiladigan sandiqlardan chiqadi va omborda saqlanadi.",
     turn: "Barmoq bilan aylantiring",
   },
 
@@ -144,7 +144,7 @@ export const T = {
     title: "Daraxt holati",
     values: { hydration: "Tuproq namligi", nutrition: "Tuproq oziqasi", health: "Salomatlik", growth: "O'sish", fruit: "Meva holati" },
     hints: {
-      hydration: `Kuniga ${RULES.thirst}% kamayadi. Suv qo'shadi.`,
+      hydration: `Kuniga ${RULES.thirst}% kamayadi. Suv qo'shadi. Suvingiz tugasa, dars sug'oradi.`,
       nutrition: `Kuniga ${RULES.hunger}% kamayadi. O'g'it qo'shadi.`,
       health: "Nam tuproqda o'zi tiklanadi. Dori tezroq davolaydi.",
       growth: `Darslar o'stiradi, kuniga ko'pi bilan ${RULES.growth.perDay} ball.`,

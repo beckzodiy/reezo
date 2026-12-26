@@ -2,6 +2,7 @@ import { getRequestContext } from "@cloudflare/next-on-pages";
 import {
   afterHarvest,
   age,
+  bringsChest,
   care,
   FREE_SPECIES,
   getChances,
@@ -41,7 +42,6 @@ type FinishedLesson = Pick<LearningEvent, "ref" | "day"> & { kind: Learning };
 
 interface Chest {
   source: string;
-  day: string;
   openedAt: number | null;
 }
 
@@ -58,10 +58,10 @@ const COLUMNS = [
 const toValues = (g: GardenRow) => COLUMNS.map((column) => g[column]);
 
 const LEARNING_KINDS = Object.keys(XP).map((kind) => `'${kind}'`).join(", ");
-/** Old lessons and mistakes */
-const isPractice = (kind: string) => kind === "practice" || kind === "mistakes";
+/** Old lessons and mistakes, and flashcards */
+const isPractice = (kind: string) => kind === "practice" || kind === "mistakes" || kind === "cards";
 
-/** Lessons, chests and the garden as they are stored, all from the same moment */
+/** Lessons, unopened chests and the garden as they are stored, all from the same moment */
 async function read(userId: string) {
   const db = d1();
   const [gardens, lessons, chests] = await db.batch([
@@ -74,9 +74,7 @@ async function read(userId: string) {
          ORDER BY rowid LIMIT -1 OFFSET coalesce((SELECT counted FROM gardens WHERE userId = ?), 0)`
       )
       .bind(userId, userId),
-    db
-      .prepare("SELECT source, day, openedAt FROM chests WHERE userId = ? AND (openedAt IS NULL OR day >= ?)")
-      .bind(userId, tashkentDay(-1)),
+    db.prepare("SELECT source, openedAt FROM chests WHERE userId = ? AND openedAt IS NULL").bind(userId),
   ]);
   return {
     garden: (gardens.results[0] as GardenRow | undefined) ?? null,
@@ -117,23 +115,17 @@ const isDayAfter = (day: string, before: string | null) =>
   before !== null && Date.parse(day) - Date.parse(before) === 24 * 60 * 60 * 1000;
 
 /** Lets the tree grow for one lesson. Returns whether the lesson also brings a chest. */
-function count(g: GardenRow, lesson: FinishedLesson, chests: Chest[]): boolean {
+function count(g: GardenRow, lesson: FinishedLesson, userId: string): boolean {
+  // Water comes out of chests, and they are rare. Whoever learns must not see the tree dry out because of that
+  if (g.hydration < RULES.health.dryBelow && g.water === 0) Object.assign(g, care(g, "water"));
   const { points, habit, perDay } = RULES.growth;
   const isFirst = lesson.day !== g.day;
   const extra = isFirst && isDayAfter(lesson.day, g.day) ? habit : 0;
   if (isFirst) [g.day, g.dayPoints] = [lesson.day, 0];
   const earned = Math.min((points[lesson.kind] + extra) * getGrowthFactor(g), perDay - g.dayPoints);
   g.dayPoints += earned;
-  g.counted++;
   Object.assign(g, grow(g, earned));
-
-  const today = chests.filter((c) => c.day === lesson.day);
-  const forPractice = today.filter((c) => isPractice(c.source.split(" ")[0]));
-  return (
-    today.length < RULES.chests.perDay &&
-    (!isPractice(lesson.kind) || forPractice.length < RULES.chests.practicePerDay) &&
-    getChances(g, g) !== null
-  );
+  return bringsChest(userId, g.counted++) && getChances(g, g) !== null;
 }
 
 /** A statement that does nothing if another request has changed the garden in the meantime */
@@ -168,9 +160,9 @@ async function edit<T>(
     Object.assign(g, age(g, now - g.updatedAt), { updatedAt: now });
     const statements: D1PreparedStatement[] = [];
     for (const lesson of lessons) {
-      if (!count(g, lesson, chests)) continue;
+      if (!count(g, lesson, userId)) continue;
       const source = `${lesson.kind} ${lesson.ref}`;
-      chests.push({ source, day: lesson.day, openedAt: null });
+      chests.push({ source, openedAt: null });
       statements.push(
         guarded("INSERT OR IGNORE INTO chests (userId, source, day) SELECT ?, ?, ? WHERE", userId, source, lesson.day)
       );

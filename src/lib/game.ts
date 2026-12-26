@@ -60,7 +60,7 @@ export interface GameState extends CourseState {
    * A1. Null if nobody has asked yet
    */
   level: number | null;
-  /** Ids of the finished exercises, and of the exam if it was passed */
+  /** Ids of the finished exercises and scenes, and of the exam if it was passed */
   exercisesDone: string[];
   /** The best results of lessons, exercises and the exam in percent, by their ids */
   scores: Record<string, number>;
@@ -68,6 +68,8 @@ export interface GameState extends CourseState {
   mistakes: string[];
   /** What a session with them is worth now, because only the first ones of a day count */
   mistakesXp: number;
+  /** Ids of the decks of flashcards that have brought XP today */
+  decksToday: string[];
   hearts: Hearts;
   garden: GardenState;
   /** QCOIN */
@@ -114,7 +116,7 @@ export async function loseHeart(userId: string): Promise<Hearts> {
 /** The same as IS_ACTIVE and IS_LEARNING in xp.ts */
 const isActive = ({ kind }: LearningEvent) => kind !== "story" && kind !== "friends";
 const isLearning = (event: LearningEvent) => isActive(event) && event.kind !== "bonus";
-const EXERCISE_KINDS: string[] = [...SKILL_NAMES, EXAM, "ielts"];
+const EXERCISE_KINDS: string[] = [...SKILL_NAMES, EXAM, "ielts", "film"];
 
 /** Everything a student has done, and the streak that comes from it */
 async function getProgress(userId: string) {
@@ -168,6 +170,7 @@ async function getProgress(userId: string) {
       exercisesDone: events.filter((e) => EXERCISE_KINDS.includes(e.kind)).map((e) => e.ref),
       scores: Object.fromEntries((scoreRows.results as { ref: string; score: number }[]).map((r) => [r.ref, r.score])),
       mistakesXp: mistakesToday < MISTAKES_PER_DAY ? XP.mistakes : 0,
+      decksToday: events.filter((e) => e.kind === "cards" && e.day === today).map((e) => e.ref.split(" ")[0]),
     } satisfies Partial<GameState>,
     bestStreak: countBestStreak(active, saved),
   };
@@ -212,8 +215,8 @@ export async function getNumbers(userId: string) {
     /** Lessons of the course and videos */
     lessons: count("course", "lesson"),
     exercises: state.exercisesDone.length,
-    /** Old lessons and mistakes that were done again */
-    practice: count("practice", "mistakes"),
+    /** Old lessons and mistakes that were done again, and flashcards */
+    practice: count("practice", "mistakes", "cards"),
   };
 }
 

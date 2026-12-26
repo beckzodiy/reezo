@@ -494,7 +494,7 @@ export default function TelegramMiniApp() {
               {...playerApp}
             />
           ) : playing.kind === "mistakes" ? (
-            <MistakesPlayer onFinish={({ solved }) => progress.finishMistakes(solved)} {...playerApp} />
+            <MistakesPlayer onFinish={({ solved, score }) => progress.finishMistakes(solved, score)} {...playerApp} />
           ) : (
             <LaterPlayer id={playing.id} onSave={(score) => progress.finishLesson(playing.id, score)} {...playerApp} />
           )

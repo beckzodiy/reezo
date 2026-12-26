@@ -31,7 +31,7 @@ export function Page({ skill, ...page }: PageProps) {
     case EXAM:
       return <ExamPage {...page} />;
     case "cards":
-      return <CardsPage place={page.game} {...page} />;
+      return <CardsPage {...page} />;
     case "film":
       return <FilmPage {...page} />;
     default:
@@ -47,9 +47,8 @@ export type SkillPlayerProps = PlayerApp & {
 
 export function SkillPlayer({ id, onSave, ...app }: SkillPlayerProps) {
   const number = Number(id.split("-")[1]);
-  // These two are not known to the server, because they only help to practice
-  if (id.startsWith("cards-")) return <CardsPlayer number={number} onClose={app.onClose} />;
-  if (id.startsWith("film-")) return <FilmPlayer number={number} onClose={app.onClose} />;
+  if (id.startsWith("cards-")) return <CardsPlayer number={number} onFinish={() => onSave()} {...app} />;
+  if (id.startsWith("film-")) return <FilmPlayer number={number} onFinish={onSave} {...app} />;
   if (getIelts(id)) return <IeltsPlayer id={id} onFinish={onSave} {...app} />;
   switch (getSkill(id)) {
     case "reading":

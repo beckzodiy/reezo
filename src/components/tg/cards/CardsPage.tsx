@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { COURSE, LEVELS } from "@/lib/course";
-import type { CourseState } from "@/lib/coursePlace";
+import { DECKS_PER_DAY, XP } from "@/lib/xp";
 import Bubble from "../bota/Bubble";
 import { readProgress } from "../map/places";
+import type { GameState } from "../types";
 import { Bar, Header, Segmented } from "../ui";
 import { countKnown, DECKS } from "./memory";
 import { C } from "./texts";
@@ -13,18 +14,18 @@ import "./cards.css";
 
 /** All decks. Each has the words of one unit, and every one is open from the start. */
 export default function CardsPage({
-  place,
+  game,
   onOpen,
   onBack,
 }: {
-  /** Where the student is in the course */
-  place: CourseState;
+  game: GameState;
   onOpen: (id: string) => void;
   onBack: () => void;
 }) {
-  // Begins there
-  const [level, setLevel] = useState(() => readProgress(place).level);
+  // Begins where the student is in the course
+  const [level, setLevel] = useState(() => readProgress(game).level);
   const total = countKnown();
+  const left = DECKS_PER_DAY - game.decksToday.length;
   return (
     <>
       <Header title={C.title} onBack={onBack} />
@@ -32,6 +33,7 @@ export default function CardsPage({
       <div className="mb-5 mt-5">
         <p className="mb-1.5 text-sm font-bold">{C.known(total.done, total.all)}</p>
         <Bar value={total.done} max={total.all} />
+        <p className="mt-2.5 text-sm font-semibold text-tg-green-text">{left > 0 ? C.xp(XP.cards, left) : C.enough(DECKS_PER_DAY)}</p>
       </div>
       <Segmented options={LEVELS.map(({ name }, id) => ({ id, label: name }))} value={level} onChange={setLevel} />
       <h2 className="mb-3 mt-5 font-heading text-lg font-bold">

@@ -21,9 +21,14 @@ export function getIelts(id: string): { test: number; passage?: number } | undef
   return { test: Number(test), passage: passage ? Number(passage) : undefined };
 }
 
+/** Is this one of `count` things with this name, like "reading-3"? */
+export function isOneOf(id: string, name: string, count: number): boolean {
+  const number = Number(id.slice(name.length + 1));
+  return id === `${name}-${number}` && Number.isInteger(number) && number >= 1 && number <= count;
+}
+
 /** "reading-3" belongs to reading. Undefined if there is no such exercise. */
-export const getSkill = (id: string): Skill | undefined =>
-  SKILL_NAMES.find((skill) => {
-    const number = Number(id.slice(skill.length + 1));
-    return id === `${skill}-${number}` && Number.isInteger(number) && number >= 1 && number <= SKILLS[skill];
-  });
+export const getSkill = (id: string): Skill | undefined => SKILL_NAMES.find((skill) => isOneOf(id, skill, SKILLS[skill]));
+
+/** The scenes of Film Dictation are the conversations of Listening, so "film-3" is the third of them */
+export const SCENES = SKILLS.listening;

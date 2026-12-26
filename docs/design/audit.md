@@ -46,7 +46,7 @@ For the redesign of 25 December this printed nothing. What was added later was a
 
 | Brief | App | What was done |
 | --- | --- | --- |
-| Flashcards and Film Dictation are "working exercises" that must be kept | They never existed | Asked. Answer: build both. They are made from texts and recordings that are already in the app, stay on the phone, give no XP and cost no hearts, so no rule and no table had to change |
+| Flashcards and Film Dictation are "working exercises" that must be kept | They never existed | Asked. Answer: build both. They are made from texts and recordings that are already in the app, stay on the phone, give no XP and cost no hearts, so no rule and no table had to change. (Since 27 December 2026 both give XP, because the owner wished it) |
 | Film Dictation | There are no films with rights that are cleared | The eight recorded conversations are shown as scenes. Real clips can be added when there are rights for them |
 | Reference pictures | Were not in the document | Asked. Answer: go on without them |
 | New sounds for rewards and finished missions; Bo'ta's sounds stay | Both would be heard at the same time | Asked. Answer: Bo'ta's sounds stay. The app is silent where Bo'ta is heard |
