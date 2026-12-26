@@ -326,8 +326,8 @@ export default function TelegramMiniApp() {
 
   const openLesson = (id: string) => {
     const isRepeat = !!game?.courseDone.includes(id);
-    // Also a lesson that was finished before, or nobody would have to think about an answer there
-    if (hearts?.left === 0) setDialog("hearts");
+    // Only a lesson that was really finished is free. One below the chosen level that was skipped costs hearts
+    if (!isRepeat && hearts?.left === 0) setDialog("hearts");
     else play({ kind: "lesson", lesson: COURSE_LESSONS.find((l) => l.id === id)!, isRepeat });
   };
 
@@ -536,7 +536,7 @@ export default function TelegramMiniApp() {
             {dialog === "story" && game?.story && (
               <StorySheet
                 task={game.story}
-                onStart={() => send("/api/story", "POST")}
+                onStart={() => send<{ link: string }>("/api/story", "POST")}
                 onRefresh={progress.refresh}
                 onClose={() => setDialog(null)}
               />

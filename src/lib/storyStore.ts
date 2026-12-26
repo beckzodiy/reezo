@@ -13,8 +13,11 @@ import { isNight, tashkentDay } from "./time";
 const MINUTE = 60_000;
 /** So long the story has to stay */
 const STAY_MS = 6 * 60 * MINUTE;
-/** When the bot looks whether it is still there. The timer comes every ten minutes, so the last look is just in time */
-const LOOKS_MS = [60, 180, 349].map((minutes) => minutes * MINUTE);
+/**
+ * When the bot looks whether it is still there: soon, because most who delete it do so at once. The timer comes every ten
+ * minutes, so the last look is just in time
+ */
+const LOOKS_MS = [5, 30, 60, 180, 349].map((minutes) => minutes * MINUTE);
 /** Stories in one call: Cloudflare allows 50 requests, and one story takes up to ten */
 const LOOK_AT = 4;
 /** How many the admins see */
@@ -169,29 +172,30 @@ interface Row {
   day: string;
   startedAt: number;
   messageId: number;
-  checks: number;
   note: string;
 }
 
 /** For the timer: looks after the stories whose time has come. Returns whether there was something to do */
 export async function lookAfterStories(): Promise<boolean> {
   const now = Date.now();
-  const due = LOOKS_MS.map((ms, checks) => `(checks = ${checks} AND startedAt <= ${now - ms})`).join(" OR ");
+  const due = LOOKS_MS.map((ms, checks) => `(checks <= ${checks} AND startedAt <= ${now - ms})`).join(" OR ");
   const { results } = await d1()
-    .prepare(`SELECT userId, day, startedAt, messageId, checks, note FROM stories WHERE state = 'seen' AND (${due}) ORDER BY startedAt LIMIT ?`)
+    .prepare(`SELECT userId, day, startedAt, messageId, note FROM stories WHERE state = 'seen' AND (${due}) ORDER BY startedAt LIMIT ?`)
     .bind(LOOK_AT)
     .all<Row>();
   for (const row of results) await lookAfter(row, now);
   return results.length > 0;
 }
 
-async function lookAfter({ userId, day, startedAt, messageId, checks, note }: Row, now: number) {
+async function lookAfter({ userId, day, startedAt, messageId, note }: Row, now: number) {
   const age = now - startedAt;
+  // One look is enough, also if the timer was late and more than one was due
+  const checks = LOOKS_MS.filter((ms) => ms <= age).length;
   const answers = note ? (JSON.parse(note) as Looks[]) : [];
   const save = (state: StoryReport["state"], looks?: Looks) =>
     d1()
       .prepare("UPDATE stories SET state = ?, checks = ?, note = ? WHERE userId = ? AND day = ? AND state = 'seen'")
-      .bind(state, checks + 1, JSON.stringify(looks ? [...answers, looks] : answers), userId, day)
+      .bind(state, checks, JSON.stringify(looks ? [...answers, looks] : answers), userId, day)
       .run();
   // Whatever happens after that time is up to the student
   if (age > STAY_MS) return save("stayed");
@@ -206,7 +210,7 @@ async function lookAfter({ userId, day, startedAt, messageId, checks, note }: Ro
   // Once more, so that nobody loses XP because of a moment
   if (isGone()) looks = await look(chat, messageId, ways);
   if (isGone()) return takeBack(userId, day, () => save("deleted", looks));
-  await save(checks + 1 === LOOKS_MS.length ? "stayed" : "seen", looks);
+  await save(checks === LOOKS_MS.length ? "stayed" : "seen", looks);
 }
 
 /** The XP go away on the same day on which they came, so that every sum is as if they had never been there */

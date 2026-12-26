@@ -5,8 +5,12 @@
 export const STORY_XP = 120;
 export const BOT_NAME = "@Qooduqbot";
 
-/** The story finds the bot through its name, so that has to stay in the text. Telegram allows 200 characters */
-export const STORY_TEXT = `Ingliz tilini Bo'ta bilan o'rganyapman 🐪 ${BOT_NAME}`;
+/**
+ * The bot only sees a story that mentions it, so its name has to stay beside the invitation. Telegram allows 200 characters,
+ * and only people with Telegram Premium can post links that open with a tap (see StorySheet)
+ */
+export const writeStory = (link: string) => `Ingliz tilini Bo'ta bilan o'rganyapman 🐪 ${BOT_NAME}\n\nMenga qo'shiling: ${link}`;
+export const STORY_LINK_NAME = "Qooduqqa qo'shilish";
 export const STORY_VIDEO = "https://qooduq.beckzodiy.com/story/bota-kutyapti.mp4";
 /** A picture from it, for the app */
 export const STORY_PICTURE = "/story/bota-kutyapti.webp";

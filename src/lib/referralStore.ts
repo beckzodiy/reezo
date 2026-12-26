@@ -79,12 +79,17 @@ async function rewardFriends(inviterId: string): Promise<void> {
   }
 }
 
+/** What the student sends to friends. Whoever opens it for the first time counts as invited */
+export async function getInviteLink(userId: string): Promise<string> {
+  const user = await d1().prepare("SELECT publicId FROM users WHERE id = ?").bind(userId).first<{ publicId: string }>();
+  return getMiniAppLink(INVITE_PARAM + user!.publicId);
+}
+
 export async function getReferrals(userId: string): Promise<Referrals> {
   // Only if something went wrong when the last friend came
   await rewardFriends(userId).catch((error) => console.error("Referral gift error:", error));
   const db = d1();
-  const [users, counts, friends] = await db.batch([
-    db.prepare("SELECT publicId FROM users WHERE id = ?").bind(userId),
+  const [counts, friends] = await db.batch([
     db
       .prepare("SELECT count(*) AS n FROM referrals r JOIN users u ON u.id = r.userId WHERE r.inviterId = ? AND u.status = 'active'")
       .bind(userId),
@@ -98,7 +103,7 @@ export async function getReferrals(userId: string): Promise<Referrals> {
       .bind(userId, SHOWN),
   ]);
   return {
-    link: await getMiniAppLink(INVITE_PARAM + (users.results[0] as { publicId: string }).publicId),
+    link: await getInviteLink(userId),
     count: (counts.results[0] as { n: number }).n,
     friends: (friends.results as Referrals["friends"]).map((friend) => ({ ...friend, name: friend.name.split(" ")[0] })),
   };

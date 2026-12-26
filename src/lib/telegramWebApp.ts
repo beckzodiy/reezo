@@ -6,7 +6,7 @@ export type InvoiceStatus = "paid" | "cancelled" | "failed" | "pending";
 
 export interface TelegramWebApp {
   initData: string;
-  initDataUnsafe: { start_param?: string; user?: { allows_write_to_pm?: boolean } };
+  initDataUnsafe: { start_param?: string; user?: { allows_write_to_pm?: boolean; is_premium?: boolean } };
   platform: string;
   colorScheme: "light" | "dark";
   isFullscreen?: boolean;
@@ -21,7 +21,7 @@ export interface TelegramWebApp {
   setBottomBarColor(color: string): void;
   openTelegramLink(url: string): void;
   /** Opens the window for a new story. Nobody is told whether it was posted */
-  shareToStory(mediaUrl: string, params?: { text?: string }): void;
+  shareToStory(mediaUrl: string, params?: { text?: string; widget_link?: { url: string; name?: string } }): void;
   /** `event.response` is signed by Telegram. It is missing if the answer took too long */
   requestContact(callback: (shared: boolean, event: { response?: string }) => void): void;
   requestWriteAccess(callback: (isAllowed: boolean) => void): void;

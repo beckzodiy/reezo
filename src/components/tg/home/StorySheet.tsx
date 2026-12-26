@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { STORY_PICTURE, STORY_TEXT, STORY_VIDEO, type StoryTask } from "@/lib/story";
+import { STORY_LINK_NAME, STORY_PICTURE, STORY_VIDEO, writeStory, type StoryTask } from "@/lib/story";
 import { playEffect } from "@/lib/sound";
 import { openTelegramLink, supports } from "@/lib/telegramWebApp";
 import Sheet from "../Sheet";
@@ -23,8 +23,8 @@ export default function StorySheet({
   onClose,
 }: {
   task: StoryTask;
-  /** Throws with a message for the student */
-  onStart: () => Promise<unknown>;
+  /** Returns the student's own invitation. Throws with a message for the student */
+  onStart: () => Promise<{ link: string }>;
   onRefresh: () => Promise<unknown>;
   onClose: () => void;
 }) {
@@ -57,8 +57,12 @@ export default function StorySheet({
     setError("");
     setState("starting");
     try {
-      await onStart();
-      app.shareToStory(STORY_VIDEO, { text: STORY_TEXT });
+      const { link } = await onStart();
+      app.shareToStory(STORY_VIDEO, {
+        text: writeStory(link),
+        // Telegram lets only its Premium users post a link that opens with a tap
+        ...(app.initDataUnsafe.user?.is_premium && { widget_link: { url: link, name: STORY_LINK_NAME } }),
+      });
       setState("waiting");
     } catch (problem) {
       setError(toMessage(problem));

@@ -38,7 +38,7 @@ export const H = {
     take: `+${STORY_XP} XP`,
     taken: `Hikoya uchun olindi: +${STORY_XP} XP`,
     deleted: `Hikoya o'chirildi: −${STORY_XP} XP. Ertaga yana joylashingiz mumkin`,
-    about: `Bo'taning videosini Telegram hikoyangizga joylang va +${STORY_XP} XP oling. Matndagi ${BOT_NAME} yozuvini o'chirmang.`,
+    about: `Bo'taning videosini Telegram hikoyangizga joylang va +${STORY_XP} XP oling. Matndagi ${BOT_NAME} yozuvi va taklif havolangiz joyida qolsin.`,
     post: "Hikoyaga joylash",
     waits: "Joyladingizmi? Hikoyangizni qidiryapman…",
     help: `Hali ko'rinmadi. Hikoyangizni oching, "Ulashish" tugmasini bosing va uni ${BOT_NAME} ga yuboring.`,

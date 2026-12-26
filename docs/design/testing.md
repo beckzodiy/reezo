@@ -100,7 +100,7 @@ The calmer vibrations, messages to all students, the story of the day and hearts
 | What the hand feels | a whole lesson: one tick for a choice, one knock for the answer, one for the end. Pages, tabs, scrolling and Bo'ta are quiet |
 | Messages to 70 pretend students, three calls at the same moment | everybody got it once. Who had blocked the bot was counted and left out the next time |
 | The story of the day | 120 XP once a day, back after it was deleted, no fine when the bot can't look |
-| Hearts | a wrong answer costs one in a finished lesson too, whatever level was chosen |
+| Hearts | a wrong answer costs one in every lesson that is not finished, also below the chosen level. A finished one is free |
 | The new pages | light 375 × 667 and dark 320 × 568, and on the website |
 
 Not tried, because Telegram has no test server for it: whether a bot is told about a story that mentions it, and whether it is

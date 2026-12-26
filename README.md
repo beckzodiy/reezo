@@ -208,10 +208,11 @@ Admin **Xabar yuborish** sahifasidan (`/admin` yoki Mini App → **Profil** → 
 
 ### Hikoya topshirig'i
 
-O'quvchi Bo'taning videosini (`public/story`) Telegram hikoyasiga joylab, matnida @Qooduqbot ni qoldirsa, kuniga bir marta 120 XP oladi (`src/lib/story.ts`, `src/lib/storyStore.ts`). Bu XP reytingga qo'shiladi, kunlik maqsad va seriyaga esa qo'shilmaydi.
+O'quvchi Bo'taning videosini (`public/story`) Telegram hikoyasiga o'zining taklif havolasi bilan joylab, matnida @Qooduqbot ni qoldirsa, kuniga bir marta 120 XP oladi (`src/lib/story.ts`, `src/lib/storyStore.ts`). Bu XP reytingga qo'shiladi, kunlik maqsad va seriyaga esa qo'shilmaydi.
 
 - Bot hikoyani o'zi belgilanganda yoki o'quvchi uni botga ulashganda ko'radi. Faqat o'quvchining o'z yangi hikoyasi hisoblanadi. Unda aynan shu video borligini bot tekshira olmaydi.
-- Telegram hikoya o'chirilganini aytmaydi. Shuning uchun bot 1, 3 va 6 soatdan keyin hikoyali xabarni nusxalab ko'radi (o'quvchi buni sezmaydi). Hikoya 6 soat o'tmasdan o'chirilgan bo'lsa, 120 XP qaytarib olinadi va bot sababini yozadi. Aniq bilib bo'lmasa, XP o'quvchida qoladi.
+- Telegram hikoya o'chirilganini aytmaydi. Shuning uchun bot 5 va 30 daqiqadan, keyin 1, 3 va 6 soatdan so'ng hikoyali xabarni nusxalab ko'radi (o'quvchi buni sezmaydi). Hikoya 6 soat o'tmasdan o'chirilgan bo'lsa, 120 XP qaytarib olinadi va bot sababini yozadi. Aniq bilib bo'lmasa, XP o'quvchida qoladi.
+- Bot faqat o'zi belgilangan hikoyani ko'radi, shuning uchun havola @Qooduqbot yozuvining o'rniga emas, yoniga qo'yiladi. Bosiladigan havolani Telegram faqat Telegram Premium egalariga ruxsat beradi: ularda video ustida tugma ham chiqadi. Boshqalarda havola oddiy matn bo'lib ko'rinishi mumkin.
 - Topshiriq avval faqat adminlarga ko'rinadi. Uni hammaga **Boshqaruv** → **Hikoya topshirig'i** sahifasi ochadi, oxirgi hikoyalar ham o'sha yerda.
 - Videoni almashtirsangiz, faylga yangi nom bering va `story.ts` dagi manzilni yangilang.
 
@@ -237,7 +238,7 @@ Havolasi orqali 7 ta yangi o'quvchi olib kelgan o'quvchiga 1 haftalik Premium o'
 
 ### Yuraklar
 
-Kurs darsida har bir xato bitta yurak oladi, tugatilgan dars takrorlanganda ham. Yurak 4 soatda qaytadi, beshtasi 20 soatda (`src/lib/hearts.ts`). Mashqlar, kartalar va xatolar ustida ishlashda yurak ketmaydi, Premium bilan yuraklar cheksiz.
+Tugatilmagan darsda har bir xato bitta yurak oladi, tanlangan darajadan pastdagi, o'tkazib yuborilgan darslarda ham. Yurak 4 soatda qaytadi, beshtasi 20 soatda (`src/lib/hearts.ts`). Haqiqatan tugatilgan darsni takrorlashda, mashqlar, kartalar va xatolar ustida ishlashda yurak ketmaydi, Premium bilan yuraklar cheksiz.
 
 ### Hayot daraxti
 
