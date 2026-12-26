@@ -2,14 +2,21 @@
 
 import { useState } from "react";
 import { CheckCircle2, Play, Search } from "lucide-react";
-import { Header } from "./ui";
+import { openTelegramLink } from "@/lib/telegramWebApp";
+import { H } from "./home/texts";
+import { useLoaded } from "./profile/context";
+import { Art, Dots, Header } from "./ui";
 import type { TgLesson } from "./types";
+import type { Send } from "./useApi";
 
+/** For students with Premium: the way into the private channel, and the videos that open here */
 export default function LessonsView({
+  load,
   lessons,
   onOpen,
   onBack,
 }: {
+  load: Send;
   lessons: TgLesson[];
   onOpen: (id: string) => void;
   onBack: () => void;
@@ -22,7 +29,8 @@ export default function LessonsView({
 
   return (
     <>
-      <Header title="Video darslar" onBack={onBack} />
+      <Header title={H.videoTitle} onBack={onBack} />
+      <Channel load={load} />
 
       {lessons.length > 0 && (
         <div className="relative mb-4">
@@ -38,11 +46,7 @@ export default function LessonsView({
         </div>
       )}
 
-      {visible.length === 0 && (
-        <p className="tg-hint py-12 text-center text-sm">
-          {lessons.length ? "Darslar topilmadi" : "Hozircha video darslar yo'q. Yangi video chiqsa, shu yerda ko'rinadi."}
-        </p>
-      )}
+      {lessons.length > 0 && visible.length === 0 && <p className="tg-hint py-12 text-center text-sm">Darslar topilmadi</p>}
 
       <ul className="space-y-3">
         {visible.map(({ lesson, number }) => (
@@ -65,6 +69,43 @@ export default function LessonsView({
         ))}
       </ul>
     </>
+  );
+}
+
+const V = H.videos;
+
+function Channel({ load }: { load: Send }) {
+  const { data, failed, retry } = useLoaded(() => load<{ link: string | null }>("/api/videos"));
+  const link = data?.link;
+  return (
+    <section className="tg-card mb-5 rounded-3xl p-5 text-center">
+      <Art name="video" className="mx-auto h-24 w-24" />
+      <p className="mt-3 font-heading text-lg font-bold leading-snug">{V.about}</p>
+      {failed ? (
+        <>
+          <p role="alert" className="tg-hint mt-4 text-sm">
+            {V.failed}
+          </p>
+          <button type="button" onClick={retry} className="tg-button-plain mt-3 w-full rounded-full px-6 py-3 font-heading font-bold">
+            {V.retry}
+          </button>
+        </>
+      ) : data && !link ? (
+        <p className="tg-hint mt-3 text-sm">{V.soon}</p>
+      ) : (
+        <>
+          <button
+            type="button"
+            disabled={!link}
+            onClick={() => openTelegramLink(link!)}
+            className="tg-button mt-5 w-full rounded-full px-6 py-3.5 font-heading text-lg font-bold"
+          >
+            {link ? V.open : <Dots />}
+          </button>
+          <p className="tg-hint mt-3 text-xs">{V.note}</p>
+        </>
+      )}
+    </section>
   );
 }
 

@@ -1,0 +1,132 @@
+// All texts of the private tests in one place, for teachers and for the students who take them
+import { ANSWER_XP, MOST_TEST_XP, type Problem } from "@/lib/tests";
+
+const nth = (question = 0) => `${question + 1}-savol`;
+
+export const T = {
+  /** The list of a teacher */
+  list: {
+    title: "Testlarim",
+    empty: "Birinchi testingizni tuzing. Uni faqat siz yuborgan havola orqali ochish mumkin.",
+    create: "Yangi test",
+    about: (questions: number, finished: number) => `${questions} savol · ${finished ? `${finished} kishi topshirdi` : "hali hech kim topshirmadi"}`,
+    closed: "Yopiq",
+  },
+
+  /** One test, as its teacher sees it */
+  test: {
+    title: "Test",
+    link: "Havola",
+    linkNote: "Test ilovada hech qayerda ko'rinmaydi. Uni faqat shu havolani olganlar ochadi.",
+    copy: "Nusxalash",
+    copied: "Havola nusxalandi",
+    notCopied: "Nusxalab bo'lmadi",
+    share: "O'quvchilarga yuborish",
+    message: (title: string) => `📝 ${title}\nTestni Qooduqda ishlang:`,
+    finished: "Topshirdi",
+    average: "O'rtacha",
+    unfinished: "Tugatmagan",
+    results: "Natijalar",
+    none: "Hali hech kim boshlamadi. Havolani o'quvchilaringizga yuboring.",
+    right: "To'g'ri",
+    wrong: "Xato",
+    started: "Boshlagan, hali topshirmagan",
+    minutes: (n: number) => (n < 1 ? "1 daqiqadan kam" : `${n} daqiqa`),
+    settings: "Sozlamalar",
+    open: "Test ochiq",
+    openText: "O'chirilsa, yangi o'quvchi boshlay olmaydi. Boshlaganlar tugata oladi",
+    edit: "Tahrirlash",
+    copyTest: "Nusxasini yaratish",
+    copyName: (title: string) => `${title} (nusxa)`,
+    remove: "Testni o'chirish",
+    removeAsk: "Test o'chirilsinmi?",
+    removeText: (students: number) => (students ? `${students} kishining natijasi ham o'chadi. Uni qaytarib bo'lmaydi.` : "Uni qaytarib bo'lmaydi."),
+    removeYes: "Ha, o'chirilsin",
+    removed: "Test o'chirildi",
+  },
+
+  /** The answers of one student */
+  answers: {
+    title: "Javoblar",
+    minutes: (n: string) => `Vaqti: ${n}`,
+    none: "Javob bermagan",
+    given: "Javobi",
+    key: "To'g'risi",
+    again: "Qayta topshirishga ruxsat berish",
+    againNote: "Hozirgi natija o'chadi va o'quvchi testni boshidan ishlaydi. XP ikkinchi marta berilmaydi.",
+    againAsk: "Natija o'chirilib, qayta topshirsinmi?",
+    againYes: "Ha, qayta topshirsin",
+    againDone: "Endi qayta topshira oladi",
+  },
+
+  edit: {
+    newTitle: "Yangi test",
+    title: "Testni tahrirlash",
+    name: "Test nomi",
+    nameHint: "Masalan: Present Simple, 7-sinf",
+    question: nth,
+    removeQuestion: (question: number) => `${nth(question)}ni o'chirish`,
+    text: "Savol matni",
+    option: (letter: string) => `${letter} variant`,
+    markRight: (letter: string) => `${letter} to'g'ri javob`,
+    removeOption: (letter: string) => `${letter} variantni o'chirish`,
+    addOption: "Variant qo'shish",
+    rightNote: "To'g'ri javob yonidagi doirani bosing.",
+    addQuestion: "Savol qo'shish",
+    paste: "Tayyor matndan qo'shish",
+    pasteLabel: "Savollar matni",
+    pasteHint: "1. She ___ to school.\nA) go\nB) goes *\nC) going",
+    pasteNote: "To'g'ri variant yoniga * qo'ying yoki oxirida «1-B, 2-C» deb yozing.",
+    pasteDone: "Savollarga aylantirish",
+    pasted: (count: number) => `${count} ta savol qo'shildi`,
+    pastedOpen: (count: number, open: number) => `${count} ta savol qo'shildi. ${open} tasida to'g'ri javobni belgilang`,
+    notPasted: "Matnda savol topilmadi. Variantlar A), B), C) bilan boshlansin",
+    showAnswers: "To'g'ri javoblarni ko'rsatish",
+    showAnswersText: "Topshirgach, o'quvchi qayerda xato qilganini ko'radi",
+    lockedNote: "Testni o'quvchilar boshlagan. So'zlarni va to'g'ri javobni tuzatsangiz, natijalar qayta hisoblanadi. Savol qo'shish uchun testning nusxasini yarating.",
+    save: "Saqlash",
+    saved: "Test saqlandi",
+    created: "Test tayyor. Endi havolasini yuboring",
+    restored: "Yozib tugatmagan testingiz qaytarildi",
+    problem: ({ kind, question }: Problem) =>
+      ({
+        title: "Testga nom bering",
+        none: "Kamida bitta savol qo'shing",
+        text: `${nth(question)} matnini yozing`,
+        options: `${nth(question)}da bo'sh variant bor`,
+        same: `${nth(question)}da ikkita bir xil variant bor`,
+        right: `${nth(question)}da to'g'ri javobni belgilang`,
+      })[kind],
+  },
+
+  /** What students see */
+  take: {
+    title: "Test",
+    failed: "Testni ochib bo'lmadi. Havola eskirgan bo'lishi mumkin.",
+    about: (teacher: string, questions: number) => `${teacher ? `O'qituvchi: ${teacher} · ` : ""}${questions} savol`,
+    name: "Ism va familiyangiz",
+    nameNote: "O'qituvchi shu ism va natijangizni ko'radi. Testni faqat bir marta topshirish mumkin.",
+    xp: `Har bir to'g'ri javob +${ANSWER_XP} XP, ko'pi bilan ${MOST_TEST_XP} XP`,
+    xpPremium: "Premium o'quvchilar bu test uchun XP ham oladi",
+    start: "Boshlash",
+    closed: "Bu test yopilgan. O'qituvchingizdan so'rang.",
+    finish: (answered: number, all: number) => `Topshirish (${answered}/${all})`,
+    ask: "Testni topshirasizmi?",
+    askText: "Keyin javoblarni o'zgartirib bo'lmaydi.",
+    askOpen: (open: number) => `${open} ta savol javobsiz qoldi. Topshirgach, o'zgartirib bo'lmaydi.`,
+    yes: "Ha, topshiraman",
+    done: "Test topshirildi!",
+    score: (right: number, all: number) => `${right} / ${all}`,
+    right: "To'g'ri",
+    wrong: "Xato",
+    result: "Natija",
+    gotXp: (xp: number) => `+${xp} XP`,
+    answers: "Javoblaringiz",
+    noAnswers: "To'g'ri javoblarni o'qituvchingizdan so'rang.",
+    yours: "Sizning javobingiz",
+    key: "To'g'ri javob",
+  },
+};
+
+/** The letter in front of an option */
+export const toLetter = (option: number) => "ABCDEF"[option];

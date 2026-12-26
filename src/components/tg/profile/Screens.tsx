@@ -4,7 +4,12 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "framer-motion";
 import { A } from "@/components/admin/texts";
 import { useBackButton, useSwipeLock } from "@/lib/telegramWebApp";
-import { AccountScreen, AdminNamesScreen, AdminScreen, AdminSendScreen, AdminStoriesScreen } from "./AdminScreens";
+import { AccountScreen, AdminNamesScreen, AdminScreen, AdminSendScreen, AdminStoriesScreen, AdminVideosScreen } from "./AdminScreens";
+import TakeTestScreen from "../tests/TakeTestScreen";
+import TestEditScreen from "../tests/TestEditScreen";
+import TestResultsScreen, { TestAnswersScreen } from "../tests/TestResultsScreen";
+import TestsScreen from "../tests/TestsScreen";
+import { T } from "../tests/texts";
 import AwardsScreen from "./AwardsScreen";
 import { CloseProvider, TopProvider, type Screen } from "./context";
 import CropScreen from "./CropScreen";
@@ -62,6 +67,12 @@ const LABELS: Record<Screen["name"], string> = {
   adminNames: A.names.title,
   adminSend: A.send.title,
   adminStories: A.story.title,
+  adminVideos: A.videos.title,
+  tests: T.list.title,
+  testEdit: T.edit.title,
+  testResults: T.test.title,
+  testAnswers: T.answers.title,
+  takeTest: T.take.title,
   account: A.account.title,
   student: P.student.title,
   crop: P.photo.crop,
@@ -115,6 +126,18 @@ function drawScreen(screen: Screen): ReactNode {
       return <AdminSendScreen />;
     case "adminStories":
       return <AdminStoriesScreen />;
+    case "adminVideos":
+      return <AdminVideosScreen />;
+    case "tests":
+      return <TestsScreen />;
+    case "testEdit":
+      return <TestEditScreen id={screen.id} draft={screen.draft} isLocked={screen.isLocked} />;
+    case "testResults":
+      return <TestResultsScreen id={screen.id} />;
+    case "testAnswers":
+      return <TestAnswersScreen test={screen.test} result={screen.result} />;
+    case "takeTest":
+      return <TakeTestScreen id={screen.id} />;
     case "account":
       return <AccountScreen id={screen.id} />;
     case "student":

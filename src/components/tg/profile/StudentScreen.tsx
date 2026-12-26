@@ -48,7 +48,7 @@ export function MineScreen() {
   );
 }
 
-/** Whether others can open the profile, and the one in Telegram */
+/** Whether others can open the profile in Telegram */
 function ForOthers() {
   const { me, change, say } = useProfileApp();
   const [asks, setAsks] = useState(false);
@@ -60,8 +60,7 @@ function ForOthers() {
   };
   return (
     <>
-      <Group title={M.others} note={M.othersNote}>
-        <SwitchRow label={M.findable} sub={M.findableText} isOn={me.findable} onChange={(findable) => change({ findable })} />
+      <Group title={M.others}>
         <SwitchRow
           label={M.showTelegram}
           sub={me.telegram ? `@${me.telegram}` : M.noTelegram}

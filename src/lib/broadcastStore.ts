@@ -4,7 +4,7 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { appButton, BotApiError, callBotApi, linkButton } from "./botApi";
 import type { Broadcast, Reach, SentBroadcast } from "./broadcast";
-import { IS_REACHABLE, writeTo } from "./reach";
+import { IS_REACHABLE, IS_SILENT, writeTo } from "./reach";
 import { isNight } from "./time";
 
 /** How many students one call writes to: Cloudflare allows 50 requests in it, and 50 queries */
@@ -17,9 +17,6 @@ const SHOWN = 20;
 const LIFE_MS = 24 * 60 * 60 * 1000;
 /** A call that takes longer than this has been cut off */
 const CALL_MS = 10 * 60 * 1000;
-
-/** SQL for the students (users u) who don't want messages that they have not asked for */
-const IS_SILENT = "coalesce((SELECT reminders FROM profiles WHERE userId = u.id), 1) = 0";
 
 function d1() {
   return getRequestContext().env.DB;

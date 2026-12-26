@@ -23,8 +23,10 @@ export const XP = {
 
 export type Learning = keyof typeof XP;
 
-/** SQL for events that count as learning, unlike the daily bonus and a story with the video of Bo'ta (see story.ts) */
-export const IS_LEARNING = "kind NOT IN ('bonus', 'story')";
+/** SQL for events that make a day count for the streak, unlike a story with the video of Bo'ta and what friends bring */
+export const IS_ACTIVE = "kind NOT IN ('story', 'friends')";
+/** SQL for events that count as learning. The daily bonus does not */
+export const IS_LEARNING = "kind NOT IN ('bonus', 'story', 'friends')";
 
 /** Percent that are needed to pass the exam */
 export const EXAM_PASS = 70;

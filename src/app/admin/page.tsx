@@ -31,6 +31,7 @@ import AccountPanel from "@/components/admin/AccountPanel";
 import NamesPanel from "@/components/admin/NamesPanel";
 import SendPanel from "@/components/admin/SendPanel";
 import StoriesPanel from "@/components/admin/StoriesPanel";
+import VideosPanel from "@/components/admin/VideosPanel";
 import { A } from "@/components/admin/texts";
 import Avatar from "@/components/Avatar";
 import Toast from "@/components/tg/profile/Toast";
@@ -57,6 +58,7 @@ const send = <T,>(path: string, method?: string, body?: object) => request<T>(nu
 const PANELS = [
   ["send", A.send.title, SendPanel],
   ["stories", A.story.title, StoriesPanel],
+  ["videos", A.videos.title, VideosPanel],
   ["usernames", A.names.title, NamesPanel],
 ] as const;
 
@@ -430,7 +432,7 @@ export default function AdminPage() {
                     : "text-gray-500 hover:text-gray-900"
                 }`}
               >
-                O&apos;quvchilar ({users.filter((u) => u.role === "student").length})
+                O&apos;quvchilar ({users.filter((u) => u.role !== "admin").length})
               </button>
               {PANELS.map(([tab, title]) => (
                 <button
@@ -509,7 +511,7 @@ export default function AdminPage() {
                             <div>
                               <p className="font-semibold text-gray-900">{u.name}</p>
                               <span className="text-xs text-gray-400">
-                                {u.role === "admin" ? "👑 Admin" : `Ko'rildi: ${u.completedCount} dars`} · {u.xp} XP
+                                {u.role === "admin" ? "👑 Admin" : u.role === "teacher" ? "🎓 O'qituvchi" : `Ko'rildi: ${u.completedCount} dars`} · {u.xp} XP
                               </span>
                               {u.usernames[0] && <p className="text-xs text-gray-600">@{u.usernames[0].name}</p>}
                               {u.bio && <p className="max-w-[16rem] break-words text-xs text-gray-600">{u.bio}</p>}

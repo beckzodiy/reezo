@@ -2,6 +2,7 @@
 
 import { BONUS_XP, PREMIUM_BONUS_XP } from "@/lib/premium";
 import { FRIENDS_PER_GIFT } from "@/lib/referrals";
+import { MOST_TEST_XP } from "@/lib/tests";
 import { BuyPremiumButton } from "../Hearts";
 import { useProfileApp } from "./context";
 import Page from "./Page";
@@ -17,6 +18,8 @@ export default function PremiumScreen() {
     { icon: "heart", label: T.hearts, sub: T.heartsText },
     { icon: "gift", label: T.bonus, sub: T.bonusText(BONUS_XP, PREMIUM_BONUS_XP) },
     { icon: "tree", label: T.trees, sub: T.treesText },
+    { icon: "book-open", label: T.videos, sub: T.videosText },
+    { icon: "graduation-cap", label: T.tests, sub: T.testsText(MOST_TEST_XP) },
     { icon: "trophy", label: T.cup, sub: T.cupText },
   ];
   const tools = [

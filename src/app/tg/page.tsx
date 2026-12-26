@@ -11,6 +11,7 @@ import { PROFILE_PARAM, type MyProfile } from "@/lib/profile";
 import { FRIENDS_PER_GIFT } from "@/lib/referrals";
 import { EXAM, SKILL_NAMES } from "@/lib/skills";
 import { playEffect } from "@/lib/sound";
+import { TEST_PARAM } from "@/lib/tests";
 import { getWebApp, supports, useBackButton, type InvoiceStatus } from "@/lib/telegramWebApp";
 import CollectionView from "@/components/tg/CollectionView";
 import ItemPanel, { type Shown } from "@/components/tg/collection/ItemPanel";
@@ -72,7 +73,7 @@ export default function TelegramMiniApp() {
   const [token, setToken] = useState<string | null>(null);
   /** Null until the SDK of Telegram is there */
   const [telegramTheme, setTelegramTheme] = useState<"light" | "dark" | null>(null);
-  const [lessons, setLessons] = useState<TgLesson[]>([]);
+  const [videos, setVideos] = useState<TgLesson[]>([]);
   const [tab, setTab] = useState<Tab>("home");
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   /** What has slid in over all that, the last one on top */
@@ -112,8 +113,9 @@ export default function TelegramMiniApp() {
   const open = useCallback((screen: Screen) => {
     const key = ++screenCount.current;
     setPanel(null);
-    // A second tap on the same row does not open it twice
-    setScreens((all) => (all[all.length - 1]?.name === screen.name ? all : [...all, { ...screen, key }]));
+    // A second tap on the same row does not open it twice, but from one test another one can be opened
+    const toId = (one: Screen | undefined) => one && `${one.name} ${"id" in one ? one.id : ""}`;
+    setScreens((all) => (toId(all[all.length - 1]) === toId(screen) ? all : [...all, { ...screen, key }]));
   }, []);
 
   const closeScreen = (key: number) => {
@@ -126,13 +128,13 @@ export default function TelegramMiniApp() {
     setStatus("loading");
     try {
       const session = await request<{ token: string }>(null, "/api/auth/telegram", "POST", { initData });
-      const [{ profile }, { lessons: videos }, state] = await Promise.all([
+      const [{ profile }, { lessons }, state] = await Promise.all([
         request<{ profile: MyProfile }>(session.token, "/api/profile"),
         request<{ lessons: TgLesson[] }>(session.token, "/api/lessons"),
         request<GameState>(session.token, "/api/game"),
       ]);
       setProfile(profile);
-      setLessons(videos);
+      setVideos(lessons);
       setGame(state);
       setToken(session.token);
       setStatus("ready");
@@ -141,7 +143,11 @@ export default function TelegramMiniApp() {
       if (param?.startsWith(PROFILE_PARAM)) {
         const publicId = param.slice(PROFILE_PARAM.length);
         open(publicId === profile.publicId ? { name: "mine" } : { name: "student", publicId });
+      } else if (param?.startsWith(TEST_PARAM)) {
+        open({ name: "takeTest", id: param.slice(TEST_PARAM.length) });
       }
+      // A button under a message of the bot, see appButton in botApi.ts
+      if (new URLSearchParams(window.location.search).get("page") === "premium") open({ name: "premium" });
     } catch (problem) {
       setError(toMessage(problem));
       setStatus("error");
@@ -215,6 +221,8 @@ export default function TelegramMiniApp() {
     return () => clearTimeout(timer);
   }, [species]);
 
+  // Videos are only for students with Premium
+  const lessons = game?.premiumUntil ? videos : [];
   const lessonIndex = lessons.findIndex((l) => l.id === lessonId);
   const lesson = lessons[lessonIndex];
 
@@ -309,7 +317,7 @@ export default function TelegramMiniApp() {
 
   const setCompleted = async (id: string, completed: boolean) => {
     await send("/api/lessons/complete", "POST", { lessonId: id, completed });
-    setLessons((all) => all.map((l) => (l.id === id ? { ...l, isCompleted: completed } : l)));
+    setVideos((all) => all.map((l) => (l.id === id ? { ...l, isCompleted: completed } : l)));
     if (!completed) return;
     vibrate("medium");
     const chests = game?.garden.chests ?? 0;
@@ -383,7 +391,7 @@ export default function TelegramMiniApp() {
     );
   }
   else if (overlay === "lessons")
-    content = <LessonsView lessons={lessons} onOpen={setLessonId} onBack={goBack} />;
+    content = <LessonsView load={send} lessons={lessons} onOpen={setLessonId} onBack={goBack} />;
   else if (overlay)
     content = <LaterPage skill={overlay} game={game} onOpen={(id) => play({ kind: "exercise", id })} onBack={goBack} />;
   else if (tab === "rating")
@@ -444,6 +452,7 @@ export default function TelegramMiniApp() {
       collection,
       load: send,
       open,
+      refreshGame: progress.refresh,
       openPanel,
       choosePhoto: () => setChoosesPhoto(true),
       openThing: setShown,

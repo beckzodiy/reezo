@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, MapPin } from "lucide-react";
+import { ChevronRight, Lock, MapPin } from "lucide-react";
 import Avatar from "@/components/Avatar";
 import { LEVELS } from "@/lib/course";
 import { splitName, type MyProfile } from "@/lib/profile";
@@ -63,7 +63,8 @@ export default function HomeView({
 
   const skill = (id: Skill, accent: Accent) => {
     const done = game.exercisesDone.filter((exercise) => exercise.startsWith(`${id}-`)).length;
-    return { view: id, picture: id, accent, title: SKILL_TEXTS[id].title, text: SKILL_TEXTS[id].subtitle, done, all: SKILLS[id] };
+    const picture = id === "listening" ? "headphones" : id;
+    return { view: id, picture, accent, title: SKILL_TEXTS[id].title, text: SKILL_TEXTS[id].subtitle, done, all: SKILLS[id] };
   };
   const best = game.scores[EXAM];
   const sections = [
@@ -121,7 +122,13 @@ export default function HomeView({
             text={`${SKILL_TEXTS.writing.subtitle} · ${game.exercisesDone.filter((id) => id.startsWith("writing-")).length}/${SKILLS.writing}`}
             onClick={() => onNavigate("writing")}
           />
-          <Row picture="video" title={H.videoTitle} text={H.videos(lessons.length)} onClick={() => onNavigate("lessons")} />
+          <Row
+            picture="video"
+            title={H.videoTitle}
+            text={H.videos.text}
+            badge={game.premiumUntil ? undefined : H.videos.premium}
+            onClick={() => onNavigate(game.premiumUntil ? "lessons" : "premium")}
+          />
         </div>
       </section>
 
@@ -219,6 +226,7 @@ const Row = ({
   title,
   text,
   note,
+  badge,
   onClick,
 }: {
   picture: string;
@@ -226,6 +234,8 @@ const Row = ({
   text: string;
   /** What it gives */
   note?: string;
+  /** What it takes */
+  badge?: string;
   onClick: () => void;
 }) => (
   <button type="button" onClick={onClick} className="flex w-full items-center gap-3 py-3 text-left">
@@ -234,6 +244,11 @@ const Row = ({
       <span className="block font-heading font-bold">{title}</span>
       <span className="tg-hint mt-0.5 block text-xs">{text}</span>
     </span>
+    {badge && (
+      <span className="flex flex-shrink-0 items-center gap-1 rounded-full bg-tg-gold-tint px-2.5 py-1 text-xs font-bold text-tg-gold-text">
+        <Lock aria-hidden className="h-3 w-3" strokeWidth={2.5} /> {badge}
+      </span>
+    )}
     {note && <span className="flex-shrink-0 text-sm font-bold text-tg-green-text">{note}</span>}
     <ChevronRight aria-hidden className="tg-hint h-5 w-5 flex-shrink-0" />
   </button>

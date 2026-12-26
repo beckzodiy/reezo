@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { goOnSending } from "@/lib/broadcastStore";
+import { lookAfterChannel, sendPremiumNotes } from "@/lib/channelStore";
 import { isFromTimer } from "@/lib/reminders";
 import { refuse } from "@/lib/respond";
 import { lookAfterStories } from "@/lib/storyStore";
@@ -11,7 +12,7 @@ export async function POST(request: Request) {
   if (!(await isFromTimer(request.headers.get("x-timer-key")))) return refuse("Ruxsat berilmagan", 403);
   try {
     // One thing in each call, because together they would need too many requests
-    const isMore = (await lookAfterStories()) || (await goOnSending());
+    const isMore = (await lookAfterStories()) || (await goOnSending()) || (await lookAfterChannel()) || (await sendPremiumNotes());
     return NextResponse.json({ next: isMore ? "" : null });
   } catch (error) {
     console.error("Timer error:", error);

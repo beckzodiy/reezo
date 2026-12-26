@@ -11,7 +11,11 @@ import { EXAM_PASS, IELTS_LEAST, MISTAKES_PER_DAY, XP, type Learning } from "./x
 
 /** One thing that a student has done. The row in the database makes sure that nothing counts twice. */
 export interface LearningEvent {
-  kind: Learning | "bonus" | "story";
+  /**
+   * "story" has the video of Bo'ta (story.ts), "test" is a private test of a teacher (tests.ts), and "friends" are XP that
+   * came from invited friends (referrals.ts)
+   */
+  kind: Learning | "bonus" | "story" | "test" | "friends";
   /** Id of the lesson. For what can be done again it ends with the day */
   ref: string;
   xp: number;

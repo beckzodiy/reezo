@@ -37,19 +37,24 @@ export async function getWebhookSecret(): Promise<string> {
   return toHex(await hmacSha256(requireSecret("AUTH_SECRET"), "telegram-webhook"));
 }
 
-/** From then on the bot hears of commands, payments, and who blocks it. */
+/** From then on the bot hears of commands, payments, who blocks it, and who comes into the channel for Premium. */
 export async function ensureWebhook() {
   const { url } = await callBotApi<{ url: string }>("getWebhookInfo");
   if (url && url !== WEBHOOK_URL) throw new Error("The bot already has a webhook of another service");
   await callBotApi("setWebhook", {
     url: WEBHOOK_URL,
     secret_token: await getWebhookSecret(),
-    allowed_updates: ["message", "pre_checkout_query", "my_chat_member"],
+    allowed_updates: ["message", "pre_checkout_query", "my_chat_member", "chat_member", "subscription"],
   });
 }
 
+/** A page of the Mini App that a button can open, see app/tg/page.tsx */
+export type StartPage = "premium";
+
 /** A button under a message that opens the Mini App */
-export const appButton = (text: string) => ({ inline_keyboard: [[{ text, web_app: { url: MINI_APP_URL } }]] });
+export const appButton = (text: string, page?: StartPage) => ({
+  inline_keyboard: [[{ text, web_app: { url: page ? `${MINI_APP_URL}?page=${page}` : MINI_APP_URL } }]],
+});
 /** And one that opens an address */
 export const linkButton = (text: string, url: string) => ({ inline_keyboard: [[{ text, url }]] });
 
@@ -90,13 +95,14 @@ export interface Message {
   text: string;
   /** On the button that opens the Mini App */
   button: string;
+  page?: StartPage;
 }
 
 /** First the sticker, but only the text rings, and that not either if it is `isQuiet` */
-export async function sendMessage(chat: string, { sticker, text, button }: Message, stickers: Stickers, isQuiet = false) {
+export async function sendMessage(chat: string, { sticker, text, button, page }: Message, stickers: Stickers, isQuiet = false) {
   const file = stickers[sticker];
   if (file) await callBotApi("sendSticker", { chat_id: chat, sticker: file, disable_notification: true });
-  await callBotApi("sendMessage", { chat_id: chat, text, reply_markup: appButton(button), disable_notification: isQuiet });
+  await callBotApi("sendMessage", { chat_id: chat, text, reply_markup: appButton(button, page), disable_notification: isQuiet });
 }
 
 /** The accounts of Telegram have the id of the chat in theirs */

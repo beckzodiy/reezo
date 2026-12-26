@@ -22,14 +22,14 @@ export const PUT = (request: Request, { params }: { params: { id: string } }) =>
     const text = (value: unknown) => (typeof value === "string" ? value : undefined);
     const newPassword = text(password)?.trim() ? text(password) : undefined;
     if (status !== undefined && status !== "active" && status !== "blocked") return refuse("Noto'g'ri so'rov", 400);
-    if (role !== undefined && role !== "admin" && role !== "student") return refuse("Noto'g'ri so'rov", 400);
+    if (role !== undefined && role !== "admin" && role !== "teacher" && role !== "student") return refuse("Noto'g'ri so'rov", 400);
 
     if (params.id === MAIN_ADMIN_ID && (newPassword || status === "blocked")) {
       return refuse("Bosh admin paroli ADMIN_PASSWORD orqali o'zgartiriladi, uni bloklab bo'lmaydi", 400);
     }
     const target = await getUserById(params.id);
     if (!target) return refuse(NOT_FOUND, 404);
-    if (role !== undefined && !admin.isOwner) return refuse("Adminlarni faqat bosh admin tayinlaydi", 403);
+    if (role !== undefined && !admin.isOwner) return refuse("Admin va o'qituvchini faqat bosh admin tayinlaydi", 403);
     // Admins can still correct their own name or phone number
     const isHarmless = status === undefined && !newPassword && role === undefined;
     if (!canManage(admin, target) && !(target.id === admin.id && isHarmless)) return refuse(NOT_ALLOWED, 403);

@@ -63,7 +63,16 @@ export const H = {
   videoTitle: "Video darslar",
   total: (xp: string) => `Jami ${xp} XP`,
   rating: "Reytingdagi o'rningizni ko'ring",
-  videos: (n: number) => (n ? `${n} ta dars` : "Hozircha yo'q"),
+  videos: {
+    text: "Yopiq kanal",
+    premium: "Premium",
+    about: "Video darslarimiz yopiq Telegram kanalda. U faqat Premium o'quvchilar uchun.",
+    note: "Premium tugasa, bot kanaldan chiqaradi. Yangilasangiz, yana kira olasiz.",
+    open: "Kanalga kirish",
+    soon: "Kanal tez orada ochiladi. Birinchilardan bo'lib shu yerda ko'rasiz!",
+    failed: "Havolani yuklab bo'lmadi",
+    retry: "Qayta urinish",
+  },
   mistakes: {
     title: "Xatolar ustida ishlash",
     text: (n: number) => `${n} ta so'z va gap takrorlashni kutmoqda`,
@@ -73,7 +82,7 @@ export const H = {
 
   invite: {
     title: "Do'stlarni taklif qiling",
-    text: (friends: number) => `${friends} ta do'st = 1 hafta Premium`,
+    text: (friends: number) => `${friends} ta do'st = 1 hafta Premium, ustiga XP ham`,
     /** Under the price of Premium */
     free: (friends: number) => `Bepul: ${friends} ta do'stni taklif qiling`,
   },

@@ -1,12 +1,12 @@
 "use client";
 
 import Avatar from "@/components/Avatar";
-import { FRIENDS_PER_GIFT, type Referrals } from "@/lib/referrals";
+import { FRIEND_XP_PART, FRIENDS_PER_GIFT, type Referrals } from "@/lib/referrals";
 import { openTelegramLink } from "@/lib/telegramWebApp";
 import Bota from "../bota/Bota";
 import { useLoaded, useProfileApp } from "./context";
 import Page from "./Page";
-import { Chevron, Group, Icon, Row, Waiting } from "./parts";
+import { Chevron, Group, Icon, Row, Tile, Waiting } from "./parts";
 import { P } from "./texts";
 
 const T = P.invite;
@@ -75,6 +75,16 @@ export default function InviteScreen() {
               </ol>
             </div>
           </Group>
+          <Group title={T.xp} note={T.xpNote}>
+            <div className="flex items-center gap-3 px-4 py-3.5">
+              <Tile icon="lightning" color="gold" />
+              <span className="min-w-0 flex-1">
+                {T.xpRule(FRIEND_XP_PART)}
+                <span className="pf-sub">{T.xpPercent}</span>
+              </span>
+              <span className="font-semibold tabular-nums text-[color:var(--tg-gold-text)]">{T.gotXp(data.xp)}</span>
+            </div>
+          </Group>
           <Group title={T.link}>
             <Row label={<span className="block truncate">{data.link.replace("https://", "")}</span>} onClick={copy}>
               <span className="font-semibold text-[var(--pf-blue)]">{T.copy}</span>
@@ -82,14 +92,14 @@ export default function InviteScreen() {
           </Group>
           {data.count > 0 && (
             <Group title={T.friends(data.count)}>
-              {data.friends.map(({ publicId, name, photoUrl }, i) => (
+              {data.friends.map(({ publicId, name, photoUrl }) => (
                 <Row
-                  key={publicId ?? i}
+                  key={publicId}
                   lead={<Avatar name={name} photoUrl={photoUrl} className="pf-face" />}
                   label={name}
-                  onClick={publicId === null ? undefined : () => open({ name: "student", publicId })}
+                  onClick={() => open({ name: "student", publicId })}
                 >
-                  {publicId !== null && <Chevron />}
+                  <Chevron />
                 </Row>
               ))}
             </Group>

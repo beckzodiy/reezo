@@ -19,9 +19,10 @@
   - O'quvchilarga **Login va Parol** yaratish (avtomatik parol generatori bilan).
   - O'quvchiga Telegram orqali yuborish uchun tayyor shablonli **bir bosishda nusxa olish (Copy Credentials)**.
   - O'quvchilarni bloklash / faollashtirish, tahrirlash va o'chirish.
-  - **"Boshqarish"** tugmasi: o'quvchining statistikasi, Premium sovg'a qilish yoki o'chirish, username'larini olib tashlash, yangi admin tayinlash.
+  - **"Boshqarish"** tugmasi: o'quvchining statistikasi, Premium sovg'a qilish yoki o'chirish, username'larini olib tashlash, yangi admin yoki o'qituvchi tayinlash.
   - **"Xabar yuborish"** bo'limi: hamma o'quvchiga botdan xabar, kim botni bloklagani va yuborilgan xabarlar natijasi.
   - **"Hikoya topshirig'i"** bo'limi: topshiriq kimga ko'rinishi va oxirgi hikoyalar.
+  - **"Video darslar"** bo'limi: Premium o'quvchilar kanali havolasi va kanalni botga ulash.
   - **"Username'lar"** bo'limi: qo'shimcha username narxi va sotuvdagi maxsus username'lar.
   - Xuddi shu imkoniyatlar Mini App ichida ham bor: **Profil** → **Boshqaruv** (faqat adminlarga ko'rinadi).
 - **Login sahifasi** (`/login`):
@@ -191,7 +192,7 @@ Dars qilmagan o'quvchiga Bo'ta kechqurun soat 19:00 da (Toshkent) botdan yozadi:
 - Matnlar `src/lib/reminderTexts.ts`, kimga qachon yozilishi `src/lib/reminders.ts` faylida.
 - O'quvchi eslatmalarni botga `/stop` deb yozib yoki **Profil** → **Eslatmalar** sahifasida o'chiradi, `/start` ularni yana yoqadi. Adminlar shu sahifada o'zlariga namuna yubora oladi.
 - Bot stikerlarni emojisidan, u mos kelmasa, to'plamdagi o'rnidan topadi (`src/lib/botApi.ts`). To'plam topilmasa, xabar stikersiz ketadi.
-- Cloudflare Pages belgilangan vaqtda o'zi ishga tusha olmaydi, shuning uchun saytni kichik taymer chaqiradi: `workers/reminders`. U kechqurun eslatmalarni boshlaydi, har 10 daqiqada esa hikoyalarni tekshirtiradi va chala qolgan xabarlarni davom ettiradi. Uni alohida joylash kerak, o'zgartirilsa — yana:
+- Cloudflare Pages belgilangan vaqtda o'zi ishga tusha olmaydi, shuning uchun saytni kichik taymer chaqiradi: `workers/reminders`. U kechqurun eslatmalarni boshlaydi, har 10 daqiqada esa hikoyalarni va Premium kanalni tekshirtiradi, Premium tugashini eslattiradi va chala qolgan xabarlarni davom ettiradi. Uni alohida joylash kerak, o'zgartirilsa — yana:
 
   ```bash
   npx wrangler deploy --config workers/reminders/wrangler.toml
@@ -234,7 +235,8 @@ Havolasi orqali 7 ta yangi o'quvchi olib kelgan o'quvchiga 1 haftalik Premium o'
 - Do'st hisobga o'tishi uchun Qooduqni birinchi marta taklif yoki profil havolasidan (QR koddan) ochishi kerak. Oldindan hisobi borlar, bloklanganlar va o'quvchining o'zi hisoblanmaydi.
 - Bitta sovg'a ikki marta berilmaydi. Premiumi bor o'quvchida hafta uning oxiriga qo'shiladi.
 - Bot faqat uni ishga tushirgan o'quvchiga yoza oladi, qolganlar sovg'ani ilovada ko'radi. Soat 21:00 dan 8:00 gacha xabar tovushsiz keladi.
-- O'quvchi havolasini va do'stlarini "Do'stlarni taklif qilish" sahifasida ko'radi. Admin o'quvchining sahifasida nechta do'st olib kelgani va uni kim taklif qilganini ko'radi.
+- Do'sti yig'gan har 7 XP uchun taklif qilgan o'quvchi ham 1 XP oladi (1/7, ya'ni 14,29%), do'stning XP'si kamaymaydi. Buni bazaning o'zi hisoblaydi: `migrations/0019_friend_xp.sql` dagi trigger har kun uchun `friends` turidagi bitta qator yozadi. Do'stning do'stidan XP kelmaydi. Bu XP reytingga qo'shiladi, kunlik maqsad, seriya va daraxtga esa qo'shilmaydi.
+- O'quvchi havolasini, do'stlarini va ulardan kelgan XP'ni "Do'stlarni taklif qilish" sahifasida ko'radi. Admin o'quvchining sahifasida nechta do'st olib kelgani va uni kim taklif qilganini ko'radi.
 
 ### Yuraklar
 
@@ -265,8 +267,7 @@ Do'kon "Market" bo'limida, o'quvchining o'z buyumlari esa profildagi "Kolleksiya
 ### Profil
 
 - Boshqa o'quvchilar faqat ism, username, rasm, bio, hayot daraxti, mukofotlar, buyumlar va (Premium bilan) ko'rinishni ko'radi. Familiya va telefon serverdan chiqmaydi. Rasm, daraxt, mukofot va buyumlarni o'quvchi "Maxfiylik" bo'limida yashira oladi.
-- "Mening profilim" sahifasida ikkita tugma bor. "Profilimni topish mumkin" o'chirilsa, profil reytingdan, qidiruvdan va taklif qilingan do'stlar ro'yxatidan ochilmaydi, faqat o'quvchining QR kodi orqali ochiladi. Reytingdagi ism va o'rin qoladi.
-- "Telegram profilim ko'rinsin" yoqilsa, profilni ochganlar Telegram profiliga ham o'ta oladi. U boshida o'chiq va yoqishdan oldin so'raladi, chunki bolalarga notanish odamlar yozishi mumkin. O'chiq bo'lsa, Telegram username'i serverdan chiqmaydi. Username har kirishda yangilanadi (`users.telegram`). Username'i yo'q odamga havola qilib bo'lmaydi.
+- "Mening profilim" sahifasida "Telegram profilim ko'rinsin" yoqilsa, profilni ochganlar Telegram profiliga ham o'ta oladi. U boshida o'chiq va yoqishdan oldin so'raladi, chunki bolalarga notanish odamlar yozishi mumkin. O'chiq bo'lsa, Telegram username'i serverdan chiqmaydi. Username har kirishda yangilanadi (`users.telegram`). Username'i yo'q odamga havola qilib bo'lmaydi.
 - Daraxt boshqalarga egasi ko'rgandek ko'rinadi: turi, bosqichi, savati va holati bilan. Unga qarash hech narsani o'zgartirmaydi (`seeTree`, `src/lib/gardenStore.ts`).
 - Ism va bioga havola, @username yoki telefon raqam yozib bo'lmaydi (`src/lib/profile.ts`). Baribir nomaqbul narsa paydo bo'lsa, admin panelda o'quvchi yonidagi tugma yuklangan rasm va bioni o'chiradi.
 - Belgi va emojilar ro'yxati `src/lib/symbols.ts` faylida, fon ranglari va naqshlar `src/lib/profile.ts` faylida, ularning tuslari `src/components/tg/profile/profile.css` faylida. Tanlangan `id` lar bazada saqlanadi, shuning uchun ularni o'zgartirmang.
@@ -282,10 +283,29 @@ Do'kon "Market" bo'limida, o'quvchining o'z buyumlari esa profildagi "Kolleksiya
 - Admin maxsus nom yaratib, uni o'z narxida sotuvga qo'yishi mumkin. Har biri bitta: birinchi olgan o'quvchiniki bo'ladi. Admin o'quvchidan sotib olingan nomni qaytarib olsa, QCOIN ham qaytadi.
 - O'quvchilar bir-birini "Reyting" sahifasida username'ning birinchi ikki harfidan boshlab qidiradi.
 
+### O'qituvchilar va yopiq testlar
+
+Bosh admin istalgan o'quvchini **Boshqaruv** → o'quvchi sahifasidagi "O'qituvchi" tugmasi bilan o'qituvchi qiladi (`users.role = 'teacher'`). O'qituvchi o'quvchi bo'lib ham qoladi, admin sahifalarini ko'rmaydi. Uning profilida **Testlarim** bo'limi ochiladi (adminlarda ham bor).
+
+- O'qituvchi savollarni bittalab yozadi yoki tayyor matnni qo'yadi: variantlar A), B), C) bilan boshlanadi, to'g'risi yoniga `*` qo'yiladi yoki oxirida "1-B, 2-C" deb yoziladi (`readQuestions`, `src/lib/tests.ts`). Bitta testda 100 tagacha savol, har birida 2 tadan 6 tagacha variant.
+- Test ilovada hech qayerda ko'rinmaydi, faqat havolasi bilan ochiladi: `https://t.me/<bot>?startapp=t_<test ID>`. To'g'ri javoblar o'quvchi topshirmaguncha serverdan chiqmaydi.
+- Har bir o'quvchi testni bir marta topshiradi. O'qituvchi kim nechta to'g'ri va nechta xato qilganini, foizini, vaqtini va har bir javobini ko'radi. Qayta topshirishga o'zi ruxsat beradi.
+- O'quvchilar boshlagan testda so'zlarni va to'g'ri javobni tuzatish mumkin, natijalar qayta hisoblanadi. Savol qo'shish uchun testning nusxasi yaratiladi.
+- Premium o'quvchi har bir to'g'ri javob uchun 5 XP oladi, bitta testdan ko'pi bilan 100 XP va faqat bir marta (`ANSWER_XP`, `MOST_TEST_XP`).
+
+### Video darslar va Premium kanal
+
+Asosiy sahifadagi "Video darslar" qatori faqat Premium o'quvchilarga ochiladi va yopiq Telegram kanalga olib boradi. Havola faqat bazada turadi (`meta` jadvali, `videoChannel`), uni admin **Boshqaruv** → **Video darslar** sahifasida o'zgartiradi. Repozitoriy ochiq, shuning uchun havolani kodga yozmang.
+
+- Bot kanalni kuzatishi uchun u yerda administrator bo'lishi va foydalanuvchilarni bloklash (Ban users) huquqini olishi kerak. Keyin admin shu sahifada "Kanalni ulash" tugmasini bosadi va bot yuborgan tugma bilan kanalni tanlaydi. Ochiq kanalni ulab bo'lmaydi.
+- Premiumi yo'q odam havola bilan kirsa, bot uni darrov chiqaradi. Premium tugasa, 10 daqiqa ichida chiqaradi, Stars bilan to'langan obunada esa bir kun kutadi, chunki Telegram pulni kechikib olishi mumkin. Hech kim bloklanmaydi: Premium yangilansa, o'sha havola yana ishlaydi. Adminlar va o'qituvchilar chiqarilmaydi.
+- Telegram botga kanal a'zolari ro'yxatini bermaydi. Bot yangi kelganlarni eshitadi, ulanganda esa har bir o'quvchimiz haqida alohida so'raydi (`src/lib/channelStore.ts`). Botdan oldin kirgan va ilovani hech qachon ochmagan odamni u bilmaydi: sahifadagi ikkita son shuni ko'rsatadi.
+- Premium tugashidan 3 kun va 1 kun oldin Bo'ta uni yangilashni eslatadi (matnlar `src/lib/premiumTexts.ts` faylida), soat 10:00 dan 20:00 gacha. Obunasi o'zi yangilanadiganlarga yozilmaydi. Telegram yangi oy uchun Stars yecholmasa yoki o'quvchi obunani bekor qilsa, bot buni Telegramdan biladi (`star_payments.renews`). `/stop` yozganlarga faqat oxirgi kundagi xabar boradi.
+
 ### Adminlar
 
 - Admin barcha o'quvchilarning telefon raqami va parolini ko'radi, shuning uchun faqat ishonchli odamni tayinlang.
-- Yangi adminni faqat bosh admin (`users.isOwner = 1`) tayinlaydi yoki lavozimidan oladi. Birinchi bosh adminlar — `admin` logini va quyidagi buyruq bilan belgilangan Telegram hisobi:
+- Yangi admin yoki o'qituvchini faqat bosh admin (`users.isOwner = 1`) tayinlaydi yoki lavozimidan oladi. Birinchi bosh adminlar — `admin` logini va quyidagi buyruq bilan belgilangan Telegram hisobi:
 
   ```bash
   npx wrangler d1 execute qooduq-db --remote --command "UPDATE users SET role = 'admin', isOwner = 1 WHERE id = 'tg-<Telegram ID>'"

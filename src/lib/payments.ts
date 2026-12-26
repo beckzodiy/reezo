@@ -1,5 +1,6 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { appButton, callBotApi, ensureWebhook, toUserId } from "./botApi";
+import { connectChannel, onChannelMember, onSubscription, type MemberUpdate, type SharedChat } from "./channelStore";
 import { PREMIUM_PERIOD_SECONDS, PREMIUM_STARS } from "./premium";
 import { onMembership, setReachable } from "./reach";
 import { switchReminders, welcome } from "./reminders";
@@ -71,6 +72,9 @@ export async function createPremiumInvoice(userId: string): Promise<string> {
 
 interface Update {
   pre_checkout_query?: { id: string; from: { id: number }; invoice_payload: string };
+  /** Somebody comes into a channel where the bot is an administrator, or leaves it */
+  chat_member?: MemberUpdate;
+  subscription?: { user: { id: number }; invoice_payload: string; state: string };
   my_chat_member?: { chat: { id: number; type: string }; new_chat_member: { status: string } };
   message?: {
     message_id: number;
@@ -85,6 +89,7 @@ interface Update {
       is_recurring?: boolean;
       is_first_recurring?: boolean;
     };
+    chat_shared?: SharedChat;
     refunded_payment?: { telegram_payment_charge_id: string };
     story?: StoryMessage["story"];
   };
@@ -122,6 +127,14 @@ export async function handleUpdate(update: Update): Promise<object | null> {
     await onMembership(update.my_chat_member);
     return null;
   }
+  if (update.chat_member) {
+    await onChannelMember(update.chat_member);
+    return null;
+  }
+  if (update.subscription?.invoice_payload.startsWith(PAYLOAD_PREFIX)) {
+    await onSubscription(update.subscription.invoice_payload.slice(PAYLOAD_PREFIX.length), update.subscription.state);
+    return null;
+  }
 
   const message = update.message;
   if (!message) return null;
@@ -135,7 +148,7 @@ export async function handleUpdate(update: Update): Promise<object | null> {
     await d1()
       .prepare(
         `INSERT INTO star_payments (chargeId, userId, stars, expiresAt, createdAt, isNew) VALUES (?, ?, ?, ?, ?, ?)
-         ON CONFLICT(chargeId) DO UPDATE SET expiresAt = max(expiresAt, excluded.expiresAt)`
+         ON CONFLICT(chargeId) DO UPDATE SET expiresAt = max(expiresAt, excluded.expiresAt), renews = 1`
       )
       .bind(
         payment.telegram_payment_charge_id,
@@ -166,6 +179,10 @@ export async function handleUpdate(update: Update): Promise<object | null> {
     text,
     ...extra,
   });
+  if (message.chat_shared) {
+    const answer = await connectChannel(toUserId(message.chat.id), message.chat_shared);
+    return answer ? reply(answer, { reply_markup: { remove_keyboard: true } }) : null;
+  }
   switch (message.text?.split(/[\s@]/)[0]) {
     case "/start":
       await welcome(message.chat.id);

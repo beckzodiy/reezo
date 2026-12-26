@@ -21,7 +21,7 @@ export const withAdmin = (answer: (admin: User) => Promise<Response>) =>
 
 /** Admins cannot change each other. Only an owner can, and nobody can lock out an owner. */
 export const canManage = (admin: User, target: User) =>
-  target.role === "student" || (!!admin.isOwner && !target.isOwner);
+  target.role !== "admin" || (!!admin.isOwner && !target.isOwner);
 
 export const NOT_ALLOWED = "Admin hisobini faqat bosh admin o'zgartiradi";
 

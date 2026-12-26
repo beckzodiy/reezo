@@ -71,7 +71,7 @@ export default function AccountPanel({ id, giver, send, say }: { id: string; /**
           {premium && <Badge id="seal-check" size={24} />}
         </h2>
         <p className="text-[var(--pf-soft)] [overflow-wrap:anywhere]">
-          {[formatNames(account.usernames.map((u) => u.name)), account.isOwner ? A.owner : account.role === "admin" && A.admin, account.status === "blocked" && A.blocked]
+          {[formatNames(account.usernames.map((u) => u.name)), account.isOwner ? A.owner : A.roles[account.role], account.status === "blocked" && A.blocked]
             .filter(Boolean)
             .join(" · ") || account.course}
         </p>
@@ -179,6 +179,23 @@ export default function AccountPanel({ id, giver, send, say }: { id: string; /**
                   yes: isOn ? T.appointYes : T.dismissYes,
                   isRisky: true,
                   run: async () => void (await change(() => send(path, "PUT", { role: isOn ? "admin" : "student" }), isOn ? T.appointed : T.dismissed)),
+                })
+              }
+            />
+          )}
+          {/* An admin can make tests anyway */}
+          {canAppoint && account.role !== "admin" && (
+            <SwitchRow
+              label={T.teacher.label}
+              sub={T.teacher.text}
+              isOn={account.role === "teacher"}
+              onChange={(isOn) =>
+                setAsked({
+                  title: (isOn ? T.teacher.ask : T.teacher.endAsk)(name),
+                  text: isOn ? T.teacher.askText : T.teacher.endText,
+                  yes: isOn ? T.teacher.yes : T.dismissYes,
+                  run: async () =>
+                    void (await change(() => send(path, "PUT", { role: isOn ? "teacher" : "student" }), isOn ? T.teacher.done : T.dismissed)),
                 })
               }
             />

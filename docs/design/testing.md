@@ -103,8 +103,30 @@ The calmer vibrations, messages to all students, the story of the day and hearts
 | Hearts | a wrong answer costs one in every lesson that is not finished, also below the chosen level. A finished one is free |
 | The new pages | light 375 × 667 and dark 320 × 568, and on the website |
 
-Not tried, because Telegram has no test server for it: whether a bot is told about a story that mentions it, and whether it is
-refused a story that was deleted. The task is only shown to admins until somebody has tried that with a real story.
+Telegram has no test server for stories, so the user has tried it with real ones: the bot is told about a story that mentions
+it, and Telegram refuses to send on a deleted one ("wrong story file specified"). The 120 XP were taken back half an hour later.
+
+## What they showed for the 48 new exercises and the switch for Telegram
+
+| What | Result |
+| --- | --- |
+| Texts, questions and translations of 96 exercises | 11,455 checks. Every word that can be tapped has a translation |
+| Listening to the new recordings with a speech recogniser | the words are the ones of the texts, apart from names such as Timur and numbers written as digits |
+| All four skills and the exam, played in the browser | light and dark 375 × 667 |
+| "Telegram profilim ko'rinsin" | off means off for the server too. Safari's engine too. A second switch, "Profilimni topish mumkin", was taken out again, and the column `profiles.findable` of `migrations/0016` is not used any more |
+
+## What they showed for teachers, the Premium channel and XP from friends
+
+| What | Result |
+| --- | --- |
+| Private tests on the server | nobody but the teacher sees results, right answers stay on the server until the end, one try, XP once |
+| The reader for pasted tests | Latin and Cyrillic letters, marks, keys at the end, and strange texts |
+| The channel, with a pretend Telegram | without Premium out at once, a day later after a paid subscription, never the admins. Nobody is banned |
+| Messages before Premium ends | 3 days and 1 day before, once each, not for subscriptions that renew |
+| XP from friends | one of seven, every day by itself, not for the streak, the goal, the garden or friends of friends |
+| The new pages in the browser | light 375 × 667, dark 390 × 844, and Safari's engine |
+
+Not tried, because only a real channel can show it: how Telegram answers when the bot takes somebody out.
 
 ## How to undo it
 
@@ -128,3 +150,10 @@ Results of the lessons of B2 and C1 stay in the database and come back with the 
 
 `migrations/0015_broadcasts_and_stories.sql` only adds tables, which older versions ignore. For them the XP of a story count as
 learning: they are part of the streak. The timer in `workers/reminders` has to go back together with the app.
+
+`migrations/0016` to `0018` only add tables and columns. `0019_friend_xp.sql` adds a trigger that goes on writing rows of the kind
+`friends` after the app has gone back. Older versions would count them as learning, so take it away first:
+
+```sql
+DROP TRIGGER friend_xp;
+```

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { MyProfile, ProfileChanges } from "@/lib/profile";
 import type { Session } from "@/lib/sessions";
+import type { TestDetails, TestDraft, TestResult } from "@/lib/tests";
 import type { UsernameOffer, UsernameShop } from "@/lib/usernames";
 import type { Shown } from "../collection/ItemPanel";
 import type { Collection } from "../collection/useCollection";
@@ -32,7 +33,9 @@ export type Screen =
         | "admin"
         | "adminNames"
         | "adminSend"
-        | "adminStories";
+        | "adminStories"
+        | "adminVideos"
+        | "tests";
     }
   /** Takes or changes the free username, or buys another one: any, or a special one that is offered */
   | { name: "username"; for: "free" | "extra" | UsernameOffer }
@@ -40,6 +43,11 @@ export type Screen =
   | { name: "account"; id: string }
   /** Another student */
   | { name: "student"; publicId: string }
+  /** A private test: writes or changes it, shows its results or the answers of one student to its teacher, or lets a student take it */
+  | { name: "testEdit"; id: string | null; draft?: TestDraft; isLocked?: boolean }
+  | { name: "testResults"; id: string }
+  | { name: "testAnswers"; test: TestDetails; result: TestResult }
+  | { name: "takeTest"; id: string }
   /** A new profile picture, before it is uploaded */
   | { name: "crop"; file: Blob };
 
@@ -75,6 +83,8 @@ export interface ProfileApp extends ProfileActions {
   /** Loads something as this student. Throws if that is not possible. */
   load: Send;
   open: (screen: Screen) => void;
+  /** Fetches the XP and everything else about the own progress again */
+  refreshGame: () => Promise<unknown>;
   /** Goes to the profile and opens the floating panel there. Without Premium it opens the screen of Premium. */
   openPanel: (kind: PanelKind) => void;
   /** Asks where a new profile picture should come from */

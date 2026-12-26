@@ -1,5 +1,5 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
-import { IS_FINDABLE, IS_SHOWN, SHOWN_PHOTO } from "./db";
+import { IS_SHOWN, SHOWN_PHOTO } from "./db";
 import { DEFAULT_BADGE } from "./profile";
 import { addDays, getWeekday, tashkentDay } from "./time";
 
@@ -11,7 +11,7 @@ const TOP_SIZE = 50;
 
 export interface RatingEntry {
   place: number;
-  /** Opens the profile, see /api/students. Null if the student does not want that, or has not come back since there are profiles */
+  /** Opens the profile, see /api/students. Null for somebody who has not come back since there are profiles */
   publicId: string | null;
   name: string;
   username: string | null;
@@ -50,12 +50,10 @@ export async function getRating(userId: string, period: Period): Promise<Rating>
          WHERE ${IS_SHOWN}
          WINDOW now AS (ORDER BY s.xp DESC, u.createdAt, u.id)
        )
-       SELECT u.id, u.name, u.xp, u.place, u.nextXp,
-              CASE WHEN ${IS_FINDABLE} OR u.id = ?6 THEN u.publicId END AS publicId,
+       SELECT u.id, u.publicId, u.name, u.xp, u.place, u.nextXp,
               CASE WHEN u.before > 0 THEN u.placeBefore - u.place END AS moved,
               ${SHOWN_PHOTO} AS photoUrl,
-              CASE WHEN ${IS_FINDABLE} OR u.id = ?6
-                   THEN (SELECT name FROM usernames WHERE userId = u.id AND isMain = 1) END AS username,
+              (SELECT name FROM usernames WHERE userId = u.id AND isMain = 1) AS username,
               CASE WHEN EXISTS (SELECT 1 FROM premium WHERE userId = u.id AND expiresAt > ?3)
                    THEN coalesce(p.badge, ?4) END AS badge
        FROM places u LEFT JOIN profiles p ON p.userId = u.id LEFT JOIN photos ph ON ph.userId = u.id

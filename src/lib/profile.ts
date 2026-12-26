@@ -33,6 +33,8 @@ export interface MyProfile extends Look {
   /** Without @, the main one first. They have nothing to do with Telegram */
   usernames: string[];
   isAdmin: boolean;
+  /** Teachers and admins can make private tests */
+  canTeach: boolean;
   course: string;
   /** Only the student sees it */
   phone: string;
@@ -49,8 +51,6 @@ export interface MyProfile extends Look {
   telegram: string | null;
   /** Others can open the profile in Telegram. Off until the student wants it */
   showTelegram: boolean;
-  /** Others can open the profile from the ranking and find it by the username. The own QR code always opens it */
-  findable: boolean;
   /** XP that the student wants to earn every day */
   goal: Goal;
   /** The bot writes when the student stays away */
@@ -60,10 +60,7 @@ export interface MyProfile extends Look {
 /** What students can change themselves */
 export type ProfileChanges = Partial<
   Look &
-    Pick<
-      MyProfile,
-      "name" | "bio" | "showPhoto" | "showTree" | "showAwards" | "showThings" | "showTelegram" | "findable" | "goal" | "reminders"
-    >
+    Pick<MyProfile, "name" | "bio" | "showPhoto" | "showTree" | "showAwards" | "showThings" | "showTelegram" | "goal" | "reminders">
 >;
 
 /** The profile of a student as other students see it */

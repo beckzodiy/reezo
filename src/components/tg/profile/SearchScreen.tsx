@@ -2,18 +2,18 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { A } from "@/components/admin/texts";
+import { T } from "../tests/texts";
 import { useClose, useProfileApp, type Screen } from "./context";
 import Page from "./Page";
 import { HeadButton, Group, LinkRow, SearchField, type TileColor } from "./parts";
 import { P, simplify } from "./texts";
 
-type Simple = Exclude<Screen["name"], "student" | "crop" | "username" | "account">;
+type Simple = Exclude<Screen["name"], "student" | "crop" | "username" | "account" | "testEdit" | "testResults" | "testAnswers" | "takeTest">;
 type Target = Simple | "badge" | "emoji" | "photo" | "level";
 type Entry = [title: string, path: string, icon: string, color: TileColor, target: Target, more?: string];
 
 const ENTRIES: Entry[] = [
   [P.mine.title, P.title, "user", "main", "mine"],
-  [P.mine.findable, P.mine.title, "users", "blue", "mine", "yashirish reyting qidiruv maxfiylik"],
   [P.mine.showTelegram, P.mine.title, "plane", "blue", "mine", "maxfiylik yashirish"],
   [P.premium.emoji, P.title, "smiley", "main", "emoji", "status kayfiyat"],
   [P.premium.badge, P.title, "seal-check", "gold", "badge", "badge"],
@@ -43,9 +43,11 @@ const ENTRIES: Entry[] = [
   [`${P.theme.dark} ko'rinish`, P.theme.title, "circle-half", "grey", "theme", "qorong'i tun dark"],
 ];
 
+const FOR_TEACHERS: Entry[] = [[T.list.title, P.title, "graduation-cap", "clay", "tests", "savol natija o'qituvchi"]];
 const FOR_ADMINS: Entry[] = [
   [A.title, P.title, "shield-star", "blue", "admin", "admin premium statistika"],
   [A.names.title, A.title, "tag", "gold", "adminNames", "narx sotish"],
+  [A.videos.title, A.title, "book-open", "clay", "adminVideos", "kanal havola premium"],
 ];
 
 /** Finds a setting by its name. */
@@ -58,7 +60,7 @@ export default function SearchScreen() {
   useLayoutEffect(() => field.current?.focus({ preventScroll: true }), []);
 
   const sought = simplify(query.trim());
-  const found = ENTRIES.concat(me.isAdmin ? FOR_ADMINS : []).filter(([title, , , , , more]) => simplify(`${title} ${more ?? ""}`).includes(sought));
+  const found = ENTRIES.concat(me.canTeach ? FOR_TEACHERS : [], me.isAdmin ? FOR_ADMINS : []).filter(([title, , , , , more]) => simplify(`${title} ${more ?? ""}`).includes(sought));
 
   const go = (target: Target) => {
     if (target === "badge" || target === "emoji") return openPanel(target);

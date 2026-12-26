@@ -22,8 +22,9 @@ export const A = {
   accounts: (count: number) => `Hisoblar (${count})`,
   never: "hali kirmagan",
   blocked: "bloklangan",
-  admin: "admin",
   owner: "bosh admin",
+  /** What stands next to the name. Nothing for students */
+  roles: { admin: "admin", teacher: "o'qituvchi", student: "" },
 
   account: {
     title: "Hisob",
@@ -74,6 +75,16 @@ export const A = {
     dismissAsk: (name: string) => `${name} adminlikdan olinsinmi?`,
     dismissYes: "Ha, olinsin",
     dismissed: "Endi oddiy o'quvchi",
+    teacher: {
+      label: "O'qituvchi",
+      text: "Yopiq testlar tuzadi, natijalarini ko'radi",
+      ask: (name: string) => `${name} o'qituvchi bo'lsinmi?`,
+      askText: "Profilida «Testlarim» bo'limi ochiladi. Boshqa o'quvchilarning hisobini ko'rmaydi.",
+      yes: "Ha, o'qituvchi bo'lsin",
+      done: "Endi o'qituvchi",
+      endAsk: (name: string) => `${name} o'qituvchilikdan olinsinmi?`,
+      endText: "Tuzgan testlari saqlanib qoladi, lekin u ularni ko'ra olmaydi.",
+    },
     adminNote: "Admin hisobini faqat bosh admin o'zgartiradi.",
   },
 
@@ -159,6 +170,32 @@ export const A = {
       deleted: "O'chirildi, XP qaytarildi",
       unchecked: "Joylandi, o'chirilganini bilib bo'lmaydi",
     },
+  },
+
+  videos: {
+    title: "Video darslar",
+    link: "Premium kanal havolasi",
+    linkHint: "https://t.me/+...",
+    note: "Havolani faqat Premium o'quvchilar «Video darslar» bo'limida ko'radi. Bo'sh qoldirsangiz, u yerda «tez orada» deb yoziladi.",
+    wrong: "Havola https://t.me/ bilan boshlanishi kerak",
+    save: "Saqlash",
+    saved: "Havola saqlandi",
+    open: "Kanalni ochib ko'rish",
+    guard: "Kanalni bot kuzatadi",
+    guardNote: "Premiumi yo'q yoki tugagan o'quvchini bot kanaldan chiqaradi. 3 kun va 1 kun oldin Bo'ta unga yangilashni eslatadi. Adminlar va o'qituvchilar qoladi.",
+    connect: "Kanalni ulash",
+    connectNote: "Bot kanalda administrator bo'lsin va «Foydalanuvchilarni bloklash» (Ban users) huquqini olsin. Keyin shu tugmani bosing: bot sizga xabar yuboradi, undagi tugma bilan kanalni tanlaysiz.",
+    asked: "Bot sizga xabar yubordi. Undagi tugmani bosib, kanalni tanlang",
+    connected: "Ulangan kanal",
+    ready: "Bot tayyor",
+    looking: "Bot kanalda kimlar borligini tekshiryapti",
+    notReady: "Bot hech kimni chiqara olmaydi. Unga kanalda «Foydalanuvchilarni bloklash» (Ban users) huquqini bering",
+    count: "Kanalda",
+    known: "Bot taniydi",
+    disconnect: "Kuzatuvni to'xtatish",
+    disconnectAsk: "Bot kanalni kuzatmasinmi?",
+    disconnectText: "Premiumi tugagan o'quvchilar kanalda qolaveradi. Kanalni istalgan vaqtda qayta ulash mumkin.",
+    disconnectYes: "Ha, to'xtatilsin",
   },
 
   names: {

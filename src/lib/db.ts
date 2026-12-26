@@ -8,7 +8,8 @@ export interface User {
   plainPassword?: string;
   name: string;
   phone?: string;
-  role: "admin" | "student";
+  /** Teachers learn like students, and can make private tests, see tests.ts. Admins can do that too */
+  role: "admin" | "teacher" | "student";
   /** An admin who may appoint other admins, and whom nobody can lock out */
   isOwner?: boolean;
   status: "active" | "blocked";
@@ -61,9 +62,6 @@ export function toUser(row: UserRow): User {
 export const PHOTO_URL = "coalesce('/api/photo/' || ph.id, u.photoUrl)";
 /** The same for others, if the student shows it (profiles p) */
 export const SHOWN_PHOTO = `CASE WHEN p.showPhoto = 0 THEN NULL ELSE ${PHOTO_URL} END`;
-
-/** SQL for whether the profile (profiles p) can be opened from the ranking and found by its username */
-export const IS_FINDABLE = "coalesce(p.findable, 1) = 1";
 
 /** SQL for the accounts (users u) that students can see. Admins learn here too, but the main admin is only a login */
 export const IS_SHOWN = `u.status = 'active' AND u.id <> '${MAIN_ADMIN_ID}'`;
@@ -169,6 +167,8 @@ const USER_TABLES = [
   "unreachable",
   "broadcast_receivers",
   "stories",
+  "test_results",
+  "premium_notes",
 ];
 
 /** Returns false if there was no such user. */
@@ -177,6 +177,8 @@ export async function deleteUser(id: string): Promise<boolean> {
   const [users] = await db.batch([
     db.prepare("DELETE FROM users WHERE id = ?").bind(id),
     db.prepare("DELETE FROM referrals WHERE inviterId = ?").bind(id),
+    db.prepare("DELETE FROM test_results WHERE testId IN (SELECT id FROM tests WHERE teacherId = ?)").bind(id),
+    db.prepare("DELETE FROM tests WHERE teacherId = ?").bind(id),
     ...USER_TABLES.map((table) => db.prepare(`DELETE FROM ${table} WHERE userId = ?`).bind(id)),
   ]);
   return users.meta.changes > 0;

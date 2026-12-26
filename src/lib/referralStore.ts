@@ -1,6 +1,6 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { findStickers, sendMessage, type Message } from "./botApi";
-import { IS_FINDABLE, SHOWN_PHOTO, type User } from "./db";
+import { SHOWN_PHOTO, type User } from "./db";
 import { giveGift } from "./gifts";
 import { getMiniAppLink } from "./payments";
 import { PROFILE_PARAM, toFirstName } from "./profile";
@@ -89,13 +89,14 @@ export async function getReferrals(userId: string): Promise<Referrals> {
   // Only if something went wrong when the last friend came
   await rewardFriends(userId).catch((error) => console.error("Referral gift error:", error));
   const db = d1();
-  const [counts, friends] = await db.batch([
+  const [counts, xp, friends] = await db.batch([
     db
       .prepare("SELECT count(*) AS n FROM referrals r JOIN users u ON u.id = r.userId WHERE r.inviterId = ? AND u.status = 'active'")
       .bind(userId),
+    db.prepare("SELECT coalesce(sum(xp), 0) AS xp FROM xp_events WHERE userId = ? AND kind = 'friends'").bind(userId),
     db
       .prepare(
-        `SELECT CASE WHEN ${IS_FINDABLE} THEN u.publicId END AS publicId, u.name, ${SHOWN_PHOTO} AS photoUrl
+        `SELECT u.publicId, u.name, ${SHOWN_PHOTO} AS photoUrl
          FROM referrals r JOIN users u ON u.id = r.userId
          LEFT JOIN profiles p ON p.userId = u.id LEFT JOIN photos ph ON ph.userId = u.id
          WHERE r.inviterId = ? AND u.status = 'active' ORDER BY r.createdAt DESC, u.id LIMIT ?`
@@ -105,6 +106,7 @@ export async function getReferrals(userId: string): Promise<Referrals> {
   return {
     link: await getInviteLink(userId),
     count: (counts.results[0] as { n: number }).n,
+    xp: (xp.results[0] as { xp: number }).xp,
     friends: (friends.results as Referrals["friends"]).map((friend) => ({ ...friend, name: friend.name.split(" ")[0] })),
   };
 }

@@ -219,15 +219,52 @@ def reading():
         box(0.13, 0.05, 0.62, 0.02, -0.74, -0.42, RED, soft=0.02)
 
 
-def listening():
-    ring = [(math.cos(a) * 0.82, math.sin(a) * 0.86) for a in (math.radians(-6 + i * 192 / 26) for i in range(27))]
-    inner = [(math.cos(a) * 0.62, math.sin(a) * 0.66) for a in (math.radians(-6 + i * 192 / 26) for i in range(26, -1, -1))]
-    with at(0, 0, 0.98, -20):
-        puff(ring + inner, 0.36, 0.09, COBALT)
+def bow(r, first, last, wide, thick, m, high=1.0, z=0.0, n=44, k=20):
+    """An arch with a round section, like the band of headphones, from one angle to another. Both ends are round"""
+
+    def make(b):
+        rings = []
+        for i in range(n + 1):
+            t = i / n
+            a = math.radians(first + (last - first) * t)
+            size = math.sqrt(max(0.0004, 1 - (1 - min(1, min(t, 1 - t) * 14)) ** 2))
+            ring_ = []
+            for q in range(k):
+                c = 2 * math.pi * q / k
+                out = r + math.cos(c) * thick / 2 * size
+                ring_.append(b.verts.new((math.cos(a) * out, math.sin(c) * wide / 2 * size, math.sin(a) * out * high)))
+            rings.append(ring_)
+        for one, two in zip(rings, rings[1:]):
+            for q in range(k):
+                b.faces.new((one[q], one[(q + 1) % k], two[(q + 1) % k], two[q]))
+        b.faces.new(rings[0][::-1])
+        b.faces.new(rings[-1])
+        bmesh.ops.recalc_face_normals(b, faces=b.faces)
+
+    return kit._put(kit._mesh(("bow", r, first, last, wide, thick, high, n, k), make, True), m, z=z)
+
+
+def bun(r, h, z, m, flat=0.0):
+    """Round and soft like a bun, lying on z. `flat` is the share of the top that stays even"""
+    steps = [math.radians(-90 + i * 180 / 18) for i in range(19)]
+    turned([(max(0.001, r * (flat + (1 - flat) * math.cos(a))), h / 2 + math.sin(a) * h / 2) for a in steps], z=z, m=m, n=64)
+
+
+def headphones():
+    with at(0, 0, 0.75, -10, lean=-6):
+        bow(0.95, 4, 176, 0.46, 0.2, COBALT, 1.14, 0.2)
+        bow(0.84, 30, 150, 0.36, 0.17, CREAM, 1.14, 0.2)
         for s in (-1, 1):
-            cyl(0.42, 0.34, s * 0.62, 0, -0.16, CREAM, n=48, soft=0.12, tilt=(0, s * 90))
-            cyl(0.47, 0.24, s * 0.82, 0, -0.16, TURQUOISE, n=48, soft=0.09, tilt=(0, s * 90))
-            cyl(0.24, 0.06, s * 1.05, 0, -0.16, GOLD, n=32, soft=0.02, tilt=(0, s * 90))
+            cyl(0.13, 0.5, s * 0.93, 0, -0.1, GOLD, n=32, soft=0.04)
+            # The cups are turned to the front a little, so that both stars are seen
+            with at(s * 0.84, -0.02, -0.22, -48 if s > 0 else 228, lean=90):
+                bun(0.55, 0.4, -0.4, CREAM, 0.62)
+                bun(0.64, 0.36, -0.12, TURQUOISE, 0.6)
+                cyl(0.44, 0.06, 0, 0, 0.2, CREAM, n=64, soft=0.025)
+                slab(star(0.36, 0.27), 0.09, 0.24, GOLD, soft=0.035)
+        # What is heard
+        for x, h in ((-0.27, 0.34), (0, 0.68), (0.27, 0.34)):
+            puff(plate_line(0.17, h, 0.085, x, -h / 2), 0.17, 0.075, RED, z=0.4)
 
 
 def speaking():
@@ -666,7 +703,7 @@ STOPS_ = {
 }
 
 ICONS = {f.__name__: f for f in (
-    missions, reading, listening, speaking, exam, flashcards, film, writing, video, mistakes, heart, xp, gem, flame, shield, lock, roses, target,
+    missions, reading, headphones, speaking, exam, flashcards, film, writing, video, mistakes, heart, xp, gem, flame, shield, lock, roses, target,
     sprout, flag, compass, crown, harvest, bag, diploma, car, trophy, gift, cake, ring, teddy, chest)}
 ICONS["tree"] = young
 for _name, _look in STOPS_.items():

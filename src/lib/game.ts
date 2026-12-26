@@ -27,7 +27,7 @@ export interface Week {
 
 export interface GameState extends CourseState {
   xp: number;
-  /** XP for learning today. The daily bonus and the story do not count for the goal of the day */
+  /** XP for learning today. The daily bonus, the story and XP from friends do not count for the goal of the day */
   todayXp: number;
   streak: number;
   /** Something was done today, so the streak goes on */
@@ -109,7 +109,9 @@ export async function loseHeart(userId: string): Promise<Hearts> {
 
 // ─── Progress ───
 
-const isLearning = ({ kind }: LearningEvent) => kind !== "bonus" && kind !== "story";
+/** The same as IS_ACTIVE and IS_LEARNING in xp.ts */
+const isActive = ({ kind }: LearningEvent) => kind !== "story" && kind !== "friends";
+const isLearning = (event: LearningEvent) => isActive(event) && event.kind !== "bonus";
 const EXERCISE_KINDS: string[] = [...SKILL_NAMES, EXAM, "ielts"];
 
 /** Everything a student has done, and the streak that comes from it */
@@ -122,8 +124,8 @@ async function getProgress(userId: string) {
   ]);
   const events = eventRows.results as LearningEvent[];
   const today = tashkentDay();
-  // A story is no learning, so it changes nothing but the XP
-  const active = new Set(events.filter((e) => e.kind !== "story").map((e) => e.day));
+  // A story and what friends bring change nothing but the XP
+  const active = new Set(events.filter(isActive).map((e) => e.day));
 
   const old = shieldRows.results as Shield[];
   const newlyUsed = assignShields(active, old, today);

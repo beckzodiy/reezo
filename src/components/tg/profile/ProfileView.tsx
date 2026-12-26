@@ -12,6 +12,7 @@ import { formatXp } from "../progress";
 import { Art } from "../ui";
 import { useProfileApp, type PanelKind } from "./context";
 import Page from "./Page";
+import { T } from "../tests/texts";
 import { ActionRow, Badge, Chevron, HeadButton, Group, LinkRow } from "./parts";
 import ProfileHeader from "./ProfileHeader";
 import SymbolPanel from "./SymbolPanel";
@@ -96,6 +97,11 @@ export default function ProfileView({ panel, onClosePanel }: { panel: PanelKind 
             <LinkRow icon="wallet" color="green" label={P.wallet.title} value={game.coins.toLocaleString("ru-RU")} onClick={() => open({ name: "coins" })} />
             <LinkRow icon="gift" color="clay" label={P.things.title} onClick={() => open({ name: "things" })} />
           </Group>
+          {me.canTeach && (
+            <Group>
+              <LinkRow icon="graduation-cap" color="clay" label={T.list.title} onClick={() => open({ name: "tests" })} />
+            </Group>
+          )}
           {me.isAdmin && (
             <Group>
               <LinkRow icon="shield-star" color="blue" label={ADMIN.title} onClick={() => open({ name: "admin" })} />

@@ -7,6 +7,7 @@ import AccountPanel from "@/components/admin/AccountPanel";
 import NamesPanel from "@/components/admin/NamesPanel";
 import SendPanel from "@/components/admin/SendPanel";
 import StoriesPanel from "@/components/admin/StoriesPanel";
+import VideosPanel from "@/components/admin/VideosPanel";
 import { Numbers } from "@/components/admin/parts";
 import { A } from "@/components/admin/texts";
 import Avatar from "@/components/Avatar";
@@ -69,6 +70,7 @@ export function AdminScreen() {
       <Group>
         <LinkRow icon="plane" color="blue" label={A.send.title} onClick={() => open({ name: "adminSend" })} />
         <LinkRow icon="image" color="green" label={A.story.title} onClick={() => open({ name: "adminStories" })} />
+        <LinkRow icon="book-open" color="clay" label={A.videos.title} onClick={() => open({ name: "adminVideos" })} />
         <LinkRow icon="tag" color="gold" label={A.names.title} onClick={() => open({ name: "adminNames" })} />
       </Group>
       <SearchField value={query} label={A.find} onChange={setQuery} className="!mx-4 !mb-6" />
@@ -87,7 +89,7 @@ export function AdminScreen() {
                 </span>
               }
               sub={[
-                account.role === "admin" && A.admin,
+                A.roles[account.role],
                 account.status === "blocked" && A.blocked,
                 account.usernames[0] && `@${account.usernames[0].name}`,
                 `${account.xp.toLocaleString("ru-RU")} XP`,
@@ -129,6 +131,15 @@ export function AdminStoriesScreen() {
   return (
     <Page title={A.story.title}>
       <StoriesPanel send={load} say={say} />
+    </Page>
+  );
+}
+
+export function AdminVideosScreen() {
+  const { load, say } = useProfileApp();
+  return (
+    <Page title={A.videos.title}>
+      <VideosPanel send={load} say={say} />
     </Page>
   );
 }

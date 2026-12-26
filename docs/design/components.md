@@ -64,7 +64,7 @@ glazed tiles, light from the upper left, colours of the table above, readable fr
 
 | For | Files |
 | --- | --- |
-| Sections | `missions reading listening speaking exam flashcards film writing video mistakes` |
+| Sections | `missions reading headphones speaking exam flashcards film writing video mistakes` |
 | Numbers | `heart` a life · `xp` the star with eight points · `flame` the streak · `shield` |
 | Rewards | `roses` bouquet · `target` · `sprout` green leaves · `flag` summit · `compass gem crown harvest bag diploma car flame trophy` |
 | Gifts | `gift cake ring teddy` and four of the rewards |
@@ -72,7 +72,8 @@ glazed tiles, light from the upper left, colours of the table above, readable fr
 | Map | `public/map/stop-*.webp`: `done next locked`, and the same three as `review-…` |
 
 A new picture: write a function in `icons.py`, then `python icons.py <folder> <name>` and
-`python grade.py <folder> public/tg <name> --icons`.
+`python grade.py <folder> public/tg <name> --icons`. Phones keep a picture for a week, so one that changes needs a new name
+(`headphones` was `listening` before).
 
 ## Accessibility
 
