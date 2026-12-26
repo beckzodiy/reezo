@@ -156,6 +156,10 @@ their way, with their shadows and the smoke. When a railway or something before 
 Then `EDITION` in `src/components/tg/map/places.ts` goes up by one. Phones and the network keep a picture for a week, and an
 old picture does not fit to a new neighbour.
 
+Push the pictures first, and `EDITION` in a second push when the first one is live. For some seconds after a release a part of
+the network still answers with the old files. Whoever opens the map just then gets an old picture at the new address, and that
+place of the network keeps it there for a week. This happened with edition 4.
+
 ## On the phone
 
 `src/components/tg/map` puts the lessons over the pictures as real buttons, so the map can be used with a screen reader
