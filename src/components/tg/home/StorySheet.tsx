@@ -18,11 +18,13 @@ const PATIENCE_MS = 24_000;
 /** The task to post the video of Bo'ta as a story. Telegram does not tell the app about it, so it waits for the bot */
 export default function StorySheet({
   task,
+  xp,
   onStart,
   onRefresh,
   onClose,
 }: {
   task: StoryTask;
+  xp: number;
   /** Returns the student's own invitation. Throws with a message for the student */
   onStart: () => Promise<{ link: string }>;
   onRefresh: () => Promise<unknown>;
@@ -74,14 +76,14 @@ export default function StorySheet({
     <Sheet label={T.title} onClose={onClose}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={STORY_PICTURE} alt="" className="mx-auto aspect-[9/16] h-[min(15rem,34vh)] rounded-2xl object-cover" />
-      <h2 className="mt-4 font-heading text-2xl font-bold">{isDone ? T.thanks : T.title}</h2>
+      <h2 className="mt-4 font-heading text-2xl font-bold">{isDone ? T.thanks(xp) : T.title}</h2>
       {error ? (
         <p role="alert" className="mx-auto mt-1 max-w-xs text-sm font-semibold text-tg-red-text">
           {error}
         </p>
       ) : (
         <p className="tg-hint mx-auto mt-1 max-w-xs text-sm" aria-live="polite">
-          {isDone ? T.seen : state === "long" ? T.help : isWaiting ? T.waits : T.about}
+          {isDone ? T.seen : state === "long" ? T.help : isWaiting ? T.waits : T.about(xp)}
         </p>
       )}
       {isDone ? (

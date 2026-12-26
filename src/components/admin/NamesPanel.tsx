@@ -9,7 +9,7 @@ import Question from "../tg/profile/Question";
 import { P } from "../tg/profile/texts";
 import { Dots } from "../tg/ui";
 import { toMessage, type Send } from "../tg/useApi";
-import { FieldRow, RemoveButton } from "./parts";
+import { FieldRow, NumberField, RemoveButton } from "./parts";
 import { A } from "./texts";
 
 const N = A.names;
@@ -18,20 +18,6 @@ interface Settings {
   prices: number[];
   special: SpecialUsername[];
 }
-
-/** Only digits, so that every keyboard and every browser does the same */
-const PriceField = ({ value, label, onChange }: { value: string; label: string; onChange: (value: string) => void }) => (
-  <input
-    type="text"
-    inputMode="numeric"
-    value={value}
-    aria-label={label}
-    placeholder="0"
-    maxLength={String(HIGHEST_PRICE).length}
-    onChange={(event) => onChange(event.target.value.replace(/\D/g, ""))}
-    className="pf-field max-w-[7rem] text-right tabular-nums"
-  />
-);
 
 /** What additional usernames cost, and the special names that are for sale */
 export default function NamesPanel({ send, say }: { send: Send; say: Say }) {
@@ -69,7 +55,7 @@ export default function NamesPanel({ send, say }: { send: Send; say: Say }) {
         {prices.map((value, i) => (
           <label key={i} className="pf-row">
             <span className="pf-label">{N.nth[i]}</span>
-            <PriceField value={value} label={N.nth[i]} onChange={(next) => setPrices(prices.map((p, k) => (k === i ? next : p)))} />
+            <NumberField value={value} max={HIGHEST_PRICE} label={N.nth[i]} onChange={(next) => setPrices(prices.map((p, k) => (k === i ? next : p)))} />
           </label>
         ))}
       </Group>
@@ -111,7 +97,7 @@ export default function NamesPanel({ send, say }: { send: Send; say: Say }) {
           </FieldRow>
           <label className="pf-row">
             <span className="pf-label">{N.price}, QCOIN</span>
-            <PriceField value={price} label={N.price} onChange={setPrice} />
+            <NumberField value={price} max={HIGHEST_PRICE} label={N.price} onChange={setPrice} />
           </label>
         </Group>
         <div className="mx-4 -mt-2 mb-7">

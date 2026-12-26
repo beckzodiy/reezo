@@ -545,6 +545,7 @@ export default function TelegramMiniApp() {
             {dialog === "story" && game?.story && (
               <StorySheet
                 task={game.story}
+                xp={game.storyXp}
                 onStart={() => send<{ link: string }>("/api/story", "POST")}
                 onRefresh={progress.refresh}
                 onClose={() => setDialog(null)}

@@ -94,12 +94,12 @@ export default function DayCard({
           title={H.story.title}
           text={H.story.text}
         >
-          <TaskButton label={H.story.take} onClick={onPost} />
+          <TaskButton label={H.story.take(game.storyXp)} onClick={onPost} />
         </Task>
       ) : (
         game.story && (
           <p className="tg-hint py-3.5 text-center text-sm font-semibold">
-            {game.story === "done" ? `✓ ${H.story.taken}` : H.story.deleted}
+            {game.story === "done" ? `✓ ${H.story.taken(game.storyXp)}` : H.story.deleted(game.storyXp)}
           </p>
         )
       )}

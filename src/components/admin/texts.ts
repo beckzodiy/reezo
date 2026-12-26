@@ -160,7 +160,11 @@ export const A = {
     title: "Hikoya topshirig'i",
     forAll: "Hamma o'quvchiga ko'rinsin",
     forAllText: "O'chiq bo'lsa, faqat adminlar ko'radi",
-    note: (xp: number) => `O'quvchi videoni hikoyasiga joylab, botni belgilasa, kuniga bir marta +${xp} XP oladi.`,
+    xp: "Hikoya uchun XP",
+    note: (min: number, max: number) =>
+      `O'quvchi videoni hikoyasiga joylab, botni belgilasa, shuncha XP oladi, kuniga bir marta. ${min} dan ${max} gacha. Yangi son keyingi hikoyalarga ta'sir qiladi.`,
+    save: "Saqlash",
+    saved: (xp: number) => `Endi hikoya uchun +${xp} XP`,
     last: "Oxirgi hikoyalar",
     none: "Hali hikoya yo'q",
     states: {

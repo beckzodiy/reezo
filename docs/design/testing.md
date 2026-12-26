@@ -137,6 +137,15 @@ Not tried, because only a real channel can show it: how Telegram answers when th
 | The podium | only for students with XP. On a Monday morning Bo'ta invites to be the first, above the list |
 | In the browser | light 375 × 667, dark 320 × 568, and Safari's engine |
 
+## What they showed for the XP of a story that admins can change
+
+| What | Result |
+| --- | --- |
+| The number | 10 to 1000, only admins, everything else is refused. 120 until somebody changes it |
+| A change on the same day | who has posted already keeps what the story brought, the next ones get the new number |
+| A deleted story | exactly what it had brought goes back, also after a change |
+| In the browser | light 375 × 667 and dark 320 × 568 |
+
 ## How to undo it
 
 The redesign of 25 December changes neither the server nor the database. To go back, revert its commit and push: progress,

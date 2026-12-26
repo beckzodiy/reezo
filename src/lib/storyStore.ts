@@ -7,7 +7,7 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { appButton, BotApiError, callBotApi, findStickers, sendMessage, toChat, toUserId, type Message } from "./botApi";
 import { writeTo } from "./reach";
-import { STORY_XP, type StoryReport, type StoryTask } from "./story";
+import { STORY_XP, STORY_XP_LIMITS, type StoryReport, type StoryTask } from "./story";
 import { isNight, tashkentDay } from "./time";
 
 const MINUTE = 60_000;
@@ -25,17 +25,18 @@ const SHOWN = 50;
 
 const AUDIENCE = "storyTask";
 const FOR_ALL = "all";
+const XP = "storyXp";
 
-const SEEN = `+${STORY_XP} XP! 🎉\n\nHikoyangizni ko'rdim, rahmat! Do'stlaringiz ham ko'rib ulgursin 🐪`;
-const DONE = `Bugungi hikoya hisoblab bo'lingan. Ertaga yana joylang, yana +${STORY_XP} XP beraman!`;
+const toThanks = (xp: number) => `+${xp} XP! 🎉\n\nHikoyangizni ko'rdim, rahmat! Do'stlaringiz ham ko'rib ulgursin 🐪`;
+const DONE = "Bugungi hikoya hisoblab bo'lingan. Ertaga yana joylang, yana XP beraman!";
 const OLD = "Bu hikoya avvalroq hisoblangan. XP olish uchun yangisini joylang 🙂";
 const NOT_YOURS = "Bu boshqa birovning hikoyasi ekan. XP olish uchun videoni o'zingiz joylang 🙂";
 const NO_ACCOUNT = "Avval ilovani bir marta oching, keyin hikoyangizni yana yuboring.";
-const DELETED: Message = {
+const toFine = (xp: number): Message => ({
   sticker: "cry",
-  text: `−${STORY_XP} XP\n\nHikoyangiz muddatidan oldin o'chirildi, shuning uchun ${STORY_XP} XP qaytarib olindi.\n\nKeyingi safar u kamida 6 soat tursin, shunda XP sizda qoladi!`,
+  text: `−${xp} XP\n\nHikoyangiz muddatidan oldin o'chirildi, shuning uchun ${xp} XP qaytarib olindi.\n\nKeyingi safar u kamida 6 soat tursin, shunda XP sizda qoladi!`,
   button: "Ilovani ochish",
-};
+});
 
 function d1() {
   return getRequestContext().env.DB;
@@ -43,33 +44,53 @@ function d1() {
 
 // ─── Who has the task ───
 
-/** Until an admin switches it on for everybody, only the admins have it, so that they can try it */
-export async function isForAll(): Promise<boolean> {
-  const row = await d1().prepare("SELECT value FROM meta WHERE key = ?").bind(AUDIENCE).first<{ value: string }>();
-  return row?.value === FOR_ALL;
+export interface StorySettings {
+  /** Until an admin switches it on for everybody, only the admins have it, so that they can try it */
+  isForAll: boolean;
+  /** What the next stories bring */
+  xp: number;
 }
 
-export async function setForAll(isOn: boolean) {
-  await d1()
-    .prepare("INSERT INTO meta (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = ?2")
-    .bind(AUDIENCE, isOn ? FOR_ALL : "admins")
-    .run();
-}
-
-/** How far the student is with today's story, or null if there is no such task */
-export async function getStoryTask(userId: string): Promise<StoryTask | null> {
-  if (!userId.startsWith("tg-")) return null; // only in Telegram there are stories
+export async function getStorySettings(): Promise<StorySettings> {
   const row = await d1()
-    .prepare(
-      `SELECT u.role, (SELECT value FROM meta WHERE key = ?1) AS audience,
-              (SELECT state FROM stories WHERE userId = u.id AND day = ?2) AS state
-       FROM users u WHERE u.id = ?3 AND u.status = 'active'`
-    )
-    .bind(AUDIENCE, tashkentDay(), userId)
-    .first<{ role: string; audience: string | null; state: StoryReport["state"] | null }>();
-  if (!row || (row.audience !== FOR_ALL && row.role !== "admin")) return null;
-  if (row.state === "deleted") return "deleted";
-  return row.state === null || row.state === "started" ? "open" : "done";
+    .prepare("SELECT (SELECT value FROM meta WHERE key = ?1) AS audience, (SELECT value FROM meta WHERE key = ?2) AS xp")
+    .bind(AUDIENCE, XP)
+    .first<{ audience: string | null; xp: string | null }>();
+  return { isForAll: row?.audience === FOR_ALL, xp: Number(row?.xp ?? STORY_XP) };
+}
+
+export const isStoryXp = (xp: unknown): xp is number =>
+  Number.isInteger(xp) && (xp as number) >= STORY_XP_LIMITS.min && (xp as number) <= STORY_XP_LIMITS.max;
+
+/** Changes only what is given */
+export async function setStorySettings({ isForAll, xp }: Partial<StorySettings>) {
+  const db = d1();
+  const set = (key: string, value: string) =>
+    db.prepare("INSERT INTO meta (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = ?2").bind(key, value);
+  if (isForAll !== undefined) await set(AUDIENCE, isForAll ? FOR_ALL : "admins").run();
+  if (xp !== undefined) await set(XP, String(xp)).run();
+}
+
+/**
+ * How far the student is with today's story, or null if there is no such task. `xp` is what this story has brought, and
+ * before that what it would bring now
+ */
+export async function getStoryTask(userId: string): Promise<{ state: StoryTask; xp: number } | null> {
+  if (!userId.startsWith("tg-")) return null; // only in Telegram there are stories
+  const [settings, row] = await Promise.all([
+    getStorySettings(),
+    d1()
+      .prepare(
+        `SELECT u.role, (SELECT state FROM stories WHERE userId = u.id AND day = ?1) AS state,
+                (SELECT xp FROM xp_events WHERE userId = u.id AND kind = 'story' AND ref = ?1) AS given
+         FROM users u WHERE u.id = ?2 AND u.status = 'active'`
+      )
+      .bind(tashkentDay(), userId)
+      .first<{ role: string; state: StoryReport["state"] | null; given: number | null }>(),
+  ]);
+  if (!row || (!settings.isForAll && row.role !== "admin")) return null;
+  const isOpen = row.state === null || row.state === "started";
+  return { state: isOpen ? "open" : row.state === "deleted" ? "deleted" : "done", xp: row.given ?? settings.xp };
 }
 
 /** The student has opened Telegram's window for a new story */
@@ -99,7 +120,7 @@ export async function onStory({ message_id, date, chat, story }: StoryMessage): 
   const task = await getStoryTask(userId);
   if (!task) {
     const isKnown = await d1().prepare("SELECT 1 FROM users WHERE id = ?").bind(userId).first();
-    return isKnown || !(await isForAll()) ? null : reply(NO_ACCOUNT);
+    return isKnown || !(await getStorySettings()).isForAll ? null : reply(NO_ACCOUNT);
   }
   if (story.chat.id !== chat.id) return reply(NOT_YOURS);
 
@@ -120,11 +141,11 @@ export async function onStory({ message_id, date, chat, story }: StoryMessage): 
         `INSERT OR IGNORE INTO xp_events (userId, kind, ref, xp, day)
          SELECT userId, 'story', day, ?3, day FROM stories WHERE userId = ?1 AND day = ?2 AND storyId = ?4`
       )
-      .bind(userId, day, STORY_XP, story.id),
+      .bind(userId, day, task.xp, story.id),
   ]);
-  if (meta.changes === 0) return reply(task === "open" ? OLD : DONE);
+  if (meta.changes === 0) return reply(task.state === "open" ? OLD : DONE);
   getRequestContext().ctx.waitUntil(tryLook(userId, day, message_id).catch((error) => console.error("Story error:", error)));
-  return reply(SEEN);
+  return reply(toThanks(task.xp));
 }
 
 // ─── Is it still there? ───
@@ -213,15 +234,23 @@ async function lookAfter({ userId, day, startedAt, messageId, note }: Row, now: 
   await save(checks === LOOKS_MS.length ? "stayed" : "seen", looks);
 }
 
-/** The XP go away on the same day on which they came, so that every sum is as if they had never been there */
+/**
+ * What the story has brought goes away, on the same day on which it came, so that every sum is as if it had never been there.
+ * An admin may have set another number since then
+ */
 async function takeBack(userId: string, day: string, save: () => Promise<{ meta: { changes: number } }>) {
   if ((await save()).meta.changes === 0) return;
-  await d1()
-    .prepare("INSERT OR IGNORE INTO xp_events (userId, kind, ref, xp, day) VALUES (?1, 'story', ?2 || ' deleted', ?3, ?2)")
-    .bind(userId, day, -STORY_XP)
-    .run();
+  const fine = await d1()
+    .prepare(
+      `INSERT OR IGNORE INTO xp_events (userId, kind, ref, xp, day)
+       SELECT userId, kind, ref || ' deleted', -xp, day FROM xp_events WHERE userId = ? AND kind = 'story' AND ref = ?
+       RETURNING -xp AS xp`
+    )
+    .bind(userId, day)
+    .first<{ xp: number }>();
+  if (!fine) return;
   const stickers = await findStickers().catch(() => ({}));
-  await writeTo(userId, (chat) => sendMessage(chat, DELETED, stickers, isNight())).catch((error) => console.error("Story error:", error));
+  await writeTo(userId, (chat) => sendMessage(chat, toFine(fine.xp), stickers, isNight())).catch((error) => console.error("Story error:", error));
 }
 
 // ─── What the admins see ───

@@ -1,8 +1,9 @@
 // The daily task to post the video of Bo'ta as a story. Shared by the server and the Mini App, so keep it free of server
 // imports. The rules are in storyStore.ts
 
-/** Once a day */
+/** What a story brings, once a day, until an admin sets another number */
 export const STORY_XP = 120;
+export const STORY_XP_LIMITS = { min: 10, max: 1000 };
 export const BOT_NAME = "@Qooduqbot";
 
 /**

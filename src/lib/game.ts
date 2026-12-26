@@ -47,6 +47,8 @@ export interface GameState extends CourseState {
   bonusXp: number;
   /** Today's story with the video of Bo'ta, or null if there is no such task */
   story: StoryTask | null;
+  /** What this story has brought, and before that what it would bring */
+  storyXp: number;
   /** ISO date, or null without Premium */
   premiumUntil: string | null;
   /** Who has given the Premium, or null if the student pays for it */
@@ -269,7 +271,8 @@ export async function getGameState(userId: string): Promise<GameState> {
     level: level === null ? null : Math.max(level, current ? levelOf(current) : LEVELS.length - 1),
     startLevel,
     bonusXp: isPremium ? PREMIUM_BONUS_XP : BONUS_XP,
-    story,
+    story: story?.state ?? null,
+    storyXp: story?.xp ?? 0,
     premiumUntil: premium?.until ?? null,
     premiumGiver: premium && !premium.isPaid ? premium.giver : null,
     intro,
