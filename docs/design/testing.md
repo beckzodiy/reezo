@@ -225,6 +225,19 @@ Not tried: a real phone, and whether more students stay. Compare the numbers abo
 
 Not tried: a real Telegram. Compare after a week how many new students have a chat with the bot (table `unreachable`).
 
+## What they showed for the New Year mode
+
+| What | Result |
+| --- | --- |
+| The server | 18 checks: off at first, only admins can read or change it, wrong requests are refused, everybody gets it and loses it again |
+| The switch in the Mini App and on `/admin` | the admin sees the change at once, it stays after a reload, a switch that fails goes back and says why |
+| Where it shows | the five tabs, the map and the lists of exercises. Not in a lesson, beside a video, or while a chest is open |
+| Touches, width | everything can be pressed through the snow, no page gets wider at 320, 375 and 900 |
+| Reduced motion | no snow, all lights on, no animation runs |
+| Speed, in Chromium | snow and lights run on the graphics chip: 30 calculations of styles in 3 seconds, an animation of the page has 191 |
+
+Not tried: Safari's engine and a real iPhone.
+
 ## What they showed for the IELTS mock exam
 
 | What | Result |

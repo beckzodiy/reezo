@@ -16,6 +16,7 @@ Things move for a reason: they show where something comes from, what has changed
 | **Mission completed** | tile falls onto the road (0.1 s) → the road behind it is laid (0.55 s) → the next tile opens (0.95 s) | 1.6 s in all |
 | Chest | hasp, lid, light, content; the three sounds follow it | 2.3 s |
 | Watering, feeding | the product flies in, tilts, flows, leaves | 4.4 s |
+| New Year mode, as long as an admin has it on | snow falls in three depths, the wind moves each of them; every second bulb of the lights goes on while the others go out | 10 to 22 s for a flake, 1.8 s for the lights |
 
 Curves: `cubic-bezier(0.3, 1.8, 0.5, 1)` for everything that is touched, `ease-out` for everything that comes in,
 `linear` only for rays that turn without end.
@@ -25,7 +26,7 @@ Curves: `cubic-bezier(0.3, 1.8, 0.5, 1)` for everything that is touched, `ease-o
 With *Reduce motion* on the phone, all CSS animations and transitions are cut to nothing (`globals.css`, last block),
 framer-motion only fades (`MotionConfig reducedMotion="user"`), the 3D garden stands still and Bo'ta is a single
 picture. Nothing is only told by movement: a completed mission also has another colour, another sign and a word for
-screen readers.
+screen readers. In the New Year mode there is no snow then, and all lights are simply on.
 
 ## Speed
 
@@ -39,5 +40,7 @@ screen readers.
   screen are loaded: about 100 KB each.
 - Only the page behind a chest and behind the tab bar is blurred. The glass of the old design was the most expensive thing
   on the page, so the glass of the tab bar stays the only one, and is simpler over the moving garden.
+- The snow melts above the tab bar and is gone while a chest is open: glass and blur over something that moves have to be
+  drawn again with every picture. Its flakes let words show through, and in lessons, exams and videos there is none.
 - The page is bent behind the glass only in Chromium (Android, Windows). Safari on the iPhone can't do that: there the page
   is softened, and the light and shadow on the edge are the same.

@@ -262,6 +262,13 @@ O'quvchi Bo'taning bugungi videosini (`public/story`) Telegram hikoyasiga o'zini
 - Topshiriq avval faqat adminlarga ko'rinadi. Uni hammaga **Boshqaruv** → **Hikoya topshirig'i** sahifasi ochadi, oxirgi hikoyalar ham o'sha yerda.
 - Video har kuni almashadi: `story.ts` dagi `STORIES` ro'yxati navbat bilan aylanadi, bir kunda hammada bir xil video. Yangi video qo'shish uchun `public/story` ga `nomi.mp4` (tik, 60 soniyagacha) va undan bitta kadrni `nomi.webp` (540 × 960) qilib qo'ying, keyin nomini ro'yxatga yozing. Eski faylni almashtirsangiz, unga yangi nom bering, chunki telefonlar eskisini eslab qoladi. Ro'yxat uzunligi o'zgarsa, bugungi video ham o'zgarishi mumkin.
 
+### Yangi yil rejimi
+
+Admin **Boshqaruv** → **Yangi yil rejimi** sahifasida (`/admin` da ham bor) hamma o'quvchining ilovasida qor va chiroqlarni yoqadi yoki o'chiradi (`meta` jadvali, `newYear`; `src/lib/newYearStore.ts`, `src/components/tg/newyear`).
+
+- O'quvchi buni ilovani keyingi safar ochganda yoki dars tugatganda ko'radi. Rejim o'zi o'chmaydi.
+- Dars, imtihon va video paytida qor yog'maydi. Telefonida harakatni kamaytirgan o'quvchida qor yo'q, chiroqlar esa miltillamay yonib turadi.
+
 ### Birinchi dars va qaytib kelish
 
 Yangi o'quvchi ikki marta bosib darsga kiradi: bitta salomlashish sahifasi → darajasi → birinchi dars o'zi ochiladi.

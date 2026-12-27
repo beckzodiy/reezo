@@ -32,6 +32,7 @@ export type Screen =
         | "find"
         | "admin"
         | "adminNames"
+        | "adminNewYear"
         | "adminSend"
         | "adminStories"
         | "adminVideos"

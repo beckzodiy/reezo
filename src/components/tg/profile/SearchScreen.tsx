@@ -52,6 +52,7 @@ const FOR_ADMINS: Entry[] = [
   [A.title, P.title, "shield-star", "blue", "admin", "admin premium statistika"],
   [A.names.title, A.title, "tag", "gold", "adminNames", "narx sotish"],
   [A.videos.title, A.title, "book-open", "clay", "adminVideos", "kanal havola premium"],
+  [A.newYear.title, A.title, "snowflake", "red", "adminNewYear", "qor chiroqlar bayram"],
 ];
 
 /** Finds a setting by its name. */

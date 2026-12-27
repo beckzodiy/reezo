@@ -1,0 +1,78 @@
+/* The New Year mode, see NewYear.tsx. Everything runs as animations of the phone and moves only transform and opacity */
+
+/* ─── Snow ─── */
+.tg-snow {
+  --flake: #8dbfdc;
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--flake);
+}
+/* White is only seen in front of something darker than the page */
+[data-theme="dark"] .tg-snow, .tg-garden ~ .tg-snow, .tg-map ~ .tg-snow { --flake: #f8fdff; }
+.tg-wind {
+  position: absolute;
+  inset: 0;
+  animation: tg-wind 6s ease-in-out infinite alternate;
+}
+@keyframes tg-wind {
+  from { transform: translateX(-0.75rem); }
+  to { transform: translateX(0.75rem); }
+}
+/* Not seen without its animation, so there is no snow with reduced motion */
+.tg-wind > * {
+  position: absolute;
+  top: -1.25rem;
+  opacity: 0;
+  animation: tg-snow linear infinite;
+}
+.tg-wind > i {
+  border-radius: 50%;
+  background: currentColor;
+}
+.tg-wind > svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+/* It melts above the tab bar: glass over something that moves has to be drawn again all the time */
+@keyframes tg-snow {
+  10%, 70% { opacity: var(--shown); }
+  to { opacity: 0; transform: translateY(88vh) rotate(200deg); }
+}
+
+/* ─── Lights ─── */
+/* They need some room. On the first page they hang in the sky over the town */
+.tg-main:has(~ .tg-garland):not(:has(> .tg-city)) { padding-top: calc(var(--tg-top) + 2.5rem); }
+/* An arc of wire with six bulbs, again and again. The two other pictures are the light of every second bulb */
+.tg-garland, .tg-garland::before, .tg-garland::after {
+  position: absolute;
+  background: url(/newyear/lights.svg) 50% 0 / 10rem auto repeat-x;
+}
+.tg-garland {
+  z-index: -1;
+  inset: calc(var(--tg-top) - 0.25rem) 0 auto;
+  height: 2.75rem;
+  pointer-events: none;
+}
+.tg-garland::before, .tg-garland::after {
+  content: "";
+  inset: 0;
+  background-image: url(/newyear/lights-a.svg);
+  animation: tg-twinkle 1.8s ease-in-out infinite alternate;
+}
+.tg-garland::after {
+  background-image: url(/newyear/lights-b.svg);
+  animation-direction: alternate-reverse;
+}
+@keyframes tg-twinkle {
+  from, 25% { opacity: 0.1; }
+  75%, to { opacity: 1; }
+}
+
+/* A chest blurs the page behind it, and that would have to be drawn again with every flake */
+.tg-app:has(.tg-veil) .tg-snow { display: none; }
+.tg-app:has(.tg-veil) .tg-garland::before, .tg-app:has(.tg-veil) .tg-garland::after { animation-play-state: paused; }

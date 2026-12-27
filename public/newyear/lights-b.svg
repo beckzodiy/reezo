@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" width="240" height="64">
+  <defs>
+    <radialGradient id="red"><stop offset="0" stop-color="#ff5b4f" stop-opacity=".75"/><stop offset=".45" stop-color="#ff5b4f" stop-opacity=".28"/><stop offset="1" stop-color="#ff5b4f" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gold"><stop offset="0" stop-color="#ffc94d" stop-opacity=".75"/><stop offset=".45" stop-color="#ffc94d" stop-opacity=".28"/><stop offset="1" stop-color="#ffc94d" stop-opacity="0"/></radialGradient>
+    <radialGradient id="green"><stop offset="0" stop-color="#5fd06c" stop-opacity=".75"/><stop offset=".45" stop-color="#5fd06c" stop-opacity=".28"/><stop offset="1" stop-color="#5fd06c" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g transform="translate(60.0 22.8) rotate(-4.5)"><circle cy="14" r="20" fill="url(#red)"/><path d="M-4.6 6C-7.6 10-7.2 16.5 0 23.5C7.2 16.5 7.6 10 4.6 6Z" fill="#ff5b4f"/><ellipse cx="-1.6" cy="12" rx="1.9" ry="4.2" fill="#fff" opacity=".8"/></g>
+  <g transform="translate(140.0 27.4) rotate(1.5)"><circle cy="14" r="20" fill="url(#gold)"/><path d="M-4.6 6C-7.6 10-7.2 16.5 0 23.5C7.2 16.5 7.6 10 4.6 6Z" fill="#ffc94d"/><ellipse cx="-1.6" cy="12" rx="1.9" ry="4.2" fill="#fff" opacity=".8"/></g>
+  <g transform="translate(220.0 13.4) rotate(7.5)"><circle cy="14" r="20" fill="url(#green)"/><path d="M-4.6 6C-7.6 10-7.2 16.5 0 23.5C7.2 16.5 7.6 10 4.6 6Z" fill="#5fd06c"/><ellipse cx="-1.6" cy="12" rx="1.9" ry="4.2" fill="#fff" opacity=".8"/></g>
+</svg>

@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import AccountPanel from "@/components/admin/AccountPanel";
 import NamesPanel from "@/components/admin/NamesPanel";
+import NewYearPanel from "@/components/admin/NewYearPanel";
 import SendPanel from "@/components/admin/SendPanel";
 import StoriesPanel from "@/components/admin/StoriesPanel";
 import VideosPanel from "@/components/admin/VideosPanel";
@@ -60,6 +61,7 @@ const PANELS = [
   ["stories", A.story.title, StoriesPanel],
   ["videos", A.videos.title, VideosPanel],
   ["usernames", A.names.title, NamesPanel],
+  ["newyear", A.newYear.title, NewYearPanel],
 ] as const;
 
 export default function AdminPage() {

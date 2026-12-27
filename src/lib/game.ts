@@ -7,6 +7,7 @@ import { getGarden } from "./gardenStore";
 import { getIntro, type Intro } from "./gifts";
 import { FULL_HEARTS, regrow, toHearts, type HeartCount, type Hearts } from "./hearts";
 import { award, type LearningEvent } from "./learning";
+import { isNewYear } from "./newYearStore";
 import type { ChannelTask } from "./openChannel";
 import { getChannelTask } from "./openChannelStore";
 import { getPremium, getPremiumUntil } from "./payments";
@@ -53,6 +54,8 @@ export interface GameState extends CourseState {
   storyXp: number;
   /** Today's XP for being in the open channel, or null if there is no such task */
   channel: ChannelTask | null;
+  /** Snow and lights, as long as an admin has them on for everybody */
+  isNewYear: boolean;
   /** ISO date, or null without Premium */
   premiumUntil: string | null;
   /** Who has given the Premium, or null if the student pays for it */
@@ -267,7 +270,7 @@ export async function getGameState(userId: string): Promise<GameState> {
   const db = d1();
   const premium = await getPremium(userId);
   const isPremium = premium !== null;
-  const [progress, garden, hearts, coins, intro, story, channel, [mistakes, seen, levels]] = await Promise.all([
+  const [progress, garden, hearts, coins, intro, story, channel, newYear, [mistakes, seen, levels]] = await Promise.all([
     getProgress(userId),
     getGarden(userId, isPremium),
     getHeartCount(userId),
@@ -275,6 +278,7 @@ export async function getGameState(userId: string): Promise<GameState> {
     getIntro(userId),
     getStoryTask(userId),
     getChannelTask(userId),
+    isNewYear(),
     db.batch([
       db.prepare("SELECT item FROM mistakes WHERE userId = ? ORDER BY createdAt, item").bind(userId),
       db.prepare("SELECT reward FROM rewards_seen WHERE userId = ?").bind(userId),
@@ -295,6 +299,7 @@ export async function getGameState(userId: string): Promise<GameState> {
     story: story?.state ?? null,
     storyXp: story?.xp ?? 0,
     channel,
+    isNewYear: newYear,
     premiumUntil: premium?.until ?? null,
     premiumGiver: premium && !premium.isPaid ? premium.giver : null,
     intro,

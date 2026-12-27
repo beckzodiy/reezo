@@ -35,6 +35,7 @@ import LessonView from "@/components/tg/LessonView";
 import MissionMap from "@/components/tg/map/MissionMap";
 import { preloadTiles } from "@/components/tg/map/places";
 import MistakesPlayer from "@/components/tg/MistakesPlayer";
+import NewYear from "@/components/tg/newyear/NewYear";
 import { hasOpenMock } from "@/components/tg/mock/kept";
 import type { MockGoal } from "@/components/tg/mock/MockPlayer";
 import { pay, waitForPayment } from "@/components/tg/pay";
@@ -551,6 +552,8 @@ export default function TelegramMiniApp() {
               {/* Keeps scrolled content from showing under Telegram's buttons in full screen */}
               {!isProfile && <div aria-hidden className="tg-edge tg-edge-top z-40" />}
               {overlay !== EXAM && <TabBar active={tab} onSelect={navigate} />}
+              {/* Nothing moves beside a video */}
+              {game?.isNewYear && !lesson && <NewYear hasLights={!isGarden && !isProfile && !isMap} />}
             </div>
             {profileApp && <Screens screens={screens} onClose={closeScreen} />}
             <AnimatePresence>

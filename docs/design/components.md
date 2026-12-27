@@ -72,6 +72,9 @@ glazed tiles, light from the upper left, colours of the table above, readable fr
 | Places | `medal1–3 lock tree` |
 | Map | `public/map/stop-*.webp`: `done next locked`, and the same three as `review-…` |
 
+The lights of the New Year mode are the one exception: small drawings in `public/newyear`, because they are only 12 points high.
+`lights.svg` is the wire with all bulbs off, `lights-a.svg` and `lights-b.svg` are the light of every second bulb.
+
 A new picture: write a function in `icons.py`, then `python icons.py <folder> <name>` and
 `python grade.py <folder> public/tg <name> --icons`. Phones keep a picture for a week, so one that changes needs a new name
 (`headphones` was `listening` before).

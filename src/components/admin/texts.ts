@@ -187,6 +187,13 @@ export const A = {
     },
   },
 
+  newYear: {
+    title: "Yangi yil rejimi",
+    label: "Qor va chiroqlar",
+    text: "Hamma o'quvchining ilovasida",
+    note: "O'quvchi ilovani keyingi safar ochganda yoki dars tugatganda ko'radi. Dars, imtihon va video paytida qor yog'maydi. O'zingiz o'chirmaguningizcha yoniq turadi.",
+  },
+
   videos: {
     title: "Video darslar",
     link: "Premium kanal havolasi",
