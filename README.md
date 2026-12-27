@@ -152,7 +152,7 @@ Ilova har bir o'quvchidan bir marta ingliz tilini qanchalik bilishini so'raydi (
 
 ### Reading, Listening, Writing, Speaking va mashq testlari
 
-- Har bir bo'limda 24 tadan mashq bor, to'rt darajada: oson, o'rtacha, qiyin va juda qiyin (B2 va C1 uchun). Matnlar `src/lib/skills` papkasida, har bir bo'lim alohida faylda. Yangi mashqni ro'yxat oxiriga qo'shing (natija uning tartib raqami bilan saqlanadi) va `index.ts` faylidagi sonini oshiring.
+- Har bir bo'limda 40 tadan mashq bor, to'rt darajada: oson, o'rtacha, qiyin va juda qiyin (B2 va C1 uchun). Matnlar `src/lib/skills` papkasida, har bir bo'lim alohida faylda. Yangi mashqni ro'yxat oxiriga qo'shing (natija uning tartib raqami bilan saqlanadi) va `index.ts` faylidagi sonini oshiring. Listening'dagi yangi suhbat Film Dictation'da ham yangi sahna bo'ladi. Speaking gaplari darslardan olinsa, ularning ovozi tayyor turadi.
 - Reading matnidagi so'z bosilganda chiqadigan tarjimalar `dictionary.ts` faylida.
 - Ovozlar `public/skills` papkasida. Ularni ham `record-course.py` yozadi, har bir qism qaysi soniyada boshlanishini esa `times.json` fayliga qo'yadi.
 - Mashqlar boshidan ochiq va yurak olmaydi. Mock Exam sahifasining pastidagi "Mashq testlari" ichida qisqa umumiy sinov bor: 15 daqiqa davom etadi, undan o'tish uchun 70% kerak (`EXAM_PASS`).

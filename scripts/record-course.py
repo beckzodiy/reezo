@@ -79,10 +79,11 @@ NAMES = {
     "Navoi": "nˌɑvOˈi", "plov": "plˈɔv", "Moynaq": "mˌYnˈɑk", "Aral": "ˈæɹəl", "Afandi": "ˌɑfɑndˈi",
     "caravanserais": "kˌæɹəvˈænsəɹˌIz",
     "Karimova": "kəɹˈiməvə", "Jadav": "ʤˈɑdəv", "tandoor": "tændˈʊɹ",
+    "Khiva": "kˈivə", "Kiruna": "kˈɪɹunə", "Cheval": "ʃəvˈɑl", "Frederic": "fɹˈɛdɹɪk",
     "Dubai": "dubˈI", "kangaroo": "kˌæŋɡəɹˈu", "monster": "mˈɑnstəɹ", "wander": "wˈɑndəɹ", "wandered": "wˈɑndəɹd",
     "protagonist": "pɹOtˈæɡənɪst", "pomegranate": "pˈɑməɡɹˌænət", "pomegranates": "pˈɑməɡɹˌænəts", "refund": "ɹˈifʌnd",
     # Always verbs in our texts, and "used" only in "used to"
-    "live": "lˈɪv", "lives": "lˈɪvz", "close": "klˈOz", "used": "jˈust",
+    "live": "lˈɪv", "lives": "lˈɪvz", "close": "klˈOz", "Close": "klˈOz", "used": "jˈust",
     "conduct": "kəndˈʌkt", "graduate": "ɡɹˈæʤuˌAt", "graduated": "ɡɹˈæʤuˌAɾᵻd", "underestimate": "ˌʌndəɹˈɛstəmˌAt",
     "excuse me": "ɛkskjˈuz mˌi", "Excuse me": "ɛkskjˈuz mˌi", "Hooray": "hʊɹˈA",
 }  # fmt: skip
@@ -136,8 +137,8 @@ def speak(voice: Kokoro, kind: str, text: str, pace: float) -> np.ndarray:
     is_sentence = text[-1] in ".!?”"
     # The voice stumbles over the very first sound, so it says something else first
     intro = "Now listen to the next sentence." if is_sentence else "Now listen to the next word."
-    # Some stress on an "I" at the start, which would be swallowed otherwise
-    words = re.sub(r"^ˈ?I(?= )", "ˌI", phonemes(voice, text if is_sentence else text + "."))
+    # Some stress on every "I", which would be swallowed otherwise
+    words = re.sub(r"(^ˈ?|(?<= ))I(?= )", "ˌI", phonemes(voice, text if is_sentence else text + "."))
     spoken = phonemes(voice, intro) + " " + words
     sound, rate = voice.create(spoken, voice=speaker, speed=speed * pace, is_phonemes=True)
     # The same samples in less time are a higher sound

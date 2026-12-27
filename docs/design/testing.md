@@ -119,6 +119,15 @@ it, and Telegram refuses to send on a deleted one ("wrong story file specified")
 | All four skills and the exam, played in the browser | light and dark 375 × 667 |
 | "Telegram profilim ko'rinsin" | off means off for the server too. Safari's engine too. A second switch, "Profilimni topish mumkin", was taken out again, and the column `profiles.findable` of `migrations/0016` is not used any more |
 
+## What they showed for the 64 new exercises of 27 December
+
+| What | Result |
+| --- | --- |
+| Texts, questions and translations of 160 exercises | 19,242 checks. Every word that can be tapped has a translation. Three old texts have a space before "..." |
+| Listening to the 75 new recordings with a speech recogniser | the words are the ones of the texts, apart from names and numbers. Seven were made again: in four an unstressed "I" was swallowed, in three a short sentence was hard to understand |
+| All 64 played to the end, and the 16 new scenes of Film Dictation | light 375 × 667 and dark 320 × 568, with their XP |
+| The lists and one exercise of each kind in Safari's engine | 375 × 667 |
+
 ## What they showed for teachers, the Premium channel and XP from friends
 
 | What | Result |
