@@ -228,7 +228,7 @@ export const P = {
     left: (friends: number) => `Yana ${friends} ta do'st qoldi`,
     got: (gifts: number) => `Olgan sovg'alaringiz: ${gifts} ta`,
     place: (number: number) => `${number}-do'st uchun joy`,
-    rule: "Qooduqni havolangiz orqali birinchi marta ochgan do'st hisoblanadi. Premiumingiz bo'lsa, hafta uning oxiriga qo'shiladi.",
+    rule: "Havolangiz orqali botni boshlab, ilovani birinchi marta ochgan do'st hisoblanadi. Premiumingiz bo'lsa, hafta uning oxiriga qo'shiladi.",
     share: "Do'stlarga yuborish",
     message: "Men Qooduqda ingliz tilini o'ynab o'rganyapman. Sen ham qo'shil! 🐪",
     xp: "Do'stlardan XP",

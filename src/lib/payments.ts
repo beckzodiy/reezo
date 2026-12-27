@@ -5,8 +5,10 @@ import { checkGift, onGiftPaid, onGiftRefunded, readGift } from "./giftStore";
 import { toIsoSql } from "./gifts";
 import { onOwnMembership } from "./openChannelStore";
 import { PREMIUM_PERIOD_SECONDS, PREMIUM_PRICE, PREMIUM_STARS, STUDENT_GIFTS } from "./premium";
+import { PROFILE_PARAM } from "./profile";
 import { onMembership, setReachable } from "./reach";
-import { switchReminders, welcome } from "./reminders";
+import { meetByLink } from "./referralStore";
+import { resumeReminders, switchReminders, welcome } from "./reminders";
 import { onStory, type StoryMessage } from "./storyStore";
 
 const PAYLOAD_PREFIX = "premium:";
@@ -52,11 +54,16 @@ export async function listPremium(): Promise<Map<string, PremiumStatus>> {
 
 // ─── The bot ───
 
-/** A link that opens the Mini App in Telegram and gives it a parameter */
-export async function getMiniAppLink(param: string): Promise<string> {
+const getLink = async (way: "start" | "startapp", param: string): Promise<string> => {
   const { username } = await callBotApi<{ username: string }>("getMe");
-  return `https://t.me/${username}?startapp=${param}`;
-}
+  return `https://t.me/${username}?${way}=${param}`;
+};
+
+/** A link that opens the Mini App in Telegram and gives it a parameter */
+export const getMiniAppLink = (param: string) => getLink("startapp", param);
+
+/** A link that opens the chat with the bot first. Whoever presses "Start" there can get its messages from then on */
+export const getChatLink = (param: string) => getLink("start", param);
 
 export async function createPremiumInvoice(userId: string): Promise<string> {
   await ensureWebhook(); // without it payments can't be confirmed
@@ -112,6 +119,13 @@ const TERMS_TEXT = `Qooduq Premium shartlari
 
 const STOP_TEXT =
   "Mayli, endi darslarni eslatmayman 🤐\n\nFikringiz o'zgarsa, /start bosing yoki ilovada Profil → Eslatmalar bo'limidan yoqing.";
+
+const HELLO = "Qooduqqa xush kelibsiz! 👋\n\n";
+const HELLO_TEXT = `${HELLO}Ingliz tilini o'rganishni boshlash uchun ilovani oching.`;
+const INVITED_TEXT = (name: string) =>
+  `${HELLO}${name || "Do'stingiz"} sizni ingliz tilini birga o'ynab o'rganishga taklif qildi.\n\nBoshlash uchun ilovani oching.`;
+const PROFILE_TEXT = (name: string) =>
+  `${HELLO}${name || "Do'stingiz"} sizga Qooduqdagi profilini yubordi. Ko'rish uchun pastdagi tugmani bosing.`;
 
 /** Handles one update. The returned object is a Bot API call that Telegram runs for us. */
 export async function handleUpdate(update: Update): Promise<object | null> {
@@ -203,11 +217,18 @@ export async function handleUpdate(update: Update): Promise<object | null> {
     return answer ? reply(answer, { reply_markup: { remove_keyboard: true } }) : null;
   }
   switch (message.text?.split(/[\s@]/)[0]) {
-    case "/start":
+    case "/start": {
+      const param = message.text!.split(/\s+/)[1];
+      const sender = await meetByLink(toUserId(message.chat.id), param);
+      // Behind a link there is the same button "Start", but then nobody has asked for the reminders
+      if (!param) await resumeReminders(message.chat.id);
       await welcome(message.chat.id);
-      return reply("Qooduqqa xush kelibsiz! 👋\n\nIngliz tilini o'rganishni boshlash uchun ilovani oching.", {
-        reply_markup: appButton("🚀 Ilovani ochish"),
+      const isProfile = sender && param.startsWith(PROFILE_PARAM);
+      const text = !sender || sender.isMe ? HELLO_TEXT : isProfile ? PROFILE_TEXT(sender.name) : INVITED_TEXT(sender.name);
+      return reply(text, {
+        reply_markup: isProfile ? appButton("👤 Profilni ochish", { start: param }) : appButton("🚀 Ilovani ochish"),
       });
+    }
     case "/stop":
       await switchReminders(message.chat.id, false);
       return reply(STOP_TEXT);

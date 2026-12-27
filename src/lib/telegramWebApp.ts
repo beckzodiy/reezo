@@ -77,8 +77,8 @@ const ASKED_KEY = "qooduq-asked-messages";
 let hasSaidYes = false;
 
 /**
- * Like allowMessages(), but a student is asked only once on a phone. Who comes through a friend's link has never started the
- * bot, so without this the bot could not write to them. Old versions of Telegram may never answer: don't let anything wait.
+ * Like allowMessages(), but a student is asked only once on a phone. Who comes through a link that opens the app at once has never
+ * started the bot, so without this the bot could not write to them. Old versions of Telegram may never answer: don't let anything wait.
  */
 export async function askOnceForMessages(): Promise<boolean> {
   if (hasSaidYes || supports("6.9")?.initDataUnsafe.user?.allows_write_to_pm) return true;
@@ -134,6 +134,10 @@ export function useBackButton(onBack: (() => void) | null) {
     };
   }, [isActive]);
 }
+
+/** What stood in the link that has led here: Telegram tells it, or the button under a message of the bot (appButton in botApi.ts) */
+export const getStartParam = (): string | undefined =>
+  getWebApp()?.initDataUnsafe.start_param ?? new URLSearchParams(window.location.search).get("start") ?? undefined;
 
 export function openTelegramLink(url: string) {
   const app = getWebApp();

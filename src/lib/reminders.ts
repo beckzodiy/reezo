@@ -192,9 +192,13 @@ export async function switchReminders(chat: number, isOn: boolean) {
     .run();
 }
 
-/** Bo'ta waves to somebody who starts the bot, and will remind them of the lessons. */
-export async function welcome(chat: number) {
+/** Who has said /stop gets the reminders again */
+export async function resumeReminders(chat: number) {
   await d1().prepare("UPDATE profiles SET reminders = 1 WHERE userId = ? AND reminders = 0").bind(toUserId(chat)).run();
+}
+
+/** Bo'ta waves to somebody who starts the bot */
+export async function welcome(chat: number) {
   try {
     const { hello } = await findStickers();
     if (hello) await callBotApi("sendSticker", { chat_id: chat, sticker: hello, disable_notification: true });

@@ -215,6 +215,16 @@ was tried too.
 
 Not tried: a real phone, and whether more students stay. Compare the numbers above with those of a week after it is live.
 
+## What they showed for links that open the chat first
+
+| What | Result |
+| --- | --- |
+| Invitations and links of profiles, with a pretend Telegram | 26 checks: who has sent it is named, a friend counts once and only when the app opens, the first of two friends counts, never oneself or an old account, wrong links, seven friends bring one present and one message, links from before still work |
+| *Start* behind a link after `/stop` | the reminders stay off. Only a plain `/start` turns them on again |
+| The buttons of the bot in the browser, 375 × 667 | the profile of the friend, the own one, and for a new student the welcome and the first lesson |
+
+Not tried: a real Telegram. Compare after a week how many new students have a chat with the bot (table `unreachable`).
+
 ## What they showed for the IELTS mock exam
 
 | What | Result |

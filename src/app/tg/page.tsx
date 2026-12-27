@@ -15,7 +15,7 @@ import { EXAM, SKILL_NAMES } from "@/lib/skills";
 import { playEffect } from "@/lib/sound";
 import type { StartPage } from "@/lib/botApi";
 import { TEST_PARAM } from "@/lib/tests";
-import { getWebApp, supports, useBackButton } from "@/lib/telegramWebApp";
+import { getStartParam, getWebApp, supports, useBackButton } from "@/lib/telegramWebApp";
 import CollectionView from "@/components/tg/CollectionView";
 import ItemPanel, { type Shown } from "@/components/tg/collection/ItemPanel";
 import { useCollection } from "@/components/tg/collection/useCollection";
@@ -158,7 +158,7 @@ export default function TelegramMiniApp() {
       setToken(session.token);
       setStatus("ready");
       // The QR code of a student opens the profile
-      const param = getWebApp()?.initDataUnsafe.start_param;
+      const param = getStartParam();
       if (param?.startsWith(PROFILE_PARAM)) {
         const publicId = param.slice(PROFILE_PARAM.length);
         open(publicId === profile.publicId ? { name: "mine" } : { name: "student", publicId });
@@ -198,7 +198,7 @@ export default function TelegramMiniApp() {
     followTelegram();
     app.onEvent("themeChanged", followTelegram);
     // t.me/<bot>?startapp=<lesson id> opens that lesson directly
-    if (app.initDataUnsafe.start_param) setLessonId(app.initDataUnsafe.start_param);
+    setLessonId(getStartParam() ?? null);
     void login(app.initData);
   }, [login]);
 

@@ -157,7 +157,7 @@ export async function getAccount(admin: User, target: User): Promise<AccountDeta
         `SELECT (SELECT harvests FROM gardens WHERE userId = ?1) AS harvests,
                 (SELECT coalesce(sum(quantity), 0) FROM collectibles WHERE userId = ?1) AS things,
                 (SELECT englishLevel FROM users WHERE id = ?1) AS level,
-                (SELECT count(*) FROM referrals WHERE inviterId = ?1) AS friends,
+                (SELECT count(*) FROM referrals r JOIN users u ON u.id = r.userId WHERE r.inviterId = ?1) AS friends,
                 (SELECT u.name FROM referrals r JOIN users u ON u.id = r.inviterId WHERE r.userId = ?1) AS inviter`
       )
       .bind(target.id)

@@ -47,6 +47,10 @@ first page and the map show this level alone, so nobody has to look for it.
 **Get Premium for friends.** Last row of the first page, *Profil*, *QOODUQ Premium* or the sheet of the empty hearts →
 *Do'stlarni taklif qilish* → send the link → the seventh new friend switches a week on, and Bo'ta writes it.
 
+**Come through a friend.** Link or QR code → chat with the bot → *Start* → Bo'ta waves, and the bot says who has sent it →
+*Ilovani ochish*, or *Profilni ochish* for the link of a profile. So the bot can write to whoever comes, which it can't if a
+link opens the app at once.
+
 **Go somewhere else on the map.** Button with level and region at the top → list of the regions of the level with their
 progress → tap. Locked regions can be looked at, but not played.
 

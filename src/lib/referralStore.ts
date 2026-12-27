@@ -2,7 +2,7 @@ import { getRequestContext } from "@cloudflare/next-on-pages";
 import { findStickers, sendMessage, type Message } from "./botApi";
 import { SHOWN_PHOTO, type User } from "./db";
 import { giveGift } from "./gifts";
-import { getMiniAppLink } from "./payments";
+import { getChatLink } from "./payments";
 import { PROFILE_PARAM, toFirstName } from "./profile";
 import { DAYS_PER_GIFT, FRIENDS_PER_GIFT, INVITE_PARAM, type Referrals } from "./referrals";
 import { writeTo } from "./reach";
@@ -26,20 +26,41 @@ function d1() {
   return getRequestContext().env.DB;
 }
 
+/** Whose link it is. It counts whether the friend has sent the invitation or the own profile */
+function toPublicId(param: string | undefined): string | undefined {
+  const kind = [INVITE_PARAM, PROFILE_PARAM].find((start) => param?.startsWith(start));
+  return kind && param!.slice(kind.length);
+}
+
+/** Remembers who has brought somebody, and only the first one. ?1 is the new student, ?2 the time and ?3 whose link it is */
+const ADD_REFERRAL = `INSERT OR IGNORE INTO referrals (userId, inviterId, createdAt)
+  SELECT ?1, id, ?2 FROM users WHERE publicId = ?3 AND id <> ?1 AND status = 'active'`;
+
 /**
- * Remembers who has brought a new student. It counts whether the friend has sent the invitation or the own profile, and
- * only once for every new student. Accounts that were there before bring nothing.
+ * Somebody starts the bot, maybe through the link of a student. Who has no account yet gets one when the app opens, and only
+ * then the friend counts. Returns whose link it was, or null.
+ */
+export async function meetByLink(userId: string, param: string | undefined): Promise<{ name: string; isMe: boolean } | null> {
+  const publicId = toPublicId(param);
+  if (!publicId) return null;
+  const db = d1();
+  const [, senders] = await db.batch([
+    db.prepare(`${ADD_REFERRAL} AND NOT EXISTS (SELECT 1 FROM users WHERE id = ?1)`).bind(userId, Date.now(), publicId),
+    db.prepare("SELECT id, name FROM users WHERE publicId = ? AND status = 'active'").bind(publicId),
+  ]);
+  const sender = senders.results[0] as { id: string; name: string } | undefined;
+  return sender ? { name: toFirstName(sender.name), isMe: sender.id === userId } : null;
+}
+
+/**
+ * A student has opened the app. If the account is new, whoever has brought them gets the thanks: through a link to the bot
+ * (see above), or `param` of one that has opened the app. Accounts that were there before bring nothing.
  */
 export async function addReferral(user: User, param: string | undefined): Promise<void> {
-  const kind = [INVITE_PARAM, PROFILE_PARAM].find((start) => param?.startsWith(start));
-  if (!kind || Date.now() - Date.parse(user.createdAt) > NEW_MS) return;
-  const inviter = await d1()
-    .prepare(
-      `INSERT OR IGNORE INTO referrals (userId, inviterId, createdAt)
-       SELECT ?1, id, ?2 FROM users WHERE publicId = ?3 AND id <> ?1 AND status = 'active' RETURNING inviterId AS id`
-    )
-    .bind(user.id, Date.now(), param!.slice(kind.length))
-    .first<{ id: string }>();
+  if (Date.now() - Date.parse(user.createdAt) > NEW_MS) return;
+  const publicId = toPublicId(param);
+  if (publicId) await d1().prepare(ADD_REFERRAL).bind(user.id, Date.now(), publicId).run();
+  const inviter = await d1().prepare("SELECT inviterId AS id FROM referrals WHERE userId = ?").bind(user.id).first<{ id: string }>();
   // The new student does not have to wait for what the bot writes to somebody else
   if (inviter) getRequestContext().ctx.waitUntil(rewardFriends(inviter.id).catch((error) => console.error("Referral gift error:", error)));
 }
@@ -82,7 +103,7 @@ async function rewardFriends(inviterId: string): Promise<void> {
 /** What the student sends to friends. Whoever opens it for the first time counts as invited */
 export async function getInviteLink(userId: string): Promise<string> {
   const user = await d1().prepare("SELECT publicId FROM users WHERE id = ?").bind(userId).first<{ publicId: string }>();
-  return getMiniAppLink(INVITE_PARAM + user!.publicId);
+  return getChatLink(INVITE_PARAM + user!.publicId);
 }
 
 /** Friends who have come through this student and are still here */

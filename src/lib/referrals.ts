@@ -10,7 +10,10 @@ export const DAYS_PER_GIFT = 7;
  */
 export const FRIEND_XP_PART = 7;
 
-/** t.me/<bot>?startapp=i_<public id> opens the Mini App and tells who has sent the new student */
+/**
+ * t.me/<bot>?start=i_<public id> opens the chat with the bot and tells who has sent the new student. Older links open the Mini
+ * App at once, with "startapp"
+ */
 export const INVITE_PARAM = "i_";
 
 export interface Referrals {

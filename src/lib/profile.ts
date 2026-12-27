@@ -112,5 +112,5 @@ export const toFirstName = (name: string) => (name === NO_NAME ? "" : splitName(
 /** Opens the profile in Telegram, and not the chat */
 export const toTelegramLink = (telegram: string) => `https://t.me/${telegram}?profile`;
 
-/** t.me/<bot>?startapp=u_<public id> opens a profile */
+/** t.me/<bot>?start=u_<public id> opens the chat with a button for the profile, and with "startapp" the profile itself */
 export const PROFILE_PARAM = "u_";

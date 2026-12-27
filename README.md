@@ -128,8 +128,10 @@ Mini App sayt bilan birga deploy bo'ladi. Uni ochgan har bir kishi avtomatik kir
 Havolalar:
 - Ilovani ochish: `https://t.me/<bot>?startapp`
 - Aniq darsni ochish: `https://t.me/<bot>?startapp=yt-<YouTube video ID>`
-- O'quvchi profilini ochish (profildagi QR kod): `https://t.me/<bot>?startapp=u_<ochiq ID>`
-- O'quvchining taklifi (ilovani ochadi va kim olib kelganini eslab qoladi): `https://t.me/<bot>?startapp=i_<ochiq ID>`
+- O'quvchi profili (profildagi QR kod): `https://t.me/<bot>?start=u_<ochiq ID>`
+- O'quvchining taklifi: `https://t.me/<bot>?start=i_<ochiq ID>`
+
+Oxirgi ikkitasi avval bot bilan chatni ochadi. "Start" bosilgach, bot kim yuborganini aytadi va ilovani yoki profilni ochadigan tugma beradi, shuning uchun keyin unga yoza oladi. Ilovani to'g'ridan-to'g'ri ochadigan eski havolalar (`startapp=u_...`, `startapp=i_...`) ham ishlayveradi.
 
 ### Ingliz tili kursi
 
@@ -213,9 +215,9 @@ Dars qilmagan o'quvchiga Bo'ta kechqurun soat 19:00 da (Toshkent) botdan yozadi:
 
 - Kuniga ko'pi bilan bitta xabar. O'quvchi 1, 2, 4, 7 va 14 kun kelmasa yoziladi, keyin Bo'ta jim bo'ladi. O'quvchi yana dars qilsa, hisob boshidan boshlanadi. Hali birorta dars qilmaganlarga kelganidan 1, 4 va 14 kun keyin yoziladi.
 - Ilovani ochib, birinchi darsni qilmay chiqib ketgan yangi o'quvchiga Bo'ta bir soatdan keyin bir marta yozadi (soat 8:00 dan 21:00 gacha, kech kelganlarga ertalab). O'sha kuni unga boshqa eslatma bormaydi.
-- Do'stining havolasi bilan kelgan o'quvchi botni ishga tushirmagan bo'ladi, shuning uchun bot unga yoza olmaydi. Buning uchun Telegram oynasi ruxsat so'raydi: yangi o'quvchidan "Birinchi darsni boshlash" bosilganda, qolganlardan kunning birinchi mashg'ulotidan keyin. Bitta telefonda faqat bir marta so'raladi (`askOnceForMessages`, `src/lib/telegramWebApp.ts`).
+- Ilovani botni ishga tushirmay ochgan o'quvchiga (sinov havolasi yoki do'stining eski havolasi bilan) bot yoza olmaydi. Buning uchun Telegram oynasi ruxsat so'raydi: yangi o'quvchidan "Birinchi darsni boshlash" bosilganda, qolganlardan kunning birinchi mashg'ulotidan keyin. Bitta telefonda faqat bir marta so'raladi (`askOnceForMessages`, `src/lib/telegramWebApp.ts`).
 - Matnlar `src/lib/reminderTexts.ts`, kimga qachon yozilishi `src/lib/reminders.ts` faylida.
-- O'quvchi eslatmalarni botga `/stop` deb yozib yoki **Profil** → **Eslatmalar** sahifasida o'chiradi, `/start` ularni yana yoqadi. Adminlar shu sahifada o'zlariga namuna yubora oladi.
+- O'quvchi eslatmalarni botga `/stop` deb yozib yoki **Profil** → **Eslatmalar** sahifasida o'chiradi, `/start` ularni yana yoqadi (do'stining havolasi orqali bosilgan "Start" yoqmaydi). Adminlar shu sahifada o'zlariga namuna yubora oladi.
 - Bot stikerlarni emojisidan, u mos kelmasa, to'plamdagi o'rnidan topadi (`src/lib/botApi.ts`). To'plam topilmasa, xabar stikersiz ketadi.
 - Cloudflare Pages belgilangan vaqtda o'zi ishga tusha olmaydi, shuning uchun saytni kichik taymer chaqiradi: `workers/reminders`. U kechqurun eslatmalarni boshlaydi, har 10 daqiqada esa yangi kelganlarga yozdiradi, hikoyalarni va Premium kanalni tekshirtiradi, Premium tugashini eslattiradi va chala qolgan xabarlarni davom ettiradi. Uni alohida joylash kerak, o'zgartirilsa — yana:
 
@@ -284,8 +286,8 @@ Harakat, tebranish va tovush vaqtlari bitta joyda: `src/components/tg/garden/cel
 
 Havolasi orqali 7 ta yangi o'quvchi olib kelgan o'quvchiga 1 haftalik Premium o'zi yoqiladi, Bo'ta esa bu haqda botdan yozadi. Keyingi har 7 ta do'st yana bir hafta beradi.
 
-- Sonlar `src/lib/referrals.ts`, qoidalar va xabar matni `src/lib/referralStore.ts` faylida. Kim kimni olib kelgani `referrals` jadvalida, sovg'aning o'zi `premium_gifts` jadvalida turadi.
-- Do'st hisobga o'tishi uchun Qooduqni birinchi marta taklif yoki profil havolasidan (QR koddan) ochishi kerak. Oldindan hisobi borlar, bloklanganlar va o'quvchining o'zi hisoblanmaydi.
+- Sonlar `src/lib/referrals.ts`, qoidalar va xabar matni `src/lib/referralStore.ts` faylida. Kim kimni olib kelgani `referrals` jadvalida ("Start" bosilganda yoziladi, lekin hisob ochilgandagina sanaladi), sovg'aning o'zi `premium_gifts` jadvalida turadi.
+- Do'st hisobga o'tishi uchun botga taklif yoki profil havolasidan (QR koddan) kirib, ilovani birinchi marta ochishi kerak. Bir nechta do'stining havolasini bosgan bo'lsa, birinchisi hisoblanadi. Oldindan hisobi borlar, bloklanganlar va o'quvchining o'zi hisoblanmaydi.
 - Bitta sovg'a ikki marta berilmaydi. Premiumi bor o'quvchida hafta uning oxiriga qo'shiladi.
 - Bot faqat uni ishga tushirgan o'quvchiga yoza oladi, qolganlar sovg'ani ilovada ko'radi. Soat 21:00 dan 8:00 gacha xabar tovushsiz keladi.
 - Do'sti yig'gan har 7 XP uchun taklif qilgan o'quvchi ham 1 XP oladi (1/7, ya'ni 14,29%), do'stning XP'si kamaymaydi. Buni bazaning o'zi hisoblaydi: `migrations/0019_friend_xp.sql` dagi trigger har kun uchun `friends` turidagi bitta qator yozadi. Do'stning do'stidan XP kelmaydi. Bu XP reytingga qo'shiladi, kunlik maqsad, seriya va daraxtga esa qo'shilmaydi.
