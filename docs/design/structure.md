@@ -21,7 +21,7 @@ Tab bar
 └─ Profil     who I am ► what I have learned ► rewards ► my page ► learning ► what I have ► settings
 ```
 
-Before all that, once: the introduction, and then the question *Ingliz tilini qanchalik bilasiz?*
+Before all that, once: one page of welcome, the question *Ingliz tilini qanchalik bilasiz?*, and a very short first lesson.
 
 ## The main ways
 
@@ -30,10 +30,16 @@ Before all that, once: the introduction, and then the question *Ingliz tilini qa
 **Look at the journey.** *Kunlik missiyalar* → the map opens at the next mission → tap on its tile → lesson → back on the
 map, the tile is laid and the next one opens. Without hearts, the sheet with the hearts opens instead, as before.
 
-**Start at the right level.** First opening → introduction → one of the five levels → the first page offers its first
-mission. Who has already begun and chooses another level is asked once more: go on here, or at the new level. *Profil* →
-*Ingliz tili darajam* opens the same question again, and so does the last button in the list of the regions. The first page
-and the map show this level alone, so nobody has to look for it.
+**Start.** First opening → *Boshlash* → one of the five levels → *Birinchi darsni boshlash* → five exercises, without a page
+before them and without hearts → result → the page of the day → *Keyingi dars*, or the first page. Whoever has learned nothing yet
+gets into this lesson every time the app opens, unless a link or a button of the bot leads somewhere else.
+
+**Come back.** The first lesson of a day ends with the page of the day: the streak, and what waits tomorrow. On the first page
+the bonus of the day lies under Bo'ta's greeting until it is taken. The end of every lesson leads into the next one.
+
+**Go to another level.** Who has already begun and chooses another level is asked once more: go on here, or at the new
+level. *Profil* → *Ingliz tili darajam* opens the question again, and so does the last button in the list of the regions. The
+first page and the map show this level alone, so nobody has to look for it.
 
 **Get Premium for friends.** Last row of the first page, *Profil*, *QOODUQ Premium* or the sheet of the empty hearts →
 *Do'stlarni taklif qilish* → send the link → the seventh new friend switches a week on, and Bo'ta writes it.

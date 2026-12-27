@@ -12,13 +12,18 @@ import GardenCanvas from "../garden/GardenCanvas";
 import { getStageName, T } from "../garden/texts";
 import { useTheme } from "../garden/useTheme";
 import { Flame } from "../home/DayCard";
+import { isNewcomer } from "../progress";
 import type { GameState } from "../types";
 import { Art, Bar, Dots } from "../ui";
+import DayPage from "./DayPage";
 import { BOTA, BUTTON, Confetti, Message, Player, QUIET_BUTTON, Screen } from "./parts";
 
 const NO_PAD = { top: 0, bottom: 0 };
 
-/** The end of a lesson or an exercise: saves it, shows what it has brought, and how the tree has grown. */
+/**
+ * The end of a lesson or an exercise: saves it, shows what it has brought and how the tree has grown, and once a day the
+ * streak with what waits tomorrow.
+ */
 export default function Finish({
   title,
   caption,
@@ -29,6 +34,7 @@ export default function Finish({
   game,
   goal,
   onSave,
+  onNext,
   onClose,
   children,
 }: {
@@ -48,16 +54,22 @@ export default function Finish({
   goal: number;
   /** Throws if that did not work */
   onSave: () => Promise<unknown>;
+  /** Opens the next lesson of the course */
+  onNext?: () => void;
   onClose: () => void;
   children?: ReactNode;
 }) {
   const [saving, setSaving] = useState<"yes" | "no" | "failed">("yes");
-  const [showsTree, setShowsTree] = useState(false);
+  const [page, setPage] = useState<"result" | "tree" | "day">("result");
   const { garden } = game;
-  // A chest comes next if the lesson has brought one, so then only a new stage is worth another screen
+  /** Comes when this closes */
+  const hasChest = garden.chests > before.garden.chests;
+  /** The first thing that was learned today */
+  const isNewDay = before.todayXp === 0 && game.todayXp > 0;
+  // If something else comes next, only a new stage is worth another screen
   const hasGrown =
-    getStage(garden) > getStage(before.garden) ||
-    (garden.growth > before.garden.growth && garden.chests <= before.garden.chests);
+    getStage(garden) > getStage(before.garden) || (garden.growth > before.garden.growth && !hasChest && !isNewDay);
+  const nextPage = page === "result" && hasGrown ? "tree" : page !== "day" && isNewDay ? "day" : null;
 
   const save = async () => {
     setSaving("yes");
@@ -74,29 +86,29 @@ export default function Finish({
     if (hasStarted.current) return;
     hasStarted.current = true;
     void save();
-    void preloadMoves(["idle", "happy"]); // for the tree
+    void preloadMoves(before.todayXp === 0 ? ["streak"] : ["idle", "happy"]); // for the page after this one
     if (isWon) vibrate("medium");
   });
 
-  // Bo'ta is heard first, so the flame waits until it is silent
-  const hasNewDay = saving === "no" && game.streak > before.streak;
-  useEffect(() => {
-    if (!hasNewDay || showsTree) return;
-    const timer = setTimeout(() => playEffect("streak"), 2300);
-    return () => clearTimeout(timer);
-  }, [hasNewDay, showsTree]);
-
-  if (showsTree)
+  // The next lesson does not come before a chest
+  const canGoOn = !nextPage && !hasChest && onNext;
+  const buttons = (
+    <div className="flex gap-2.5">
+      {canGoOn && (
+        <button type="button" onClick={onClose} className="tg-button-plain flex-shrink-0 rounded-full px-6 font-heading font-bold">
+          Yopish
+        </button>
+      )}
+      <button type="button" onClick={nextPage ? () => setPage(nextPage) : canGoOn || onClose} className={BUTTON}>
+        {canGoOn ? "Keyingi dars" : "Davom etish"}
+      </button>
+    </div>
+  );
+  if (page !== "result")
     return (
       <Player progress={null} isFree onClose={onClose}>
-        <Screen
-          footer={
-            <button type="button" onClick={onClose} className={BUTTON}>
-              Davom etish
-            </button>
-          }
-        >
-          <Growth before={before.garden} after={garden} />
+        <Screen footer={buttons}>
+          {page === "tree" ? <Growth before={before.garden} after={garden} /> : <DayPage game={game} isFirst={isNewcomer(before)} />}
         </Screen>
       </Player>
     );
@@ -110,30 +122,25 @@ export default function Finish({
       <Screen
         hasOpenTop
         footer={
-          <>
-            {saving === "failed" && (
+          saving === "yes" ? (
+            <button type="button" disabled className={BUTTON}>
+              <Dots />
+            </button>
+          ) : saving === "no" ? (
+            buttons
+          ) : (
+            <>
               <p role="alert" className="mb-3 text-center text-sm text-tg-red-text">
                 Natija saqlanmadi. Internetni tekshirib, qayta urinib ko&apos;ring.
               </p>
-            )}
-            <button
-              type="button"
-              disabled={saving === "yes"}
-              onClick={() => {
-                if (saving === "failed") void save();
-                else if (hasGrown) setShowsTree(true);
-                else onClose();
-              }}
-              className={BUTTON}
-            >
-              {saving === "yes" ? <Dots /> : saving === "failed" ? "Qayta urinish" : "Davom etish"}
-            </button>
-            {saving === "failed" && (
+              <button type="button" onClick={() => void save()} className={BUTTON}>
+                Qayta urinish
+              </button>
               <button type="button" onClick={onClose} className={QUIET_BUTTON}>
                 Chiqish
               </button>
-            )}
-          </>
+            </>
+          )
         }
       >
         {isWon && <Confetti />}

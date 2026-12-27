@@ -6,6 +6,7 @@ import { findPlace, levelOf } from "@/lib/coursePlace";
 import { vibrate } from "@/lib/haptics";
 import { playEffect } from "@/lib/sound";
 import { useBackButton, useSwipeLock } from "@/lib/telegramWebApp";
+import { isNewcomer } from "../progress";
 import Bota from "../bota/Bota";
 import { getRegion } from "../map/places";
 import { BUTTON, QUIET_BUTTON, Screen } from "../player/parts";
@@ -39,6 +40,7 @@ export default function LevelQuestion({
 
   const here = findPlace(game).current;
   const hasBegun = game.courseDone.length > 0;
+  const isNew = isNewcomer(game) && game.level === null;
   /** The first lesson that is not finished from the beginning of the level on */
   const there = level === null ? undefined : findPlace({ ...game, startLevel: level }).current;
   const hasTwoWays = hasBegun && here && there && here !== there && levelOf(here) !== level;
@@ -89,7 +91,7 @@ export default function LevelQuestion({
               </p>
             )}
             <button type="button" onClick={goOn} disabled={isSaving || (asksPlace ? isStart : level) === null} className={BUTTON}>
-              {isSaving ? <Dots /> : T.go}
+              {isSaving ? <Dots /> : isNew ? T.first : T.go}
             </button>
             {(canPutOff || asksPlace || game.level !== null) && (
               <button type="button" onClick={canPutOff ? onClose : back} disabled={isSaving} className={QUIET_BUTTON}>
@@ -103,7 +105,7 @@ export default function LevelQuestion({
           <div className="flex items-center gap-4">
             <Bota key={String(asksPlace)} move={asksPlace ? "please" : "think"} className="w-[clamp(3.75rem,10vh,5.5rem)] flex-shrink-0" />
             <p className="tg-bubble min-w-0 flex-1 rounded-2xl px-4 py-3 text-sm">
-              {asksPlace ? T.place.kept : game.level === null && hasBegun ? T.news : T.text}
+              {asksPlace ? T.place.kept : isNew ? T.easy : game.level === null && hasBegun ? T.news : T.text}
             </p>
           </div>
           <h1 className="mt-3 text-center font-heading text-2xl font-bold leading-tight max-[374px]:text-xl">{title}</h1>
@@ -139,7 +141,7 @@ export default function LevelQuestion({
                   </Choice>
                 ))}
           </div>
-          {!asksPlace && <p className="tg-hint mt-2 text-center text-[0.8125rem] leading-tight">{T.unsure}</p>}
+          {!asksPlace && !isNew && <p className="tg-hint mt-2 text-center text-[0.8125rem] leading-tight">{T.unsure}</p>}
         </div>
       </Screen>
     </div>

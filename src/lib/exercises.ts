@@ -197,6 +197,19 @@ export function buildExercises(lesson: CourseLesson, random: Random = Math.rando
   ];
 }
 
+/** The very first lesson of a student: the easiest exercises of a lesson, so that it is over in a minute or two */
+export function buildFirst(lesson: CourseLesson, random: Random = Math.random): Exercise[] {
+  const { picture, pairs, build, gap } = getMakers(lesson, random);
+  const [shortest, ...others] = [...lesson.sentences].sort((a, b) => a.en.length - b.en.length);
+  return [
+    picture(lesson.words[0]),
+    picture(lesson.words[1]),
+    pairs(lesson.words.slice(0, 4)),
+    gap(others.find((sentence) => sentence.gap)!),
+    build(shortest, "uz"),
+  ];
+}
+
 const [TRUE, FALSE] = ["To'g'ri", "Noto'g'ri"];
 
 /** The questions about a text or a recording, in the same order, because the answers come one after another in it */

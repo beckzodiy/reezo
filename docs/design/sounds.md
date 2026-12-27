@@ -20,7 +20,7 @@ so nothing has to be licensed and nobody has to be named.
 | `reward-item.mp3` | Something new belongs to the student | `reward` | 1.0 s |
 | `reward-xp.mp3` | The daily bonus | `xp` | 0.7 s |
 | `reward-coins.mp3` | The harvest is sold | `coins` | 0.8 s |
-| `streak-up.mp3` | The first exercise of a day, after Bo'ta has finished | `streak` | 1.1 s |
+| `streak-up.mp3` | The page of the day, after the first exercise of a day | `streak` | 1.1 s |
 | `mission-done.mp3` | Back on the map after a mission, while its tile is laid | `mission` | 1.2 s |
 | `card-flip.mp3` | A flashcard is turned | `flip` | 0.4 s |
 

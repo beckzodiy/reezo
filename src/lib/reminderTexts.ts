@@ -4,23 +4,28 @@ import type { Message } from "./botApi";
 
 /** After how many days without learning the bot writes, with longer and longer breaks. Then it stays quiet */
 export const STEPS = [1, 2, 4, 7, 14] as const;
-export type Step = (typeof STEPS)[number];
+/** 0 is for those who have come a moment ago and left without the first lesson */
+export type Step = (typeof STEPS)[number] | 0;
 /** The same for those who have not learned anything yet, counted from the day on which they came */
 export const FIRST_STEPS = [1, 4, 14] as const satisfies readonly Step[];
 
 type Reminder = Omit<Message, "button">;
 
-/** For those who have not learned anything yet: on the first step, and later */
-const FIRST_LESSON: [Reminder, Reminder] = [
-  {
+/** For those who have not learned anything yet */
+const FIRST_LESSON: Record<0 | (typeof FIRST_STEPS)[0 | 1], Reminder> = {
+  0: {
     sticker: "hello",
-    text: "Salom{, name}! Men Bo'taman 🐪\n\nBirinchi darsingiz tayyor, unga besh daqiqa ham yetadi. Boshlaymizmi?",
+    text: "Salom{, name}! Men Bo'taman 🐪\n\nBirinchi darsingiz juda qisqa: bir-ikki daqiqa yetadi. Sinab ko'ramizmi?",
   },
-  {
+  1: {
+    sticker: "tea",
+    text: "Choy damladim, birinchi darsingiz ham tayyor{, name} 🍵\n\nChoy sovigunicha tugatib ulguramiz. Boshlaymizmi?",
+  },
+  4: {
     sticker: "read",
-    text: "Kitobimni ochib, sizni kutyapman{, name} 📖\n\nBirinchi darsda inglizcha salomlashishni o'rganamiz. Qani, ketdik!",
+    text: "Kitobimni ochib, sizni kutyapman{, name} 📖\n\nBirinchi dars bir-ikki daqiqada tugaydi. Qani, ketdik!",
   },
-];
+};
 
 /** For those who have learned on the last two days or longer, but not today yet */
 const STREAK: Reminder[] = [
@@ -38,11 +43,11 @@ const STREAK: Reminder[] = [
   },
 ];
 
-const AWAY: Record<Exclude<Step, 14>, Reminder[]> = {
+const AWAY: Record<Exclude<Step, 0 | 14>, Reminder[]> = {
   1: [
     {
       sticker: "ok",
-      text: "Kecha zo'r boshladingiz{, name}! 👍\n\nBugun ham bitta dars qilsangiz, seriyangiz 2 kunga yetadi.",
+      text: "Kecha zo'r boshladingiz{, name}! 👍\n\nBugun kunlik bonusingiz kattaroq. Bitta dars qilsangiz, seriyangiz ham 2 kunga yetadi.",
     },
     {
       sticker: "think",
@@ -100,7 +105,7 @@ export interface Occasion {
 
 function choose({ step, hasLearned, streak }: Occasion): { choices: Reminder[]; button: string } {
   if (step === 14) return { choices: [LAST], button: "🐪 Darsga qaytish" };
-  if (!hasLearned) return { choices: [FIRST_LESSON[step === 1 ? 0 : 1]], button: "🚀 Birinchi dars" };
+  if (!hasLearned || step === 0) return { choices: [FIRST_LESSON[step === 0 || step === 1 ? step : 4]], button: "🚀 Birinchi dars" };
   if (step === 1 && streak > 1) return { choices: STREAK, button: "🔥 Seriyani saqlash" };
   return { choices: AWAY[step], button: "🐪 Darsga qaytish" };
 }

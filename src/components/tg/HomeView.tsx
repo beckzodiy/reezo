@@ -13,13 +13,13 @@ import { countKnown } from "./cards/memory";
 import { countScenes } from "./film/memory";
 import { useTheme } from "./garden/useTheme";
 import { HeartCount } from "./Hearts";
-import DayCard from "./home/DayCard";
+import DayCard, { TaskButton } from "./home/DayCard";
 import { greet } from "./home/greeting";
 import SectionCard, { type Accent } from "./home/SectionCard";
 import { H } from "./home/texts";
 import WeekCard from "./home/WeekCard";
 import { getPicture, getRegion, getSight, readProgress } from "./map/places";
-import { formatXp, getNextLesson } from "./progress";
+import { formatXp, getNextLesson, isNewcomer } from "./progress";
 import { SKILL_TEXTS } from "./skills/texts";
 import { getSkillPicture } from "./smallPicture";
 import { Art, Bar } from "./ui";
@@ -95,7 +95,21 @@ export default function HomeView({
         </button>
       </header>
 
-      <Bubble move={greeting.move}>{greeting.text}</Bubble>
+      <Bubble move={greeting.move}>
+        {greeting.text}
+        {/* A present for coming back. Whoever is new gets the first lesson before it */}
+        {!game.bonusClaimed && !isNewcomer(game) && (
+          <TaskButton
+            label={
+              <>
+                <Art name="gift" className="-ml-1 h-7 w-7 max-[359px]:hidden" /> {H.bonus.button(game.bonusXp)}
+              </>
+            }
+            className="mt-2.5 w-full whitespace-nowrap"
+            onClick={onBonus}
+          />
+        )}
+      </Bubble>
 
       <Missions game={game} next={inCourse ?? video} isDark={isDark} onStudy={onStudy} onOpen={() => onNavigate("course")} />
       <ul className="mb-8 mt-3 grid grid-cols-2 gap-3">

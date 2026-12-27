@@ -7,6 +7,7 @@ import type { Intro } from "@/lib/gifts";
 import { vibrate } from "@/lib/haptics";
 import { playEffect } from "@/lib/sound";
 import { useBackButton, useSwipeLock } from "@/lib/telegramWebApp";
+import Bota from "../bota/Bota";
 import { BEATS, type Beat } from "../garden/celebration";
 import GardenCanvas, { type GardenHandle } from "../garden/GardenCanvas";
 import { useTheme } from "../garden/useTheme";
@@ -24,14 +25,18 @@ const FADE_MS = 250;
 /**
  * An introduction over the whole app: the welcome, Premium that was bought, or Premium as a gift. The island of the
  * life tree stands in the middle and turns to another side on every page. `onClose` is called when it is over or skipped.
+ * A new student sees only one page of the welcome, with pictures, because the 3D garden would take too long to load.
  */
 export default function IntroOverlay({
   intro,
+  isAgain,
   species: own,
   until,
   onClose,
 }: {
   intro: Intro;
+  /** The student has opened it from the profile */
+  isAgain: boolean;
   /** The tree of the student */
   species: Species;
   /** The day on which Premium ends */
@@ -39,15 +44,16 @@ export default function IntroOverlay({
   onClose: () => void;
 }) {
   const celebration = intro.kind === "welcome" ? null : intro.kind;
+  const isFirst = !celebration && !isAgain;
   const theme = useTheme();
   const scene = useRef<GardenHandle>(null);
-  const [mode, setMode] = useState<"waiting" | "3d" | "flat">(() => (canTry() ? "waiting" : "flat"));
+  const [mode, setMode] = useState<"waiting" | "3d" | "flat">(() => (!isFirst && canTry() ? "waiting" : "flat"));
   /** Goes up when the garden is there, also when it had to be built again */
   const [round, setRound] = useState(0);
   const [page, setPage] = useState(0);
   const [isOpen, setOpen] = useState(!celebration);
   const [isLeaving, setLeaving] = useState(false);
-  const pages = getPages(intro, until, isOpen);
+  const pages = getPages(intro, until, isOpen, isAgain);
   const { title, text, quote, yaw, hero = null, trees, flatTrees } = pages[page];
   const isLast = page === pages.length - 1;
 
@@ -230,7 +236,7 @@ export default function IntroOverlay({
       <button
         type="button"
         onClick={close}
-        className="tg-over tg-press relative z-10 -mb-4 min-h-[2.75rem] self-end rounded-full px-4 text-sm font-bold"
+        className={`tg-over tg-press relative z-10 -mb-4 min-h-[2.75rem] self-end rounded-full px-4 text-sm font-bold ${isFirst ? "invisible" : ""}`}
         style={{ marginTop: "calc(var(--tg-top) + 0.75rem)" }}
       >
         {I.skip}
@@ -241,6 +247,7 @@ export default function IntroOverlay({
         className="tg-over relative z-10 mx-auto flex min-h-0 w-full max-w-md flex-col rounded-[2rem] px-5 pb-5 pt-6 text-center"
         style={{ marginBottom: "max(0.75rem, var(--tg-bottom))" }}
       >
+        {isFirst && <Bota move="hello" className="pointer-events-none absolute bottom-full right-5 -mb-3 w-[clamp(5rem,17vh,8rem)]" />}
         <div aria-live="polite" className="flex min-h-[5.75rem] touch-pan-y flex-col overflow-y-auto overscroll-contain [justify-content:safe_center]">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={title} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.18 }}>
@@ -250,21 +257,25 @@ export default function IntroOverlay({
             </motion.div>
           </AnimatePresence>
         </div>
-        <div role="group" aria-label={I.pages} className="my-1 flex flex-shrink-0 justify-center">
-          {pages.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              aria-label={I.page(i + 1)}
-              aria-current={i === page ? "step" : undefined}
-              disabled={!isOpen}
-              onClick={() => turnTo(i)}
-              className="grid h-11 w-9 place-items-center"
-            >
-              <span className={`block h-2 rounded-full transition-all duration-300 ${i === page ? "w-6 bg-tg-main" : "w-2 bg-tg-line"}`} />
-            </button>
-          ))}
-        </div>
+        {isFirst ? (
+          <div className="h-4 flex-shrink-0" />
+        ) : (
+          <div role="group" aria-label={I.pages} className="my-1 flex flex-shrink-0 justify-center">
+            {pages.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={I.page(i + 1)}
+                aria-current={i === page ? "step" : undefined}
+                disabled={!isOpen}
+                onClick={() => turnTo(i)}
+                className="grid h-11 w-9 place-items-center"
+              >
+                <span className={`block h-2 rounded-full transition-all duration-300 ${i === page ? "w-6 bg-tg-main" : "w-2 bg-tg-line"}`} />
+              </button>
+            ))}
+          </div>
+        )}
         <button
           type="button"
           disabled={!isOpen}

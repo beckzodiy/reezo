@@ -51,6 +51,8 @@ export interface PlayerApp {
   hearts: HeartState;
   onLoseHeart: () => void;
   onBuyPremium: BuyPremium;
+  /** Opens the next lesson of the course. Missing if there is none, or no heart for it */
+  onNext?: () => void;
   onClose: () => void;
 }
 
@@ -72,12 +74,14 @@ export default function ExercisePlayer({
   onBuyPremium,
   onFinish,
   onLeave,
+  onNext,
   onClose,
 }: PlayerApp & {
   /** Makes the exercises, once at the start */
   build: () => Exercise[];
   costsHearts: boolean;
   startLabel: string;
+  /** Explains what comes. Without it the first exercise comes at once */
   intro: ReactNode;
   /** Stands above every question */
   help?: ReactNode;
@@ -94,7 +98,7 @@ export default function ExercisePlayer({
 }) {
   const [run, setRun] = useState<Run>(() => {
     const queue = build();
-    return { queue, total: queue.length, position: -1, errors: 0, mistakes: [], inRow: 0 };
+    return { queue, total: queue.length, position: intro ? -1 : 0, errors: 0, mistakes: [], inRow: 0 };
   });
   const [answer, setAnswer] = useState("");
   const [verdict, setVerdict] = useState<Verdict | null>(null);
@@ -189,6 +193,7 @@ export default function ExercisePlayer({
         game={game}
         goal={goal}
         onSave={() => onFinish(outcome)}
+        onNext={onNext}
         onClose={onClose}
       />
     );
@@ -309,6 +314,7 @@ export default function ExercisePlayer({
       right={costsHearts && <HeartCount hearts={hearts} />}
       isFree={position < 0 || (isOut && !verdict)}
       thing={thing}
+      leaving={`Yana ${total - solved} ta savol qoldi, xolos! Hozir chiqsangiz, natijangiz saqlanmaydi.`}
       onClose={leave}
     >
       {screen}

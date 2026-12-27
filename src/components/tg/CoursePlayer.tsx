@@ -1,7 +1,7 @@
 "use client";
 
 import { COURSE, type CourseLesson } from "@/lib/course";
-import { buildExercises } from "@/lib/exercises";
+import { buildExercises, buildFirst } from "@/lib/exercises";
 import { XP } from "@/lib/xp";
 import Bota from "./bota/Bota";
 import { SayButton } from "./ExerciseView";
@@ -13,9 +13,12 @@ import { Art, Marked } from "./ui";
 export default function CoursePlayer({
   lesson,
   isRepeat,
+  isFirst,
   ...app
 }: PlayerApp & {
   lesson: CourseLesson;
+  /** The student has never learned anything here. Then it is very short, begins at once and costs no hearts */
+  isFirst: boolean;
   /** Finished before, so it costs no hearts and gives fewer XP. Lessons skipped by choosing a level are not finished */
   isRepeat: boolean;
   onFinish: (outcome: Outcome) => Promise<unknown>;
@@ -24,11 +27,11 @@ export default function CoursePlayer({
   const unit = COURSE.findIndex((u) => u.lessons.includes(lesson));
   return (
     <ExercisePlayer
-      build={() => buildExercises(lesson)}
-      costsHearts={!isRepeat}
+      build={() => (isFirst ? buildFirst(lesson) : buildExercises(lesson))}
+      costsHearts={!isRepeat && !isFirst}
       startLabel={isRepeat ? "Boshlash" : `Boshlash +${XP.course} XP`}
-      intro={<Intro lesson={lesson} unit={unit} isRepeat={isRepeat} />}
-      title={lesson.isReview ? `${unit + 1}-bo'lim yakunlandi!` : "Dars yakunlandi!"}
+      intro={isFirst ? null : <Intro lesson={lesson} unit={unit} isRepeat={isRepeat} />}
+      title={isFirst ? "Birinchi darsingiz yakunlandi!" : lesson.isReview ? `${unit + 1}-bo'lim yakunlandi!` : "Dars yakunlandi!"}
       finalMove={lesson.isReview ? "trophy" : undefined}
       {...app}
     />

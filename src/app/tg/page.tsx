@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Script from "next/script";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { COURSE_LESSONS, type CourseLesson } from "@/lib/course";
+import { findPlace } from "@/lib/coursePlace";
 import { useDeviceSettings } from "@/lib/deviceSettings";
 import type { Intro } from "@/lib/gifts";
 import type { MockState } from "@/lib/mock";
@@ -45,7 +46,7 @@ import ProfileView from "@/components/tg/profile/ProfileView";
 import Screens, { type OpenScreen } from "@/components/tg/profile/Screens";
 import Toast from "@/components/tg/profile/Toast";
 import { useProfile } from "@/components/tg/profile/useProfile";
-import { getNewRewards, getNextLesson } from "@/components/tg/progress";
+import { getNewRewards, getNextLesson, isNewcomer } from "@/components/tg/progress";
 import RatingView from "@/components/tg/RatingView";
 import RewardOverlay from "@/components/tg/RewardOverlay";
 import Sheet from "@/components/tg/Sheet";
@@ -65,7 +66,8 @@ const LEAVE_MS = 300;
 
 /** What is being done. It covers everything, even the tab bar */
 type Playing =
-  | { kind: "lesson"; lesson: CourseLesson; isRepeat: boolean }
+  /** The first one of a new student is very short */
+  | { kind: "lesson"; lesson: CourseLesson; isRepeat: boolean; isFirst: boolean }
   | { kind: "mistakes" }
   /** An exercise for one of the four skills, a deck of cards, a scene of a film, or an exam for practice */
   | { kind: "exercise"; id: string }
@@ -74,6 +76,13 @@ type Playing =
 
 const OVERLAYS: readonly string[] = ["course", "lessons", "cards", "film", ...SKILL_NAMES, EXAM, "practice"] satisfies Overlay[];
 const isOverlay = (view: View): view is Overlay => OVERLAYS.includes(view);
+
+const toFirstLesson = (game: GameState): Playing => ({
+  kind: "lesson",
+  lesson: findPlace(game).current ?? COURSE_LESSONS[0],
+  isRepeat: false,
+  isFirst: true,
+});
 
 export default function TelegramMiniApp() {
   const [status, setStatus] = useState<"loading" | "error" | "ready">("loading");
@@ -99,6 +108,8 @@ export default function TelegramMiniApp() {
   const [dialog, setDialog] = useState<"hearts" | "streak" | "chest" | "story" | null>(null);
   /** Chests before the lesson. A new one is shown when the lesson closes */
   const chestsBefore = useRef(0);
+  /** Whoever has learned nothing yet gets into the first lesson by itself, unless something else was to be opened */
+  const opensFirstLesson = useRef(false);
   /** An introduction that the student wants to see again */
   const [replay, setReplay] = useState<Intro | null>(null);
   /** The question for the level of English: opened from the profile or the map, or put off until the app is opened again */
@@ -160,6 +171,10 @@ export default function TelegramMiniApp() {
       if (asked === "mockWorks" && profile.canTeach) open({ name: "mockWorks" });
       // Whoever has closed the app in the middle of the exam has to be back in a minute
       if (asked === "mock" || hasOpenMock()) setOverlay(EXAM);
+      const isLed = !!asked || hasOpenMock() || !!param?.startsWith(TEST_PARAM) || lessons.some(({ id }) => id === param);
+      opensFirstLesson.current = !isLed && !profile.canTeach && isNewcomer(state);
+      // Otherwise it comes after the question for the level
+      if (opensFirstLesson.current && !state.intro && state.level !== null) setPlaying(toFirstLesson(state));
     } catch (problem) {
       setError(toMessage(problem));
       setStatus("error");
@@ -221,17 +236,19 @@ export default function TelegramMiniApp() {
   // The ranking and the profile need these at once, so they are loaded before
   useEffect(() => void fetch(SYMBOLS).catch(() => {}), []);
 
-  // The garden and the exercises are big, so they are loaded before somebody opens them, unless the phone saves data
+  // The garden and the exercises are big, so they are loaded before somebody opens them, unless the phone saves data. A new
+  // student does not need them yet, and the first lesson must not wait for them
   const species = game?.garden.species;
+  const isNew = !game || isNewcomer(game);
   useEffect(() => {
-    if (!species || savesData()) return;
+    if (!species || isNew || savesData()) return;
     const timer = setTimeout(() => {
       preloadTiles();
       preloadSkills().catch(() => {});
       preloadGarden(species).catch(() => {});
     }, 2000);
     return () => clearTimeout(timer);
-  }, [species]);
+  }, [species, isNew]);
 
   // Videos are only for students with Premium
   const lessons = game?.premiumUntil ? videos : [];
@@ -340,10 +357,12 @@ export default function TelegramMiniApp() {
   };
 
   const openLesson = (id: string) => {
-    const isRepeat = !!game?.courseDone.includes(id);
+    if (!game) return;
+    const isRepeat = game.courseDone.includes(id);
+    const isFirst = isNewcomer(game) && findPlace(game).current?.id === id;
     // Only a lesson that was really finished is free. One below the chosen level that was skipped costs hearts
-    if (!isRepeat && hearts?.left === 0) setDialog("hearts");
-    else play({ kind: "lesson", lesson: COURSE_LESSONS.find((l) => l.id === id)!, isRepeat });
+    if (!isRepeat && !isFirst && hearts?.left === 0) setDialog("hearts");
+    else play({ kind: "lesson", lesson: COURSE_LESSONS.find((l) => l.id === id)!, isRepeat, isFirst });
   };
 
   const closePlayer = () => {
@@ -351,6 +370,7 @@ export default function TelegramMiniApp() {
     if (game && game.garden.chests > chestsBefore.current) setDialog("chest");
   };
 
+  const nextLesson = game && getNextLesson(game, lessons).inCourse;
   // Opens the next lesson
   const study = () => {
     if (!game) return;
@@ -507,8 +527,11 @@ export default function TelegramMiniApp() {
         {playing && playerApp ? (
           playing.kind === "lesson" ? (
             <CoursePlayer
+              key={playing.lesson.id}
               lesson={playing.lesson}
               isRepeat={playing.isRepeat}
+              isFirst={playing.isFirst}
+              onNext={nextLesson && hearts?.left ? () => openLesson(nextLesson.id) : undefined}
               onFinish={({ score, mistakes }) => progress.finishLesson(playing.lesson.id, score, mistakes)}
               onLeave={progress.saveMistakes}
               {...playerApp}
@@ -623,8 +646,10 @@ export default function TelegramMiniApp() {
               <LevelQuestion
                 game={game}
                 onChoose={async (level, isStart) => {
-                  await progress.chooseLevel(level, isStart);
+                  const state = await progress.chooseLevel(level, isStart);
                   setLevelAnswer(null);
+                  if (opensFirstLesson.current && isNewcomer(state)) setPlaying(toFirstLesson(state));
+                  opensFirstLesson.current = false;
                 }}
                 onClose={() => setLevelAnswer(levelAnswer === "asked" ? null : "later")}
               />
@@ -636,6 +661,7 @@ export default function TelegramMiniApp() {
         <Introduction
           key={intro.kind === "gift" ? intro.id : intro.kind}
           intro={intro}
+          isAgain={replay !== null}
           species={game.garden.species}
           until={game.premiumUntil}
           onClose={closeIntro}

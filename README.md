@@ -212,10 +212,11 @@ Ilovaning qahramoni — Bo'ta, do'ppi kiygan tuya bolasi. U gapirmaydi, faqat ha
 Dars qilmagan o'quvchiga Bo'ta kechqurun soat 19:00 da (Toshkent) botdan yozadi: [to'plamdagi](https://t.me/addstickers/botaligim_qudooq) bitta stiker va bir-ikki gap.
 
 - Kuniga ko'pi bilan bitta xabar. O'quvchi 1, 2, 4, 7 va 14 kun kelmasa yoziladi, keyin Bo'ta jim bo'ladi. O'quvchi yana dars qilsa, hisob boshidan boshlanadi. Hali birorta dars qilmaganlarga kelganidan 1, 4 va 14 kun keyin yoziladi.
+- Ilovani ochib, birinchi darsni qilmay chiqib ketgan yangi o'quvchiga Bo'ta bir soatdan keyin bir marta yozadi (soat 8:00 dan 21:00 gacha, kech kelganlarga ertalab). O'sha kuni unga boshqa eslatma bormaydi.
 - Matnlar `src/lib/reminderTexts.ts`, kimga qachon yozilishi `src/lib/reminders.ts` faylida.
 - O'quvchi eslatmalarni botga `/stop` deb yozib yoki **Profil** → **Eslatmalar** sahifasida o'chiradi, `/start` ularni yana yoqadi. Adminlar shu sahifada o'zlariga namuna yubora oladi.
 - Bot stikerlarni emojisidan, u mos kelmasa, to'plamdagi o'rnidan topadi (`src/lib/botApi.ts`). To'plam topilmasa, xabar stikersiz ketadi.
-- Cloudflare Pages belgilangan vaqtda o'zi ishga tusha olmaydi, shuning uchun saytni kichik taymer chaqiradi: `workers/reminders`. U kechqurun eslatmalarni boshlaydi, har 10 daqiqada esa hikoyalarni va Premium kanalni tekshirtiradi, Premium tugashini eslattiradi va chala qolgan xabarlarni davom ettiradi. Uni alohida joylash kerak, o'zgartirilsa — yana:
+- Cloudflare Pages belgilangan vaqtda o'zi ishga tusha olmaydi, shuning uchun saytni kichik taymer chaqiradi: `workers/reminders`. U kechqurun eslatmalarni boshlaydi, har 10 daqiqada esa yangi kelganlarga yozdiradi, hikoyalarni va Premium kanalni tekshirtiradi, Premium tugashini eslattiradi va chala qolgan xabarlarni davom ettiradi. Uni alohida joylash kerak, o'zgartirilsa — yana:
 
   ```bash
   npx wrangler deploy --config workers/reminders/wrangler.toml
@@ -258,11 +259,21 @@ O'quvchi Bo'taning bugungi videosini (`public/story`) Telegram hikoyasiga o'zini
 - Topshiriq avval faqat adminlarga ko'rinadi. Uni hammaga **Boshqaruv** → **Hikoya topshirig'i** sahifasi ochadi, oxirgi hikoyalar ham o'sha yerda.
 - Video har kuni almashadi: `story.ts` dagi `STORIES` ro'yxati navbat bilan aylanadi, bir kunda hammada bir xil video. Yangi video qo'shish uchun `public/story` ga `nomi.mp4` (tik, 60 soniyagacha) va undan bitta kadrni `nomi.webp` (540 × 960) qilib qo'ying, keyin nomini ro'yxatga yozing. Eski faylni almashtirsangiz, unga yangi nom bering, chunki telefonlar eskisini eslab qoladi. Ro'yxat uzunligi o'zgarsa, bugungi video ham o'zgarishi mumkin.
 
+### Birinchi dars va qaytib kelish
+
+Yangi o'quvchi ikki marta bosib darsga kiradi: bitta salomlashish sahifasi → darajasi → birinchi dars o'zi ochiladi.
+
+- **Birinchi dars juda qisqa:** tanlangan daraja birinchi darsining eng oson 5 ta mashqi (`buildFirst`, `src/lib/exercises.ts`). Kirish sahifasi yo'q, yurak ketmaydi, XP esa to'liq beriladi va dars tugatilgan hisoblanadi.
+- Hali hech narsa o'rganmagan o'quvchi ilovani qayta ochsa ham, dars o'zi ochiladi. O'qituvchilarga, sinov havolasi yoki botning maxsus tugmasi bilan kirganlarga ochilmaydi.
+- **Kunning birinchi mashg'ulotidan keyin** seriya sahifasi chiqadi (`player/DayPage.tsx`): shu hafta kalendari va ertaga nima kutayotgani, ya'ni kattaroq bonus, uzunroq seriya va tezroq o'sadigan daraxt.
+- **Dars oxirida** "Keyingi dars" tugmasi bor. Sandiq chiqqan bo'lsa yoki yurak qolmagan bo'lsa, u ko'rinmaydi.
+- **Olinmagan kunlik bonus** birinchi sahifada Bo'taning gapi ostida turadi. Yangi o'quvchi uni birinchi darsdan keyin ko'radi.
+
 ### Tanishuv sahifalari
 
-Ilova uchta paytda 3D orol ustida o'zini tanishtiradi (`src/components/tg/intro` papkasi, matnlar `texts.ts` faylida):
+Ilova uchta paytda orol ustida o'zini tanishtiradi (`src/components/tg/intro` papkasi, matnlar `texts.ts` faylida):
 
-- **Birinchi kirish.** To'rtta qisqa sahifa. Ko'rilgani `users.welcomedAt` da saqlanadi, shuning uchun boshqa qurilmada takrorlanmaydi. Uni profildagi "Ilova bilan tanishuv" qatoridan qayta ochish mumkin.
+- **Birinchi kirish.** Bitta sahifa, tez ochilishi uchun 3D o'rniga rasmlar bilan. Ko'rilgani `users.welcomedAt` da saqlanadi, shuning uchun boshqa qurilmada takrorlanmaydi. Profildagi "Ilova bilan tanishuv" qatori to'rt sahifali to'liq tanishuvni 3D orol bilan ochadi.
 - **Premium sotib olinganda.** Har bir yangi obuna uchun bir marta (`star_payments.isNew`), oylik avtomatik to'lovda chiqmaydi.
 - **Premium sovg'a qilinganda.** O'quvchi ilovani keyingi safar ochganda sovg'a qutisi tushib ochiladi, ichida kimdan ekani va tilak yoziladi (`premium_gifts` jadvali, ko'rilgani `seenAt` da).
 

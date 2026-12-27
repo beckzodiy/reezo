@@ -202,7 +202,7 @@ const Task = ({ picture, title, text, children }: { picture: ReactNode; title: s
 );
 
 /** Waits for what it does */
-function TaskButton({ label, onClick }: { label: string; onClick: () => Promise<void> | void }) {
+export function TaskButton({ label, className = "", onClick }: { label: ReactNode; className?: string; onClick: () => Promise<void> | void }) {
   const [busy, setBusy] = useState(false);
   return (
     <button
@@ -213,7 +213,7 @@ function TaskButton({ label, onClick }: { label: string; onClick: () => Promise<
         await onClick();
         setBusy(false);
       }}
-      className="tg-button-gold flex h-11 min-w-[5.25rem] flex-shrink-0 items-center justify-center rounded-2xl px-3 text-sm font-bold"
+      className={`tg-button-gold flex h-11 min-w-[5.25rem] flex-shrink-0 items-center justify-center gap-2 rounded-2xl px-3 text-sm font-bold ${className}`}
     >
       {busy ? <Dots /> : label}
     </button>

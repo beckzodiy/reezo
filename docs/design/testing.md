@@ -195,6 +195,21 @@ Not tried, because only a real channel can show it: how Telegram answers when th
 | Clouds | begin behind the next lesson, and go on over the borders of the units |
 | In the browser | light 375 × 667, dark 320 × 568, and Safari's engine. A real payment with Stars was not tried |
 
+### The short start, and coming back (27 December 2026)
+
+Why: of 124 students who joined on 26 and 27 December, 12 left at the pages of welcome, 26 gave no level, and 31 of the 86 with
+a level finished no lesson. Only 58 finished one. About half of those who learned came back the next day.
+
+- The whole way of a new student was played in Chromium (375 x 667 light, 320 x 568 dark) and in Safari's engine: welcome, level,
+  five exercises, XP, page of the day, next lesson, first page. Contrast and edges were measured on each of these pages.
+- The first lessons of all levels were built 9,000 times: always five exercises that can be solved.
+- Also played: a mistake (costs no heart), leaving in the middle, no connection at the end, reduced motion, a lesson with a chest,
+  links that lead elsewhere, an admin, a student with a streak, and the long introduction from the profile.
+- The message after an hour went to the right ones of eleven kinds of students, only once, and to a class of thirty in one go.
+  The evening reminders still pass their 79 checks.
+
+Not tried: a real phone, and whether more students stay. Compare the numbers above with those of a week after it is live.
+
 ## What they showed for the IELTS mock exam
 
 | What | Result |

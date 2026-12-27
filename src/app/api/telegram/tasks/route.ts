@@ -3,7 +3,7 @@ import { goOnSending } from "@/lib/broadcastStore";
 import { lookAfterChannel, sendPremiumNotes } from "@/lib/channelStore";
 import { lookAfterMocks } from "@/lib/mockStore";
 import { findOpenChannel } from "@/lib/openChannelStore";
-import { isFromTimer } from "@/lib/reminders";
+import { greetNewcomers, isFromTimer } from "@/lib/reminders";
 import { refuse } from "@/lib/respond";
 import { lookAfterStories } from "@/lib/storyStore";
 
@@ -14,7 +14,7 @@ export async function POST(request: Request) {
   if (!(await isFromTimer(request.headers.get("x-timer-key")))) return refuse("Ruxsat berilmagan", 403);
   try {
     // One thing in each call, because together they would need too many requests
-    const isMore = (await lookAfterStories()) || (await goOnSending()) || (await lookAfterChannel()) || (await sendPremiumNotes()) || (await lookAfterMocks());
+    const isMore = (await lookAfterStories()) || (await greetNewcomers()) || (await goOnSending()) || (await lookAfterChannel()) || (await sendPremiumNotes()) || (await lookAfterMocks());
     if (!isMore) await findOpenChannel();
     return NextResponse.json({ next: isMore ? "" : null });
   } catch (error) {

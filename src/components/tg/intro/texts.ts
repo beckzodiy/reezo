@@ -13,12 +13,16 @@ export const I = {
     tree: { title: "Daraxtingizni o'stiring", text: "Dars qilganingiz sari u o'sadi va meva beradi." },
     coins: { title: "QCOIN yig'ing", text: "Hosilni soting va Marketdan yoqqanini oling." },
     rating: { title: "Reytingda ko'tariling", text: "XP to'plang va do'stlaringiz bilan bellashing." },
+    /** The only page for a new student. The others are for whoever opens the introduction again */
+    first: { title: "Qooduqqa xush kelibsiz!", text: "Men Bo'taman. Ingliz tilini har kuni ozgina, birga o'ynab o'rganamiz!" },
   },
 
   /** The question how much English the student knows. The levels are the ones of the course */
   level: {
     title: "Ingliz tilini qanchalik bilasiz?",
     text: "Keling, darslarni sizga mos joydan boshlaymiz!",
+    /** For a new student, who should not have to think about it for long */
+    easy: "Ikkilansangiz, birinchisini tanlang. Keyin o'zgartirsa bo'ladi!",
     /** For those who were here before the question */
     news: "Yangilik! Kursga 300 ta missiya va 2 ta daraja qo'shildi: B2 va C1. Sizga mosini birga topamiz.",
     levels: [
@@ -30,6 +34,8 @@ export const I = {
     ],
     unsure: "Ikkilansangiz, birinchisini tanlang. Keyin uni Profilda o'zgartirsa bo'ladi.",
     go: "Davom etish",
+    /** For a new student, because the first lesson opens by itself then */
+    first: "Birinchi darsni boshlash",
     later: "Keyinroq",
     cancel: "Bekor qilish",
     back: "Orqaga",

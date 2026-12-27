@@ -28,14 +28,14 @@ export interface IntroPage {
 
 const { welcome: W, benefits: B } = I;
 
+/** The tree grows from a seed to a big tree in a few pictures */
+const GROWING: TreeState[] = Array.from({ length: 7 }, (_, stage) => ({ stage, seconds: 0.45 }));
+
+/** A new student gets to the first lesson as fast as possible, so there is only one page before it */
+const FIRST: IntroPage[] = [{ ...W.first, yaw: 0, flatTrees: GROWING }];
 const WELCOME: IntroPage[] = [
   { ...W.hello, yaw: -0.9 },
-  {
-    ...W.tree,
-    yaw: -0.15,
-    trees: [{ stage: 1, seconds: 1.4 }, { stage: 6 }],
-    flatTrees: Array.from({ length: 7 }, (_, stage) => ({ stage, seconds: 0.45 })),
-  },
+  { ...W.tree, yaw: -0.15, trees: [{ stage: 1, seconds: 1.4 }, { stage: 6 }], flatTrees: GROWING },
   { ...W.coins, yaw: 0.7, hero: "coins", trees: [{ basket: 0.6 }] },
   { ...W.rating, yaw: 1.6, hero: "cup" },
 ];
@@ -46,9 +46,9 @@ const BENEFITS: IntroPage[] = [
   { ...B.profile, yaw: 5, hero: "badge" },
 ];
 
-/** What an introduction shows. `isOpen` is false until the big moment of a celebration. */
-export function getPages(intro: Intro, until: string | null, isOpen: boolean): IntroPage[] {
-  if (intro.kind === "welcome") return WELCOME;
+/** What an introduction shows. `isOpen` is false until the big moment of a celebration, and `isAgain` true for whoever has opened it from the profile. */
+export function getPages(intro: Intro, until: string | null, isOpen: boolean, isAgain: boolean): IntroPage[] {
+  if (intro.kind === "welcome") return isAgain ? WELCOME : FIRST;
   const date = until ? formatDate(until) : "";
   // The basket stands behind the tree, so that there is room for the box
   const first: Pick<IntroPage, "yaw" | "hero"> = { yaw: 2.7, hero: "badge" };

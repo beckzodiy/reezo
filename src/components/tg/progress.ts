@@ -2,6 +2,9 @@ import { findPlace } from "@/lib/coursePlace";
 import { isUnlocked, listRewards } from "@/lib/rewards";
 import type { GameState, TgLesson } from "./types";
 
+/** Nothing has been learned yet. Then the next lesson is a very short one, and opens by itself */
+export const isNewcomer = (game: GameState) => game.results.lessons === 0 && game.exercisesDone.length === 0;
+
 /** What to do next: first the course, then the videos that are left. */
 export function getNextLesson(game: GameState, lessons: TgLesson[]) {
   const inCourse = findPlace(game).current;

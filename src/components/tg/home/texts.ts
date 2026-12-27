@@ -31,6 +31,8 @@ export const H = {
     title: "Kunlik bonus",
     text: "Seriya uzaysa, bonus ham ortadi",
     take: (xp: number) => `+${xp} XP`,
+    /** Under what Bo'ta says */
+    button: (xp: number) => `Bonus: +${xp} XP`,
     taken: (xp: number, tomorrow: number) => `Bonus olindi: +${xp} XP. Ertaga: +${tomorrow} XP`,
   },
   /** The daily task to be in the open channel */
@@ -120,6 +122,19 @@ export const S = {
   marks: { done: "o'rgandingiz", saved: "qalqon saqladi", none: "" },
   title: (days: number) => (days ? `${days} kun ketma-ket` : "Seriyani bugun boshlang"),
   today: "Bugun ham o'rgandingiz. Barakalla!",
+  begun: "Seriyangiz boshlandi!",
+  /** Why to come back, on the page after the first lesson of a day */
+  tomorrow: {
+    title: "Ertaga sizni kutadi",
+    bonus: (xp: number) => `+${xp} XP`,
+    bonusText: "bonus",
+    streak: (days: number) => `${days} kun`,
+    streakText: "seriya",
+    /** One day after another gives the tree more, see `habit` in garden.ts */
+    tree: "Daraxt",
+    treeText: "tezroq o'sadi",
+    reminds: "Unutib qo'ysangiz, kechqurun o'zim eslataman.",
+  },
   waits: "Bugungi kun hali bo'sh. Bitta mashg'ulot kifoya!",
   start: "Har kuni bitta mashg'ulot qiling, seriyangiz uzayib boradi.",
   bonus: `Har kuni bonusga +${BONUS_STEP} XP, Premium bilan +${PREMIUM_BONUS_STEP} XP`,
