@@ -49,6 +49,14 @@ export const I = {
     },
   },
 
+  /** After the day on which the app did not open */
+  sorry: {
+    title: "Uzr so'raymiz!",
+    text: (isYesterday: boolean) =>
+      `${isYesterday ? "Kecha" : "27-dekabr kuni"} Qooduq bir necha soat ishlamay qoldi. Noqulaylik uchun kechiring, endi hammasi joyida!`,
+    saved: "Seriyangiz saqlanib qoldi: o'sha kunga bepul “Muz qalqon” berdik.",
+  },
+
   /** While the badge flies in, and when it is there */
   premium: {
     before: { title: "To'lov qabul qilindi", text: "Premium yoqilmoqda..." },

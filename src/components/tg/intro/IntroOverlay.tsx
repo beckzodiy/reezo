@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { getModelLook, type Species } from "@/lib/garden";
-import type { Intro } from "@/lib/gifts";
+import type { TreeIntro } from "@/lib/gifts";
 import { vibrate } from "@/lib/haptics";
 import { playEffect } from "@/lib/sound";
 import { useBackButton, useSwipeLock } from "@/lib/telegramWebApp";
@@ -34,7 +34,7 @@ export default function IntroOverlay({
   until,
   onClose,
 }: {
-  intro: Intro;
+  intro: TreeIntro;
   /** The student has opened it from the profile */
   isAgain: boolean;
   /** The tree of the student */

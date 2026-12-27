@@ -102,6 +102,8 @@ cloudflared tunnel run --url http://localhost:3000 qooduq
 
 D1 bepul tarifda kuniga 5 million qator o'qiydi, keyin 00:00 UTC gacha (Toshkentda 05:00) ilova ishlamaydi. Shuning uchun reyting `xp_events` ni har safar qo'shib chiqmaydi, tayyor yig'indilarni `xp_sums` dan oladi: ularni bazadagi triggerlar yangilab turadi (`migrations/0024_xp_sums.sql`).
 
+2026-yil 27-dekabrda shu limit tugagan edi. Undan oldin dars qilganlarga 28–31-dekabr kunlari ilovada bir marta uzr so'raladi (`src/lib/apology.ts`, keyin o'chirib tashlasa bo'ladi).
+
 Limitning 80 foizi (o'qilgan yoki yozilgan qatorlar) sarflansa, bot adminlarga bir kunda bir marta yozadi (`src/lib/limitStore.ts`). Buni har 10 daqiqada eslatmalar taymeri tekshirtiradi. Sonlar Cloudflare statistikasidan olinadi, buning uchun faqat **Account Analytics: Read** ruxsati bor API token kerak:
 
 ```bash

@@ -1,5 +1,5 @@
 import type { Species } from "@/lib/garden";
-import type { Intro } from "@/lib/gifts";
+import type { TreeIntro } from "@/lib/gifts";
 import type { Hero } from "../garden/celebration";
 import { formatDate } from "../profile/texts";
 import { I } from "./texts";
@@ -47,7 +47,7 @@ const BENEFITS: IntroPage[] = [
 ];
 
 /** What an introduction shows. `isOpen` is false until the big moment of a celebration, and `isAgain` true for whoever has opened it from the profile. */
-export function getPages(intro: Intro, until: string | null, isOpen: boolean, isAgain: boolean): IntroPage[] {
+export function getPages(intro: TreeIntro, until: string | null, isOpen: boolean, isAgain: boolean): IntroPage[] {
   if (intro.kind === "welcome") return isAgain ? WELCOME : FIRST;
   const date = until ? formatDate(until) : "";
   // The basket stands behind the tree, so that there is room for the box

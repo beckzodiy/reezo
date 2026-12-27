@@ -25,6 +25,7 @@ import ChestOverlay from "@/components/tg/garden/ChestOverlay";
 import { preloadGarden } from "@/components/tg/garden/GardenCanvas";
 import { BuyPremiumButton, HeartsPanel } from "@/components/tg/Hearts";
 import HomeView from "@/components/tg/HomeView";
+import Apology from "@/components/tg/intro/Apology";
 import Introduction from "@/components/tg/intro/Introduction";
 import LevelQuestion from "@/components/tg/intro/LevelQuestion";
 import { savesData } from "@/components/tg/intro/tries";
@@ -666,7 +667,8 @@ export default function TelegramMiniApp() {
           </motion.div>
         )}
       </AnimatePresence>
-      {intro && game && (
+      {intro?.kind === "sorry" && <Apology {...intro} onClose={() => closeIntro()} />}
+      {intro && intro.kind !== "sorry" && game && (
         <Introduction
           key={intro.kind === "gift" ? intro.id : intro.kind}
           intro={intro}
