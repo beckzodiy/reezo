@@ -34,27 +34,42 @@ export interface Rating {
   me: (RatingEntry & { nextXp: number | null }) | null;
 }
 
+/** What a student has earned in some time, never less than nothing: a fine can cost more than that */
+interface Standing {
+  id: string;
+  createdAt: string;
+  xp: number;
+}
+
+const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+/** The order of the places: with the same XP, who joined first is higher */
+const byPlace = (a: Standing, b: Standing) => b.xp - a.xp || compare(a.createdAt, b.createdAt) || compare(a.id, b.id);
+
+/*
+ * D1 counts every row that it reads, and only so many are free in a day. That is why the sums come from xp_sums, which triggers
+ * keep up to date (migrations/0024_xp_sums.sql), and not from all of xp_events, and why the places are counted here: sorting
+ * inside of the database reads everybody several times more.
+ */
+const sumOf = (name: string, period: string, start: string) =>
+  `LEFT JOIN xp_sums ${name} ON ${name}.period = ${period} AND ${name}.start = ${start} AND ${name}.userId = u.id`;
+
 /** The best of the places that a student has in the rankings of the three periods */
 export async function getBestPlace(userId: string): Promise<number | null> {
-  // The same order as in getRating()
-  const row = await getRequestContext()
+  const { results } = await getRequestContext()
     .env.DB.prepare(
-      `WITH sums AS (
-         SELECT userId, sum(xp) AS ever, sum(CASE WHEN day >= ?1 THEN xp ELSE 0 END) AS month, sum(CASE WHEN day >= ?2 THEN xp ELSE 0 END) AS week
-         FROM xp_events GROUP BY userId
-       ), places AS (
-         SELECT u.id,
-                row_number() OVER (ORDER BY max(coalesce(s.ever, 0), 0) DESC, u.createdAt, u.id) AS ever,
-                row_number() OVER (ORDER BY max(coalesce(s.month, 0), 0) DESC, u.createdAt, u.id) AS month,
-                row_number() OVER (ORDER BY max(coalesce(s.week, 0), 0) DESC, u.createdAt, u.id) AS week
-         FROM users u LEFT JOIN sums s ON s.userId = u.id
-         WHERE ${IS_SHOWN}
-       )
-       SELECT min(ever, month, week) AS place FROM places WHERE id = ?3`
+      `SELECT u.id, u.createdAt, coalesce(a.xp, 0) AS ever, coalesce(m.xp, 0) AS month, coalesce(w.xp, 0) AS week
+       FROM users u ${sumOf("a", "'all'", "''")} ${sumOf("m", "'month'", "?1")} ${sumOf("w", "'week'", "?2")}
+       WHERE ${IS_SHOWN}`
     )
-    .bind(getStart("month"), getStart("week"), userId)
-    .first<{ place: number }>();
-  return row && row.place;
+    .bind(getStart("month"), getStart("week"))
+    .all<{ id: string; createdAt: string; ever: number; month: number; week: number }>();
+  if (!results.some(({ id }) => id === userId)) return null;
+  const places = (["ever", "month", "week"] as const).map((key) => {
+    const all = results.map(({ id, createdAt, [key]: xp }) => ({ id, createdAt, xp: Math.max(xp, 0) }));
+    const me = all.find(({ id }) => id === userId)!;
+    return 1 + all.filter((other) => byPlace(other, me) < 0).length;
+  });
+  return Math.min(...places);
 }
 
 /** Nobody stands at the top without XP */
@@ -62,51 +77,60 @@ export const canWriteNote = ({ place, xp }: { place: number; xp: number }) => pl
 
 /** Every student has a place, also without XP: with the same XP, who joined first is higher. `after` is the last place that the page has already */
 export async function getRating(viewer: Viewer, period: Period, after = 0): Promise<Rating> {
-  const { results } = await getRequestContext()
-    .env.DB.prepare(
-      `WITH sums AS (
-         SELECT userId, sum(xp) AS xp, sum(CASE WHEN day < ?1 THEN xp ELSE 0 END) AS before
-         FROM xp_events WHERE day >= ?2 GROUP BY userId
-       ), students AS (
-         -- A fine can cost more than somebody has earned in this period
-         SELECT u.id, u.publicId, u.name, u.photoUrl, u.createdAt, max(coalesce(s.xp, 0), 0) AS xp, max(coalesce(s.before, 0), 0) AS before
-         FROM users u LEFT JOIN sums s ON s.userId = u.id
-         WHERE ${IS_SHOWN}
-       ), places AS (
-         SELECT *, count(*) OVER () AS count, row_number() OVER now AS place, lag(xp) OVER now AS nextXp,
-                row_number() OVER (ORDER BY before DESC, createdAt, id) AS placeBefore
-         FROM students
-         WINDOW now AS (ORDER BY xp DESC, createdAt, id)
-       )
-       SELECT u.id, u.publicId, u.name, u.xp, u.place, u.nextXp, u.count,
-              CASE WHEN u.before > 0 AND u.xp > 0 THEN u.placeBefore - u.place END AS moved,
-              ${SHOWN_PHOTO} AS photoUrl,
-              (SELECT name FROM usernames WHERE userId = u.id AND isMain = 1) AS username,
-              CASE WHEN EXISTS (SELECT 1 FROM premium WHERE userId = u.id AND expiresAt > ?3)
-                   THEN coalesce(p.badge, ?4) END AS badge
-       FROM places u LEFT JOIN profiles p ON p.userId = u.id LEFT JOIN photos ph ON ph.userId = u.id
-       WHERE (u.place > ?5 AND u.place <= ?5 + ${PAGE_SIZE}) OR u.id = ?6 ORDER BY u.place`
+  const db = getRequestContext().env.DB;
+  const { results } = await db
+    .prepare(
+      `SELECT u.id, u.createdAt, coalesce(s.xp, 0) AS xp, coalesce(t.xp, 0) AS today
+       FROM users u ${sumOf("s", "?1", "?2")} ${sumOf("t", "'day'", "?3")}
+       WHERE ${IS_SHOWN}`
     )
-    .bind(tashkentDay(), getStart(period), new Date().toISOString(), DEFAULT_BADGE, after, viewer.id)
-    .all<Omit<RatingEntry, "isMe"> & { id: string; nextXp: number | null; count: number }>();
+    .bind(period, getStart(period), tashkentDay())
+    .all<Standing & { today: number }>();
+  const students = results.map((row) => ({ ...row, xp: Math.max(row.xp, 0) })).sort(byPlace);
+  const yesterday = results.map((row) => ({ ...row, xp: Math.max(row.xp - row.today, 0) })).sort(byPlace);
+  const before = new Map(yesterday.map(({ id, xp }, i) => [id, { xp, place: i + 1 }]));
 
-  const notes = after === 0 ? await getNotes(period, results.filter(canWriteNote).map(({ id }) => id), viewer) : null;
-  const toEntry = ({ id, publicId, name, username, photoUrl, xp, place, badge, moved }: (typeof results)[number]): RatingEntry => ({
-    place,
-    publicId,
-    name: name.split(" ")[0], // other students see the first name only
-    username,
-    photoUrl,
-    xp,
-    isMe: id === viewer.id,
-    badge,
-    moved,
-    note: notes?.get(id),
-  });
-  const mine = results.find((r) => r.id === viewer.id);
+  const mine = students.findIndex(({ id }) => id === viewer.id);
+  const seen = students.slice(after, after + PAGE_SIZE);
+  const details = await db
+    .prepare(
+      `SELECT u.id, u.publicId, u.name, ${SHOWN_PHOTO} AS photoUrl,
+              (SELECT name FROM usernames WHERE userId = u.id AND isMain = 1) AS username,
+              CASE WHEN EXISTS (SELECT 1 FROM premium WHERE userId = u.id AND expiresAt > ?2)
+                   THEN coalesce(p.badge, ?3) END AS badge
+       FROM users u LEFT JOIN profiles p ON p.userId = u.id LEFT JOIN photos ph ON ph.userId = u.id
+       WHERE u.id IN (SELECT value FROM json_each(?1))`
+    )
+    .bind(JSON.stringify([...seen.map(({ id }) => id), viewer.id]), new Date().toISOString(), DEFAULT_BADGE)
+    .all<Pick<RatingEntry, "publicId" | "name" | "photoUrl" | "username" | "badge"> & { id: string }>();
+  const people = new Map(details.results.map((row) => [row.id, row]));
+
+  const authors = seen.filter(({ xp }, i) => canWriteNote({ place: after + i + 1, xp })).map(({ id }) => id);
+  const notes = after === 0 ? await getNotes(period, authors, viewer) : null;
+  /** Of the student at this index. Nothing for an account that was deleted a moment ago */
+  const toEntry = (index: number): RatingEntry | null => {
+    const { id, xp } = students[index];
+    const person = people.get(id);
+    if (!person) return null;
+    const old = before.get(id)!;
+    const place = index + 1;
+    return {
+      place,
+      publicId: person.publicId,
+      name: person.name.split(" ")[0], // other students see the first name only
+      username: person.username,
+      photoUrl: person.photoUrl,
+      xp,
+      isMe: id === viewer.id,
+      badge: person.badge,
+      moved: old.xp > 0 && xp > 0 ? old.place - place : null,
+      note: notes?.get(id),
+    };
+  };
+  const me = mine < 0 ? null : toEntry(mine);
   return {
-    top: results.filter((r) => r.place > after && r.place <= after + PAGE_SIZE).map(toEntry),
-    count: results[0]?.count ?? 0,
-    me: mine ? { ...toEntry(mine), nextXp: mine.nextXp } : null,
+    top: seen.flatMap((_, i) => toEntry(after + i) ?? []),
+    count: students.length,
+    me: me && { ...me, nextXp: students[mine - 1]?.xp ?? null },
   };
 }

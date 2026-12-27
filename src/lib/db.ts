@@ -148,6 +148,7 @@ export async function setCompletedLessons(id: string, lessonIds: string[]): Prom
 /** Tables with rows of single users, apart from the payments, which are kept for the accounts */
 const USER_TABLES = [
   "xp_events",
+  "xp_sums",
   "hearts",
   "gardens",
   "chests",

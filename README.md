@@ -100,6 +100,8 @@ cloudflared tunnel run --url http://localhost:3000 qooduq
 
 ## 🔑 Production sozlamalari
 
+D1 bepul tarifda kuniga 5 million qator o'qiydi, keyin 00:00 UTC gacha (Toshkentda 05:00) ilova ishlamaydi. Shuning uchun reyting `xp_events` ni har safar qo'shib chiqmaydi, tayyor yig'indilarni `xp_sums` dan oladi: ularni bazadagi triggerlar yangilab turadi (`migrations/0024_xp_sums.sql`).
+
 Ma'lumotlar Cloudflare D1 bazasida (`qooduq-db`), maxfiy qiymatlar Cloudflare Pages secretlarida saqlanadi. `migrations` papkasida yangi fayl paydo bo'lsa, deploydan **oldin** birinchi buyruqni yana ishga tushiring. Birinchi deploydan oldin bir marta:
 
 ```bash
