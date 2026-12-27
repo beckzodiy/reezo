@@ -6,6 +6,8 @@ import { EXAM_LISTENING, EXAM_MINUTES, EXAM_READING, EXAM_WRITING } from "@/lib/
 import { getItems, IELTS, IELTS_MINUTES, toBand, toRight } from "@/lib/skills/ielts";
 import { XP } from "@/lib/xp";
 import Bubble from "../bota/Bubble";
+import { M } from "../mock/texts";
+import { getSkillPicture } from "../smallPicture";
 import type { GameState } from "../types";
 import { Art, Header, Segmented } from "../ui";
 import { readDraft } from "./ielts";
@@ -15,12 +17,12 @@ type Kind = "own" | "ielts";
 /** The page is built anew after every exam, and shows the same one again */
 let lastKind: Kind = "own";
 
-/** What the two exams are like, before they start */
+/** What the two exams for practice are like, before they start */
 export default function ExamPage({ onBack, ...page }: { game: GameState; onOpen: (id: string) => void; onBack: () => void }) {
   const [kind, setKind] = useState(lastKind);
   return (
     <>
-      <Header title={SKILL_TEXTS.exam.title} onBack={onBack} />
+      <Header title={M.practice.name} onBack={onBack} />
       <Segmented
         className="mb-5"
         options={(["own", "ielts"] as const).map((id) => ({ id, label: K.ielts.tabs[id] }))}
@@ -87,7 +89,7 @@ function Own({ game, onOpen }: { game: GameState; onOpen: (id: string) => void }
       <ul className="tg-card mt-5 divide-y divide-tg-line rounded-2xl px-4">
         {(Object.keys(parts) as (keyof typeof parts)[]).map((part) => (
           <li key={part} className="flex items-center gap-3 py-3">
-            <Art name={part} className="h-11 w-11 flex-shrink-0" />
+            <Art name={getSkillPicture(part)} className="h-11 w-11 flex-shrink-0" />
             <span className="leading-tight">
               <span lang="en" className="block font-heading font-bold">
                 {SKILL_TEXTS[part].title}

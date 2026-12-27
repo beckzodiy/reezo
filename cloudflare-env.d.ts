@@ -18,6 +18,7 @@ interface D1Database {
 
 interface CloudflareEnv {
   DB: D1Database;
+  AI: { run(model: string, input: unknown): Promise<unknown> };
   AUTH_SECRET?: string;
   ADMIN_PASSWORD?: string;
   TELEGRAM_BOT_TOKEN?: string;

@@ -28,7 +28,7 @@ export const SKILL_TEXTS: Record<Skill | "exam", { title: string; subtitle: stri
   },
   exam: {
     title: "Mock Exam",
-    subtitle: "To'liq sinov",
+    subtitle: "IELTS imtihoni",
     about: "O'zingizni sinab ko'rasizmi? O'qish, tinglash va yozish bitta sinovda!",
   },
 };

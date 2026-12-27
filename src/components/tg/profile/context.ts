@@ -35,7 +35,8 @@ export type Screen =
         | "adminSend"
         | "adminStories"
         | "adminVideos"
-        | "tests";
+        | "tests"
+        | "mockWorks";
     }
   /** Takes or changes the free username, or buys another one: any, or a special one that is offered */
   | { name: "username"; for: "free" | "extra" | UsernameOffer }
@@ -48,6 +49,8 @@ export type Screen =
   | { name: "testResults"; id: string }
   | { name: "testAnswers"; test: TestDetails; result: TestResult }
   | { name: "takeTest"; id: string }
+  /** A mock exam that an examiner marks */
+  | { name: "mockWork"; id: string; kind: "writing" | "speaking" }
   /** A new profile picture, before it is uploaded */
   | { name: "crop"; file: Blob };
 

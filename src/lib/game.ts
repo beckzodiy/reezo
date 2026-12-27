@@ -6,9 +6,11 @@ import { getStage, type GardenState } from "./garden";
 import { getGarden } from "./gardenStore";
 import { getIntro, type Intro } from "./gifts";
 import { FULL_HEARTS, regrow, toHearts, type HeartCount, type Hearts } from "./hearts";
-import type { LearningEvent } from "./learning";
+import { award, type LearningEvent } from "./learning";
+import type { ChannelTask } from "./openChannel";
+import { getChannelTask } from "./openChannelStore";
 import { getPremium, getPremiumUntil } from "./payments";
-import { BONUS_XP, PREMIUM_BONUS_XP } from "./premium";
+import { getBonusXp } from "./premium";
 import type { Results } from "./rewards";
 import { EXAM, SKILL_NAMES } from "./skills";
 import type { StoryTask } from "./story";
@@ -27,7 +29,7 @@ export interface Week {
 
 export interface GameState extends CourseState {
   xp: number;
-  /** XP for learning today. The daily bonus, the story and XP from friends do not count for the goal of the day */
+  /** XP for learning today. The daily bonus, the story, the channel and XP from friends do not count for the goal of the day */
   todayXp: number;
   streak: number;
   /** Something was done today, so the streak goes on */
@@ -43,12 +45,14 @@ export interface GameState extends CourseState {
   /** A shield has saved the streak yesterday */
   wasSaved: boolean;
   bonusClaimed: boolean;
-  /** What today's bonus is worth for this user */
+  /** What today's bonus has brought, and before that what it would bring */
   bonusXp: number;
   /** Today's story with the video of Bo'ta, or null if there is no such task */
   story: StoryTask | null;
   /** What this story has brought, and before that what it would bring */
   storyXp: number;
+  /** Today's XP for being in the open channel, or null if there is no such task */
+  channel: ChannelTask | null;
   /** ISO date, or null without Premium */
   premiumUntil: string | null;
   /** Who has given the Premium, or null if the student pays for it */
@@ -114,7 +118,7 @@ export async function loseHeart(userId: string): Promise<Hearts> {
 // ─── Progress ───
 
 /** The same as IS_ACTIVE and IS_LEARNING in xp.ts */
-const isActive = ({ kind }: LearningEvent) => kind !== "story" && kind !== "friends";
+const isActive = ({ kind }: LearningEvent) => kind !== "story" && kind !== "channel" && kind !== "friends";
 const isLearning = (event: LearningEvent) => isActive(event) && event.kind !== "bonus";
 const EXERCISE_KINDS: string[] = [...SKILL_NAMES, EXAM, "ielts", "film"];
 
@@ -128,7 +132,7 @@ async function getProgress(userId: string) {
   ]);
   const events = eventRows.results as LearningEvent[];
   const today = tashkentDay();
-  // A story and what friends bring change nothing but the XP
+  // A story, the channel and what friends bring change nothing but the XP
   const active = new Set(events.filter(isActive).map((e) => e.day));
 
   const old = shieldRows.results as Shield[];
@@ -244,19 +248,33 @@ async function saveShields(userId: string, used: Shield[]) {
   if (used.length > 0) await d1().batch(used.map((s) => update.bind(s.usedFor, userId, s.id)));
 }
 
+// ─── The daily bonus ───
+
+/** What today's bonus is worth, or what it was worth. It counts for the streak itself, so without it today is one day more */
+function getTodaysBonus({ events, state }: Awaited<ReturnType<typeof getProgress>>, isPremium: boolean): number {
+  const taken = events.find((e) => e.kind === "bonus" && e.day === tashkentDay());
+  return taken?.xp ?? getBonusXp(state.streak + +!state.isTodayDone, isPremium);
+}
+
+export async function claimDailyBonus(userId: string) {
+  const [progress, premiumUntil] = await Promise.all([getProgress(userId), getPremiumUntil(userId)]);
+  await award(userId, "bonus", tashkentDay(), getTodaysBonus(progress, premiumUntil !== null)).run();
+}
+
 // ─── The whole state ───
 
 export async function getGameState(userId: string): Promise<GameState> {
   const db = d1();
   const premium = await getPremium(userId);
   const isPremium = premium !== null;
-  const [progress, garden, hearts, coins, intro, story, [mistakes, seen, levels]] = await Promise.all([
+  const [progress, garden, hearts, coins, intro, story, channel, [mistakes, seen, levels]] = await Promise.all([
     getProgress(userId),
     getGarden(userId, isPremium),
     getHeartCount(userId),
     getCoins(userId),
     getIntro(userId),
     getStoryTask(userId),
+    getChannelTask(userId),
     db.batch([
       db.prepare("SELECT item FROM mistakes WHERE userId = ? ORDER BY createdAt, item").bind(userId),
       db.prepare("SELECT reward FROM rewards_seen WHERE userId = ?").bind(userId),
@@ -273,9 +291,10 @@ export async function getGameState(userId: string): Promise<GameState> {
     ...progress.state,
     level: level === null ? null : Math.max(level, current ? levelOf(current) : LEVELS.length - 1),
     startLevel,
-    bonusXp: isPremium ? PREMIUM_BONUS_XP : BONUS_XP,
+    bonusXp: getTodaysBonus(progress, isPremium),
     story: story?.state ?? null,
     storyXp: story?.xp ?? 0,
+    channel,
     premiumUntil: premium?.until ?? null,
     premiumGiver: premium && !premium.isPaid ? premium.giver : null,
     intro,

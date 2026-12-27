@@ -6,11 +6,13 @@ import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { COURSE_LESSONS, type CourseLesson } from "@/lib/course";
 import { useDeviceSettings } from "@/lib/deviceSettings";
 import type { Intro } from "@/lib/gifts";
+import type { MockState } from "@/lib/mock";
 import { useTapVibration, vibrate } from "@/lib/haptics";
 import { PROFILE_PARAM, type MyProfile } from "@/lib/profile";
 import { FRIENDS_PER_GIFT } from "@/lib/referrals";
 import { EXAM, SKILL_NAMES } from "@/lib/skills";
 import { playEffect } from "@/lib/sound";
+import type { StartPage } from "@/lib/botApi";
 import { TEST_PARAM } from "@/lib/tests";
 import { getWebApp, supports, useBackButton } from "@/lib/telegramWebApp";
 import CollectionView from "@/components/tg/CollectionView";
@@ -32,6 +34,8 @@ import LessonView from "@/components/tg/LessonView";
 import MissionMap from "@/components/tg/map/MissionMap";
 import { preloadTiles } from "@/components/tg/map/places";
 import MistakesPlayer from "@/components/tg/MistakesPlayer";
+import { hasOpenMock } from "@/components/tg/mock/kept";
+import type { MockGoal } from "@/components/tg/mock/MockPlayer";
 import { pay, waitForPayment } from "@/components/tg/pay";
 import type { PlayerApp } from "@/components/tg/player/ExercisePlayer";
 import { ProfileProvider, type PanelKind, type ProfileApp, type Say, type Screen } from "@/components/tg/profile/context";
@@ -45,7 +49,7 @@ import { getNewRewards, getNextLesson } from "@/components/tg/progress";
 import RatingView from "@/components/tg/RatingView";
 import RewardOverlay from "@/components/tg/RewardOverlay";
 import Sheet from "@/components/tg/Sheet";
-import { LaterPage, LaterPlayer, preloadSkills } from "@/components/tg/skills/Later";
+import { LaterMockPage, LaterMockPlayer, LaterPage, LaterPlayer, preloadSkills } from "@/components/tg/skills/Later";
 import TabBar from "@/components/tg/TabBar";
 import TreeView from "@/components/tg/TreeView";
 import { ErrorState, Loader } from "@/components/tg/ui";
@@ -53,6 +57,7 @@ import { request, toMessage, useApi } from "@/components/tg/useApi";
 import { useGame } from "@/components/tg/useGame";
 import type { GameState, Overlay, Tab, TgLesson, View } from "@/components/tg/types";
 import "@/components/tg/profile/profile.css";
+import "@/components/tg/mock/mock.css";
 
 const PAGE_COLORS = { light: "#f3f7f6", dark: "#0d1b22" }; // --tg-page in globals.css
 /** How long a screen takes to slide away */
@@ -62,10 +67,12 @@ const LEAVE_MS = 300;
 type Playing =
   | { kind: "lesson"; lesson: CourseLesson; isRepeat: boolean }
   | { kind: "mistakes" }
-  /** An exercise for one of the four skills, a deck of cards, a scene of a film, or the exam */
-  | { kind: "exercise"; id: string };
+  /** An exercise for one of the four skills, a deck of cards, a scene of a film, or an exam for practice */
+  | { kind: "exercise"; id: string }
+  /** The IELTS mock exam. Nothing at all may disturb it */
+  | { kind: "mock"; goal: MockGoal; state: MockState };
 
-const OVERLAYS: readonly string[] = ["course", "lessons", "cards", "film", ...SKILL_NAMES, EXAM] satisfies Overlay[];
+const OVERLAYS: readonly string[] = ["course", "lessons", "cards", "film", ...SKILL_NAMES, EXAM, "practice"] satisfies Overlay[];
 const isOverlay = (view: View): view is Overlay => OVERLAYS.includes(view);
 
 export default function TelegramMiniApp() {
@@ -100,7 +107,7 @@ export default function TelegramMiniApp() {
   const send = useApi(token);
   const { game, hearts, intro: newIntro, setGame, ...progress } = useGame(send);
   // Premium is celebrated at once, even in the middle of a lesson. Everything else waits for its end
-  const intro = replay ?? (playing && newIntro?.kind !== "premium" ? null : newIntro);
+  const intro = replay ?? (playing && (newIntro?.kind !== "premium" || playing.kind === "mock") ? null : newIntro);
   // Everybody is asked once. A new student has just seen the introduction then
   const asksLevel = !!game && !playing && (levelAnswer === "asked" || (game.level === null && levelAnswer !== "later"));
   const say: Say = useCallback((text, isError) => {
@@ -148,7 +155,11 @@ export default function TelegramMiniApp() {
         open({ name: "takeTest", id: param.slice(TEST_PARAM.length) });
       }
       // A button under a message of the bot, see appButton in botApi.ts
-      if (new URLSearchParams(window.location.search).get("page") === "premium") open({ name: "premium" });
+      const asked = new URLSearchParams(window.location.search).get("page") as StartPage | null;
+      if (asked === "premium") open({ name: "premium" });
+      if (asked === "mockWorks" && profile.canTeach) open({ name: "mockWorks" });
+      // Whoever has closed the app in the middle of the exam has to be back in a minute
+      if (asked === "mock" || hasOpenMock()) setOverlay(EXAM);
     } catch (problem) {
       setError(toMessage(problem));
       setStatus("error");
@@ -231,7 +242,7 @@ export default function TelegramMiniApp() {
   const goBack = () => {
     if (dialog) setDialog(null);
     else if (lesson) setLessonId(null);
-    else setOverlay(null);
+    else setOverlay(overlay === "practice" ? EXAM : null);
   };
   useBackButton(!playing && (dialog || lesson || overlay) ? goBack : null);
 
@@ -303,6 +314,12 @@ export default function TelegramMiniApp() {
   const claimBonus = async () => {
     await progress.claimBonus();
     playEffect("xp");
+  };
+
+  const claimChannel = async () => {
+    const isMember = await progress.claimChannel();
+    if (isMember) playEffect("xp");
+    return isMember;
   };
 
   const setCompleted = async (id: string, completed: boolean) => {
@@ -382,6 +399,18 @@ export default function TelegramMiniApp() {
   }
   else if (overlay === "lessons")
     content = <LessonsView load={send} lessons={lessons} onOpen={setLessonId} onBack={goBack} />;
+  else if (overlay === EXAM)
+    content = (
+      <LaterMockPage
+        send={send}
+        isCovered={isCovered}
+        onStart={(goal, state) => play({ kind: "mock", goal, state })}
+        onPractice={() => setOverlay("practice")}
+        onInvite={() => navigate("invite")}
+        onPremium={() => navigate("premium")}
+        onBack={goBack}
+      />
+    );
   else if (overlay)
     content = <LaterPage skill={overlay} game={game} onOpen={(id) => play({ kind: "exercise", id })} onBack={goBack} />;
   else if (tab === "rating")
@@ -424,6 +453,7 @@ export default function TelegramMiniApp() {
         onStudy={study}
         onPractice={() => play({ kind: "mistakes" })}
         onBonus={() => claimBonus().catch((problem) => say(toMessage(problem), true))}
+        onChannel={claimChannel}
         onShowGoal={() => open({ name: "goal" })}
         onShowStreak={() => setDialog("streak")}
         onShowHearts={() => setDialog("hearts")}
@@ -485,6 +515,8 @@ export default function TelegramMiniApp() {
             />
           ) : playing.kind === "mistakes" ? (
             <MistakesPlayer onFinish={({ solved, score }) => progress.finishMistakes(solved, score)} {...playerApp} />
+          ) : playing.kind === "mock" ? (
+            <LaterMockPlayer goal={playing.goal} state={playing.state} send={send} onClose={closePlayer} />
           ) : (
             <LaterPlayer id={playing.id} onSave={(score) => progress.finishLesson(playing.id, score)} {...playerApp} />
           )
@@ -495,7 +527,7 @@ export default function TelegramMiniApp() {
 
               {/* Keeps scrolled content from showing under Telegram's buttons in full screen */}
               {!isProfile && <div aria-hidden className="tg-edge tg-edge-top z-40" />}
-              <TabBar active={tab} onSelect={navigate} />
+              {overlay !== EXAM && <TabBar active={tab} onSelect={navigate} />}
             </div>
             {profileApp && <Screens screens={screens} onClose={closeScreen} />}
             <AnimatePresence>

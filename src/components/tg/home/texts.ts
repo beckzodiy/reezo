@@ -1,4 +1,6 @@
 // All texts of the first page in one place, so that another language only needs another copy of this list.
+import { CHANNEL_XP, OPEN_CHANNEL } from "@/lib/openChannel";
+import { BONUS_STEP, PREMIUM_BONUS_STEP } from "@/lib/premium";
 import { BOT_NAME } from "@/lib/story";
 import { MAX_SHIELDS } from "@/lib/streak";
 
@@ -27,9 +29,17 @@ export const H = {
   },
   bonus: {
     title: "Kunlik bonus",
-    text: "Har kuni bir marta beriladi",
+    text: "Seriya uzaysa, bonus ham ortadi",
     take: (xp: number) => `+${xp} XP`,
-    taken: (xp: number) => `Bonus olindi: +${xp} XP`,
+    taken: (xp: number, tomorrow: number) => `Bonus olindi: +${xp} XP. Ertaga: +${tomorrow} XP`,
+  },
+  /** The daily task to be in the open channel */
+  channel: {
+    title: "Kanalimizga qo'shiling",
+    text: `${OPEN_CHANNEL} a'zolariga har kuni`,
+    take: `+${CHANNEL_XP} XP`,
+    taken: `Kanal uchun olindi: +${CHANNEL_XP} XP`,
+    out: "Siz hali kanalda emassiz. Qo'shiling va shu yerga qayting.",
   },
   /** The daily task to post the video of Bo'ta */
   story: {
@@ -112,6 +122,7 @@ export const S = {
   today: "Bugun ham o'rgandingiz. Barakalla!",
   waits: "Bugungi kun hali bo'sh. Bitta mashg'ulot kifoya!",
   start: "Har kuni bitta mashg'ulot qiling, seriyangiz uzayib boradi.",
+  bonus: `Har kuni bonusga +${BONUS_STEP} XP, Premium bilan +${PREMIUM_BONUS_STEP} XP`,
   best: (days: number) => `Eng uzun seriya: ${days} kun`,
 
   shield: "Muz qalqon",

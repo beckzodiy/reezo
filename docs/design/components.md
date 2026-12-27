@@ -45,6 +45,7 @@ Sizes: 24 (title of a screen), 20, 18 (heading), 16 (text), 14, 12 (notes), 11 (
 | `SectionCard` | first page | card with tint and picture | smaller | – | – | – | no number yet |
 | `TabBar` | below every tab | glass, the page shines through | the drop grows, light runs along the edge; it can be pulled to another tab | drop of turquoise glass, filled icon | – | – | – |
 | `Segmented` | ranking, cards | card | – | turquoise tile slides there | – | – | – |
+| `Bubble` | over the first three of the ranking | gold for the first, a card for the others, two drops towards the head, at most three lines | – | – | – | – | dashed: *Fikr yozing* |
 | Place, in `MissionMap` | top of the map | card: level in a turquoise circle, region, finished missions | smaller | – | – | – | – |
 | Answer `.tg-option` | lessons | card with hairline | smaller | cobalt edge and tint | faded | – | red edge and tint |
 | `Feedback` | after an answer | slides up, green or red | – | – | – | – | – |

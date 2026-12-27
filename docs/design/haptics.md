@@ -6,7 +6,7 @@ Bo'ta. The user found it annoying (26 December 2026), so now only what counts is
 | What | What is felt | Name |
 | --- | --- | --- |
 | The finger chooses or starts something: an answer, a word, a switch, a main button | the faintest tick of the phone | `tick` |
-| Right, the daily bonus, a tree that has grown | one light knock | `light` |
+| Right, the daily bonus, a tree that has grown, a note in the ranking | one light knock | `light` |
 | Something that does not happen often: the end of a lesson, a mission, a chest, a new reward, a sold harvest, the first exercise of a day | one stronger knock | `medium` |
 | Wrong | two soft knocks | `wrong` |
 | The time of a test is nearly over, once | the signal of the phone for warnings | `warning` |

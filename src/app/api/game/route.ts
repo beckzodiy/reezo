@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { isLevel } from "@/lib/coursePlace";
-import { getGameState, markRewards } from "@/lib/game";
+import { claimDailyBonus, getGameState, markRewards } from "@/lib/game";
 import { markIntro } from "@/lib/gifts";
-import { buyShield, chooseLevel, claimDailyBonus } from "@/lib/learning";
+import { buyShield, chooseLevel } from "@/lib/learning";
 import { isRequestId, readBody, refuse, withUser } from "@/lib/respond";
 import { REWARDS } from "@/lib/rewards";
 import { MAX_SHIELDS } from "@/lib/streak";

@@ -1,7 +1,7 @@
 // Whom the bot can write to, and who has blocked it
 
 import { getRequestContext } from "@cloudflare/next-on-pages";
-import { BotApiError, callBotApi, toChat, toUserId } from "./botApi";
+import { BotApiError, callBotApi, findStickers, sendMessage, toChat, toUserId, type Message } from "./botApi";
 
 /** "closed" if there is no chat with the student */
 export type Unreachable = "blocked" | "closed";
@@ -50,6 +50,18 @@ export async function writeTo(userId: string, write: (chat: string) => Promise<u
     await setUnreachable(userId, reason);
     return reason;
   }
+}
+
+/** Writes to the admins, after the answer has been sent */
+export function tellAdmins(message: Message) {
+  const write = async () => {
+    const [{ results }, stickers] = await Promise.all([
+      d1().prepare(`SELECT id FROM users u WHERE role = 'admin' AND ${IS_REACHABLE} LIMIT 10`).all<{ id: string }>(),
+      findStickers().catch(() => ({})),
+    ]);
+    await Promise.all(results.map(({ id }) => writeTo(id, (chat) => sendMessage(chat, message, stickers)).catch(() => {})));
+  };
+  getRequestContext().ctx.waitUntil(write().catch((error) => console.error("Message to the admins:", error)));
 }
 
 /** Telegram tells it when somebody blocks the bot, or comes back */

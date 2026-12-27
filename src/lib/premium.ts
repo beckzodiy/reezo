@@ -1,13 +1,19 @@
 // Shared by the server and the Mini App, so keep it free of server imports.
 
 /** Price of 30 days of Premium in Telegram Stars. */
-export const PREMIUM_STARS = 75;
+export const PREMIUM_STARS = 99;
+/** About what so many Stars cost in Uzbekistan. Telegram itself sells them, at its own price */
+export const PREMIUM_PRICE = "24 900 so'm";
 
 /** The only subscription period Telegram allows: 30 days. */
 export const PREMIUM_PERIOD_SECONDS = 2592000;
 
-export const BONUS_XP = 100;
-export const PREMIUM_BONUS_XP = 200;
+/** The daily bonus grows with the streak: 100 XP, and so much more for every day in a row, also the first one */
+const BONUS_XP = 100;
+export const BONUS_STEP = 0.5;
+export const PREMIUM_BONUS_STEP = 1;
+/** `day` is 1 on the first day of a streak */
+export const getBonusXp = (day: number, isPremium: boolean) => BONUS_XP + day * (isPremium ? PREMIUM_BONUS_STEP : BONUS_STEP);
 
 /** What a student can give to another one: days of Premium, and their price in Telegram Stars. It does not renew itself */
 export const STUDENT_GIFTS = [

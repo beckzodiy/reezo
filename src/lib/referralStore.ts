@@ -85,6 +85,15 @@ export async function getInviteLink(userId: string): Promise<string> {
   return getMiniAppLink(INVITE_PARAM + user!.publicId);
 }
 
+/** Friends who have come through this student and are still here */
+export async function countFriends(userId: string): Promise<number> {
+  const row = await d1()
+    .prepare("SELECT count(*) AS n FROM referrals r JOIN users u ON u.id = r.userId WHERE r.inviterId = ? AND u.status = 'active'")
+    .bind(userId)
+    .first<{ n: number }>();
+  return row!.n;
+}
+
 export async function getReferrals(userId: string): Promise<Referrals> {
   // Only if something went wrong when the last friend came
   await rewardFriends(userId).catch((error) => console.error("Referral gift error:", error));

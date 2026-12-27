@@ -10,6 +10,8 @@ export interface TelegramWebApp {
   platform: string;
   colorScheme: "light" | "dark";
   isFullscreen?: boolean;
+  /** False while the Mini App is put aside. From version 8.0 on */
+  isActive?: boolean;
   ready(): void;
   expand(): void;
   requestFullscreen(): void;
@@ -27,6 +29,11 @@ export interface TelegramWebApp {
   requestWriteAccess(callback: (isAllowed: boolean) => void): void;
   disableVerticalSwipes(): void;
   enableVerticalSwipes(): void;
+  /** Telegram asks before it closes the Mini App */
+  enableClosingConfirmation(): void;
+  disableClosingConfirmation(): void;
+  lockOrientation(): void;
+  unlockOrientation(): void;
   BackButton: {
     show(): void;
     hide(): void;

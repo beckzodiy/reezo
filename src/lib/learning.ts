@@ -2,8 +2,6 @@ import { getRequestContext } from "@cloudflare/next-on-pages";
 import { COURSE, COURSE_LESSONS } from "./course";
 import { canFinish, isPastStart } from "./coursePlace";
 import { getItem } from "./exercises";
-import { getPremiumUntil } from "./payments";
-import { BONUS_XP, PREMIUM_BONUS_XP } from "./premium";
 import { EXAM, getIelts, getSkill, isOneOf, SCENES } from "./skills";
 import { MAX_SHIELDS, SHIELD_PRICE } from "./streak";
 import { tashkentDay } from "./time";
@@ -12,12 +10,13 @@ import { DECKS_PER_DAY, EXAM_PASS, getXp, IELTS_LEAST, MISTAKES_PER_DAY, XP, typ
 /** One thing that a student has done. The row in the database makes sure that nothing counts twice. */
 export interface LearningEvent {
   /**
-   * "story" has the video of Bo'ta (story.ts), "test" is a private test of a teacher (tests.ts), and "friends" are XP that
-   * came from invited friends (referrals.ts)
+   * "story" has the video of Bo'ta (story.ts), "channel" is for being in the open channel (openChannel.ts), "test" is a
+   * private test of a teacher (tests.ts), and "friends" are XP that came from invited friends (referrals.ts)
    */
-  kind: Learning | "bonus" | "story" | "test" | "friends";
+  kind: Learning | "bonus" | "story" | "channel" | "test" | "friends";
   /** Id of the lesson. For what can be done again it ends with the day */
   ref: string;
+  /** Only the bonus has halves */
   xp: number;
   /** YYYY-MM-DD, Tashkent time */
   day: string;
@@ -27,18 +26,13 @@ function d1() {
   return getRequestContext().env.DB;
 }
 
-const award = (userId: string, kind: LearningEvent["kind"], ref: string, xp: number) =>
+export const award = (userId: string, kind: LearningEvent["kind"], ref: string, xp: number) =>
   d1()
     .prepare("INSERT OR IGNORE INTO xp_events (userId, kind, ref, xp, day) VALUES (?, ?, ?, ?, ?)")
     .bind(userId, kind, ref, xp, tashkentDay());
 
 export async function awardLesson(userId: string, lessonId: string) {
   await award(userId, "lesson", lessonId, XP.lesson).run();
-}
-
-export async function claimDailyBonus(userId: string) {
-  const isPremium = (await getPremiumUntil(userId)) !== null;
-  await award(userId, "bonus", tashkentDay(), isPremium ? PREMIUM_BONUS_XP : BONUS_XP).run();
 }
 
 /** What an id like "film-3" stands for, apart from the lessons of the course */

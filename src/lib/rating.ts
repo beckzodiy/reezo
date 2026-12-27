@@ -1,11 +1,10 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { IS_SHOWN, SHOWN_PHOTO } from "./db";
+import { getStart, type Period } from "./periods";
 import { DEFAULT_BADGE } from "./profile";
-import { addDays, getWeekday, tashkentDay } from "./time";
-
-/** From Monday, from the first of the month, or everything */
-export const PERIODS = ["week", "month", "all"] as const;
-export type Period = (typeof PERIODS)[number];
+import { NOTE_PLACES, type RatingNote } from "./ratingNotes";
+import { getNotes, type Viewer } from "./ratingNoteStore";
+import { tashkentDay } from "./time";
 
 /** How many students come at once. The page asks for the next ones when somebody scrolls that far */
 const PAGE_SIZE = 100;
@@ -23,6 +22,8 @@ export interface RatingEntry {
   badge: string | null;
   /** Places won or lost since yesterday. Null for somebody who had no XP in this period yesterday */
   moved: number | null;
+  /** What somebody at one of the first places tells everybody */
+  note?: RatingNote;
 }
 
 export interface Rating {
@@ -31,12 +32,6 @@ export interface Rating {
   count: number;
   /** The own entry, also if it is not among these, and the XP of the student one place higher. Null only for the main admin */
   me: (RatingEntry & { nextXp: number | null }) | null;
-}
-
-function getStart(period: Period): string {
-  const today = tashkentDay();
-  if (period === "week") return addDays(today, -getWeekday(today));
-  return period === "month" ? `${today.slice(0, 7)}-01` : "";
 }
 
 /** The best of the places that a student has in the rankings of the three periods */
@@ -62,8 +57,11 @@ export async function getBestPlace(userId: string): Promise<number | null> {
   return row && row.place;
 }
 
+/** Nobody stands at the top without XP */
+export const canWriteNote = ({ place, xp }: { place: number; xp: number }) => place <= NOTE_PLACES && xp > 0;
+
 /** Every student has a place, also without XP: with the same XP, who joined first is higher. `after` is the last place that the page has already */
-export async function getRating(userId: string, period: Period, after = 0): Promise<Rating> {
+export async function getRating(viewer: Viewer, period: Period, after = 0): Promise<Rating> {
   const { results } = await getRequestContext()
     .env.DB.prepare(
       `WITH sums AS (
@@ -89,9 +87,10 @@ export async function getRating(userId: string, period: Period, after = 0): Prom
        FROM places u LEFT JOIN profiles p ON p.userId = u.id LEFT JOIN photos ph ON ph.userId = u.id
        WHERE (u.place > ?5 AND u.place <= ?5 + ${PAGE_SIZE}) OR u.id = ?6 ORDER BY u.place`
     )
-    .bind(tashkentDay(), getStart(period), new Date().toISOString(), DEFAULT_BADGE, after, userId)
+    .bind(tashkentDay(), getStart(period), new Date().toISOString(), DEFAULT_BADGE, after, viewer.id)
     .all<Omit<RatingEntry, "isMe"> & { id: string; nextXp: number | null; count: number }>();
 
+  const notes = after === 0 ? await getNotes(period, results.filter(canWriteNote).map(({ id }) => id), viewer) : null;
   const toEntry = ({ id, publicId, name, username, photoUrl, xp, place, badge, moved }: (typeof results)[number]): RatingEntry => ({
     place,
     publicId,
@@ -99,11 +98,12 @@ export async function getRating(userId: string, period: Period, after = 0): Prom
     username,
     photoUrl,
     xp,
-    isMe: id === userId,
+    isMe: id === viewer.id,
     badge,
     moved,
+    note: notes?.get(id),
   });
-  const mine = results.find((r) => r.id === userId);
+  const mine = results.find((r) => r.id === viewer.id);
   return {
     top: results.filter((r) => r.place > after && r.place <= after + PAGE_SIZE).map(toEntry),
     count: results[0]?.count ?? 0,

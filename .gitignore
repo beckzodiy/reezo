@@ -37,3 +37,6 @@ next-env.d.ts
 
 # local secrets
 .dev.vars
+
+# texts, answers and recordings of the IELTS mock exam: this repository is public
+/mock-tests/

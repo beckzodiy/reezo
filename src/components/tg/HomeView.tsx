@@ -21,6 +21,7 @@ import WeekCard from "./home/WeekCard";
 import { getPicture, getRegion, getSight, readProgress } from "./map/places";
 import { formatXp, getNextLesson } from "./progress";
 import { SKILL_TEXTS } from "./skills/texts";
+import { getSkillPicture } from "./smallPicture";
 import { Art, Bar } from "./ui";
 import type { GameState, HeartState, TgLesson, View } from "./types";
 import "./home/home.css";
@@ -34,6 +35,7 @@ export default function HomeView({
   onStudy,
   onPractice,
   onBonus,
+  onChannel,
   onShowGoal,
   onShowStreak,
   onShowHearts,
@@ -50,6 +52,8 @@ export default function HomeView({
   /** Starts a session with old mistakes */
   onPractice: () => void;
   onBonus: () => Promise<void>;
+  /** Returns whether the student is in the open channel. Throws with a message for the student */
+  onChannel: () => Promise<boolean>;
   onShowGoal: () => void;
   onShowStreak: () => void;
   onShowHearts: () => void;
@@ -63,15 +67,13 @@ export default function HomeView({
 
   const skill = (id: Skill, accent: Accent) => {
     const done = game.exercisesDone.filter((exercise) => exercise.startsWith(`${id}-`)).length;
-    const picture = id === "listening" ? "headphones" : id;
-    return { view: id, picture, accent, title: SKILL_TEXTS[id].title, text: SKILL_TEXTS[id].subtitle, done, all: SKILLS[id] };
+    return { view: id, picture: getSkillPicture(id), accent, title: SKILL_TEXTS[id].title, text: SKILL_TEXTS[id].subtitle, done, all: SKILLS[id] };
   };
-  const best = game.scores[EXAM];
   const sections = [
     skill("reading", "blue"),
     skill("listening", "main"),
     skill("speaking", "red"),
-    { view: EXAM, picture: EXAM, accent: "gold", title: SKILL_TEXTS.exam.title, text: SKILL_TEXTS.exam.subtitle, note: best === undefined ? undefined : `${best}%` },
+    { view: EXAM, picture: EXAM, accent: "gold", title: SKILL_TEXTS.exam.title, text: SKILL_TEXTS.exam.subtitle },
     { view: "cards", picture: "flashcards", accent: "green", ...H.cards, ...countKnown() },
     { view: "film", picture: "film", accent: "clay", ...H.film, ...countScenes(game.scores) },
   ] as const;
@@ -140,6 +142,7 @@ export default function HomeView({
           onGoal={onShowGoal}
           onStreak={onShowStreak}
           onBonus={onBonus}
+          onChannel={onChannel}
           onChest={onShowChest}
           onTree={() => onNavigate("tree")}
           onPost={onShowStory}

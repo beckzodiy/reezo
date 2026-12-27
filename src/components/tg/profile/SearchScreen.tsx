@@ -2,13 +2,14 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { A } from "@/components/admin/texts";
+import { M } from "../mock/texts";
 import { T } from "../tests/texts";
 import { useClose, useProfileApp, type Screen } from "./context";
 import Page from "./Page";
 import { HeadButton, Group, LinkRow, SearchField, type TileColor } from "./parts";
 import { P, simplify } from "./texts";
 
-type Simple = Exclude<Screen["name"], "student" | "crop" | "username" | "account" | "testEdit" | "testResults" | "testAnswers" | "takeTest">;
+type Simple = Exclude<Screen["name"], "student" | "crop" | "username" | "account" | "testEdit" | "testResults" | "testAnswers" | "takeTest" | "mockWork">;
 type Target = Simple | "badge" | "emoji" | "photo" | "level";
 type Entry = [title: string, path: string, icon: string, color: TileColor, target: Target, more?: string];
 
@@ -43,7 +44,10 @@ const ENTRIES: Entry[] = [
   [`${P.theme.dark} ko'rinish`, P.theme.title, "circle-half", "grey", "theme", "qorong'i tun dark"],
 ];
 
-const FOR_TEACHERS: Entry[] = [[T.list.title, P.title, "graduation-cap", "clay", "tests", "savol natija o'qituvchi"]];
+const FOR_TEACHERS: Entry[] = [
+  [T.list.title, P.title, "graduation-cap", "clay", "tests", "savol natija o'qituvchi"],
+  [M.works.title, P.title, "pencil", "blue", "mockWorks", "mock exam writing speaking baholash"],
+];
 const FOR_ADMINS: Entry[] = [
   [A.title, P.title, "shield-star", "blue", "admin", "admin premium statistika"],
   [A.names.title, A.title, "tag", "gold", "adminNames", "narx sotish"],

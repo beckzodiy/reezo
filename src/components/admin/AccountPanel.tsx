@@ -45,7 +45,7 @@ export default function AccountPanel({ id, giver, send, say }: { id: string; /**
     }
   };
 
-  const { account, numbers, premium, level, friends, inviter, canManage, canAppoint } = details;
+  const { account, numbers, premium, level, friends, inviter, mockBan, canManage, canAppoint } = details;
   const name = account.name.replace(/\u00a0/g, " ");
   const until = premium && formatDate(premium.until);
   const handle = account.notes.match(/^Telegram: (@\w+)$/)?.[1];
@@ -102,6 +102,24 @@ export default function AccountPanel({ id, giver, send, say }: { id: string; /**
             if (await change(() => send(`${path}/premium`, "POST", gift), A.premium.done)) setGiving(false);
           }}
         />
+      )}
+
+      {mockBan && (
+        <Group title={T.mock.title}>
+          <Row label={mockBan.until > Date.now() ? T.mock.banned(formatDate(new Date(mockBan.until).toISOString())) : T.mock.over} sub={T.mock.leaves(mockBan.leaves)} />
+          <ActionRow
+            icon="trash"
+            label={T.mock.forgive}
+            onClick={() =>
+              setAsked({
+                title: T.mock.ask,
+                text: T.mock.askText,
+                yes: T.mock.yes,
+                run: async () => void (await change(() => send(`${path}/mock`, "DELETE"), T.mock.done)),
+              })
+            }
+          />
+        </Group>
       )}
 
       <Group title={T.numbers}>

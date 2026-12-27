@@ -85,6 +85,17 @@ export const A = {
       endAsk: (name: string) => `${name} o'qituvchilikdan olinsinmi?`,
       endText: "Tuzgan testlari saqlanib qoladi, lekin u ularni ko'ra olmaydi.",
     },
+    mock: {
+      title: "IELTS mock",
+      banned: (until: string) => `Bloklangan: ${until} gacha`,
+      over: "Blok muddati tugagan",
+      leaves: (count: number) => `Imtihondan ${count} marta chiqib ketgan`,
+      forgive: "Kechirish",
+      ask: "Blok olib tashlansinmi?",
+      askText: "O'quvchi imtihonni yana topshira oladi, chiqib ketganlari ham hisobdan o'chadi.",
+      yes: "Ha, kechirilsin",
+      done: "Blok olib tashlandi",
+    },
     adminNote: "Admin hisobini faqat bosh admin o'zgartiradi.",
   },
 

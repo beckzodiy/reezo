@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Infinity as InfinityIcon } from "lucide-react";
 import { MAX_HEARTS } from "@/lib/hearts";
-import { PREMIUM_STARS } from "@/lib/premium";
+import { PREMIUM_PRICE, PREMIUM_STARS } from "@/lib/premium";
 import Bota from "./bota/Bota";
 import { Art, Dots } from "./ui";
 import type { BuyPremium, HeartState } from "./types";
@@ -121,7 +121,10 @@ export function BuyPremiumButton({
             Kuting <Dots />
           </>
         ) : (
-          `${label}: ${PREMIUM_STARS} ⭐ / oy`
+          <span className="block leading-tight">
+            {`${label}: ${PREMIUM_STARS} ⭐ / oy`}
+            <span className="block text-xs font-semibold">≈ {PREMIUM_PRICE}</span>
+          </span>
         )}
       </button>
       {message && (

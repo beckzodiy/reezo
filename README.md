@@ -150,19 +150,42 @@ Ilova har bir o'quvchidan bir marta ingliz tilini qanchalik bilishini so'raydi (
 - Bosh sahifa va xarita faqat o'quvchining o'z darajasini ko'rsatadi, shuning uchun darajalar orasida almashtirgich yo'q. Xaritadagi tugmada daraja va hudud yozilgan, u shu darajaning hududlari ro'yxatini ochadi. Undan pastda oldingi barcha darajalarning hududlari ham turadi: ularning darslarini istalgan payt takrorlash mumkin. Yuqoriroq daraja esa faqat unda bajarilgan missiya bo'lsa ko'rinadi.
 - Javobni keyin profildagi "Ingliz tili darajam" qatorida yoki shu ro'yxatning oxiridagi "Darajani o'zgartirish" tugmasida o'zgartirsa bo'ladi.
 
-### Reading, Listening, Writing, Speaking va Mock Exam
+### Reading, Listening, Writing, Speaking va mashq testlari
 
 - Har bir bo'limda 24 tadan mashq bor, to'rt darajada: oson, o'rtacha, qiyin va juda qiyin (B2 va C1 uchun). Matnlar `src/lib/skills` papkasida, har bir bo'lim alohida faylda. Yangi mashqni ro'yxat oxiriga qo'shing (natija uning tartib raqami bilan saqlanadi) va `index.ts` faylidagi sonini oshiring.
 - Reading matnidagi so'z bosilganda chiqadigan tarjimalar `dictionary.ts` faylida.
 - Ovozlar `public/skills` papkasida. Ularni ham `record-course.py` yozadi, har bir qism qaysi soniyada boshlanishini esa `times.json` fayliga qo'yadi.
-- Mashqlar boshidan ochiq va yurak olmaydi. Mock Exam 15 daqiqa davom etadi, undan o'tish uchun 70% kerak (`EXAM_PASS`).
-- Mock Exam ichida 2 ta IELTS Reading testi ham bor: 3 ta matn, 40 ta savol, 60 daqiqa va taxminiy ball. Matn va savollarni o'zimiz yozganmiz (`src/lib/skills/ielts`), kitoblardan hech narsa ko'chirilmagan. Yangi test uchun `test3.ts` yarating, uni `ielts/index.ts` va `skills/index.ts` (`IELTS_TESTS`) ro'yxatlarining oxiriga qo'shing, so'zlarining tarjimasini esa `ielts/words.ts` ga yozing.
-- Yozma matnda faqat uzunlik, bosh harflar va tinish belgilari tekshiriladi (`check.ts`), talaffuzga baho qo'yilmaydi. O'quvchining matni ham, ovozi ham telefondan chiqmaydi.
+- Mashqlar boshidan ochiq va yurak olmaydi. Mock Exam sahifasining pastidagi "Mashq testlari" ichida qisqa umumiy sinov bor: 15 daqiqa davom etadi, undan o'tish uchun 70% kerak (`EXAM_PASS`).
+- O'sha yerda 2 ta IELTS Reading testi ham bor: 3 ta matn, 40 ta savol, 60 daqiqa va taxminiy ball. Matn va savollarni o'zimiz yozganmiz (`src/lib/skills/ielts`), kitoblardan hech narsa ko'chirilmagan. Yangi test uchun `test3.ts` yarating, uni `ielts/index.ts` va `skills/index.ts` (`IELTS_TESTS`) ro'yxatlarining oxiriga qo'shing, so'zlarining tarjimasini esa `ielts/words.ts` ga yozing.
+- Yozma matnda faqat uzunlik, bosh harflar va tinish belgilari tekshiriladi (`check.ts`), talaffuzga baho qo'yilmaydi. O'quvchining matni ham, ovozi ham telefondan chiqmaydi (IELTS mock imtihonidan tashqari).
+
+### IELTS mock imtihoni
+
+Asosiy sahifadagi **Mock Exam** kartasi. Haqiqiy IELTS Academic tartibida: Listening (audio va 2 daqiqa tekshirish) → Reading 60 daqiqa → Writing 60 daqiqa, tanaffussiz, keyin shu kuni yoki 7 kun ichida Speaking. Qoidalar va vaqtlar `src/lib/mock.ts` da, server tomoni `src/lib/mockStore.ts` da, ekranlar `src/components/tg/mock` da.
+
+- **Kirish:** kamida 2 ta do'st taklif qilgan (`MOCK_FRIENDS`) yoki Premium o'quvchi. XP berilmaydi, yurak ketmaydi. Topshirilgan test qayta chiqmaydi.
+- **Vaqt:** hammasi serverdagi `startedAt` dan hisoblanadi, shuning uchun chiqib-kirib vaqt yutib bo'lmaydi va audio faqat bir marta eshitiladi. Sahifa har 20 soniyada javoblarni yuboradi. Internet uzilsa, javoblar telefonda saqlanadi va 15 daqiqagacha kechikib kelishi mumkin.
+- **Chiqib ketish:** imtihonni yopgan, "Baribir chiqaman" ni bosgan yoki jami 60 soniyadan ko'p boshqa ilovada bo'lgan o'quvchining imtihoni bekor bo'ladi va u keyingi imtihondan 7 kunga, keyingi safarlar 30 kunga bloklanadi (`BAN_DAYS`). Ilovaning qolgan qismi ochiq qoladi. Admin o'quvchi sahifasidagi **Kechirish** tugmasi bilan blokni olib tashlaydi.
+- **Tekshirish:** Listening va Reading'ni server tekshiradi, ball rasmiy jadvalga yaqin (`src/lib/bands.ts`). Writing va Speaking'ni sun'iy intellekt to'rt mezon bo'yicha tekshiradi va izoh yozadi. Writing'da Task 2 ikki barobar og'irroq, umumiy ball yaqin yarim ballga yaxlitlanadi. Natija chiqqanda o'quvchiga bot yozadi.
+- **Sun'iy intellekt** (`src/lib/examiner.ts`) Cloudflare Workers AI'da ishlaydi (`wrangler.toml` dagi `[ai]`), alohida kalit kerak emas. Har bir matnni Gemma 4 besh marta o'qiydi va o'rtachasi olinadi. Speaking'ni avval Whisper yozib chiqadi, talaffuzni esa clef-omni ovozning o'zidan baholaydi. Nomzodning ismi yuborilmaydi. Bu taxminiy ball, aniqligi `docs/design/testing.md` da.
+- Cloudflare kuniga 10 000 "neuron"ni bepul beradi, bu taxminan 10 ta imtihonga yetadi. Tugasa yoki xato bo'lsa, taymer bir soatdan keyin yana urinadi. 30 marta uddalay olmasa, ishni o'qituvchi yoki admin tekshiradi: Profil → **IELTS tekshirish**, bot ularga yozadi. U nomzodning faqat raqamini ko'radi.
+- O'qituvchi va adminlar imtihonni sinab ko'rishi mumkin: ular bloklanmaydi va bo'limlarni "Skip" bilan o'tkazib yuboradi.
+- Speaking yozuvlari `mock_voices` jadvalida, natijadan 30 kun o'tgach o'chadi. Ularni sun'iy intellekt eshitadi. Tekshiruvchi esa faqat ish o'ziga o'tsa va tekshirib bo'lguncha eshita oladi.
+
+**Yangi test qo'shish.** Bu repozitoriy hammaga ochiq, shuning uchun savol va javoblar unda yo'q: ular git e'tibor bermaydigan `mock-tests/<raqam>` papkasida va bazada, audio esa `public/mock` da shifrlangan holda turadi. Papkadagi `test.py` ni yozing (namuna: `mock-tests/1`), litsenziyali audio bo'lsa, qismga `"file"` qilib qo'ying, keyin:
+
+```bash
+uv run scripts/mock.py 2                                                    # yozib oladi, shifrlaydi, SQL yaratadi
+npx wrangler d1 execute qooduq-db --remote --file mock-tests/2/live.sql     # bazaga qo'yadi
+```
+
+So'ng `public/mock` dagi yangi fayllarni commit qiling. `mock-tests` papkasining zaxira nusxasini saqlang: unda kalit ham bor.
 
 ### XP, kunlik maqsad va seriya
 
-- Nima uchun ko'pi bilan qancha XP berilishi `src/lib/xp.ts` faylida. Aniqlik necha foiz bo'lsa, shu XP'ning shuncha foizi beriladi (`getXp`): 95% aniqlik bilan 75 XP'lik missiya 71 XP beradi. Yangi missiya 75 XP, video 50 XP, Reading mashqi 50 XP, Listening, Writing va Speaking mashqlari 30 XP, Film Dictation sahnasi 30 XP, Flashcards to'plami 20 XP (kuniga 3 tagacha, `DECKS_PER_DAY`, chunki so'zni bilishini o'quvchining o'zi aytadi), sinovdan o'tish 100 XP, xatolar ustida ishlash 20 XP (kuniga 3 martagacha), tugatilgan darsni takrorlash 10 XP (har bir dars uchun kuniga bir marta), hikoya joylash 120 XP (kuniga bir marta).
+- Nima uchun ko'pi bilan qancha XP berilishi `src/lib/xp.ts` faylida. Aniqlik necha foiz bo'lsa, shu XP'ning shuncha foizi beriladi (`getXp`): 95% aniqlik bilan 75 XP'lik missiya 71 XP beradi. Yangi missiya 75 XP, video 50 XP, Reading mashqi 50 XP, Listening, Writing va Speaking mashqlari 30 XP, Film Dictation sahnasi 30 XP, Flashcards to'plami 20 XP (kuniga 3 tagacha, `DECKS_PER_DAY`, chunki so'zni bilishini o'quvchining o'zi aytadi), sinovdan o'tish 100 XP, xatolar ustida ishlash 20 XP (kuniga 3 martagacha), tugatilgan darsni takrorlash 10 XP (har bir dars uchun kuniga bir marta), hikoya joylash 120 XP (kuniga bir marta), ochiq kanal a'zosi bo'lish 75 XP (kuniga bir marta).
 - Kunlik maqsadni (50, 100, 150 yoki 250 XP) o'quvchi profilda tanlaydi. Kunlik bonus reytingga qo'shiladi, maqsadga esa qo'shilmaydi.
+- Kunlik bonus seriya bilan o'sadi (`getBonusXp`, `src/lib/premium.ts`): birinchi kuni 100.5 XP, keyin har kuni +0.5 XP. Premium o'quvchida 101 XP dan boshlanib, har kuni +1 XP. Seriya uzilsa, boshidan boshlanadi. Qalqon saqlab qolgan kun seriyani uzmaydi, lekin kun bo'lib qo'shilmaydi.
 - Seriya — ketma-ket o'rganilgan kunlar. Kun hisobga o'tishi uchun bitta tugatilgan mashg'ulot yoki olingan kunlik bonus kifoya. Kun Toshkent vaqti bilan almashadi.
 - "Muz qalqon" (`src/lib/streak.ts`) 10 QCOIN turadi, ko'pi bilan 2 tasini saqlash mumkin. O'quvchi bir kun kelmasa, qalqon o'zi ishlaydi va seriya uzilmaydi. O'tib ketgan kunni keyin sotib olingan qalqon bilan yopib bo'lmaydi.
 - Xato javob berilgan so'z va gaplar `mistakes` jadvalida yig'iladi va "Xatolar ustida ishlash" mashqida qayta so'raladi. To'g'ri javobdan keyin ro'yxatdan chiqadi.
@@ -206,6 +229,24 @@ Admin **Xabar yuborish** sahifasidan (`/admin` yoki Mini App → **Profil** → 
 - Botni bloklaganlar `unreachable` jadvalida turadi va ularga boshqa yozilmaydi, eslatmalar ham. Bot buni Telegram xabaridan, yuborish paytida yoki "Kim bloklaganini tekshirish" tugmasidan biladi. O'quvchi botni qayta ochsa, ro'yxatdan o'zi chiqadi.
 - `/stop` yozganlarga ham yuborilmaydi. Soat 21:00 dan 8:00 gacha xabar ovozsiz boradi.
 - Xabar 30 kishidan bo'lib ketadi (`src/lib/broadcastStore.ts`) va hech kimga ikki marta bormaydi. Sahifa yopilsa, qolganlariga taymer yuboradi.
+
+### Top 3 ning fikrlari
+
+Reytingda birinchi uchta o'rinda turganlar rasmi ustiga 60 belgigacha fikr yozadi, uni hamma o'quvchilar ko'radi (`src/lib/ratingNoteStore.ts`, `src/components/tg/rating`).
+
+- Haftalik, oylik va umumiy reytingning fikrlari alohida. Top 3 dan chiqqan o'quvchining fikri o'chadi, yangi hafta yoki oy boshlanganda ham.
+- Fikrda bitta ochiq Telegram kanalni `@nomi` bilan yozish mumkin, uni hamma bosib ocha oladi. Bot shunday kanal borligini Telegramdan so'raydi. Boshqa havolalar, telefon va karta raqamlari qabul qilinmaydi.
+- Fikrni (kanal bo'lsa, uning nomi va tavsifini ham) avval sun'iy intellekt tekshiradi: haqorat, 18+, qimor, tez pul, siyosat va hokazo o'tmaydi. U xato qilishi mumkin. Shuning uchun fikrda kanal bo'lsa yoki AI tekshira olmasa, bot adminlarga yozadi.
+- Admin istalgan fikrni bosib o'chira oladi. O'shanda muallif 7 kun yangi fikr yoza olmaydi (`REMOVED_DAYS`).
+- Boshqalar fikrga ❤️, 🔥 yoki ⭐ qo'yadi, har kim bittadan. Fikr o'zgarsa, ular qaytadan sanaladi. Bular XP bermaydi.
+
+### Ochiq kanal topshirig'i
+
+@qooduq kanalining a'zolari har kuni asosiy sahifadagi tugmani bosib +75 XP oladi (`src/lib/openChannel.ts`, `src/lib/openChannelStore.ts`).
+
+- Har safar tugma bosilganda bot Telegramdan o'quvchi shu kuni ham kanalda ekanini so'raydi. Kanaldan chiqib ketgan o'quvchi XP olmaydi, avval berilgan XP esa qaytarib olinmaydi. Kanalda bo'lmagan o'quvchiga tugma kanalni ochib beradi.
+- Buning uchun **@Qooduqbot shu kanalda administrator** bo'lishi kerak, maxsus huquq kerak emas. Bot buni ko'pi bilan 10 daqiqada o'zi sezadi va adminlarga yozadi. Bot kanaldan chiqarilsa, topshiriq ham yo'qoladi.
+- Bu XP reytingga qo'shiladi, lekin seriya va kunlik maqsadga ta'sir qilmaydi.
 
 ### Hikoya topshirig'i
 
@@ -315,7 +356,7 @@ Asosiy sahifadagi "Video darslar" qatori faqat Premium o'quvchilarga ochiladi va
 
 ### Premium (Telegram Stars)
 
-- Narx: `src/lib/premium.ts` faylidagi `PREMIUM_STARS` (30 kunlik obuna, avtomatik yangilanadi).
+- Narx: 30 kunlik obuna 99 Stars, taxminan 24 900 so'm (`PREMIUM_STARS` va `PREMIUM_PRICE`, `src/lib/premium.ts`). Avtomatik yangilanadi. Obuna olingan paytdagi narxini saqlaydi, yangi narx yangi obunalarga tegishli.
 - Birinchi marta "Premium olish" bosilganda yoki kechki eslatmalar yuborilayotganda bot webhooki (`/api/telegram/webhook`) avtomatik o'rnatiladi. Shundan keyin `/start`, `/stop`, `/terms` va `/paysupport` ham ishlaydi.
 - To'lovlar `star_payments`, adminlar bergan sovg'alar `premium_gifts` jadvalida saqlanadi. Ikkalasini `premium` ko'rinishi (view) birlashtiradi: Premium bor-yo'qligi faqat undan o'qiladi.
 - Admin faqat o'zi yoki do'stlar uchun berilgan Premiumni o'chira oladi. Stars bilan to'langani, boshqa o'quvchining sovg'asi ham, o'z muddatigacha ishlaydi.

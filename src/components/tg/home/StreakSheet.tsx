@@ -57,7 +57,8 @@ export default function StreakSheet({
       <div className="mt-4">
         <Calendar game={game} />
       </div>
-      {results.bestStreak > streak && <p className="tg-hint mt-3 text-sm font-semibold">{S.best(results.bestStreak)}</p>}
+      <p className="tg-hint mt-2.5 text-xs font-semibold">{S.bonus}</p>
+      {results.bestStreak > streak && <p className="tg-hint mt-1 text-sm font-semibold">{S.best(results.bestStreak)}</p>}
 
       <section className="tg-card mt-4 rounded-2xl p-3 text-left">
         <div className="flex items-center gap-3">

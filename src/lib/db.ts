@@ -169,6 +169,10 @@ const USER_TABLES = [
   "stories",
   "test_results",
   "premium_notes",
+  "mock_attempts",
+  "rating_notes",
+  "rating_note_reactions",
+  "rating_note_tries",
 ];
 
 /** Returns false if there was no such user. */
@@ -179,6 +183,8 @@ export async function deleteUser(id: string): Promise<boolean> {
     db.prepare("DELETE FROM referrals WHERE inviterId = ?").bind(id),
     db.prepare("DELETE FROM test_results WHERE testId IN (SELECT id FROM tests WHERE teacherId = ?)").bind(id),
     db.prepare("DELETE FROM tests WHERE teacherId = ?").bind(id),
+    db.prepare("DELETE FROM mock_voices WHERE attemptId IN (SELECT id FROM mock_attempts WHERE userId = ?)").bind(id),
+    db.prepare("DELETE FROM rating_note_reactions WHERE noteId IN (SELECT id FROM rating_notes WHERE userId = ?)").bind(id),
     ...USER_TABLES.map((table) => db.prepare(`DELETE FROM ${table} WHERE userId = ?`).bind(id)),
   ]);
   return users.meta.changes > 0;

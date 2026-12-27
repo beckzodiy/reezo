@@ -34,10 +34,11 @@ export type Learning = keyof typeof XP;
 export const getXp = (kind: Learning, percent: number | null): number =>
   percent === null ? XP[kind] : percent && Math.max(1, Math.round((XP[kind] * percent) / 100));
 
-/** SQL for events that make a day count for the streak, unlike a story with the video of Bo'ta and what friends bring */
-export const IS_ACTIVE = "kind NOT IN ('story', 'friends')";
+/** SQL for events that make a day count for the streak, unlike a story with the video of Bo'ta, being in the channel and what
+    friends bring */
+export const IS_ACTIVE = "kind NOT IN ('story', 'channel', 'friends')";
 /** SQL for events that count as learning. The daily bonus does not */
-export const IS_LEARNING = "kind NOT IN ('bonus', 'story', 'friends')";
+export const IS_LEARNING = "kind NOT IN ('bonus', 'story', 'channel', 'friends')";
 
 /** Percent that are needed to pass the exam */
 export const EXAM_PASS = 70;

@@ -10,3 +10,7 @@ NEXT_PUBLIC_APP_NAME = "Qooduq"
 binding = "DB"
 database_name = "qooduq-db"
 database_id = "d41eac64-446a-4ffa-bb68-ce2a6e6019b9"
+
+# Marks Writing and Speaking of the IELTS mock exam, see src/lib/examiner.ts
+[ai]
+binding = "AI"

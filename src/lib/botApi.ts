@@ -49,7 +49,7 @@ export async function ensureWebhook() {
 }
 
 /** A page of the Mini App that a button can open, see app/tg/page.tsx */
-export type StartPage = "premium";
+export type StartPage = "premium" | "mock" | "mockWorks";
 
 /** A button under a message that opens the Mini App */
 export const appButton = (text: string, page?: StartPage) => ({

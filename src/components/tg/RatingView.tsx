@@ -4,12 +4,19 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { motion } from "framer-motion";
 import { ChevronDown, ChevronUp, Search } from "lucide-react";
 import Avatar from "@/components/Avatar";
-import type { Period, Rating, RatingEntry } from "@/lib/rating";
+import { vibrate } from "@/lib/haptics";
+import type { Period } from "@/lib/periods";
+import type { Rating, RatingEntry } from "@/lib/rating";
+import { NOTE_PLACES, type RatingNote, type Reaction } from "@/lib/ratingNotes";
 import Bota from "./bota/Bota";
 import { Badge } from "./profile/parts";
 import { P } from "./profile/texts";
 import { formatXp } from "./progress";
-import { Art, Dots, ErrorState, Header, Segmented } from "./ui";
+import { Banner, Bubble, WriteButton } from "./rating/Bubble";
+import NoteSheet from "./rating/NoteSheet";
+import Portrait, { METALS, RISE } from "./rating/Portrait";
+import WriteSheet from "./rating/WriteSheet";
+import { Dots, ErrorState, Segmented } from "./ui";
 import type { Send } from "./useApi";
 
 const PERIODS: { id: Period; label: string; about: string; empty: string }[] = [
@@ -28,13 +35,12 @@ const PERIODS: { id: Period; label: string; about: string; empty: string }[] = [
   { id: "all", label: "Umumiy", about: "Barcha vaqt davomida to'plangan XP", empty: "Hali hech kim XP to'plamadi. Birinchi bo'ling!" },
 ];
 
-/** Shown as 2nd, 1st, 3rd: height of the step, its color, side and number, and when it rises */
+/** Shown as 2nd, 1st, 3rd: the height of the step, and when it rises */
 const PODIUM = [
-  { place: 2, height: "3.75rem", color: "#c3d5de", edge: "#9db4bf", ink: "#2c3f49", delay: 0.12, avatar: "h-14 w-14 text-xl" },
-  { place: 1, height: "5.5rem", color: "#f2b134", edge: "#c98a14", ink: "#3d2800", delay: 0.24, avatar: "h-[4.5rem] w-[4.5rem] text-2xl" },
-  { place: 3, height: "2.75rem", color: "#e39a68", edge: "#b96c3b", ink: "#421c05", delay: 0, avatar: "h-14 w-14 text-xl" },
+  { place: 2, height: "3.75rem", delay: 0.12 },
+  { place: 1, height: "5.5rem", delay: 0.24 },
+  { place: 3, height: "2.75rem", delay: 0 },
 ];
-const RISE = { type: "spring", stiffness: 260, damping: 22 } as const;
 
 /** All students, those with the most XP first */
 export default function RatingView({
@@ -54,20 +60,24 @@ export default function RatingView({
   // What was seen once is shown at once, and brought up to date in the background
   const [ratings, setRatings] = useState<Partial<Record<Period, Rating>>>({});
   const [failed, setFailed] = useState(false);
+  /** The place whose note is open, or "write" for the own one */
+  const [sheet, setSheet] = useState<number | "write" | null>(null);
   const { about, empty } = PERIODS.find((p) => p.id === period)!;
   const rating = ratings[period];
 
-  /** Loads the first places, or those after a place, and leaves the others as they are */
-  const fetchPlaces = useCallback(
-    async (after: number) => {
-      const loaded = await send<Rating>(`/api/rating?period=${period}&after=${after}`);
+  /** Puts in the first places, or those after a place, and leaves the others as they are */
+  const show = useCallback(
+    (loaded: Rating, after = 0) =>
       setRatings((all) => {
         const old = all[period]?.top ?? [];
         const top = [...old.slice(0, after), ...loaded.top, ...old.slice(after + loaded.top.length)].slice(0, loaded.count);
         return { ...all, [period]: { ...loaded, top } };
-      });
-    },
-    [send, period]
+      }),
+    [period]
+  );
+  const fetchPlaces = useCallback(
+    async (after: number) => show(await send<Rating>(`/api/rating?period=${period}&after=${after}`), after),
+    [send, period, show]
   );
   const load = useCallback(() => {
     setFailed(false);
@@ -75,12 +85,49 @@ export default function RatingView({
   }, [fetchPlaces]);
   useEffect(load, [load]);
 
+  const showNote = (note: RatingNote) =>
+    setRatings((all) => ({
+      ...all,
+      [period]: all[period] && { ...all[period], top: all[period].top.map((entry) => (entry.note?.id === note.id ? { ...entry, note } : entry)) },
+    }));
+  /** Only the answer to the last tap still counts */
+  const taps = useRef(0);
+  const react = async (note: RatingNote, tapped: Reaction) => {
+    const { mine } = note;
+    // The same one again takes it back
+    const reaction = tapped === mine ? null : tapped;
+    const reactions = { ...note.reactions };
+    if (mine) reactions[mine]--;
+    if (reaction) reactions[reaction]++;
+    showNote({ ...note, mine: reaction, reactions });
+    const tap = ++taps.current;
+    try {
+      const counted = await send<RatingNote>(`/api/rating/notes/${note.id}`, "POST", { reaction });
+      if (tap === taps.current) showNote(counted);
+    } catch {
+      showNote(note);
+      load(); // maybe it is not there any more
+    }
+  };
+  const write = async (text: string) => {
+    show(await send<Rating>("/api/rating/notes", "POST", { period, text }));
+    vibrate("light");
+    setSheet(null);
+  };
+  const remove = async (note: RatingNote) => {
+    await send(`/api/rating/notes/${note.id}`, "DELETE");
+    setSheet(null);
+    load();
+  };
+  const opened = typeof sheet === "number" ? rating?.top[sheet - 1] : undefined;
+  const mine = rating?.top.slice(0, NOTE_PLACES).find(({ isMe }) => isMe);
+
   let content: ReactNode;
   if (rating)
     content = (
       <>
         {!rating.top[0]?.xp && <Nobody text={empty} onStudy={onStudy} />}
-        <Places key={period} rating={rating} onMore={fetchPlaces} onOpen={onOpen} onStudy={onStudy} />
+        <Places key={period} rating={rating} onMore={fetchPlaces} onOpen={onOpen} onNote={setSheet} onStudy={onStudy} />
       </>
     );
   else if (failed) content = <ErrorState message="" onRetry={load} />;
@@ -88,18 +135,30 @@ export default function RatingView({
 
   return (
     <>
-      <Header title="Reyting" />
+      <h1 className="sr-only">Reyting</h1>
       <button
         type="button"
         onClick={onSearch}
-        className="tg-hint mx-auto mb-3 flex w-full max-w-sm items-center gap-2 rounded-full bg-tg-soft px-4 py-3 text-left text-sm font-semibold"
+        className="tg-hint mx-auto -mt-2 mb-2 flex h-11 w-full max-w-sm items-center gap-2 rounded-full bg-tg-soft px-4 text-left text-sm font-semibold"
       >
         <Search aria-hidden className="h-4 w-4 flex-shrink-0" strokeWidth={2.5} />
         {P.find.field}
       </button>
       <Segmented options={PERIODS} value={period} onChange={setPeriod} className="mx-auto max-w-sm" />
-      <p className="tg-hint mb-5 mt-2 text-center text-xs">{about}</p>
+      <p className="tg-hint mb-3 mt-1.5 text-center text-xs">{about}</p>
       {content}
+      {opened?.note && (
+        <NoteSheet
+          entry={opened}
+          note={opened.note}
+          onReact={react}
+          onProfile={() => onOpen(opened)}
+          onEdit={() => setSheet("write")}
+          onRemove={remove}
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {sheet === "write" && mine && <WriteSheet entry={mine} onPost={write} onClose={() => setSheet(null)} />}
     </>
   );
 }
@@ -108,12 +167,15 @@ function Places({
   rating: { top, count, me },
   onMore,
   onOpen,
+  onNote,
   onStudy,
 }: {
   rating: Rating;
   /** Loads what comes after a place */
   onMore: (after: number) => Promise<void>;
   onOpen: (entry: RatingEntry) => void;
+  /** Opens the note over a place, or the field for the own one */
+  onNote: (place: number | "write") => void;
   onStudy: () => void;
 }) {
   // Nobody stands on the podium without XP
@@ -137,49 +199,52 @@ function Places({
     <>
       {winners.length > 0 && (
         <div className="mx-auto mb-6 grid max-w-sm grid-cols-3 items-end">
-          {PODIUM.map(({ place, avatar, ...step }) => {
+          {PODIUM.map(({ place, height, delay }) => {
             const entry = winners[place - 1];
             if (!entry) return <div key={place} />;
+            const { color, edge, ink } = METALS[place - 1];
             return (
-              <button
-                key={place}
-                ref={entry.isMe ? setMine : undefined}
-                type="button"
-                disabled={!entry.publicId}
-                onClick={() => onOpen(entry)}
-                aria-label={describe(entry)}
-                className="tg-press flex min-w-0 flex-col items-center"
-              >
-                <motion.span
-                  className={`flex w-full flex-col items-center px-1 ${place === 1 ? "pt-8" : ""}`}
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ ...RISE, delay: step.delay + 0.18 }}
+              <div key={place} ref={entry.isMe ? setMine : undefined} className="flex min-w-0 flex-col items-center">
+                {entry.note ? (
+                  <Bubble key={entry.note.id} place={place} name={entry.name} note={entry.note} delay={delay + 0.5} onOpen={() => onNote(place)} />
+                ) : (
+                  entry.isMe && <WriteButton onClick={() => onNote("write")} />
+                )}
+                <button
+                  type="button"
+                  disabled={!entry.publicId}
+                  onClick={() => onOpen(entry)}
+                  aria-label={describe(entry)}
+                  className="tg-press flex w-full min-w-0 flex-col items-center"
                 >
-                  <span className="relative rounded-full p-1" style={{ background: step.color }}>
-                    <Avatar name={entry.name} photoUrl={entry.photoUrl} className={avatar} />
-                    {place === 1 && <Crown />}
-                    <Art name={`medal${place}`} className="absolute -bottom-2 -right-2 w-8" />
-                  </span>
-                  <Name entry={entry} className={`mt-2.5 max-w-full text-sm font-bold ${entry.isMe ? "text-tg-gold-text" : ""}`} />
-                  <span className="font-heading text-sm font-bold text-tg-gold-text">{formatXp(entry.xp)} XP</span>
-                </motion.span>
-                <span className="mt-2 block w-full overflow-hidden px-0.5" style={{ height: step.height }}>
                   <motion.span
-                    className="flex h-full items-center justify-center rounded-t-xl border-t-[5px] font-heading text-2xl font-bold"
-                    style={{ background: step.color, borderColor: step.edge, color: step.ink }}
-                    initial={{ y: "100%" }}
-                    animate={{ y: 0 }}
-                    transition={{ ...RISE, delay: step.delay }}
+                    className={`flex w-full flex-col items-center px-1 ${place === 1 ? "pt-8" : ""}`}
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ ...RISE, delay: delay + 0.18 }}
                   >
-                    {place}
+                    <Portrait place={place} name={entry.name} photoUrl={entry.photoUrl} />
+                    <Name entry={entry} className={`mt-2.5 max-w-full text-sm font-bold ${entry.isMe ? "text-tg-gold-text" : ""}`} />
+                    <span className="font-heading text-sm font-bold text-tg-gold-text">{formatXp(entry.xp)} XP</span>
                   </motion.span>
-                </span>
-              </button>
+                  <span className="mt-2 block w-full overflow-hidden px-0.5" style={{ height }}>
+                    <motion.span
+                      className="flex h-full items-center justify-center rounded-t-xl border-t-[5px] font-heading text-2xl font-bold"
+                      style={{ background: color, borderColor: edge, color: ink }}
+                      initial={{ y: "100%" }}
+                      animate={{ y: 0 }}
+                      transition={{ ...RISE, delay }}
+                    >
+                      {place}
+                    </motion.span>
+                  </span>
+                </button>
+              </div>
             );
           })}
         </div>
       )}
+      {winners.length > 0 && <Banner winner={winners.find(({ isMe }) => isMe)} onWrite={() => onNote("write")} />}
 
       {others.length > 0 && (
         <ol className="tg-card overflow-hidden rounded-3xl">
@@ -235,33 +300,6 @@ function More({ onSeen }: { onSeen: () => Promise<void> }) {
     </div>
   );
 }
-
-/** Sits on the ring around the picture of the winner. The ring is a circle around (40, 40) here, so the crown bends with it */
-const Crown = () => (
-  <motion.svg
-    aria-hidden
-    viewBox="0 0 80 80"
-    strokeWidth="2"
-    strokeLinejoin="round"
-    className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-    initial={{ opacity: 0, y: -26, rotate: -18 }}
-    animate={{ opacity: 1, y: 0, rotate: 0 }}
-    transition={{ ...RISE, delay: 0.7 }}
-  >
-    <path d="M22.5 5.6 11.1-19.3 28.8-12.8 40-31 51.2-12.8 68.9-19.3 57.5 5.6A38.6 38.6 0 0 0 22.5 5.6Z" fill="#ffc94d" stroke="#ffc94d" />
-    <path d="M22.5 5.6 19.4-1.1A46 46 0 0 1 60.6-1.1L57.5 5.6A38.6 38.6 0 0 0 22.5 5.6Z" fill="#d9901a" stroke="#d9901a" />
-    <g fill="#f2b134">
-      <circle cx="10.4" cy="-20.7" r="2.8" />
-      <circle cx="40" cy="-32.5" r="2.8" />
-      <circle cx="69.6" cy="-20.7" r="2.8" />
-    </g>
-    <circle cx="40" cy="-2.7" r="2.3" fill="#d8483f" />
-    <g fill="#1ba7b5">
-      <circle cx="29.7" cy="-1.4" r="1.8" />
-      <circle cx="50.3" cy="-1.4" r="1.8" />
-    </g>
-  </motion.svg>
-);
 
 const describe = (entry: RatingEntry) => `${entry.place}-o'rin: ${entry.isMe ? "Siz" : entry.name}, ${entry.xp} XP`;
 

@@ -3,6 +3,7 @@ import { getCoins } from "./coins";
 import { LEVELS } from "./course";
 import { listUsers, MAIN_ADMIN_ID, PHOTO_URL, type User } from "./db";
 import { getNumbers } from "./game";
+import { getMockBan } from "./mockStore";
 import { getPremium, listPremium, type PremiumStatus } from "./payments";
 import { refuse, withUser } from "./respond";
 import { addDays, tashkentDay, tashkentMidnight } from "./time";
@@ -137,6 +138,8 @@ export interface AccountDetails {
   /** How many new students this one has brought, and who has brought this one */
   friends: number;
   inviter: string | null;
+  /** How often the student has left the IELTS mock exam, and until when that bans. Null if never */
+  mockBan: { leaves: number; until: number } | null;
   /** What the admin who asks may do with it */
   canManage: boolean;
   canAppoint: boolean;
@@ -144,10 +147,11 @@ export interface AccountDetails {
 
 export async function getAccount(admin: User, target: User): Promise<AccountDetails> {
   const premium = await getPremium(target.id);
-  const [[account], numbers, coins, more] = await Promise.all([
+  const [[account], numbers, coins, mockBan, more] = await Promise.all([
     toAccounts(admin, [target], new Map(premium ? [[target.id, premium]] : []), target.id),
     getNumbers(target.id),
     getCoins(target.id),
+    getMockBan(target.id),
     d1()
       .prepare(
         `SELECT (SELECT harvests FROM gardens WHERE userId = ?1) AS harvests,
@@ -166,6 +170,7 @@ export async function getAccount(admin: User, target: User): Promise<AccountDeta
     level: LEVELS[more?.level ?? -1]?.name ?? null,
     friends: more?.friends ?? 0,
     inviter: more?.inviter ?? null,
+    mockBan,
     canManage: canManage(admin, target),
     canAppoint: !!admin.isOwner && !target.isOwner,
   };

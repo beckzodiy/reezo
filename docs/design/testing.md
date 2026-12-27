@@ -20,6 +20,10 @@
 | What the hand feels: only what is in the table of [haptics.md](haptics.md), nothing while scrolling, nothing when switched off | recorded in the browser |
 | Messages to all students: nobody twice, nobody who has blocked the bot or said `/stop`, each kind of button, a pause that Telegram asks for, a closed page | through the interface, with a pretend Telegram |
 | The story of the day: XP once a day, only for one's own new story, what happens when it is deleted, and no fine without proof | the same |
+| The open channel: XP once a day for whoever is in it, nothing for others, no task while the bot is no administrator there | the same |
+| The bonus that grows with the streak, with and without Premium, with a shield, after a missed day | the same |
+| Notes of the first three in the ranking: who can write, what is refused, channels, reactions, falling out of the first three, a new week, removal by an admin, no AI | the same, 48 checks |
+| IELTS mock exam: the clock of each part, who may start, leaving, being away, a closed app, two phones, bans, marks, a recording for each answer | through the interface and in the browser with a pretend microphone |
 | Tab bar: the drop runs on while the page is kept busy on purpose | in the browser and in Safari's engine |
 | Reduced motion | no animation runs |
 | Without pictures, without sounds, with a slow connection | the app can still be used |
@@ -182,6 +186,46 @@ Not tried, because only a real channel can show it: how Telegram answers when th
 | Clouds | begin behind the next lesson, and go on over the borders of the units |
 | In the browser | light 375 × 667, dark 320 × 568, and Safari's engine. A real payment with Stars was not tried |
 
+## What they showed for the IELTS mock exam
+
+| What | Result |
+| --- | --- |
+| The server | 130 checks: the parts follow the clock of the server, late answers do not count, no right answer leaves it before the end, 2 friends or Premium, a ban of 7 days and then 30, the second start after a lost reply is the same exam |
+| The recordings, with a speech recogniser | the words are the ones of the scripts, apart from numbers written as digits and words that sound alike. Every part ends with the time to check |
+| The whole exam in the browser | light 375 × 667, dark 320 × 568, Reading also in a window of 1200 × 760 |
+| Being away | a glance is nothing, a few seconds bring a warning, more than 60 seconds together end the exam |
+| Speaking with a pretend microphone, marks of the AI and of a teacher, the result | the answers arrive one by one, and the exam goes on after the app was closed |
+| Safari's engine | the sound starts by itself after the last tap, places in the text are kept |
+
+### How well the AI marks
+
+`src/lib/examiner.ts` was measured with samples that ielts.org publishes together with the marks of real examiners. They are
+not in this repository. All of it runs on Cloudflare Workers AI.
+
+| What | Samples | Result |
+| --- | --- | --- |
+| Writing: five readings by Gemma 4 | 6 texts, band 4 to 7.5 | all within half a band, 0.33 on average, 0.17 too high |
+| Speaking without pronunciation: five readings of the words | 12 conversations | the order is right, but 0.8 of a band too low. With the correction in the code 11 of 12 are within half a band, 0.33 on average |
+| Pronunciation: clef-omni listens to the voice | 24 learners of speechocean762 with marks of experts | correlation 0.80 to 0.84. The step from there to an IELTS band is my own estimate |
+
+A weak essay that ordered the examiner to give band 9 got 3 in everything, a good essay about something else got 2 for the
+task, and nothing at all gets 0.
+
+So a band is an estimate, and it can be wrong by half a band or more. The samples are few, and the same ones were used to
+find the wording and the correction. Pronunciation is the least certain part. Other models were worse: gpt-oss-120b pressed
+strong texts down to 5.5, qwen3.8-27b was too slow. Whoever changes a prompt or a model should measure again.
+
+The same model also decides whether a note in the ranking is fit for everybody. With 61 notes made up for this in
+Uzbek, Russian and English (31 harmless, 30 not, a third of them about channels), 59 decisions were right the first time. One
+rare Uzbek swear word got through, and one harmless channel was refused because of the word "admin", which the rules explain
+now. A note costs about 4
+neurons.
+
+An exam costs about 1,000 of the 10,000 neurons that Cloudflare gives for nothing every day.
+
+Not tried, because it needs a real phone: the microphone and the 27 minutes of sound on an iPhone, and what Telegram says when
+somebody rings.
+
 ## How to undo it
 
 The redesign of 25 December changes neither the server nor the database. To go back, revert its commit and push: progress,
@@ -218,3 +262,11 @@ there are such rows, because they count by the number of rows.
 
 `migrations/0020_student_gifts.sql` only adds columns. An older version of the app goes on with the Premium of the gifts, but
 does not show who has given them, and an admin could end them.
+
+`migrations/0023_rating_notes.sql` only adds tables, which older versions ignore.
+
+`migrations/0022_growing_bonus.sql` replaces the trigger of 0019 by one that rounds down. It can stay. An older version of the
+app gives 100 or 200 XP again. It counts XP of the kind `channel` as learning, so they would become part of the streak.
+
+`migrations/0021_mock_exam.sql` only adds tables. An older version of the app does not know them. Exams that were
+going on count as left when the new version comes back, and an admin has to lift those bans.

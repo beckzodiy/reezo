@@ -1,6 +1,7 @@
 // IELTS Reading: three long texts with 40 questions. The texts are our own and not from any book. This file has the
 // rules, the tests are in the files beside it. How many there are is in skills/index.ts, because the server needs that.
 
+import { findBand, formatBand, READING_BANDS } from "../../bands";
 import { tidy } from "../check";
 import { TEST_1 } from "./test1";
 import { TEST_2 } from "./test2";
@@ -71,13 +72,9 @@ const clean = (text: string) =>
 /** Capital letters and marks don't count, but the spelling does, as in the exam */
 export const isRight = ({ answer }: Item, given = "") => answer.split("/").some((right) => clean(right) === clean(given));
 
-/** The least number of right answers for every band of Academic Reading. The real exam differs a little from test to test */
-const BANDS: [least: number, band: number][] = [
-  [39, 9], [37, 8.5], [35, 8], [33, 7.5], [30, 7], [27, 6.5], [23, 6], [19, 5.5], [15, 5], [13, 4.5], [10, 4], [8, 3.5], [6, 3], [4, 2.5], [2, 2], [1, 1],
-];
 const QUESTIONS = 40;
 
-export const toBand = (right: number) => (BANDS.find(([least]) => right >= least)?.[1] ?? 0).toFixed(1);
+export const toBand = (right: number) => formatBand(findBand(READING_BANDS, right));
 
 /** The server keeps a result in percent, from which the number of right answers comes back exactly */
 export const toRight = (percent: number) => Math.round((percent / 100) * QUESTIONS);

@@ -1,11 +1,15 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import type { GameState } from "@/lib/game";
 import { getCondition, isBasketFull } from "@/lib/garden";
+import { OPEN_CHANNEL_LINK } from "@/lib/openChannel";
+import { getBonusXp } from "@/lib/premium";
 import { STORY_PICTURE } from "@/lib/story";
 import { MAX_SHIELDS } from "@/lib/streak";
+import { openTelegramLink } from "@/lib/telegramWebApp";
 import { describeGarden } from "../garden/texts";
 import { Art, Dots, Ring } from "../ui";
+import { toMessage } from "../useApi";
 import { H, S } from "./texts";
 
 /** The goal and the streak, and what waits for the student today */
@@ -15,6 +19,7 @@ export default function DayCard({
   onGoal,
   onStreak,
   onBonus,
+  onChannel,
   onChest,
   onTree,
   onPost,
@@ -24,6 +29,8 @@ export default function DayCard({
   onGoal: () => void;
   onStreak: () => void;
   onBonus: () => Promise<void>;
+  /** Returns whether the student is in the open channel. Throws with a message for the student */
+  onChannel: () => Promise<boolean>;
   onChest: () => void;
   onTree: () => void;
   /** Opens the task with the story */
@@ -81,12 +88,13 @@ export default function DayCard({
         </Task>
       )}
       {game.bonusClaimed ? (
-        <p className="tg-hint py-3.5 text-center text-sm font-semibold">✓ {H.bonus.taken(game.bonusXp)}</p>
+        <p className="tg-hint py-3.5 text-center text-sm font-semibold">✓ {H.bonus.taken(game.bonusXp, getBonusXp(streak + 1, game.premiumUntil !== null))}</p>
       ) : (
         <Task picture={<Art name="gift" className="h-11 w-11" />} title={H.bonus.title} text={H.bonus.text}>
           <TaskButton label={H.bonus.take(game.bonusXp)} onClick={onBonus} />
         </Task>
       )}
+      {game.channel && <ChannelTask isDone={game.channel === "done"} onCollect={onChannel} />}
       {game.story === "open" ? (
         <Task
           // eslint-disable-next-line @next/next/no-img-element
@@ -147,12 +155,47 @@ export function Calendar({ game: { calendar, weekday } }: { game: GameState }) {
   );
 }
 
+/** The student collects XP for being in the channel. Whoever is not in it gets there, and is asked again after coming back */
+function ChannelTask({ isDone, onCollect }: { isDone: boolean; onCollect: () => Promise<boolean> }) {
+  const T = H.channel;
+  const [hint, setHint] = useState("");
+  const [isAway, setAway] = useState(false);
+
+  const collect = async (opens: boolean) => {
+    try {
+      if (await onCollect()) return;
+      setHint(T.out);
+      setAway(opens);
+      if (opens) openTelegramLink(OPEN_CHANNEL_LINK);
+    } catch (problem) {
+      setHint(toMessage(problem));
+    }
+  };
+  const again = useRef(collect);
+  useEffect(() => {
+    again.current = collect;
+  });
+  useEffect(() => {
+    if (!isAway || isDone) return;
+    const onReturn = () => document.hidden || void again.current(false);
+    document.addEventListener("visibilitychange", onReturn);
+    return () => document.removeEventListener("visibilitychange", onReturn);
+  }, [isAway, isDone]);
+
+  if (isDone) return <p className="tg-hint py-3.5 text-center text-sm font-semibold">✓ {T.taken}</p>;
+  return (
+    <Task picture={<Art name="video" className="h-11 w-11" />} title={T.title} text={hint || T.text}>
+      <TaskButton label={T.take} onClick={() => collect(true)} />
+    </Task>
+  );
+}
+
 const Task = ({ picture, title, text, children }: { picture: ReactNode; title: string; text: string; children: ReactNode }) => (
   <div className="flex items-center gap-3 py-3.5">
     <span className="flex-shrink-0">{picture}</span>
     <span className="min-w-0 flex-1 leading-tight">
       <span className="block font-heading font-bold">{title}</span>
-      <span className="tg-hint mt-0.5 block text-xs">{text}</span>
+      <span className="tg-hint mt-0.5 block text-xs" aria-live="polite">{text}</span>
     </span>
     {children}
   </div>

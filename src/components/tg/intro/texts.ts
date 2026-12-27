@@ -55,7 +55,7 @@ export const I = {
   },
   /** What Premium brings */
   benefits: {
-    hearts: { title: "Cheksiz yurak", text: "Xato qilsangiz ham dars to'xtamaydi. Kunlik bonus esa 2 barobar." },
+    hearts: { title: "Cheksiz yurak", text: "Xato qilsangiz ham dars to'xtamaydi. Kunlik bonus esa 2 barobar tez o'sadi." },
     trees: { title: "8 ta yangi daraxt", text: "Mandarin, gilos, kungaboqar... «Daraxt» bo'limida tanlang." },
     profile: { title: "Profilingiz ham boshqacha", text: "Belgi, emoji, ranglar va 4 harfli username." },
   },

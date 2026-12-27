@@ -2,11 +2,13 @@
 
 // Everything that Later.tsx loads when somebody opens an exercise
 
-import { EXAM, getIelts, getSkill, type Skill } from "@/lib/skills";
+import { getIelts, getSkill, type Skill } from "@/lib/skills";
 import CardsPage from "../cards/CardsPage";
 import CardsPlayer from "../cards/CardsPlayer";
 import FilmPage from "../film/FilmPage";
 import FilmPlayer from "../film/FilmPlayer";
+import MockPage from "../mock/MockPage";
+import MockPlayer from "../mock/MockPlayer";
 import type { PlayerApp } from "../player/ExercisePlayer";
 import type { GameState } from "../types";
 import ExamPage from "./ExamPage";
@@ -18,17 +20,19 @@ import SkillPage from "./SkillPage";
 import SpeakingPlayer from "./SpeakingPlayer";
 import WritingPlayer from "./WritingPlayer";
 
+export { MockPage, MockPlayer };
+
 export interface PageProps {
-  skill: Skill | typeof EXAM | "cards" | "film";
+  skill: Skill | "practice" | "cards" | "film";
   game: GameState;
-  /** Starts an exercise, or the exam */
+  /** Starts an exercise, or an exam for practice */
   onOpen: (id: string) => void;
   onBack: () => void;
 }
 
 export function Page({ skill, ...page }: PageProps) {
   switch (skill) {
-    case EXAM:
+    case "practice":
       return <ExamPage {...page} />;
     case "cards":
       return <CardsPage {...page} />;

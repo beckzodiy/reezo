@@ -7,13 +7,15 @@ Tab bar
 │  ├─ 1 Kunlik missiyalar ──► map of the journey ──► lesson ──► result ──► map
 │  │      └─ "Davom etish" starts the next lesson at once
 │  ├─ 2 Reading · 3 Listening · 4 Speaking ──► list of exercises ──► exercise
-│  ├─ 5 Mock Exam ──► our own exam, or IELTS Reading ──► what it is like ──► exam ──► result ──► answers
+│  ├─ 5 Mock Exam ──► the IELTS mock exam (without tab bar): locked · rules · results
+│  │      ├─ exam ──► get ready ──► sound ──► rules ──► Listening ──► Reading ──► Writing ──► Speaking
+│  │      └─ Mashq testlari ──► our own exam, or IELTS Reading ──► exam ──► result ──► answers
 │  ├─ 6 Flashcards ──► decks ──► cards
 │  ├─ 7 Film Dictation ──► scenes ──► dictation
 │  ├─ Yana mashqlar: old mistakes · Writing · Video
-│  ├─ Bugun: daily goal · streak · tree · chests · bonus
+│  ├─ Bugun: daily goal · streak · tree · chests · bonus · open channel · story
 │  └─ Haftalik natija: this week · all XP ──► Reyting
-├─ Reyting    week, month, all time · search
+├─ Reyting    week, month, all time · notes of the first three · search
 ├─ Daraxt     the life tree
 ├─ Market     shop, own things, rewards
 └─ Profil     who I am ► what I have learned ► rewards ► my page ► learning ► what I have ► settings
@@ -45,7 +47,15 @@ comes again until it is.
 **Train the ear.** *Film Dictation* → scene → hear a line as often as wanted, also slowly → write → see word by word what
 was right → at the end the whole conversation.
 
-**Prepare for IELTS.** *Mock Exam* → *IELTS Reading* → test: three texts, 40 questions, 60 minutes → band → every answer
+**Take the IELTS mock exam.** *Mock Exam* → with two friends or Premium: *Imtihonga kirish* → recording is loaded, sound is
+checked, rules are agreed to → the clock starts and nothing else is seen until Writing is over → Speaking at once or within
+seven days → the AI marks it within minutes, with a comment → the bot tells the band. It is quiet on purpose: English like the real papers, no Bo'ta, no
+XP, no hearts, no colours that jump. Only what warns or forbids is in Uzbek. Whoever leaves is banned for a week, then for a month.
+
+**Mark a mock exam** that the AI could not mark for more than a day. Teachers and admins: message of the bot, or *Profil* → *IELTS tekshirish* → text or voice of a number
+without a name → four criteria, with what each mark means → note → save.
+
+**Prepare for IELTS.** *Mock Exam* → *Mashq testlari* → *IELTS Reading* → test: three texts, 40 questions, 60 minutes → band → every answer
 with the sentence that proves it. The same texts stand in *Reading*, one at a time, without a clock and with meanings.
 
 ## Decisions

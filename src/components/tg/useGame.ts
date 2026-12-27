@@ -55,6 +55,12 @@ export function useGame(send: Send) {
     setGame,
     refresh: () => load("/api/game"),
     claimBonus: () => load("/api/game", "POST"),
+    /** Collects the XP for being in the open channel. Returns false if the student is not in it */
+    claimChannel: async () => {
+      const { isMember, game: state } = await send<{ isMember: boolean; game: GameState }>("/api/channel", "POST");
+      setGame(state);
+      return isMember;
+    },
     buyShield: (requestId: string) => load("/api/game", "POST", { action: "shield", requestId }),
     /** Also saves an exercise or the exam. The score is in percent, if something was right or wrong. */
     finishLesson: (lessonId: string, score?: number, mistakes?: string[]) =>

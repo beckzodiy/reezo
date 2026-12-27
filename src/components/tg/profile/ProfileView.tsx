@@ -12,6 +12,7 @@ import { formatXp } from "../progress";
 import { Art } from "../ui";
 import { useProfileApp, type PanelKind } from "./context";
 import Page from "./Page";
+import { M } from "../mock/texts";
 import { T } from "../tests/texts";
 import { ActionRow, Badge, Chevron, HeadButton, Group, LinkRow } from "./parts";
 import ProfileHeader from "./ProfileHeader";
@@ -100,6 +101,7 @@ export default function ProfileView({ panel, onClosePanel }: { panel: PanelKind 
           {me.canTeach && (
             <Group>
               <LinkRow icon="graduation-cap" color="clay" label={T.list.title} onClick={() => open({ name: "tests" })} />
+              <LinkRow icon="pencil" color="blue" label={M.works.title} onClick={() => open({ name: "mockWorks" })} />
             </Group>
           )}
           {me.isAdmin && (

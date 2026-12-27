@@ -3,7 +3,8 @@ import { appButton, callBotApi, ensureWebhook, toUserId } from "./botApi";
 import { connectChannel, onChannelMember, onSubscription, type MemberUpdate, type SharedChat } from "./channelStore";
 import { checkGift, onGiftPaid, onGiftRefunded, readGift } from "./giftStore";
 import { toIsoSql } from "./gifts";
-import { PREMIUM_PERIOD_SECONDS, PREMIUM_STARS, STUDENT_GIFTS } from "./premium";
+import { onOwnMembership } from "./openChannelStore";
+import { PREMIUM_PERIOD_SECONDS, PREMIUM_PRICE, PREMIUM_STARS, STUDENT_GIFTS } from "./premium";
 import { onMembership, setReachable } from "./reach";
 import { switchReminders, welcome } from "./reminders";
 import { onStory, type StoryMessage } from "./storyStore";
@@ -77,7 +78,7 @@ interface Update {
   /** Somebody comes into a channel where the bot is an administrator, or leaves it */
   chat_member?: MemberUpdate;
   subscription?: { user: { id: number }; invoice_payload: string; state: string };
-  my_chat_member?: { chat: { id: number; type: string }; new_chat_member: { status: string } };
+  my_chat_member?: { chat: { id: number; type: string; username?: string }; new_chat_member: { status: string } };
   message?: {
     message_id: number;
     date: number;
@@ -102,7 +103,7 @@ const SUPPORT_TEXT =
 
 const TERMS_TEXT = `Qooduq Premium shartlari
 
-• Narxi: ${PREMIUM_STARS} Telegram Stars, 30 kunga.
+• Narxi: ${PREMIUM_STARS} Telegram Stars (taxminan ${PREMIUM_PRICE}), 30 kunga.
 • Obuna har 30 kunda avtomatik yangilanadi.
 • Sovg'a qilingan Premium (${STUDENT_GIFTS.map(({ days, stars }) => `${days} kun: ${stars} Stars`).join(", ")}) bir marta to'lanadi va o'zi yangilanmaydi.
 • Obunani istalgan vaqtda Telegram sozlamalarida, "Stars" bo'limida bekor qilish mumkin. Premium to'langan muddat oxirigacha ishlaydi.
@@ -132,7 +133,9 @@ export async function handleUpdate(update: Update): Promise<object | null> {
   }
 
   if (update.my_chat_member) {
+    const { chat, new_chat_member } = update.my_chat_member;
     await onMembership(update.my_chat_member);
+    await onOwnMembership(chat.username, new_chat_member.status);
     return null;
   }
   if (update.chat_member) {
