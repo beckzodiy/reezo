@@ -8,6 +8,7 @@ import { findPlace } from "@/lib/coursePlace";
 import { useDeviceSettings } from "@/lib/deviceSettings";
 import type { Intro } from "@/lib/gifts";
 import type { MockState } from "@/lib/mock";
+import { DUEL_PARAM } from "@/lib/duels";
 import { useTapVibration, vibrate } from "@/lib/haptics";
 import { PROFILE_PARAM, type MyProfile } from "@/lib/profile";
 import { FRIENDS_PER_GIFT } from "@/lib/referrals";
@@ -166,14 +167,16 @@ export default function TelegramMiniApp() {
         open(publicId === profile.publicId ? { name: "mine" } : { name: "student", publicId });
       } else if (param?.startsWith(TEST_PARAM)) {
         open({ name: "takeTest", id: param.slice(TEST_PARAM.length) });
+      } else if (param?.startsWith(DUEL_PARAM)) {
+        open({ name: "duel", call: param.slice(DUEL_PARAM.length) });
       }
       // A button under a message of the bot, see appButton in botApi.ts
       const asked = new URLSearchParams(window.location.search).get("page") as StartPage | null;
-      if (asked === "premium") open({ name: "premium" });
+      if (asked === "premium" || asked === "duel") open({ name: asked });
       if (asked === "mockWorks" && profile.canTeach) open({ name: "mockWorks" });
       // Whoever has closed the app in the middle of the exam has to be back in a minute
       if (asked === "mock" || hasOpenMock()) setOverlay(EXAM);
-      const isLed = !!asked || hasOpenMock() || !!param?.startsWith(TEST_PARAM) || lessons.some(({ id }) => id === param);
+      const isLed = !!asked || hasOpenMock() || !!param?.startsWith(TEST_PARAM) || !!param?.startsWith(DUEL_PARAM) || lessons.some(({ id }) => id === param);
       opensFirstLesson.current = !isLed && !profile.canTeach && isNewcomer(state);
       // Otherwise it comes after the question for the level
       if (opensFirstLesson.current && !state.intro && state.level !== null) setPlaying(toFirstLesson(state));
@@ -272,7 +275,7 @@ export default function TelegramMiniApp() {
   const navigate = (view: View) => {
     setShown(null);
     setDialog(null);
-    if (view === "premium" || view === "coins" || view === "invite") return open({ name: view });
+    if (view === "premium" || view === "coins" || view === "invite" || view === "duel") return open({ name: view });
     setLessonId(null);
     setScreens([]);
     setPanel(null);
@@ -495,6 +498,8 @@ export default function TelegramMiniApp() {
       load: send,
       open,
       refreshGame: progress.refresh,
+      setDuels: progress.setDuels,
+      study,
       openPanel,
       choosePhoto: () => setChoosesPhoto(true),
       openThing: setShown,

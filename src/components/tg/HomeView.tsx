@@ -10,6 +10,7 @@ import { tashkentHour } from "@/lib/time";
 import { XP } from "@/lib/xp";
 import Bubble from "./bota/Bubble";
 import { countKnown } from "./cards/memory";
+import DuelCard from "./duel/DuelCard";
 import { countScenes } from "./film/memory";
 import { useTheme } from "./garden/useTheme";
 import { HeartCount } from "./Hearts";
@@ -113,6 +114,9 @@ export default function HomeView({
       </Bubble>
 
       <Missions game={game} next={inCourse ?? video} isDark={isDark} onStudy={onStudy} onOpen={() => onNavigate("course")} />
+      {(!isNewcomer(game) || game.duels.duel || game.duels.calls.length > 0) && (
+        <DuelCard me={me} duels={game.duels} onOpen={() => onNavigate("duel")} />
+      )}
       <ul className="mb-8 mt-3 grid grid-cols-2 gap-3">
         {sections.map(({ view, ...section }) => (
           <li key={view}>

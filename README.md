@@ -102,6 +102,14 @@ cloudflared tunnel run --url http://localhost:3000 qooduq
 
 D1 bepul tarifda kuniga 5 million qator o'qiydi, keyin 00:00 UTC gacha (Toshkentda 05:00) ilova ishlamaydi. Shuning uchun reyting `xp_events` ni har safar qo'shib chiqmaydi, tayyor yig'indilarni `xp_sums` dan oladi: ularni bazadagi triggerlar yangilab turadi (`migrations/0024_xp_sums.sql`).
 
+Limitning 80 foizi (o'qilgan yoki yozilgan qatorlar) sarflansa, bot adminlarga bir kunda bir marta yozadi (`src/lib/limitStore.ts`). Buni har 10 daqiqada eslatmalar taymeri tekshirtiradi. Sonlar Cloudflare statistikasidan olinadi, buning uchun faqat **Account Analytics: Read** ruxsati bor API token kerak:
+
+```bash
+npx wrangler pages secret put CLOUDFLARE_STATS_TOKEN --project-name qooduq
+```
+
+Token bo'lmasa, ogohlantirish ham bo'lmaydi. Workers Paid tarifiga o'tilsa, bu limit yo'qoladi: tokenni o'chirib tashlang.
+
 Ma'lumotlar Cloudflare D1 bazasida (`qooduq-db`), maxfiy qiymatlar Cloudflare Pages secretlarida saqlanadi. `migrations` papkasida yangi fayl paydo bo'lsa, deploydan **oldin** birinchi buyruqni yana ishga tushiring. Birinchi deploydan oldin bir marta:
 
 ```bash
@@ -132,8 +140,9 @@ Havolalar:
 - Aniq darsni ochish: `https://t.me/<bot>?startapp=yt-<YouTube video ID>`
 - O'quvchi profili (profildagi QR kod): `https://t.me/<bot>?start=u_<ochiq ID>`
 - O'quvchining taklifi: `https://t.me/<bot>?start=i_<ochiq ID>`
+- Duelga taklif: `https://t.me/<bot>?start=d_<duel ID>`
 
-Oxirgi ikkitasi avval bot bilan chatni ochadi. "Start" bosilgach, bot kim yuborganini aytadi va ilovani yoki profilni ochadigan tugma beradi, shuning uchun keyin unga yoza oladi. Ilovani to'g'ridan-to'g'ri ochadigan eski havolalar (`startapp=u_...`, `startapp=i_...`) ham ishlayveradi.
+Oxirgi uchtasi avval bot bilan chatni ochadi. "Start" bosilgach, bot kim yuborganini aytadi va ilovani, profilni yoki duelni ochadigan tugma beradi, shuning uchun keyin unga yoza oladi. Ilovani to'g'ridan-to'g'ri ochadigan eski havolalar (`startapp=u_...`, `startapp=i_...`) ham ishlayveradi.
 
 ### Ingliz tili kursi
 
@@ -221,7 +230,7 @@ Dars qilmagan o'quvchiga Bo'ta kechqurun soat 19:00 da (Toshkent) botdan yozadi:
 - Matnlar `src/lib/reminderTexts.ts`, kimga qachon yozilishi `src/lib/reminders.ts` faylida.
 - O'quvchi eslatmalarni botga `/stop` deb yozib yoki **Profil** → **Eslatmalar** sahifasida o'chiradi, `/start` ularni yana yoqadi (do'stining havolasi orqali bosilgan "Start" yoqmaydi). Adminlar shu sahifada o'zlariga namuna yubora oladi.
 - Bot stikerlarni emojisidan, u mos kelmasa, to'plamdagi o'rnidan topadi (`src/lib/botApi.ts`). To'plam topilmasa, xabar stikersiz ketadi.
-- Cloudflare Pages belgilangan vaqtda o'zi ishga tusha olmaydi, shuning uchun saytni kichik taymer chaqiradi: `workers/reminders`. U kechqurun eslatmalarni boshlaydi, har 10 daqiqada esa yangi kelganlarga yozdiradi, hikoyalarni va Premium kanalni tekshirtiradi, Premium tugashini eslattiradi va chala qolgan xabarlarni davom ettiradi. Uni alohida joylash kerak, o'zgartirilsa — yana:
+- Cloudflare Pages belgilangan vaqtda o'zi ishga tusha olmaydi, shuning uchun saytni kichik taymer chaqiradi: `workers/reminders`. U kechqurun eslatmalarni boshlaydi, har 10 daqiqada esa yangi kelganlarga yozdiradi, hikoyalarni va Premium kanalni tekshirtiradi, tugagan duellarni yakunlatadi, Premium tugashini eslattiradi va chala qolgan xabarlarni davom ettiradi. Uni alohida joylash kerak, o'zgartirilsa — yana:
 
   ```bash
   npx wrangler deploy --config workers/reminders/wrangler.toml
@@ -303,6 +312,16 @@ Havolasi orqali 7 ta yangi o'quvchi olib kelgan o'quvchiga 1 haftalik Premium o'
 - Do'sti yig'gan har 7 XP uchun taklif qilgan o'quvchi ham 1 XP oladi (1/7, ya'ni 14,29%), do'stning XP'si kamaymaydi. Buni bazaning o'zi hisoblaydi: `migrations/0019_friend_xp.sql` dagi trigger har kun uchun `friends` turidagi bitta qator yozadi. Do'stning do'stidan XP kelmaydi. Bu XP reytingga qo'shiladi, kunlik maqsad, seriya va daraxtga esa qo'shilmaydi.
 - O'quvchi havolasini, do'stlarini va ulardan kelgan XP'ni "Do'stlarni taklif qilish" sahifasida ko'radi. Admin o'quvchining sahifasida nechta do'st olib kelgani va uni kim taklif qilganini ko'radi.
 
+### Duel
+
+Ikki o'quvchi 7 kun davomida bellashadi: kim darslar va mashqlardan ko'proq XP yig'sa, o'sha 10 QCOIN yutadi. Sonlar `src/lib/duels.ts`, qoidalar va bot xabarlari `src/lib/duelStore.ts`, sahifalar `src/components/tg/duel` da.
+
+- Do'st havola orqali (Qooduqda hali yo'q bo'lsa ham) yoki profilidagi "Duelga chaqirish" tugmasi bilan chaqiriladi. Havolani birinchi bo'lib qabul qilgan kishi raqib bo'ladi, yangi o'quvchi esa taklif qilingan do'st ham hisoblanadi.
+- Duel qabul qilingan paytda 0 : 0 dan boshlanadi. Bonus, hikoya, kanal va do'stlardan kelgan XP qo'shilmaydi, aks holda Premium bonusi bilan yutib ketardi. Hisobni bazaning o'zi yuritadi (`migrations/0025_duels.sql` dagi `duel_xp` triggeri).
+- G'olib kamida 300 XP yig'gan bo'lsa, QCOIN oladi, shunda bo'sh hisob bilan duel qilish foyda bermaydi. Durang bo'lsa, har biriga 5 tadan. QCOIN tikilmaydi va yutqazgandan hech narsa olinmaydi.
+- Bir vaqtda bitta duel. Taklif 3 kun amal qiladi, bir kunda ko'pi bilan 3 kishini chaqirish mumkin. Rad etgan o'quvchini o'sha odam 7 kun qayta chaqira olmaydi.
+- Bot taklif kelganda (bir kunda ko'pi bilan bitta), duel boshlanganda, oxirgi kuni va natija chiqqanda yozadi. `/stop` yozganlar hammasini faqat ilovada ko'radi. Duelni taymer yakunlaydi, o'quvchi ilovani undan oldin ochsa, o'sha paytda yakunlanadi.
+
 ### Yuraklar
 
 Tugatilmagan darsda har bir xato bitta yurak oladi, tanlangan darajadan pastdagi, o'tkazib yuborilgan darslarda ham. Yurak 4 soatda qaytadi, beshtasi 20 soatda (`src/lib/hearts.ts`). Haqiqatan tugatilgan darsni takrorlashda, mashqlar, kartalar va xatolar ustida ishlashda yurak ketmaydi, Premium bilan yuraklar cheksiz.
@@ -317,7 +336,7 @@ Tugatilmagan darsda har bir xato bitta yurak oladi, tanlangan darajadan pastdagi
 
 ### QCOIN
 
-To'la savat olma 10 QCOIN, Premium daraxtlar savati 12 QCOIN. Hisob — `coin_events` jadvalidagi qatorlar yig'indisi: har bir tushum va xarid alohida qator, balans boshqa joyda saqlanmaydi.
+To'la savat olma 10 QCOIN, Premium daraxtlar savati 12 QCOIN. Hisob — `coin_events` jadvalidagi qatorlar yig'indisi: har bir tushum (hosil, yutilgan duel) va xarid alohida qator, balans boshqa joyda saqlanmaydi.
 
 ### Kolleksiya
 

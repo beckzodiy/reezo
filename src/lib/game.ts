@@ -2,6 +2,8 @@ import { getRequestContext } from "@cloudflare/next-on-pages";
 import { getCoins } from "./coins";
 import { COURSE_LESSONS, LEVELS } from "./course";
 import { findPlace, levelOf, type CourseState } from "./coursePlace";
+import type { DuelState } from "./duels";
+import { getDuels } from "./duelStore";
 import { getStage, type GardenState } from "./garden";
 import { getGarden } from "./gardenStore";
 import { getIntro, type Intro } from "./gifts";
@@ -54,6 +56,7 @@ export interface GameState extends CourseState {
   storyXp: number;
   /** Today's XP for being in the open channel, or null if there is no such task */
   channel: ChannelTask | null;
+  duels: DuelState;
   /** Snow and lights, as long as an admin has them on for everybody */
   isNewYear: boolean;
   /** ISO date, or null without Premium */
@@ -270,11 +273,12 @@ export async function getGameState(userId: string): Promise<GameState> {
   const db = d1();
   const premium = await getPremium(userId);
   const isPremium = premium !== null;
-  const [progress, garden, hearts, coins, intro, story, channel, newYear, [mistakes, seen, levels]] = await Promise.all([
+  const [progress, garden, hearts, [duels, coins], intro, story, channel, newYear, [mistakes, seen, levels]] = await Promise.all([
     getProgress(userId),
     getGarden(userId, isPremium),
     getHeartCount(userId),
-    getCoins(userId),
+    // The coins come second, because a duel that has just ended brings some
+    getDuels(userId).then(async (duels) => [duels, await getCoins(userId)] as const),
     getIntro(userId),
     getStoryTask(userId),
     getChannelTask(userId),
@@ -299,6 +303,7 @@ export async function getGameState(userId: string): Promise<GameState> {
     story: story?.state ?? null,
     storyXp: story?.xp ?? 0,
     channel,
+    duels,
     isNewYear: newYear,
     premiumUntil: premium?.until ?? null,
     premiumGiver: premium && !premium.isPaid ? premium.giver : null,

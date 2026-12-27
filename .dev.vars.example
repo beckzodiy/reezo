@@ -4,3 +4,5 @@ NEXTJS_ENV=development
 AUTH_SECRET=
 ADMIN_PASSWORD=
 TELEGRAM_BOT_TOKEN=
+# Shart emas: bepul limit tugayotganda adminlarga yozish uchun
+CLOUDFLARE_STATS_TOKEN=

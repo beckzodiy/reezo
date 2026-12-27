@@ -5,6 +5,8 @@ pages_build_output_dir = ".next"
 
 [vars]
 NEXT_PUBLIC_APP_NAME = "Qooduq"
+# Whose statistics tell how much of the free database is used, see src/lib/limitStore.ts
+CLOUDFLARE_ACCOUNT = "c9c539080821236e7936be5b1e0065a6"
 
 [[d1_databases]]
 binding = "DB"

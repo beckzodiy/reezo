@@ -4,6 +4,7 @@ import type { CoinEvent } from "@/lib/coins";
 import { FREE_SPECIES, HARVEST, type Species } from "@/lib/garden";
 import { ITEM_TEXTS } from "../collection/texts";
 import { SPECIES_TEXTS } from "../garden/texts";
+import { D } from "../duel/texts";
 import { S } from "../home/texts";
 import { useLoaded, useProfileApp } from "./context";
 import Page from "./Page";
@@ -59,6 +60,8 @@ function describe({ kind, detail, amount }: CoinEvent) {
       return { lead: <Tile icon="shop" color="gold" />, label: W.purchase(ITEM_TEXTS[detail]?.name ?? detail) };
     case "username":
       return { lead: <Tile icon="at" color="blue" />, label: (amount < 0 ? W.username : W.usernameBack)(detail) };
+    case "duel":
+      return { lead: <Tile icon="trophy" color="gold" />, label: D.title };
     case "shield":
       return { lead: <Tile icon="shield-check" color="blue" />, label: S.shield };
   }

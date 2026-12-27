@@ -1,6 +1,8 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { findStickers, sendMessage, type Message } from "./botApi";
 import { SHOWN_PHOTO, type User } from "./db";
+import { DUEL_PARAM } from "./duels";
+import { findCaller } from "./duelStore";
 import { giveGift } from "./gifts";
 import { getChatLink } from "./payments";
 import { PROFILE_PARAM, toFirstName } from "./profile";
@@ -26,8 +28,9 @@ function d1() {
   return getRequestContext().env.DB;
 }
 
-/** Whose link it is. It counts whether the friend has sent the invitation or the own profile */
-function toPublicId(param: string | undefined): string | undefined {
+/** Whose link it is. It counts whether the friend has sent the invitation, the own profile or a duel */
+async function toPublicId(param: string | undefined): Promise<string | undefined> {
+  if (param?.startsWith(DUEL_PARAM)) return findCaller(param.slice(DUEL_PARAM.length));
   const kind = [INVITE_PARAM, PROFILE_PARAM].find((start) => param?.startsWith(start));
   return kind && param!.slice(kind.length);
 }
@@ -41,7 +44,7 @@ const ADD_REFERRAL = `INSERT OR IGNORE INTO referrals (userId, inviterId, create
  * then the friend counts. Returns whose link it was, or null.
  */
 export async function meetByLink(userId: string, param: string | undefined): Promise<{ name: string; isMe: boolean } | null> {
-  const publicId = toPublicId(param);
+  const publicId = await toPublicId(param);
   if (!publicId) return null;
   const db = d1();
   const [, senders] = await db.batch([
@@ -58,7 +61,7 @@ export async function meetByLink(userId: string, param: string | undefined): Pro
  */
 export async function addReferral(user: User, param: string | undefined): Promise<void> {
   if (Date.now() - Date.parse(user.createdAt) > NEW_MS) return;
-  const publicId = toPublicId(param);
+  const publicId = await toPublicId(param);
   if (publicId) await d1().prepare(ADD_REFERRAL).bind(user.id, Date.now(), publicId).run();
   const inviter = await d1().prepare("SELECT inviterId AS id FROM referrals WHERE userId = ?").bind(user.id).first<{ id: string }>();
   // The new student does not have to wait for what the bot writes to somebody else

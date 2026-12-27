@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import type { DuelState } from "@/lib/duels";
 import type { GameState } from "@/lib/game";
 import { getStage } from "@/lib/garden";
 import type { GardenAction, GardenReply } from "@/lib/gardenStore";
@@ -72,6 +73,9 @@ export function useGame(send: Send) {
     /** Something was bought in the market. `coins` is what is left. */
     addPurchase: (coins: number) =>
       change(({ results }) => ({ coins, results: { ...results, purchases: results.purchases + 1 } })),
+
+    /** What the server says about the duels. A won one brings coins. */
+    setDuels: ({ duels, coins }: { duels: DuelState; coins: number }) => change(() => ({ duels, coins })),
 
     /** Something else was bought. `coins` is what is left. */
     setCoins: (coins: number) => change(() => ({ coins })),

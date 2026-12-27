@@ -22,6 +22,8 @@
 | The story of the day: XP once a day, only for one's own new story, what happens when it is deleted, and no fine without proof | the same |
 | The open channel: XP once a day for whoever is in it, nothing for others, no task while the bot is no administrator there | the same |
 | The bonus that grows with the streak, with and without Premium, with a shield, after a missed day | the same |
+| Duels: inviting by link and from a profile, a new student, two who accept at once, what counts, the last day, the end asked for by many at once, a draw, too little XP, too many invitations, a deleted account, `/stop` | through the interface with a pretend Telegram, 59 checks, and in the browser, 375 × 667 and 320 × 568 |
+| The warning about the limit of the database: below 80 %, above, once a day, only to admins, without the key | with pretend statistics |
 | Notes of the first three in the ranking: who can write, what is refused, channels, reactions, falling out of the first three, a new week, removal by an admin, no AI | the same, 48 checks |
 | IELTS mock exam: the clock of each part, who may start, leaving, being away, a closed app, two phones, bans, marks, a recording for each answer | through the interface and in the browser with a pretend microphone |
 | Tab bar: the drop runs on while the page is kept busy on purpose | in the browser and in Safari's engine |

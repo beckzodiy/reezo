@@ -182,6 +182,7 @@ export async function deleteUser(id: string): Promise<boolean> {
   const [users] = await db.batch([
     db.prepare("DELETE FROM users WHERE id = ?").bind(id),
     db.prepare("DELETE FROM referrals WHERE inviterId = ?").bind(id),
+    db.prepare("DELETE FROM duels WHERE callerId = ?1 OR friendId = ?1").bind(id),
     db.prepare("DELETE FROM test_results WHERE testId IN (SELECT id FROM tests WHERE teacherId = ?)").bind(id),
     db.prepare("DELETE FROM tests WHERE teacherId = ?").bind(id),
     db.prepare("DELETE FROM mock_voices WHERE attemptId IN (SELECT id FROM mock_attempts WHERE userId = ?)").bind(id),

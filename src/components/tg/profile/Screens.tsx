@@ -5,6 +5,8 @@ import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "framer-
 import { A } from "@/components/admin/texts";
 import { useBackButton, useSwipeLock } from "@/lib/telegramWebApp";
 import { AccountScreen, AdminNamesScreen, AdminNewYearScreen, AdminScreen, AdminSendScreen, AdminStoriesScreen, AdminVideosScreen } from "./AdminScreens";
+import DuelScreen from "../duel/DuelScreen";
+import { D } from "../duel/texts";
 import { M } from "../mock/texts";
 import WorksScreen, { WorkScreen } from "../mock/WorksScreen";
 import TakeTestScreen from "../tests/TakeTestScreen";
@@ -80,6 +82,7 @@ const LABELS: Record<Screen["name"], string> = {
   mockWork: M.works.title,
   account: A.account.title,
   student: P.student.title,
+  duel: D.title,
   crop: P.photo.crop,
 };
 
@@ -153,6 +156,8 @@ function drawScreen(screen: Screen): ReactNode {
       return <AccountScreen id={screen.id} />;
     case "student":
       return <StudentScreen publicId={screen.publicId} />;
+    case "duel":
+      return <DuelScreen call={screen.call} />;
     case "crop":
       return <CropScreen file={screen.file} />;
   }

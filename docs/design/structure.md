@@ -6,6 +6,7 @@ Tab bar
 │  ├─ Bo'ta's greeting · hearts · way to the profile
 │  ├─ 1 Kunlik missiyalar ──► map of the journey ──► lesson ──► result ──► map
 │  │      └─ "Davom etish" starts the next lesson at once
+│  ├─ Duel with a friend: score · invitation ──► duel
 │  ├─ 2 Reading · 3 Listening · 4 Speaking ──► list of exercises ──► exercise
 │  ├─ 5 Mock Exam ──► the IELTS mock exam (without tab bar): locked · rules · results
 │  │      ├─ exam ──► get ready ──► sound ──► rules ──► Listening ──► Reading ──► Writing ──► Speaking
@@ -47,8 +48,13 @@ first page and the map show this level alone, so nobody has to look for it.
 **Get Premium for friends.** Last row of the first page, *Profil*, *QOODUQ Premium* or the sheet of the empty hearts →
 *Do'stlarni taklif qilish* → send the link → the seventh new friend switches a week on, and Bo'ta writes it.
 
+**Compete with a friend.** Card under the missions, or *Duelga chaqirish* on a profile → send the link, or invite the student → the
+friend presses *Qabul qilish* → the score stands on the first page for seven days → *Natijani ko'rish* → *Revansh*. Whoever is
+new answers the question for the level first, then sees the invitation, and *Dars qilish* there opens the very short first
+lesson. The card is not shown to whoever has learned nothing yet, unless somebody has invited them.
+
 **Come through a friend.** Link or QR code → chat with the bot → *Start* → Bo'ta waves, and the bot says who has sent it →
-*Ilovani ochish*, or *Profilni ochish* for the link of a profile. So the bot can write to whoever comes, which it can't if a
+*Ilovani ochish*, *Profilni ochish* for the link of a profile, or *Duelni ochish* for a duel. So the bot can write to whoever comes, which it can't if a
 link opens the app at once.
 
 **Go somewhere else on the map.** Button with level and region at the top → list of the regions of the level with their
@@ -76,6 +82,8 @@ with the sentence that proves it. The same texts stand in *Reading*, one at a ti
 - IELTS texts and questions are our own (`src/lib/skills/ielts`). Nothing is copied from books with tests.
 - The answers of an unfinished IELTS test stay on the phone. Its clock goes on, as in a real exam.
 - The map does not open by itself. The first page stays the way in, the map has one job.
+- In a duel nobody can lose anything: no QCOIN are staked, because many students are children. Only learning counts, so that
+  Premium does not win by its bonus.
 - One way for each thing: what the tab bar leads to has no second card on the first page.
 - Flashcards and scenes are all open from the start, like the other exercises.
 - What a student knows in *Flashcards* stays on the phone (`localStorage`). The server only learns that a deck or a scene is

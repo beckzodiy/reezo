@@ -49,7 +49,7 @@ export async function ensureWebhook() {
 }
 
 /** A page of the Mini App that a button can open, see app/tg/page.tsx */
-export type StartPage = "premium" | "mock" | "mockWorks";
+export type StartPage = "premium" | "mock" | "mockWorks" | "duel";
 
 /** What a button tells the Mini App. `start` is the same as behind "startapp=" in a link */
 type StartQuery = { page?: StartPage } | { start?: string };
@@ -95,18 +95,21 @@ export async function findStickers(): Promise<Stickers> {
 
 /** What Bo'ta writes to a student */
 export interface Message {
-  sticker: Sticker;
+  sticker?: Sticker;
   text: string;
   /** On the button that opens the Mini App */
   button: string;
   page?: StartPage;
+  /** The button opens this address instead */
+  link?: string;
 }
 
 /** First the sticker, but only the text rings, and that not either if it is `isQuiet` */
-export async function sendMessage(chat: string, { sticker, text, button, page }: Message, stickers: Stickers, isQuiet = false) {
-  const file = stickers[sticker];
+export async function sendMessage(chat: string, { sticker, text, button, page, link }: Message, stickers: Stickers, isQuiet = false) {
+  const file = sticker && stickers[sticker];
   if (file) await callBotApi("sendSticker", { chat_id: chat, sticker: file, disable_notification: true });
-  await callBotApi("sendMessage", { chat_id: chat, text, reply_markup: appButton(button, { page }), disable_notification: isQuiet });
+  const reply_markup = link ? linkButton(button, link) : appButton(button, { page });
+  await callBotApi("sendMessage", { chat_id: chat, text, reply_markup, disable_notification: isQuiet });
 }
 
 /** The accounts of Telegram have the id of the chat in theirs */

@@ -9,6 +9,7 @@ import { openTelegramLink } from "@/lib/telegramWebApp";
 import { OwnedCard } from "../collection/Card";
 import type { Shown } from "../collection/ItemPanel";
 import Shelf from "../collection/Shelf";
+import CallRow from "../duel/CallRow";
 import { RewardPicture } from "../ui";
 import { useLoaded, useProfileApp } from "./context";
 import { Givers, GiftPremium } from "./GiftPremium";
@@ -108,8 +109,12 @@ export function StudentScreen({ publicId }: { publicId: string }) {
       line={P.student.title}
       toShown={(thing) => ({ from: "student", thing, owner: profile.name })}
       gift={
-        profile.takesGifts &&
-        publicId !== me.publicId && <GiftPremium publicId={publicId} name={profile.name} givers={profile.givers} onGiven={setChanged} />
+        publicId !== me.publicId && (
+          <>
+            <CallRow publicId={publicId} name={profile.name} />
+            {profile.takesGifts && <GiftPremium publicId={publicId} name={profile.name} givers={profile.givers} onGiven={setChanged} />}
+          </>
+        )
       }
     >
       {isEmpty && <p className="px-10 py-6 text-center text-[var(--pf-soft)]">{P.student.nothing(profile.name)}</p>}
@@ -138,7 +143,7 @@ function ProfilePage({
   right?: ReactNode;
   /** Only of the own profile */
   switches?: ReactNode;
-  /** Only of one of the best students */
+  /** What can be done with another student: a duel, and a gift for one of the best */
   gift?: ReactNode;
   children?: ReactNode;
 }) {

@@ -49,6 +49,7 @@ Sizes: 24 (title of a screen), 20, 18 (heading), 16 (text), 14, 12 (notes), 11 (
 | Place, in `MissionMap` | top of the map | card: level in a turquoise circle, region, finished missions | smaller | – | – | – | – |
 | Answer `.tg-option` | lessons | card with hairline | smaller | cobalt edge and tint | faded | – | red edge and tint |
 | `Feedback` | after an answer | slides up, green or red | – | – | – | – | – |
+| Score `.tg-duel` | first page, duel | two pictures with a ring, numbers, a bar: turquoise is the student, clay the other one | – | – | – | – | 0 : 0, both halves of the bar are the same |
 | Mission `.tg-stop` | map | tile on the road | sinks in | gold with a ring | sand, lock | – | – |
 | `RegionSheet` | map | row with picture and progress | smaller | gold edge: here you are | grey picture, lock | – | – |
 | Flashcard `.tg-flash` | cards | word | – | turned: gold line | – | – | – |
