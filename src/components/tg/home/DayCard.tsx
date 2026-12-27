@@ -4,7 +4,7 @@ import type { GameState } from "@/lib/game";
 import { getCondition, isBasketFull } from "@/lib/garden";
 import { OPEN_CHANNEL_LINK } from "@/lib/openChannel";
 import { getBonusXp } from "@/lib/premium";
-import { STORY_PICTURE } from "@/lib/story";
+import { getStory } from "@/lib/story";
 import { MAX_SHIELDS } from "@/lib/streak";
 import { openTelegramLink } from "@/lib/telegramWebApp";
 import { describeGarden } from "../garden/texts";
@@ -98,7 +98,7 @@ export default function DayCard({
       {game.story === "open" ? (
         <Task
           // eslint-disable-next-line @next/next/no-img-element
-          picture={<img src={STORY_PICTURE} alt="" className="tg-story h-11 w-11" />}
+          picture={<img src={getStory().picture} alt="" className="tg-story h-11 w-11" />}
           title={H.story.title}
           text={H.story.text}
         >

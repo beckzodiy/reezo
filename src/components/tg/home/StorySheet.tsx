@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { STORY_LINK_NAME, STORY_PICTURE, STORY_VIDEO, writeStory, type StoryTask } from "@/lib/story";
+import { getStory, STORY_LINK_NAME, writeStory, type StoryTask } from "@/lib/story";
 import { playEffect } from "@/lib/sound";
 import { openTelegramLink, supports } from "@/lib/telegramWebApp";
 import Sheet from "../Sheet";
@@ -15,7 +15,7 @@ const ASK_MS = 4000;
 /** After that it says what else can be done */
 const PATIENCE_MS = 24_000;
 
-/** The task to post the video of Bo'ta as a story. Telegram does not tell the app about it, so it waits for the bot */
+/** The task to post today's video of Bo'ta as a story. Telegram does not tell the app about it, so it waits for the bot */
 export default function StorySheet({
   task,
   xp,
@@ -32,6 +32,8 @@ export default function StorySheet({
 }) {
   const [state, setState] = useState<"new" | "starting" | "waiting" | "long">("new");
   const [error, setError] = useState("");
+  // The same one until this is closed, also after midnight
+  const [story] = useState(() => getStory());
   const isDone = task === "done";
   const isWaiting = !isDone && (state === "waiting" || state === "long");
 
@@ -60,7 +62,7 @@ export default function StorySheet({
     setState("starting");
     try {
       const { link } = await onStart();
-      app.shareToStory(STORY_VIDEO, {
+      app.shareToStory(story.video, {
         text: writeStory(link),
         // Telegram lets only its Premium users post a link that opens with a tap
         ...(app.initDataUnsafe.user?.is_premium && { widget_link: { url: link, name: STORY_LINK_NAME } }),
@@ -75,7 +77,7 @@ export default function StorySheet({
   return (
     <Sheet label={T.title} onClose={onClose}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={STORY_PICTURE} alt="" className="mx-auto aspect-[9/16] h-[min(15rem,34vh)] rounded-2xl object-cover" />
+      <img src={story.picture} alt="" className="mx-auto aspect-[9/16] h-[min(15rem,34vh)] rounded-2xl object-cover" />
       <h2 className="mt-4 font-heading text-2xl font-bold">{isDone ? T.thanks(xp) : T.title}</h2>
       {error ? (
         <p role="alert" className="mx-auto mt-1 max-w-xs text-sm font-semibold text-tg-red-text">

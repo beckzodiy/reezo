@@ -44,12 +44,12 @@ export const H = {
   /** The daily task to post the video of Bo'ta */
   story: {
     title: "Hikoya joylang",
-    text: "Bo'taning videosi bilan",
+    text: "Bo'taning bugungi videosi bilan",
     take: (xp: number) => `+${xp} XP`,
     taken: (xp: number) => `Hikoya uchun olindi: +${xp} XP`,
     deleted: (xp: number) => `Hikoya o'chirildi: −${xp} XP. Ertaga yana joylashingiz mumkin`,
     about: (xp: number) =>
-      `Bo'taning videosini Telegram hikoyangizga joylang va +${xp} XP oling. Matndagi ${BOT_NAME} yozuvi va taklif havolangiz joyida qolsin.`,
+      `Bo'taning bugungi videosini Telegram hikoyangizga joylang va +${xp} XP oling. Matndagi ${BOT_NAME} yozuvi va taklif havolangiz joyida qolsin.`,
     post: "Hikoyaga joylash",
     waits: "Joyladingizmi? Hikoyangizni qidiryapman…",
     help: `Hali ko'rinmadi. Hikoyangizni oching, "Ulashish" tugmasini bosing va uni ${BOT_NAME} ga yuboring.`,
@@ -58,7 +58,7 @@ export const H = {
     again: "Qayta joylash",
     later: "Keyinroq",
     thanks: (xp: number) => `+${xp} XP!`,
-    seen: "Hikoyangizni ko'rdim, rahmat! Ertaga yana joylashingiz mumkin.",
+    seen: "Hikoyangizni ko'rdim, rahmat! Ertaga boshqa video bo'ladi.",
     good: "Zo'r!",
     onPhone: "Hikoya faqat telefondagi Telegramdan joylanadi. Ilovani telefonda oching yoki Telegramni yangilang.",
   },
