@@ -11,9 +11,11 @@ export const PREMIUM_PERIOD_SECONDS = 2592000;
 /** The daily bonus grows with the streak: 100 XP, and so much more for every day in a row, also the first one */
 const BONUS_XP = 100;
 export const BONUS_STEP = 0.5;
-export const PREMIUM_BONUS_STEP = 1;
+/** With Premium the bonus is twice as large, and so it also grows twice as fast: 201, 202, 203 … */
+const PREMIUM_TIMES = 2;
+export const PREMIUM_BONUS_STEP = BONUS_STEP * PREMIUM_TIMES;
 /** `day` is 1 on the first day of a streak */
-export const getBonusXp = (day: number, isPremium: boolean) => BONUS_XP + day * (isPremium ? PREMIUM_BONUS_STEP : BONUS_STEP);
+export const getBonusXp = (day: number, isPremium: boolean) => (BONUS_XP + day * BONUS_STEP) * (isPremium ? PREMIUM_TIMES : 1);
 
 /** What a student can give to another one: days of Premium, and their price in Telegram Stars. It does not renew itself */
 export const STUDENT_GIFTS = [

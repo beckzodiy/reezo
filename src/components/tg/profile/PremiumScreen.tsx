@@ -1,6 +1,6 @@
 "use client";
 
-import { BONUS_STEP, PREMIUM_BONUS_STEP } from "@/lib/premium";
+import { getBonusXp, PREMIUM_BONUS_STEP } from "@/lib/premium";
 import { FRIENDS_PER_GIFT } from "@/lib/referrals";
 import { MOST_TEST_XP } from "@/lib/tests";
 import { BuyPremiumButton } from "../Hearts";
@@ -16,7 +16,7 @@ export default function PremiumScreen() {
   const { me, game, isPremium, change, open, openPanel, buyPremium } = useProfileApp();
   const perks = [
     { icon: "heart", label: T.hearts, sub: T.heartsText },
-    { icon: "gift", label: T.bonus, sub: T.bonusText(BONUS_STEP, PREMIUM_BONUS_STEP) },
+    { icon: "gift", label: T.bonus, sub: T.bonusText(getBonusXp(1, true), PREMIUM_BONUS_STEP) },
     { icon: "tree", label: T.trees, sub: T.treesText },
     { icon: "book-open", label: T.videos, sub: T.videosText },
     { icon: "graduation-cap", label: T.tests, sub: T.testsText(MOST_TEST_XP) },
