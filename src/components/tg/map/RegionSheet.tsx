@@ -2,7 +2,8 @@ import { useEffect, useRef } from "react";
 import { Check, Lock } from "lucide-react";
 import { LEVELS } from "@/lib/course";
 import Sheet from "../Sheet";
-import { REGIONS, type CourseProgress, type Region } from "./places";
+import { useNewYear } from "../newyear/useNewYear";
+import { getRegionPicture, REGIONS, type CourseProgress, type Region } from "./places";
 import { M } from "./texts";
 
 /**
@@ -27,6 +28,7 @@ export default function RegionSheet({
   const others = LEVELS.map((_, level) => level)
     .filter((level) => level < progress.level || (level > progress.level && (level === here.level || progress.ofLevel(level).done > 0)))
     .reverse();
+  const hasSnow = useNewYear();
   const hereRow = useRef<HTMLButtonElement>(null);
   // The list can be long, so it opens at the region that is seen on the map
   useEffect(() => {
@@ -61,7 +63,7 @@ export default function RegionSheet({
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={`/map/region-${region.key}.webp`}
+                      src={getRegionPicture(region, hasSnow)}
                       alt=""
                       loading="lazy"
                       className={`h-14 w-[4.75rem] flex-shrink-0 rounded-xl object-cover ${isLocked ? "opacity-60 grayscale" : ""}`}

@@ -36,6 +36,7 @@ import MissionMap from "@/components/tg/map/MissionMap";
 import { preloadTiles } from "@/components/tg/map/places";
 import MistakesPlayer from "@/components/tg/MistakesPlayer";
 import NewYear from "@/components/tg/newyear/NewYear";
+import { NewYearProvider } from "@/components/tg/newyear/useNewYear";
 import { hasOpenMock } from "@/components/tg/mock/kept";
 import type { MockGoal } from "@/components/tg/mock/MockPlayer";
 import { pay, waitForPayment } from "@/components/tg/pay";
@@ -516,7 +517,7 @@ export default function TelegramMiniApp() {
         }
       : null;
 
-  return (
+  const app = (
     <MotionConfig reducedMotion="user">
       <Script
         src="https://telegram.org/js/telegram-web-app.js"
@@ -673,4 +674,5 @@ export default function TelegramMiniApp() {
       )}
     </MotionConfig>
   );
+  return <NewYearProvider value={game?.isNewYear ?? false}>{app}</NewYearProvider>;
 }

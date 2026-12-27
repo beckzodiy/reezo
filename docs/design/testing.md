@@ -234,6 +234,8 @@ Not tried: a real Telegram. Compare after a week how many new students have a ch
 | Where it shows | the five tabs, the map and the lists of exercises. Not in a lesson, beside a video, or while a chest is open |
 | Touches, width | everything can be pressed through the snow, no page gets wider at 320, 375 and 900 |
 | Reduced motion | no snow, all lights on, no animation runs |
+| Snow on the island | all nine kinds of trees and a sapling, some of them also in the dark theme, one from three sides, one while it is watered. An admin switched it off and on again: the island follows without a reload. The layer is built in 20 ms on a computer |
+| Snow on the map | all 90 pictures looked at, and compared with the ones without snow: no water, street or railway is covered. All borders fit |
 | Speed, in Chromium | snow and lights run on the graphics chip: 30 calculations of styles in 3 seconds, an animation of the page has 191 |
 
 Not tried: Safari's engine and a real iPhone.

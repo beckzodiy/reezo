@@ -26,7 +26,8 @@ Curves: `cubic-bezier(0.3, 1.8, 0.5, 1)` for everything that is touched, `ease-o
 With *Reduce motion* on the phone, all CSS animations and transitions are cut to nothing (`globals.css`, last block),
 framer-motion only fades (`MotionConfig reducedMotion="user"`), the 3D garden stands still and Bo'ta is a single
 picture. Nothing is only told by movement: a completed mission also has another colour, another sign and a word for
-screen readers. In the New Year mode there is no snow then, and all lights are simply on.
+screen readers. In the New Year mode no snow falls then, and all lights are simply on. The snow on the island and on the map
+lies still and stays.
 
 ## Speed
 

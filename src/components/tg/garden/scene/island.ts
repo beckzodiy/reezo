@@ -15,13 +15,15 @@ import {
 } from "three";
 import { clamp, fbm, lerp, noise, random, smooth } from "./math";
 import { patch, type Shared } from "./shaders";
+import { SNOW, Snow } from "./snow";
+import type { Level } from "./stage";
 
 const RADIUS = 2.02;
 /** The place of the basket on the ground */
 export const BASKET = new Vector3(1.02, 0, 1.0);
 
 /** Distance from the middle to the edge */
-const edge = (a: number) => RADIUS * (1 + 0.1 * noise(Math.cos(a) * 1.4 + 3, Math.sin(a) * 1.4) + 0.045 * noise(Math.cos(a) * 3.7, Math.sin(a) * 3.7 + 5));
+export const edge = (a: number) => RADIUS * (1 + 0.1 * noise(Math.cos(a) * 1.4 + 3, Math.sin(a) * 1.4) + 0.045 * noise(Math.cos(a) * 3.7, Math.sin(a) * 3.7 + 5));
 
 /** Height of the ground */
 export function groundAt(x: number, z: number) {
@@ -87,9 +89,23 @@ varying vec3 vUp;`;
 export class Island {
   readonly group = new Group();
   private used: { dispose(): void }[] = [];
+  private blades: Mesh<InstancedBufferGeometry>;
+  private snow?: Snow;
 
-  constructor(pictures: IslandPictures, shared: Shared, tufts: number) {
-    this.group.add(this.ground(pictures, shared), this.cliff(pictures), this.grass(shared, tufts));
+  constructor(
+    pictures: IslandPictures,
+    shared: Shared,
+    private tufts: number,
+  ) {
+    this.blades = this.grass(shared, tufts);
+    this.group.add(this.ground(pictures, shared), this.cliff(pictures, shared), this.blades);
+  }
+
+  /** The New Year mode: only a few blades of grass look out of the snow */
+  setSnow(isOn: boolean, level: Level) {
+    if (isOn && !this.snow) this.group.add((this.snow = this.keep(new Snow(level))).mesh);
+    if (this.snow) this.snow.mesh.visible = isOn;
+    this.blades.geometry.instanceCount = Math.round(this.tufts * (isOn ? 0.4 : 1));
   }
 
   private keep<T extends { dispose(): void }>(thing: T) {
@@ -151,7 +167,7 @@ float wet;`,
     return mesh;
   }
 
-  private cliff(p: IslandPictures) {
+  private cliff(p: IslandPictures, shared: Shared) {
     const count = 22;
     const geometry = this.keep(
       rings(count, (i, a) => cliffAt(a, i / (count - 1))),
@@ -159,13 +175,14 @@ float wet;`,
     const bumps = Boolean(p.rockN && p.soilN);
     const material = this.keep(
       patch(new MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.45, side: DoubleSide }), `cliff${bumps}`, {
-        uniforms: { tRock: { value: p.rock }, tSoil: { value: p.soil }, tRockN: { value: p.rockN } },
+        uniforms: { uSnow: shared.uSnow, tRock: { value: p.rock }, tSoil: { value: p.soil }, tRockN: { value: p.rockN } },
         vertex: SURFACE,
         place: "vAt = position;\nvUp = normal;",
         fragment: `${SURFACE}
 uniform sampler2D tRock;
 uniform sampler2D tSoil;
 uniform sampler2D tRockN;
+${SNOW}
 vec3 sides;
 vec3 around(sampler2D t, vec3 p) {
   return texture2D(t, p.zy).rgb * sides.x + texture2D(t, p.xz).rgb * sides.y + texture2D(t, p.xy).rgb * sides.z;
@@ -179,7 +196,8 @@ vec3 around(sampler2D t, vec3 p) {
   float layer = vAt.y + dot(rock, vec3(0.35)) * 0.5 + sin(vAt.x * 3.1 + vAt.z * 2.3) * 0.06;
   float isSoil = smoothstep(-0.52, -0.3, layer);
   diffuseColor.rgb = mix(rock * vec3(1.12, 1.04, 0.95), earth * vec3(0.92, 0.82, 0.74), isSoil);
-  diffuseColor.rgb *= mix(0.62, 1.0, smoothstep(-2.4, -0.4, vAt.y)) * mix(0.72, 1.0, smoothstep(-0.1, -0.34, vAt.y));`,
+  diffuseColor.rgb *= mix(0.62, 1.0, smoothstep(-2.4, -0.4, vAt.y)) * mix(0.72, 1.0, smoothstep(-0.1, -0.34, vAt.y));
+  diffuseColor.rgb = snowOn(diffuseColor.rgb, up.y, dot(rock, vec3(0.4)) - 0.2, 0.42);`,
         shadeNormal: bumps
           ? `
   vec3 px = texture2D(tRockN, vAt.zy * 0.55).xyz * 2.0 - 1.0;
@@ -250,10 +268,12 @@ attribute vec4 iLook;
 uniform float uTime;
 uniform vec2 uWind;
 uniform float uDryGrass;
+uniform float uSnow;
 varying vec3 vTone;`,
         place: `
   float c = cos(iPlace.w), s = sin(iPlace.w);
-  vec3 blade = position * iLook.x * vec3(1.0, 1.0 - 0.3 * uDryGrass, 1.0);
+  // What hangs over the edge is pressed down by the snow
+  vec3 blade = position * iLook.x * vec3(1.0, 1.0 - 0.3 * uDryGrass, 1.0) * (1.0 - uSnow * 0.6 * step(0.001, iLook.z));
   blade.xz = mat2(c, s, -s, c) * blade.xz;
   // Grass at the edge leans out and hangs down
   float t = aTone.x;

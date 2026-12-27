@@ -80,6 +80,8 @@ export class Garden extends Stage {
   /** For people who do not want things to move */
   private calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   private dead = false;
+  private hasSnow = false;
+  private details?: Group;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -123,6 +125,7 @@ export class Garden extends Stage {
     await breathe();
     if (this.dead) return tree.dispose();
     this.island = new Island({ grass, soil, rock, grassN, soilN, rockN }, this.ground, [480, 850, 1300][this.level]);
+    this.setSnow(this.hasSnow);
     this.basket = basket;
     this.basketSize = this.wantsBasket(state) ? 1 : 0;
     this.scene.add(this.sky.mesh);
@@ -148,9 +151,10 @@ export class Garden extends Stage {
 
   /** Small things may come a moment later */
   private async addDetails() {
-    const details = await makeDetails(this.level);
+    const details = (this.details = await makeDetails(this.level, this.ground));
     await breathe();
     if (this.dead) return;
+    this.setSnow(this.hasSnow);
     await this.prepare(details);
     this.island!.group.add(details);
   }
@@ -172,6 +176,14 @@ export class Garden extends Stage {
     if (look === this.look) return;
     this.look = look;
     this.light();
+  }
+
+  /** The New Year mode, see snow.ts */
+  setSnow(isOn: boolean) {
+    this.hasSnow = isOn;
+    this.island?.setSnow(isOn, this.level);
+    // Clover and dandelions lie under it
+    this.details?.children.forEach((thing) => thing.userData.isPlant && (thing.visible = !isOn));
   }
 
   private light() {
@@ -310,6 +322,7 @@ export class Garden extends Stage {
     const health = clamp(s.health + f * 0.12);
     const gold = this.stand?.gold ?? 0;
     for (const shared of [this.tree!.shared, this.ground]) {
+      shared.uSnow.value = this.hasSnow ? 1 : 0;
       shared.uDull.value = smooth(0.82, 0.45, health);
       shared.uYellow.value = smooth(0.62, 0.2, health) * 0.92;
       shared.uBrown.value = smooth(0.34, 0.04, health) * 0.9;

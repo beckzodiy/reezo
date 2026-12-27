@@ -6,6 +6,7 @@ import type { Species, Supply, TreeLook } from "@/lib/garden";
 import type { Beat, Celebration, Hero } from "./celebration";
 import type { Garden, GardenEvents } from "./scene/garden";
 import type { Look } from "./scene/sky";
+import { useNewYear } from "../newyear/useNewYear";
 import StagePicture from "./StagePicture";
 
 export interface GardenHandle {
@@ -51,7 +52,7 @@ export async function preloadGarden(species: Species) {
   await preload(species, guessLevel());
 }
 
-async function take(owner: string, look: TreeLook, theme: Look, isShow?: boolean) {
+async function take(owner: string, look: TreeLook, theme: Look, hasSnow: boolean, isShow?: boolean) {
   window.clearTimeout(timer);
   const [{ Garden }, { breathe, guessLevel }] = await loadScene();
   await breathe(); // the page is seen first
@@ -74,6 +75,7 @@ async function take(owner: string, look: TreeLook, theme: Look, isShow?: boolean
     onTapBasket: () => listeners.onTapBasket?.(),
   });
   garden.onTooSlow = lose;
+  garden.setSnow(hasSnow);
   kept = { owner, canvas, garden, opened: garden.open(look, isShow) };
   return kept;
 }
@@ -128,10 +130,11 @@ export default function GardenCanvas({
   const mine = () => (host.current?.hasChildNodes() ? garden.current : null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const [attempt, setAttempt] = useState(1);
-  const latest = useRef({ owner, look, theme, pad, paused, isCard, isShow, onReady });
+  const hasSnow = useNewYear();
+  const latest = useRef({ owner, look, theme, hasSnow, pad, paused, isCard, isShow, onReady });
 
   useEffect(() => {
-    latest.current = { owner, look, theme, pad, paused, isCard, isShow, onReady };
+    latest.current = { owner, look, theme, hasSnow, pad, paused, isCard, isShow, onReady };
     if (isFlat) return; // somebody else may have the garden
     listeners = {
       ...events,
@@ -151,8 +154,8 @@ export default function GardenCanvas({
     const box = host.current!;
     void (async () => {
       try {
-        const { owner, look, theme, isShow, isCard } = latest.current;
-        const { canvas, garden: scene, opened } = await take(owner, look, theme, isShow);
+        const { owner, look, theme, hasSnow, isShow, isCard } = latest.current;
+        const { canvas, garden: scene, opened } = await take(owner, look, theme, hasSnow, isShow);
         if (isGone) return dropLater();
         box.append(canvas);
         size = new ResizeObserver(() => scene.resize(box.clientWidth, box.clientHeight));
@@ -170,6 +173,7 @@ export default function GardenCanvas({
         }
         garden.current = scene;
         scene.setLook(latest.current.theme);
+        scene.setSnow(latest.current.hasSnow);
         scene.show(latest.current.look).catch(() => {});
         if (latest.current.paused) scene.rest();
         else scene.start();
@@ -202,6 +206,7 @@ export default function GardenCanvas({
     mine()?.show(latest.current.look).catch(() => {}); // no connection: the old tree stays
   }, [key]);
   useEffect(() => mine()?.setLook(theme), [theme]);
+  useEffect(() => mine()?.setSnow(hasSnow), [hasSnow]);
   useEffect(() => mine()?.setPad(pad.top, pad.bottom), [pad.top, pad.bottom]);
   useEffect(() => {
     if (paused) mine()?.rest();

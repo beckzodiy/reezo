@@ -21,6 +21,8 @@ export interface Shared {
   /** Growth of the flowers and of the fruits, their ripeness and how shrivelled they are */
   uBloom: IUniform<number>;
   uShrivel: IUniform<number>;
+  /** 1 in the New Year mode, see snow.ts */
+  uSnow: IUniform<number>;
 }
 
 export const makeShared = (): Shared => ({
@@ -37,6 +39,7 @@ export const makeShared = (): Shared => ({
   uWet: { value: 0 },
   uBloom: { value: 0 },
   uShrivel: { value: 0 },
+  uSnow: { value: 0 },
 });
 
 export const SWAY = /* glsl */ `

@@ -19,6 +19,7 @@ import {
 } from "three";
 import { lerp, random } from "./math";
 import { patch, SWAY, TURN, type Shared } from "./shaders";
+import { SNOW } from "./snow";
 
 export interface LeafLook {
   /** Leaves on a shoot */
@@ -160,11 +161,14 @@ export class Foliage {
       vertex: `${HEAD}
 uniform vec3 uCrown;
 varying vec4 vLeaf;
-varying vec3 vOut;`,
+varying vec3 vOut;
+varying vec2 vSky;`,
       normal: "objectNormal = turn(iTurn, normal);",
       place: `${PLACE}
   transformed = iPlace + stem + blade + sway(iPlace);
   vLeaf = vec4(chance, iData.z, iData.w, aLeaf.z);
+  // How much the leaf looks up, and how free the sky is over it. Less stays on a small plant
+  vSky = vec2(objectNormal.y, normalize(iPlace + stem - uCrown).y * mix(0.35, 1.0, smoothstep(1.2, 2.6, uWind.y)));
   vOut = normalize(normalMatrix * normalize((iPlace + stem - uCrown) * vec3(1.0, 0.85, 1.0) + vec3(0.0, 0.25, 0.0)));`,
       fragment: `
 uniform vec3 uTint;
@@ -175,8 +179,11 @@ uniform float uYellow;
 uniform float uBrown;
 varying vec4 vLeaf;
 varying vec3 vOut;
+varying vec2 vSky;
+${SNOW}
 vec3 leafNormal;
-float leafYellow;`,
+float leafYellow;
+float leafSnow;`,
       color: `
   if (vLeaf.w > 0.5) diffuseColor = vec4(0.13, 0.13, 0.045, 1.0);
   else {
@@ -189,7 +196,9 @@ float leafYellow;`,
     c = mix(c, light * vec3(1.35, 0.72, 0.3), brown);
     diffuseColor.rgb = c;
   }
-  diffuseColor.rgb *= vLeaf.z;`,
+  diffuseColor.rgb *= vLeaf.z;
+  leafSnow = uSnow * smoothstep(0.16, 0.42, vSky.x * (gl_FrontFacing ? 0.6 : -0.6) + vSky.y * 0.55 + (vLeaf.x - 0.5) * 0.5);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.86, 0.92), leafSnow * 0.9);`,
       shadeNormal: `
   leafNormal = normalize(vNormal) * faceDirection;
   normal = normalize(leafNormal * 0.62 + vOut * 0.75);`,
@@ -198,7 +207,7 @@ float leafYellow;`,
 void RE_Direct_Leaf(const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in LambertMaterial material, inout ReflectedLight reflectedLight) {
   float lit = saturate(dot(geometryNormal, directLight.direction) * 0.8 + 0.2);
   float through = saturate(dot(-leafNormal, directLight.direction)) * 0.55 + pow(saturate(dot(geometryViewDir, -directLight.direction)), 3.0) * 0.5;
-  vec3 glow = material.diffuseColor * vec3(1.25, 1.2, 0.45) * through;
+  vec3 glow = material.diffuseColor * vec3(1.25, 1.2, 0.45) * through * (1.0 - leafSnow);
   reflectedLight.directDiffuse += directLight.color * (material.diffuseColor * lit + glow) * RECIPROCAL_PI;
   vec3 h = normalize(directLight.direction + geometryViewDir);
   reflectedLight.directDiffuse += directLight.color * pow(saturate(dot(leafNormal, h)), 26.0) * uGloss * 0.05 * (1.0 - leafYellow);

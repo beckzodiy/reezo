@@ -13,6 +13,7 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit
 import regions
+import snow
 from plan import LENGTH, PIXELS, TALL, TILT, WIDTH
 
 SUN = (-0.42, -0.72, 0.86)  # where it stands
@@ -258,7 +259,7 @@ def around(unit):
     return top, [(near, y) for near, y in ((before, top + LENGTH), (unit, top), (after, top - LENGTH)) if near]
 
 
-def draw(unit, folder, share, samples, threads, part=None):
+def draw(unit, folder, share, samples, threads, part=None, has_snow=False):
     """`unit` counts from 1, like in the course. `part` draws only a strip: from the first to the second share of the height"""
     clear()
     scene = set_up(int(PIXELS * share), int(TALL * share), samples, threads=threads)
@@ -283,6 +284,8 @@ def draw(unit, folder, share, samples, threads, part=None):
     else:
         ground(scene, *old_ground((unit - 1) // 2))
     look(scene, 0, top - LENGTH / 2)
+    if has_snow:
+        snow.cover(scene, home, top)
     if part:
         scene.render.use_border, scene.render.use_crop_to_border = True, False
         scene.render.border_min_x, scene.render.border_max_x = 0, 1
@@ -300,6 +303,7 @@ if __name__ == "__main__":
     options.add_argument("--samples", type=int, default=48)
     options.add_argument("--threads", type=int, default=6)
     options.add_argument("--part", type=float, nargs=2, help="only a strip, for example 0 0.12 for the top")
+    options.add_argument("--snow", action="store_true", help="for the New Year mode, see snow.py")
     options = options.parse_intermixed_args()
     for unit in options.units or regions.order():
-        draw(unit, os.path.abspath(options.folder), options.share, options.samples, options.threads, options.part)
+        draw(unit, os.path.abspath(options.folder), options.share, options.samples, options.threads, options.part, options.snow)

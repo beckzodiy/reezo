@@ -268,7 +268,7 @@ def temur_darvozasi():
     line = way(0.12, 0.1, 0.5, 1.75, 1.6)
     rails(line, 0.36)
     track("fast", line, 0.1)
-    ribbon(way(1.0, 0.1, 0.5, 0.9, 0.8), 0.72, 0, "slate", 0.04)
+    ribbon(way(1.0, 0.1, 0.5, 0.9, 0.8), 0.72, 0, "slate", 0.04)["clear"] = True
     for i in range(7):
         box(0.05, 0.26, 0.012, 1.0 + 0.1 * math.sin(i), 3.2 - i * 0.78, 0.04, "white", soft=0)
     car(1.02, 0.4, 90, "yellow", 0.52)

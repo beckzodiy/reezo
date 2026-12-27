@@ -880,14 +880,16 @@ def kangaroo(x, y, turn=0.0, size=1.0, m="#b97b4c"):
 
 def rails(points, width=0.34, bed="stone"):
     """A railway along the points"""
-    ribbon(points, width * 2.3, 0.0, bed, 0.05)
+    parts = [ribbon(points, width * 2.3, 0.0, bed, 0.05)]
     for side in (-1, 1):
-        ribbon(points, 0.05, 0.05, "slate", 0.06, side * width / 2)
+        parts.append(ribbon(points, 0.05, 0.05, "slate", 0.06, side * width / 2))
     for (ax, ay), (bx, by) in zip(points, points[1:]):
         step, turn = math.hypot(bx - ax, by - ay), math.degrees(math.atan2(by - ay, bx - ax))
         for i in range(max(1, round(step / 0.24))):
             t = (i + 0.5) / max(1, round(step / 0.24))
-            box(0.09, width * 1.8, 0.05, ax + (bx - ax) * t, ay + (by - ay) * t, 0.03, "wood_dark", turn, 0)
+            parts.append(box(0.09, width * 1.8, 0.05, ax + (bx - ax) * t, ay + (by - ay) * t, 0.03, "wood_dark", turn, 0))
+    for part in parts:
+        part["clear"] = True  # no snow, see snow.py
 
 
 def wagon(x, y, z=0.1, turn=0.0, m="white", stripe="turquoise", nose=0, size=1.0):

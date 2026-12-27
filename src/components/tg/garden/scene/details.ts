@@ -3,25 +3,34 @@ import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, InstancedMes
 import { model, plain } from "./assets";
 import { BASKET, cliffAt, groundAt, soilAt } from "./island";
 import { random } from "./math";
+import { patch, type Shared } from "./shaders";
+import { SNOW } from "./snow";
 import type { Level } from "./stage";
 
 const RADIUS = 1.86;
 
 /** Many copies of a mesh, placed by `where` */
-function many(mesh: Mesh, count: number, where: (i: number) => Matrix4, soft = true) {
+function many(mesh: Mesh, count: number, where: (i: number) => Matrix4, shared: Shared, soft = true) {
   const from = mesh.material as MeshStandardMaterial;
   const material = soft
     ? new MeshLambertMaterial({ map: from.map, color: new Color(1.7, 1.8, 1.5), alphaTest: from.transparent || from.alphaTest ? 0.4 : 0, side: DoubleSide })
-    : new MeshStandardMaterial({ map: from.map, normalMap: from.normalMap, roughness: 0.95, envMapIntensity: 0.3 });
+    : patch(new MeshStandardMaterial({ map: from.map, normalMap: from.normalMap, roughness: 0.95, envMapIntensity: 0.3 }), "stone", {
+        uniforms: { uSnow: shared.uSnow },
+        vertex: "varying float vUp;",
+        place: "vUp = normalize(mat3(instanceMatrix) * normal).y;",
+        fragment: `varying float vUp;\n${SNOW}`,
+        color: "diffuseColor.rgb = snowOn(diffuseColor.rgb, vUp, diffuseColor.g - 0.3, 0.45);",
+      });
   const copies = new InstancedMesh(plain(mesh), material, count);
   for (let i = 0; i < count; i++) copies.setMatrixAt(i, where(i));
   copies.castShadow = !soft;
   copies.receiveShadow = true;
   copies.computeBoundingSphere();
+  copies.userData.isPlant = soft;
   return copies;
 }
 
-export async function makeDetails(level: Level): Promise<Group> {
+export async function makeDetails(level: Level, shared: Shared): Promise<Group> {
   const [sorrel, dandelion, rocks] = await Promise.all([model("sorrel"), model("dandelion"), model("rocks")]);
   const group = new Group();
   const rnd = random(23);
@@ -51,7 +60,7 @@ export async function makeDetails(level: Level): Promise<Group> {
     group.add(many(mesh, level ? 6 : 4, () => {
       const [x, z] = spot(0.75, RADIUS);
       return matrix(x, groundAt(x, z) - 0.01, z, 3.1 + rnd() * 1.4).multiply(back);
-    }));
+    }, shared));
   }
   for (const mesh of meshes(dandelion)) {
     const center = new Vector3().setFromMatrixPosition(mesh.matrixWorld).setY(0);
@@ -59,7 +68,7 @@ export async function makeDetails(level: Level): Promise<Group> {
     group.add(many(mesh, 3, () => {
       const [x, z] = spot(0.9, RADIUS - 0.1);
       return matrix(x, groundAt(x, z) - 0.005, z, 1.7 + rnd() * 0.6).multiply(back);
-    }));
+    }, shared));
   }
   meshes(rocks).forEach((mesh, k) => {
     const center = new Vector3().setFromMatrixPosition(mesh.matrixWorld);
@@ -68,7 +77,7 @@ export async function makeDetails(level: Level): Promise<Group> {
       const [x, z] = spot(1.05, RADIUS);
       const s = (i ? 0.045 : 0.1) * (0.8 + rnd() * 0.5) * (k ? 0.85 : 1);
       return matrix(x, groundAt(x, z) + s * 0.12, z, s, rnd() * 6.28, (rnd() - 0.5) * 0.4).multiply(back);
-    }, false));
+    }, shared, false));
   });
   group.add(roots(rnd));
   return group;

@@ -38,9 +38,13 @@ export const getSight = (unit: number) => PLACES.regions[getRegion(unit).index].
 export const EDITION = 5;
 /** Size of a picture of the map */
 export const PICTURE = { width: 1080, height: 1680 };
+/** The same for the pictures with snow, which are only seen in the New Year mode */
+const SNOW_EDITION = 1;
 /** The part of the map that belongs to a unit. A unit keeps its picture when others are put before it */
-export const getPicture = (unit: number, isDark: boolean) =>
-  `/map/${COURSE[unit].number}${isDark ? "-night" : ""}.webp?v=${EDITION}`;
+export const getPicture = (unit: number, isDark: boolean, hasSnow: boolean) =>
+  `/map/${COURSE[unit].number}${hasSnow ? "-snow" : ""}${isDark ? "-night" : ""}.webp?v=${hasSnow ? SNOW_EDITION : EDITION}`;
+/** The small picture of a region */
+export const getRegionPicture = ({ key }: Region, hasSnow: boolean) => `/map/region-${key}${hasSnow ? `-snow.webp?v=${SNOW_EDITION}` : ".webp"}`;
 
 /** 1 if the road of this unit bends to the right, -1 if it bends to the left, and 0 if it bends to the right and then to the left */
 export const sideOf = (unit: number) => [1, -1, 0, 0][placeOf(unit)];

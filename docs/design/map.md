@@ -132,6 +132,7 @@ drawn again when it was put between the third unit and the next region.
 | `panorama.py`, `icons.py` | The town behind the first page, and all small pictures |
 | `places.py` | Writes `src/components/tg/map/places.json`: names of regions and landmarks, and where the lessons lie |
 | `thumbs.py` | The small pictures in the list of regions |
+| `snow.py` | Snow for the New Year mode: `render.py --snow`, and `thumbs.py --snow` for the list of regions |
 | `clouds.py <folder>` | `clouds.webp` and `clouds-night.webp`, which lie over all lessons that are still to come |
 | `trains.py <folder> --sheets --ways` | The trains and the tram: every wagon from all sides, and where on the map they are seen |
 
@@ -152,6 +153,12 @@ go. `trains.py` draws each wagon every 5 degrees on one sheet, by day and by nig
 seen where it is white, so it goes behind cliffs, poles and a tower and comes out of a tunnel. `trains.ts` lays the wagons on
 their way, with their shadows and the smoke. When a railway or something before it changes, draw its way again
 (`trains.py <folder> --ways 48`).
+
+In the New Year mode the same places lie under snow (`1-snow.webp`, `1-snow-night.webp`). It is a real layer in the 3D world and
+not painted over the pictures: `snow.py` looks at everything from above and puts snow on what lies flat, with round edges. Roads,
+squares, water and rails stay clear, so that the lessons are easy to see and the trains still fit. What must stay clear is told by
+the names of materials in `CLEAR`: water or a street in a new colour has to be added there. A unit that is drawn again needs its
+picture with snow drawn again too, and then `SNOW_EDITION` goes up. 16 samples are enough (`--samples 16`).
 
 Then `EDITION` in `src/components/tg/map/places.ts` goes up by one. Phones and the network keep a picture for a week, and an
 old picture does not fit to a new neighbour.

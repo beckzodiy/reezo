@@ -267,6 +267,7 @@ O'quvchi Bo'taning bugungi videosini (`public/story`) Telegram hikoyasiga o'zini
 Admin **Boshqaruv** → **Yangi yil rejimi** sahifasida (`/admin` da ham bor) hamma o'quvchining ilovasida qor va chiroqlarni yoqadi yoki o'chiradi (`meta` jadvali, `newYear`; `src/lib/newYearStore.ts`, `src/components/tg/newyear`).
 
 - O'quvchi buni ilovani keyingi safar ochganda yoki dars tugatganda ko'radi. Rejim o'zi o'chmaydi.
+- **Daraxt** oroliga va missiyalar xaritasiga (A1–C1) qor bosadi. Xaritaning qorli rasmlari `public/map/*-snow.webp`, ular faqat rejim yoqilganda yuklanadi.
 - Dars, imtihon va video paytida qor yog'maydi. Telefonida harakatni kamaytirgan o'quvchida qor yo'q, chiroqlar esa miltillamay yonib turadi.
 
 ### Birinchi dars va qaytib kelish

@@ -7,6 +7,7 @@ import type { CourseState } from "@/lib/coursePlace";
 import { playEffect } from "@/lib/sound";
 import { useBackButton } from "@/lib/telegramWebApp";
 import { HeartCount } from "../Hearts";
+import { useNewYear } from "../newyear/useNewYear";
 import type { HeartState } from "../types";
 import RegionSheet from "./RegionSheet";
 import UnitMap from "./UnitMap";
@@ -54,6 +55,7 @@ export default function MissionMap({
   const [finished] = useState(() => (seen ? done.filter((id) => !seen!.includes(id)) : []));
   const fresh = isCovered ? [] : finished;
   const list = useRef<HTMLDivElement>(null);
+  const hasSnow = useNewYear();
   useBackButton(isChoosing ? () => setChoosing(false) : null);
 
   useEffect(() => {
@@ -103,7 +105,7 @@ export default function MissionMap({
   const nextUnit = next && unitsOf(level + 1)[0];
 
   return (
-    <main className="tg-map">
+    <main className="tg-map" data-snow={hasSnow || undefined}>
       <h1 className="sr-only">{M.title}</h1>
       <div className="tg-map-bar">
         <div className="flex items-center gap-2">

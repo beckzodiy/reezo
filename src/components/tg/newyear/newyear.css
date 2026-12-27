@@ -11,7 +11,7 @@
   color: var(--flake);
 }
 /* White is only seen in front of something darker than the page */
-[data-theme="dark"] .tg-snow, .tg-garden ~ .tg-snow, .tg-map ~ .tg-snow { --flake: #f8fdff; }
+[data-theme="dark"] .tg-snow, .tg-garden ~ .tg-snow { --flake: #f8fdff; }
 .tg-wind {
   position: absolute;
   inset: 0;

@@ -3,6 +3,7 @@ import { MapPin } from "lucide-react";
 import { COURSE } from "@/lib/course";
 import Bota from "../bota/Bota";
 import { useTheme } from "../garden/useTheme";
+import { useNewYear } from "../newyear/useNewYear";
 import Train from "./Train";
 import { getPicture, getRegion, getSight, getTile, roadAt, sideOf, sightSideOf, stopsOf, type CourseProgress } from "./places";
 import { M } from "./texts";
@@ -44,6 +45,8 @@ export default function UnitMap({
   onOpen: (lessonId: string) => void;
 }) {
   const isDark = useTheme() === "dark";
+  const hasSnow = useNewYear();
+  const picture = getPicture(index, isDark, hasSnow);
   const [isLoaded, setLoaded] = useState(false);
   const unit = COURSE[index];
   const side = sideOf(index);
@@ -68,8 +71,8 @@ export default function UnitMap({
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        key={String(isDark)}
-        src={getPicture(index, isDark)}
+        key={picture}
+        src={picture}
         alt=""
         loading={isNear ? "eager" : "lazy"}
         decoding="async"

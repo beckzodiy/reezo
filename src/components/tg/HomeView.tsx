@@ -19,6 +19,7 @@ import SectionCard, { type Accent } from "./home/SectionCard";
 import { H } from "./home/texts";
 import WeekCard from "./home/WeekCard";
 import { getPicture, getRegion, getSight, readProgress } from "./map/places";
+import { useNewYear } from "./newyear/useNewYear";
 import { formatXp, getNextLesson, isNewcomer } from "./progress";
 import { SKILL_TEXTS } from "./skills/texts";
 import { getSkillPicture } from "./smallPicture";
@@ -192,12 +193,13 @@ function Missions({
   const { place: unit, level, current, ofLevel } = readProgress(game);
   const { done, all } = ofLevel(level);
   const sight = getSight(unit);
+  const hasSnow = useNewYear();
   return (
     <section className="tg-missions tg-card">
       <button type="button" onClick={onOpen} className="tg-press block w-full text-left">
         <span className="tg-missions-view">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={getPicture(unit, isDark)} alt="" style={{ objectPosition: `50% ${sight.at}%` }} />
+          <img src={getPicture(unit, isDark, hasSnow)} alt="" style={{ objectPosition: `50% ${sight.at}%` }} />
           <span className="tg-missions-place">
             <MapPin aria-hidden className="h-3.5 w-3.5 flex-shrink-0" strokeWidth={2.5} /> {getRegion(unit).name}
           </span>

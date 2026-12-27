@@ -52,6 +52,8 @@
 .tg-map-unit[data-region="buxoro"], .tg-map-unit[data-region="turkiya"], .tg-map-unit[data-region="aqsh-garbi"],
 .tg-map-unit[data-region="avstraliya"] { --ground: #cfca86; }
 [data-theme="dark"] .tg-map-unit { --ground: #14302d; }
+.tg-map[data-snow] .tg-map-unit { --ground: #e3ebf3; }
+[data-theme="dark"] .tg-map[data-snow] .tg-map-unit { --ground: #4a6187; }
 .tg-map-picture {
   position: absolute;
   inset: 0;

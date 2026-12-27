@@ -8,7 +8,8 @@ import { playEffect } from "@/lib/sound";
 import { askOnceForMessages, useBackButton, useSwipeLock } from "@/lib/telegramWebApp";
 import { isNewcomer } from "../progress";
 import Bota from "../bota/Bota";
-import { getRegion } from "../map/places";
+import { getRegion, getRegionPicture } from "../map/places";
+import { useNewYear } from "../newyear/useNewYear";
 import { BUTTON, QUIET_BUTTON, Screen } from "../player/parts";
 import type { GameState } from "../types";
 import { Dots } from "../ui";
@@ -37,6 +38,7 @@ export default function LevelQuestion({
   const [isStart, setStart] = useState<boolean | null>(null);
   const [isSaving, setSaving] = useState(false);
   const [problem, setProblem] = useState("");
+  const hasSnow = useNewYear();
 
   const here = findPlace(game).current;
   const hasBegun = game.courseDone.length > 0;
@@ -121,7 +123,7 @@ export default function LevelQuestion({
                     isChosen={isStart === startsThere}
                     onChoose={() => setStart(startsThere)}
                     // eslint-disable-next-line @next/next/no-img-element
-                    lead={<img src={`/map/region-${getRegion(unitOf(lesson)).key}.webp`} alt="" className="h-16 w-20 flex-shrink-0 rounded-xl object-cover" />}
+                    lead={<img src={getRegionPicture(getRegion(unitOf(lesson)), hasSnow)} alt="" className="h-16 w-20 flex-shrink-0 rounded-xl object-cover" />}
                     label={label}
                   >
                     {T.place.unit(LEVELS[levelOf(lesson)].name, unitOf(lesson) + 1, COURSE[unitOf(lesson)].title)}
