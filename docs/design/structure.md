@@ -34,6 +34,9 @@ map, the tile is laid and the next one opens. Without hearts, the sheet with the
 before them and without hearts → result → the page of the day → *Keyingi dars*, or the first page. Whoever has learned nothing yet
 gets into this lesson every time the app opens, unless a link or a button of the bot leads somewhere else.
 
+Telegram's window asks once whether the bot may write: with *Birinchi darsni boshlash*, or for older students at the page of
+the day. The lesson never waits for the answer.
+
 **Come back.** The first lesson of a day ends with the page of the day: the streak, and what waits tomorrow. On the first page
 the bonus of the day lies under Bo'ta's greeting until it is taken. The end of every lesson leads into the next one.
 

@@ -208,6 +208,11 @@ a level finished no lesson. Only 58 finished one. About half of those who learne
 - The message after an hour went to the right ones of eleven kinds of students, only once, and to a class of thirty in one go.
   The evening reminders still pass their 79 checks.
 
+On the first evening 11 of the 15 messages to newcomers did not arrive. Who comes through a friend's link has never started the
+bot, and Telegram then lets no bot write: 53 of 58 invited students, but only 5 of 97 others. So the app asks for it earlier now.
+Tried with yes, no and no answer at all: asked once, never again, and the lesson is open each time. The bot's side of a yes
+was tried too.
+
 Not tried: a real phone, and whether more students stay. Compare the numbers above with those of a week after it is live.
 
 ## What they showed for the IELTS mock exam

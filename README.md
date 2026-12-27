@@ -213,6 +213,7 @@ Dars qilmagan o'quvchiga Bo'ta kechqurun soat 19:00 da (Toshkent) botdan yozadi:
 
 - Kuniga ko'pi bilan bitta xabar. O'quvchi 1, 2, 4, 7 va 14 kun kelmasa yoziladi, keyin Bo'ta jim bo'ladi. O'quvchi yana dars qilsa, hisob boshidan boshlanadi. Hali birorta dars qilmaganlarga kelganidan 1, 4 va 14 kun keyin yoziladi.
 - Ilovani ochib, birinchi darsni qilmay chiqib ketgan yangi o'quvchiga Bo'ta bir soatdan keyin bir marta yozadi (soat 8:00 dan 21:00 gacha, kech kelganlarga ertalab). O'sha kuni unga boshqa eslatma bormaydi.
+- Do'stining havolasi bilan kelgan o'quvchi botni ishga tushirmagan bo'ladi, shuning uchun bot unga yoza olmaydi. Buning uchun Telegram oynasi ruxsat so'raydi: yangi o'quvchidan "Birinchi darsni boshlash" bosilganda, qolganlardan kunning birinchi mashg'ulotidan keyin. Bitta telefonda faqat bir marta so'raladi (`askOnceForMessages`, `src/lib/telegramWebApp.ts`).
 - Matnlar `src/lib/reminderTexts.ts`, kimga qachon yozilishi `src/lib/reminders.ts` faylida.
 - O'quvchi eslatmalarni botga `/stop` deb yozib yoki **Profil** → **Eslatmalar** sahifasida o'chiradi, `/start` ularni yana yoqadi. Adminlar shu sahifada o'zlariga namuna yubora oladi.
 - Bot stikerlarni emojisidan, u mos kelmasa, to'plamdagi o'rnidan topadi (`src/lib/botApi.ts`). To'plam topilmasa, xabar stikersiz ketadi.

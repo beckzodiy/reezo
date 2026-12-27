@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { getBonusXp } from "@/lib/premium";
 import { playEffect } from "@/lib/sound";
-import { allowMessages } from "@/lib/telegramWebApp";
+import { askOnceForMessages } from "@/lib/telegramWebApp";
 import Bota from "../bota/Bota";
 import { Calendar } from "../home/DayCard";
 import { S } from "../home/texts";
@@ -14,12 +14,12 @@ const T = S.tomorrow;
 /** After the first lesson of a day: the streak, and why it is worth coming back tomorrow */
 export default function DayPage({ game, isFirst }: { game: GameState; isFirst: boolean }) {
   const { streak, premiumUntil } = game;
-  /** The bot may write to the student. Whoever has just come has not switched the reminders off yet */
+  /** The bot may write to the student */
   const [canRemind, setCanRemind] = useState(false);
   useEffect(() => playEffect("streak"), []);
   useEffect(() => {
-    if (isFirst) void allowMessages().then(setCanRemind);
-  }, [isFirst]);
+    void askOnceForMessages().then(setCanRemind);
+  }, []);
 
   return (
     <div className="mx-auto flex min-h-full max-w-sm flex-col justify-center text-center">
@@ -36,7 +36,8 @@ export default function DayPage({ game, isFirst }: { game: GameState; isFirst: b
         <Present picture="flame" title={T.streak(streak + 1)} text={T.streakText} />
         <Present picture="tree" title={T.tree} text={T.treeText} />
       </ul>
-      {canRemind && <p className="tg-hint mt-3 text-sm">{T.reminds}</p>}
+      {/* Whoever has just come has not switched the reminders off yet */}
+      {isFirst && canRemind && <p className="tg-hint mt-3 text-sm">{T.reminds}</p>}
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { COURSE, LEVELS, type CourseLesson } from "@/lib/course";
 import { findPlace, levelOf } from "@/lib/coursePlace";
 import { vibrate } from "@/lib/haptics";
 import { playEffect } from "@/lib/sound";
-import { useBackButton, useSwipeLock } from "@/lib/telegramWebApp";
+import { askOnceForMessages, useBackButton, useSwipeLock } from "@/lib/telegramWebApp";
 import { isNewcomer } from "../progress";
 import Bota from "../bota/Bota";
 import { getRegion } from "../map/places";
@@ -68,6 +68,7 @@ export default function LevelQuestion({
   const goOn = () => {
     if (asksPlace) return void save(isStart!);
     if (hasTwoWays) return setAsksPlace(true);
+    if (isNew) void askOnceForMessages(); // Telegram's window lies over the lesson, which opens whatever the answer is
     void save(!hasBegun);
   };
 

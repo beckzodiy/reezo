@@ -73,6 +73,28 @@ export function allowMessages(): Promise<boolean> {
   });
 }
 
+const ASKED_KEY = "qooduq-asked-messages";
+let hasSaidYes = false;
+
+/**
+ * Like allowMessages(), but a student is asked only once on a phone. Who comes through a friend's link has never started the
+ * bot, so without this the bot could not write to them. Old versions of Telegram may never answer: don't let anything wait.
+ */
+export async function askOnceForMessages(): Promise<boolean> {
+  if (hasSaidYes || supports("6.9")?.initDataUnsafe.user?.allows_write_to_pm) return true;
+  try {
+    if (localStorage.getItem(ASKED_KEY)) return false;
+  } catch {
+    // Without a memory it is better not to ask every day
+    return false;
+  }
+  hasSaidYes = await allowMessages();
+  try {
+    localStorage.setItem(ASKED_KEY, "1");
+  } catch {}
+  return hasSaidYes;
+}
+
 let swipeLocks = 0;
 
 /** Otherwise a swipe down closes the whole app, where something else than the page itself is scrolled or dragged. */
