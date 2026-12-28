@@ -95,7 +95,7 @@ export const H = {
 
   invite: {
     title: "Do'stlarni taklif qiling",
-    text: (friends: number) => `${friends} ta do'st = 1 hafta Premium`,
+    text: (friends: number) => `${friends} ta do'st = 1 hafta Premium, ustiga XP ham`,
     /** Under the price of Premium */
     free: (friends: number) => `Bepul: ${friends} ta do'stni taklif qiling`,
   },

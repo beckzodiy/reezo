@@ -5,6 +5,12 @@ export const FRIENDS_PER_GIFT = 7;
 export const DAYS_PER_GIFT = 7;
 
 /**
+ * One of so many XP that a friend earns is given to whoever has brought the friend, which is 14.29 percent. The friend loses
+ * nothing. migrations/0019_friend_xp.sql adds them up, so it has to be changed there as well
+ */
+export const FRIEND_XP_PART = 7;
+
+/**
  * t.me/<bot>?start=i_<public id> opens the chat with the bot and tells who has sent the new student. Older links open the Mini
  * App at once, with "startapp"
  */
@@ -15,6 +21,8 @@ export interface Referrals {
   link: string;
   /** New students who have come through it */
   count: number;
+  /** XP that they have brought until now */
+  xp: number;
   /** The last ones of them, the newest first */
   friends: {
     /** Opens the profile, see /api/students */

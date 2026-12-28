@@ -11,7 +11,7 @@ import { DECKS_PER_DAY, EXAM_PASS, getXp, IELTS_LEAST, MISTAKES_PER_DAY, XP, typ
 export interface LearningEvent {
   /**
    * "story" has the video of Bo'ta (story.ts), "channel" is for being in the open channel (openChannel.ts), "test" is a
-   * private test of a teacher (tests.ts), and "friends" are XP that invited friends brought until 28 December 2026 (migrations/0026_no_friend_xp.sql)
+   * private test of a teacher (tests.ts), and "friends" are XP that came from invited friends (referrals.ts)
    */
   kind: Learning | "bonus" | "story" | "channel" | "test" | "friends";
   /** Id of the lesson. For what can be done again it ends with the day */

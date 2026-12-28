@@ -138,7 +138,7 @@ it, and Telegram refuses to send on a deleted one ("wrong story file specified")
 | The reader for pasted tests | Latin and Cyrillic letters, marks, keys at the end, and strange texts |
 | The channel, with a pretend Telegram | without Premium out at once, a day later after a paid subscription, never the admins. Nobody is banned |
 | Messages before Premium ends | 3 days and 1 day before, once each, not for subscriptions that renew |
-| XP from friends (taken out again on 28 December) | one of seven, every day by itself, not for the streak, the goal, the garden or friends of friends |
+| XP from friends | one of seven, every day by itself, not for the streak, the goal, the garden or friends of friends |
 | The new pages in the browser | light 375 × 667, dark 390 × 844, and Safari's engine |
 
 Not tried, because only a real channel can show it: how Telegram answers when the bot takes somebody out.
@@ -311,9 +311,6 @@ learning: they are part of the streak. The timer in `workers/reminders` has to g
 ```sql
 DROP TRIGGER friend_xp;
 ```
-
-`migrations/0026_no_friend_xp.sql` has done just that, so there is nothing left to take away. An app from before it still promises
-XP from friends, but nobody gets any unless the trigger of `migrations/0022_growing_bonus.sql` is made again.
 
 The changes of 27 December need nothing new in the database. An older version does not know the kinds `cards` and `film` in
 `xp_events`: their XP stay in the ranking, but not in the streak, and the gardens then leave out as many of the next lessons as

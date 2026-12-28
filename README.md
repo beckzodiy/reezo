@@ -311,15 +311,15 @@ Havolasi orqali 7 ta yangi o'quvchi olib kelgan o'quvchiga 1 haftalik Premium o'
 - Do'st hisobga o'tishi uchun botga taklif yoki profil havolasidan (QR koddan) kirib, ilovani birinchi marta ochishi kerak. Bir nechta do'stining havolasini bosgan bo'lsa, birinchisi hisoblanadi. Oldindan hisobi borlar, bloklanganlar va o'quvchining o'zi hisoblanmaydi.
 - Bitta sovg'a ikki marta berilmaydi. Premiumi bor o'quvchida hafta uning oxiriga qo'shiladi.
 - Bot faqat uni ishga tushirgan o'quvchiga yoza oladi, qolganlar sovg'ani ilovada ko'radi. Soat 21:00 dan 8:00 gacha xabar tovushsiz keladi.
-- Do'stlar yig'gan XP'dan taklif qilgan o'quvchiga ulush berilmaydi. 2026-yil 28-dekabrgacha berilgan (1/7), `migrations/0026_no_friend_xp.sql` buni to'xtatdi, chunki taklif qilingan do'stning har bir darsidan keyin bazadan shu kundagi hamma o'quvchilarning darslari o'qilardi. O'shangacha kelgan XP (`friends` turi) o'quvchilarda qolgan: reytingda hisoblanadi, kunlik maqsad, seriya va daraxtga qo'shilmaydi.
-- O'quvchi havolasini va do'stlarini "Do'stlarni taklif qilish" sahifasida ko'radi. Admin o'quvchining sahifasida nechta do'st olib kelgani va uni kim taklif qilganini ko'radi.
+- Do'sti yig'gan har 7 XP uchun taklif qilgan o'quvchi ham 1 XP oladi (1/7, ya'ni 14,29%), do'stning XP'si kamaymaydi. Buni bazaning o'zi hisoblaydi: `migrations/0019_friend_xp.sql` dagi trigger har kun uchun `friends` turidagi bitta qator yozadi. `migrations/0026_friend_xp_index.sql` dagi indeks tufayli u faqat do'stlarning shu kungi qatorlarini o'qiydi. Do'stning do'stidan XP kelmaydi. Bu XP reytingga qo'shiladi, kunlik maqsad, seriya va daraxtga esa qo'shilmaydi.
+- O'quvchi havolasini, do'stlarini va ulardan kelgan XP'ni "Do'stlarni taklif qilish" sahifasida ko'radi. Admin o'quvchining sahifasida nechta do'st olib kelgani va uni kim taklif qilganini ko'radi.
 
 ### Duel
 
 Ikki o'quvchi 7 kun davomida bellashadi: kim darslar va mashqlardan ko'proq XP yig'sa, o'sha 10 QCOIN yutadi. Sonlar `src/lib/duels.ts`, qoidalar va bot xabarlari `src/lib/duelStore.ts`, sahifalar `src/components/tg/duel` da.
 
 - Do'st havola orqali (Qooduqda hali yo'q bo'lsa ham) yoki profilidagi "Duelga chaqirish" tugmasi bilan chaqiriladi. Havolani birinchi bo'lib qabul qilgan kishi raqib bo'ladi, yangi o'quvchi esa taklif qilingan do'st ham hisoblanadi.
-- Duel qabul qilingan paytda 0 : 0 dan boshlanadi. Bonus, hikoya va kanaldan kelgan XP qo'shilmaydi, aks holda Premium bonusi bilan yutib ketardi. Hisobni bazaning o'zi yuritadi (`migrations/0025_duels.sql` dagi `duel_xp` triggeri).
+- Duel qabul qilingan paytda 0 : 0 dan boshlanadi. Bonus, hikoya, kanal va do'stlardan kelgan XP qo'shilmaydi, aks holda Premium bonusi bilan yutib ketardi. Hisobni bazaning o'zi yuritadi (`migrations/0025_duels.sql` dagi `duel_xp` triggeri).
 - G'olib kamida 300 XP yig'gan bo'lsa, QCOIN oladi, shunda bo'sh hisob bilan duel qilish foyda bermaydi. Durang bo'lsa, har biriga 5 tadan. QCOIN tikilmaydi va yutqazgandan hech narsa olinmaydi.
 - Bir vaqtda bitta duel. Taklif 3 kun amal qiladi, bir kunda ko'pi bilan 3 kishini chaqirish mumkin. Rad etgan o'quvchini o'sha odam 7 kun qayta chaqira olmaydi.
 - Bot taklif kelganda (bir kunda ko'pi bilan bitta), duel boshlanganda, oxirgi kuni va natija chiqqanda yozadi. `/stop` yozganlar hammasini faqat ilovada ko'radi. Duelni taymer yakunlaydi, o'quvchi ilovani undan oldin ochsa, o'sha paytda yakunlanadi.

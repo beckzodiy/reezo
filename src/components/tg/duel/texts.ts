@@ -54,7 +54,7 @@ export const D = {
 
   rules: "Qoidalar",
   learning: "Faqat darslar va mashqlar hisoblanadi",
-  learningText: "Bonus, hikoya va kanaldan kelgan XP qo'shilmaydi",
+  learningText: "Bonus, hikoya, kanal va do'stlardan kelgan XP qo'shilmaydi",
   reward: `G'olibga ${DUEL_PRIZE} QCOIN`,
   rewardText: `Kamida ${DUEL_LEAST} XP yig'gan bo'lsa. Durang bo'lsa, har biringizga ${DUEL_PRIZE / 2} tadan`,
   time: `Qabul qilingan paytdan roppa-rosa ${DUEL_DAYS} kun`,
