@@ -12,6 +12,7 @@ import {
   countRight,
   findPhase,
   getPhases,
+  hasOpenMock,
   HIGHEST_BAND,
   LATE_MS,
   MOCK_FRIENDS,
@@ -43,12 +44,16 @@ import {
   type WritingWork,
 } from "./mock";
 import { tellIeltsStudent } from "./ielts/bot";
+import { countTickets, useTicket } from "./ielts/extras";
+import { countWork, saveMockBand } from "./ielts/progress";
 import { getPremiumUntil } from "./payments";
 import { IS_REACHABLE, writeTo } from "./reach";
 import { countFriends } from "./referralStore";
 import { isNight } from "./time";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** Listening and Reading together */
+const QUESTIONS = 80;
 
 function d1() {
   return getRequestContext().env.DB;
@@ -152,7 +157,16 @@ async function finishPapers(row: Row, now: number): Promise<Row> {
   const { listening, reading } = await load(row.testId, "listening", "reading");
   const answers: MockAnswers = JSON.parse(row.answers);
   const rights = { listening: countRight(listening.parts, answers, "L"), reading: countRight(reading.passages, answers, "R") };
-  return change(row, "status = 'waiting', rights = ?, speakUntil = ?", JSON.stringify(rights), now + SPEAK_WITHIN_DAYS * DAY_MS);
+  const waiting = await change(row, "status = 'waiting', rights = ?, speakUntil = ?", JSON.stringify(rights), now + SPEAK_WITHIN_DAYS * DAY_MS);
+  // For the streak and the league in ELEVEL. The exam itself does not depend on it
+  if (!row.isTrial) await countPapers(row, rights, now).catch((error) => console.error("Mock XP error:", error));
+  return waiting;
+}
+
+async function countPapers(row: Row, rights: { listening: number[]; reading: number[] }, now: number) {
+  const right = [...rights.listening, ...rights.reading].reduce((all, n) => all + n, 0);
+  const seconds = (now - row.startedAt) / 1000;
+  await countWork(row.userId, { id: `mock-${row.id}`, skill: "mock", item: `test-${row.testId}`, part: right / QUESTIONS, seconds, right, total: QUESTIONS });
 }
 
 /** Brings an attempt up to date: whose time is over, and who has gone away */
@@ -218,8 +232,8 @@ function toResult(row: Row): MockResult {
 // ─── What students do ───
 
 async function getAccess(user: User) {
-  const [friends, premium] = await Promise.all([countFriends(user.id), getPremiumUntil(user.id)]);
-  return { isStaff: isStaff(user), isPremium: premium !== null, friends };
+  const [friends, premium, tickets] = await Promise.all([countFriends(user.id), getPremiumUntil(user.id), countTickets(user.id)]);
+  return { isStaff: isStaff(user), isPremium: premium !== null, friends, tickets };
 }
 
 export async function getMockState(user: User): Promise<MockState> {
@@ -278,7 +292,8 @@ const BEGUN = "Imtihon allaqachon boshlangan. Sahifani qayta oching";
 export async function startMock(user: User, pageId: string): Promise<MockPaper | string> {
   const now = Date.now();
   const state = await getMockState(user);
-  if (!canTakeMock(state)) return `Imtihon uchun kamida ${MOCK_FRIENDS} ta do'st taklif qiling yoki Premium oling`;
+  // The ticket of an exam that is going on is used already
+  if (!state.attempt && !canTakeMock(state)) return `Imtihon uchun kamida ${MOCK_FRIENDS} ta do'st taklif qiling yoki Premium oling`;
   if (state.bannedUntil) return "Imtihon siz uchun vaqtincha yopiq";
   if (state.attempt) {
     const row = (await find(user.id, state.attempt.id))!;
@@ -299,7 +314,9 @@ export async function startMock(user: User, pageId: string): Promise<MockPaper |
     )
     .bind(user.id, facts.id, +isStaff(user), now + START_IN_MS, pageId, now)
     .first<Row>();
-  return row ? toPaper(row, facts, now) : BEGUN;
+  if (!row) return BEGUN;
+  if (!hasOpenMock(state)) await useTicket(user.id, row.id);
+  return toPaper(row, facts, now);
 }
 
 /** The page was closed and is open again. Null if it was gone for too long */
@@ -583,6 +600,7 @@ async function closeIfMarked(row: Row): Promise<Row> {
   const done = await change(row, "status = 'done', doneAt = ?", Date.now());
   if (done.status !== "done") return done;
   const { overall } = toResult(done);
+  if (overall !== null && !done.isTrial) await saveMockBand(done.userId, overall);
   tellResult(done.userId, {
     sticker: "love",
     text: `IELTS mock imtihoningiz natijasi tayyor 📄\n\n${overall === null ? "Speaking topshirilmagani uchun umumiy ball chiqmadi, qolgan ballaringiz ilovada." : `Umumiy ball: ${overall.toFixed(1)}. Har bir bo'lim balli va izohlar ilovada.`}`,

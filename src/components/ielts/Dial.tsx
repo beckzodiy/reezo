@@ -1,107 +1,120 @@
-import { useRef, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef } from "react";
 import { formatBand } from "@/lib/bands";
 
-const LOW = 4;
 const HIGH = 9;
-/** Degrees from the top to either end of the scale */
-const SWING = 112;
-const toAngle = (band: number) => -SWING + ((Math.min(HIGH, Math.max(LOW, band)) - LOW) / (HIGH - LOW)) * SWING * 2;
+/** Degrees that the scale goes round */
+const SWING = 240;
+const [X, Y, RADIUS] = [160, 158, 126];
 
-const SIZE = 340;
-const HEIGHT = 246;
-const CENTER = SIZE / 2;
-const toPoint = (band: number, radius: number) => {
-  const angle = ((toAngle(band) - 90) * Math.PI) / 180;
-  return [CENTER + radius * Math.cos(angle), CENTER + radius * Math.sin(angle)].map((n) => Math.round(n * 100) / 100);
+const toPoint = (band: number, radius: number): [number, number] => {
+  const angle = ((210 - (band / HIGH) * SWING) * Math.PI) / 180;
+  return [X + radius * Math.cos(angle), Y - radius * Math.sin(angle)];
 };
-const arc = (from: number, to: number, radius: number) => {
-  const [[x1, y1], [x2, y2]] = [toPoint(from, radius), toPoint(to, radius)];
-  return `M${x1} ${y1}A${radius} ${radius} 0 ${toAngle(to) - toAngle(from) > 180 ? 1 : 0} 1 ${x2} ${y2}`;
-};
+const write = (band: number, radius: number) => toPoint(band, radius).map((n) => n.toFixed(1)).join(" ");
+const arc = (from: number, to: number, radius = RADIUS) => `M${write(from, radius)}A${radius} ${radius} 0 ${((to - from) / HIGH) * SWING > 180 ? 1 : 0} 1 ${write(to, radius)}`;
 
-/** Every tenth of a band has a line */
-const TICKS = Array.from({ length: (HIGH - LOW) * 10 + 1 }, (_, i) => LOW + i / 10);
-const WHOLE = Array.from({ length: HIGH - LOW + 1 }, (_, i) => LOW + i);
+const HALVES = Array.from({ length: HIGH * 2 + 1 }, (_, i) => i / 2);
+const WHOLES = Array.from({ length: HIGH + 1 }, (_, i) => i);
 
-/**
- * The instrument of the app: bands from 4 to 9, a needle at what the student has, and a mark at what the student wants.
- * With `onChange` the finger sets the target on it.
- */
-export default function Dial({ band, target, sweeps, onChange, children }: { band: number | null; target: number | null; /** The needle runs over the whole scale first */ sweeps?: boolean; onChange?: (target: number) => void; children: ReactNode }) {
-  const isDragged = useRef(false);
-  const shown = band ?? (onChange ? target : null);
-  const set = ({ clientX, clientY, currentTarget }: PointerEvent<SVGSVGElement>) => {
-    const box = currentTarget.getBoundingClientRect();
-    const scale = SIZE / box.width;
-    const angle = (Math.atan2((clientX - box.left) * scale - CENTER, CENTER - (clientY - box.top) * scale) * 180) / Math.PI;
-    const next = LOW + ((angle + SWING) / (SWING * 2)) * (HIGH - LOW);
-    onChange?.(Math.min(HIGH, Math.max(LOW, Math.round(next * 2) / 2)));
-  };
-  const onKeyDown = (event: KeyboardEvent) => {
-    const step = { ArrowRight: 0.5, ArrowUp: 0.5, ArrowLeft: -0.5, ArrowDown: -0.5 }[event.key];
-    if (!step || !target) return;
-    event.preventDefault();
-    onChange?.(Math.min(HIGH, Math.max(LOW, target + step)));
-  };
-  const edits = onChange && {
-    role: "slider",
-    tabIndex: 0,
-    "aria-valuemin": LOW,
-    "aria-valuemax": HIGH,
-    "aria-valuenow": target ?? undefined,
-    "aria-label": "Band",
-    onKeyDown,
-    onPointerDown: (event: PointerEvent<SVGSVGElement>) => {
-      isDragged.current = true;
-      event.currentTarget.setPointerCapture(event.pointerId);
-      set(event);
-    },
-    onPointerMove: (event: PointerEvent<SVGSVGElement>) => isDragged.current && set(event),
-    onPointerUp: () => void (isDragged.current = false),
-    onPointerCancel: () => void (isDragged.current = false),
-  };
+const easeBoth = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+const easeOver = (t: number) => 1 + 2.1 * (t - 1) ** 3 + 1.1 * (t - 1) ** 2;
+/** Like the needle of a car: over the whole scale and back to where it belongs */
+const UP_MS = 620;
+const BACK_MS = 900;
+const MOVE_MS = 700;
+
+/** The band from 0 to 9 like the speed of a car, and what is still missing to the target */
+export default function Dial({ band, target, onGoal }: { band: number | null; target: number; onGoal: () => void }) {
+  const root = useRef<HTMLDivElement>(null);
+  const shown = useRef<number | null>(null);
+
+  useEffect(() => {
+    const find = <T extends Element>(name: string) => root.current!.querySelector<T>(`[data-part="${name}"]`)!;
+    const [line, tip, glow, gap, number] = [find("line"), find("tip"), find("glow"), find("gap"), find("number")];
+    const ticks = Array.from(root.current!.querySelectorAll("[data-tick]"));
+    const show = (value: number, isLast = false) => {
+      shown.current = value;
+      const [x, y] = toPoint(value, RADIUS);
+      line.setAttribute("stroke-dasharray", `${value} 20`);
+      for (const dot of [tip, glow]) {
+        dot.setAttribute("cx", x.toFixed(1));
+        dot.setAttribute("cy", y.toFixed(1));
+      }
+      ticks.forEach((tick, i) => tick.toggleAttribute("data-on", i / 2 <= value + 0.02));
+      gap.setAttribute("d", value < target - 0.35 ? arc(value + 0.32, target - 0.12) : "");
+      number.textContent = isLast && band === null ? "–" : formatBand(value);
+    };
+    const to = band ?? 0;
+    const from = shown.current;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || document.hidden) return show(to, true);
+    const up = from === null ? UP_MS : 0;
+    const all = up + (from === null ? BACK_MS : MOVE_MS);
+    const start = performance.now();
+    let frame = requestAnimationFrame(function step(now) {
+      // The first picture can be from before the start
+      const time = Math.max(0, now - start);
+      if (time >= all) return show(to, true);
+      const part = (time - up) / (all - up);
+      const value = time < up ? HIGH * easeBoth(time / up) : from === null ? HIGH + (to - HIGH) * easeBoth(part) : from + (to - from) * easeOver(part);
+      show(Math.min(HIGH, Math.max(0, value)));
+      frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [band, target]);
+
   return (
-    <div className="ie-dial" data-edits={onChange ? true : undefined}>
-      <svg viewBox={`0 0 ${SIZE} ${HEIGHT}`} {...(edits ?? { role: "img", "aria-label": band === null ? "Band: –" : `Band: ${formatBand(band)}` })}>
-        <path d={arc(LOW, HIGH, 128)} className="ie-dial-rim" />
-        {target !== null && band !== null && target > band && <path d={arc(band, target, 128)} className="ie-dial-gap" />}
-        {TICKS.map((tick) => {
-          const isWhole = Number.isInteger(tick);
-          const isHalf = Number.isInteger(tick * 2);
-          const [[x1, y1], [x2, y2]] = [toPoint(tick, 128), toPoint(tick, isWhole ? 108 : isHalf ? 114 : 121)];
-          return <line key={tick} x1={x1} y1={y1} x2={x2} y2={y2} className="ie-dial-tick" data-kind={isWhole ? "whole" : isHalf ? "half" : undefined} />;
-        })}
-        {WHOLE.map((number) => {
-          const [x, y] = toPoint(number, 153);
+    <div className="el-dial" ref={root}>
+      <svg viewBox="0 0 320 252" role="img" aria-label={`Band: ${band === null ? "–" : formatBand(band)}`}>
+        <defs>
+          <linearGradient id="el-heat" x1="0" y1="1" x2="1" y2="0">
+            <stop stopColor="#ffb454" />
+            <stop offset=".5" stopColor="#ff7d55" />
+            <stop offset="1" stopColor="#df3038" />
+          </linearGradient>
+          <radialGradient id="el-glow">
+            <stop stopColor="#ff6b4d" stopOpacity=".75" />
+            <stop offset="1" stopColor="#ff6b4d" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <g fill="none" strokeLinecap="round">
+          <path d={arc(0, HIGH)} stroke="#c8593a" strokeOpacity=".16" strokeWidth="26" />
+          <path d={arc(0, HIGH)} stroke="#fff" strokeOpacity=".78" strokeWidth="22" />
+          <path data-part="gap" stroke="#e8453c" strokeOpacity=".5" strokeWidth="3.5" strokeDasharray=".1 8" />
+          <circle data-part="glow" r="34" fill="url(#el-glow)" />
+          <path data-part="line" d={arc(0, HIGH)} pathLength={HIGH} stroke="url(#el-heat)" strokeWidth="22" strokeDasharray="0 20" />
+          <path d={arc(0, HIGH, RADIUS + 7.5)} stroke="#fff" strokeOpacity=".6" strokeWidth="2.2" />
+          {HALVES.map((band) => (
+            <path key={band} data-tick d={`M${write(band, RADIUS - 19)}L${write(band, RADIUS - (Number.isInteger(band) ? 27 : 23))}`} strokeWidth={Number.isInteger(band) ? 2.4 : 1.5} />
+          ))}
+          <path d={`M${write(target, RADIUS + 13)}L${write(target, RADIUS - 13)}`} stroke="#3b1a14" strokeWidth="3.5" />
+        </g>
+        {WHOLES.map((number) => {
+          const [x, y] = toPoint(number, RADIUS - 39);
           return (
-            <text key={number} x={x} y={y} className="ie-dial-number" data-on={number === target || undefined}>
+            <text key={number} x={x.toFixed(1)} y={(y + 4.5).toFixed(1)}>
               {number}
             </text>
           );
         })}
-        {target !== null && (
-          <g className="ie-dial-turn" style={{ "--to": `${toAngle(target)}deg` } as CSSProperties}>
-            <path d={`M${CENTER} ${CENTER - 125}l-6.5 -12h13z`} className="ie-dial-target" />
-          </g>
-        )}
-        {shown !== null && !onChange && (
-          <g className="ie-dial-turn" data-sweeps={sweeps || undefined} style={{ "--to": `${toAngle(shown)}deg`, "--low": `${-SWING}deg`, "--high": `${SWING}deg` } as CSSProperties}>
-            <path d={`M${CENTER} ${CENTER - 124}l2.25 36h-4.5z`} className="ie-dial-needle" />
-          </g>
-        )}
+        <circle data-part="tip" r="7.5" fill="#fff" stroke="#df3038" strokeWidth="3" />
       </svg>
-      <div className="ie-dial-middle">{children}</div>
+      <div className="el-dial-middle">
+        <b data-part="number" className="el-num">
+          {band === null ? "–" : formatBand(band)}
+        </b>
+        <button type="button" onClick={onGoal} className="el-goal el-press">
+          Maqsad {formatBand(target)}
+        </button>
+      </div>
+      {band !== null && <span className="el-tag">taxminiy</span>}
     </div>
   );
 }
 
-/** The same scale as a line, for one skill */
-export function Scale({ band, target }: { band: number | null; target?: number | null }) {
-  const toPart = (value: number) => (Math.min(HIGH, Math.max(LOW, value)) - LOW) / (HIGH - LOW);
-  return (
-    <span aria-hidden className="ie-scale">
-      {band !== null && <i style={{ width: `${toPart(band) * 100}%` }} />}
-      {target != null && <b style={{ left: `${toPart(target) * 100}%` }} />}
-    </span>
-  );
-}
+/** The same as a line, for one skill or one mark */
+export const Bar = ({ band, target }: { band: number | null; target?: number }) => (
+  <span aria-hidden className="el-bar">
+    <i style={{ width: `${((band ?? 0) / HIGH) * 100}%` }} />
+    {target !== undefined && <s style={{ left: `${(target / HIGH) * 100}%` }} />}
+  </span>
+);

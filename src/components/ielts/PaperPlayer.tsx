@@ -1,30 +1,49 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { formatBand } from "@/lib/bands";
-import { toPartBand, type IeltsResult } from "@/lib/ielts";
+import { toPartBand, type Gain, type IeltsResult } from "@/lib/ielts";
 import { countRight, isAsked, type MockAnswers } from "@/lib/mock";
 import { useBackButton, useSwipeLock } from "@/lib/telegramWebApp";
 import { useVisibleHeight, Wave } from "../tg/mock/Exam";
 import { Clock, Dialog, Notice } from "../tg/mock/parts";
 import Questions from "../tg/mock/Questions";
 import { getExamPlayer, stopExamPlayer, unlockExamPlayer } from "../tg/mock/recordings";
-import { newRequestId, type Send } from "../tg/useApi";
-import type { Paper } from "./content";
+import { FAILED, newRequestId, toMessage, type Send } from "../tg/useApi";
+import type { Paper } from "@/lib/ielts/content";
 import Review from "./Review";
 import { T } from "./texts";
 
 const clock = () => Date.now();
 
+const RETRY_MS = [2000, 5000, 10_000];
+/** A phone may be without a connection for a moment. The server counts the same request only once */
+async function deliver<T>(post: () => Promise<T>): Promise<T> {
+  for (const pause of RETRY_MS) {
+    try {
+      return await post();
+    } catch (error) {
+      if (toMessage(error) !== FAILED) throw error;
+      await new Promise((resolve) => setTimeout(resolve, pause));
+    }
+  }
+  return post();
+}
+
 /** A part of Listening or a text of Reading, like in the exam, and then what was right */
-export default function PaperPlayer({ paper, send, onResult, onClose }: { paper: Paper; send: Send; onResult: (result: IeltsResult) => void; onClose: () => void }) {
+export default function PaperPlayer({ paper, send, onResult, onClose }: { paper: Paper; send: Send; onResult: (result: IeltsResult, gain?: Gain) => void; onClose: () => void }) {
   const isListening = paper.skill === "listening";
   const letter = isListening ? "L" : "R";
   const [stage, setStage] = useState<"ready" | "work" | "review">(isListening ? "ready" : "work");
   const [answers, setAnswers] = useState<MockAnswers>({});
   const [endsAt] = useState(() => Date.now() + paper.minutes * 60_000);
   const [side, setSide] = useState<"text" | "questions">(isListening ? "questions" : "text");
+  const [gain, setGain] = useState<Gain | null>(null);
+  const startedAt = useRef(0);
   const [asks, setAsks] = useState<"leave" | "submit" | null>(null);
   useSwipeLock();
+  useEffect(() => {
+    if (stage === "work") startedAt.current = Date.now();
+  }, [stage]);
   const sound = useSound(isListening ? paper.audio! : null);
   useBackButton(stage === "review" ? onClose : stage === "ready" ? onClose : () => setAsks((now) => (now ? null : "leave")));
 
@@ -50,13 +69,24 @@ export default function PaperPlayer({ paper, send, onResult, onClose }: { paper:
     setStage("review");
     // Whoever has only looked at it has no result
     if (open === paper.count) return;
-    const body = { requestId: newRequestId(), skill: paper.skill, item: paper.id, right, total: paper.count };
-    // Without a connection only the line on the first page is missing
-    send<IeltsResult>("/api/ielts/results", "POST", body).then(onResult, () => {});
+    const body = {
+      requestId: newRequestId(),
+      skill: paper.skill,
+      item: paper.id,
+      answers: Array.from({ length: paper.count }, (_, i) => answers[letter + (paper.first + i)] ?? ""),
+      seconds: Math.round((Date.now() - startedAt.current) / 1000),
+    };
+    void deliver(() => send<{ result: IeltsResult; gain?: Gain }>("/api/ielts/results", "POST", body)).then(
+      ({ result, gain }) => {
+        setGain(gain ?? null);
+        onResult(result, gain);
+      },
+      () => {} // The answers are still on the screen. Only the streak has nothing of it
+    );
   };
 
   const screen = useVisibleHeight();
-  if (stage === "review") return <Review paper={paper} groups={groups} answers={answers} letter={letter} right={right} band={formatBand(toPartBand(paper.skill, right, paper.count))} audioUrl={sound.url} onClose={onClose} />;
+  if (stage === "review") return <Review paper={paper} groups={groups} answers={answers} letter={letter} right={right} gain={gain} band={formatBand(toPartBand(paper.skill, right, paper.count))} audioUrl={sound.url} onClose={onClose} />;
 
   const questions = (
     <div className="mk-width">

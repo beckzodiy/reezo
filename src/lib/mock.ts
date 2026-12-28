@@ -231,6 +231,8 @@ export interface MockState {
   isStaff: boolean;
   isPremium: boolean;
   friends: number;
+  /** Single exams that were paid for in ELEVEL */
+  tickets: number;
   /** How often this student has left an exam, and until when that bans from the next one */
   leaves: number;
   bannedUntil: number | null;
@@ -276,8 +278,10 @@ export interface MockPulse {
   speakUntil: number | null;
 }
 
-export const canTakeMock = ({ isStaff, isPremium, friends }: Pick<MockState, "isStaff" | "isPremium" | "friends">) =>
-  isStaff || isPremium || friends >= MOCK_FRIENDS;
+type Access = Pick<MockState, "isStaff" | "isPremium" | "friends" | "tickets">;
+/** Somebody who can take every exam, and needs no ticket */
+export const hasOpenMock = ({ isStaff, isPremium, friends }: Access) => isStaff || isPremium || friends >= MOCK_FRIENDS;
+export const canTakeMock = (access: Access) => hasOpenMock(access) || access.tickets > 0;
 
 /** How long leaving bans the next time */
 export const getBanDays = (leaves: number) => BAN_DAYS[Math.min(leaves, BAN_DAYS.length - 1)];

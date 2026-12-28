@@ -1,4 +1,4 @@
-// What there is to practise. Loaded only when somebody opens a skill, because it is long.
+// What there is to practise. The app loads it only when somebody opens a skill, because it is long. The server marks with it.
 
 import type { MockGroup } from "@/lib/mock";
 import type { Skill } from "@/lib/ielts";

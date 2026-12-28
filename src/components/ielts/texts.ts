@@ -1,7 +1,7 @@
-// All Uzbek texts of the IELTS app. As few words as possible: what belongs to the exam is in English, as in the exam.
+// All Uzbek texts of ELEVEL. As few words as possible: what belongs to the exam is in English, as in the exam.
 
 import { MOCK_FRIENDS } from "@/lib/mock";
-import { FREE_DAYS, PREMIUM_CHECKS } from "@/lib/ielts";
+import { FREE_DAYS, MOST_FREEZES, NAME_LENGTH, PREMIUM_CHECKS, SHOWN_WEEKS } from "@/lib/ielts";
 import { PREMIUM_PRICE, PREMIUM_STARS } from "@/lib/premium";
 
 const MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
@@ -18,28 +18,121 @@ export const T = {
   close: "Yopish",
   back: "Orqaga",
 
+  start: "Boshlash",
+  next: "Davom etish",
+  clear: "Tushunarli",
+  days: (n: number) => `${n} kun`,
+  count: (n: number) => `${n} ta`,
+
+  tabs: { home: "Asosiy", stats: "Statistika", rating: "Reyting", profile: "Profil" },
+
   home: {
-    target: (band: string) => `Maqsad ${band}`,
-    known: (n: number) => `${n}/4 bo'lim`,
-    none: "Hali ball yo'q",
-    days: (n: number) => (n === 0 ? "Bugun" : `${n} kun`),
-    noDay: "Sana",
-    mock: "Mock exam",
+    mock: "Tugatganga sertifikat",
     running: "Imtihonga qaytish",
     speaking: "Speaking qoldi",
-    premium: "Premium",
-    settings: "Maqsad va sana",
   },
 
   goal: {
-    title: "Maqsad",
-    text: "Suring yoki bosing",
-    day: "Imtihon sanasi",
+    title: "Maqsad band",
+    ask: "Maqsadingiz qaysi band?",
+    day: "Imtihon kuni",
     noDay: "Belgilanmagan",
     clear: "Sanani olib tashlash",
-    less: "Kamaytirish",
-    more: "Oshirish",
     save: "Tayyor",
+  },
+
+  gain: {
+    week: "Bu hafta",
+    again: "Bugun XP olingan",
+    place: (place: number) => `Ligada ${place}-o'rin`,
+    higher: (place: number) => `${place}-o'ringa chiqdingiz`,
+    streak: "Seriya",
+    longer: "Seriya o'sdi",
+  },
+
+  stats: {
+    none: "Hali ma'lumot yo'q",
+    noneText: "1 ta mashq qiling, seriya boshlanadi.",
+    streak: "kunlik seriya",
+    isDone: "Bugun bajarildi",
+    toDo: "Bugun 1 ta mashq qiling",
+    weekdays: ["Du", "Se", "Cho", "Pa", "Ju", "Sha", "Ya"],
+    done: "Mashq",
+    time: "Vaqt",
+    right: "To'g'ri javob",
+    best: "Eng uzun seriya",
+    minutes: "daq",
+    hours: "soat",
+    activity: "Faollik",
+    weeks: `${SHOWN_WEEKS} hafta`,
+    exercises: (n: number) => `${n} ta mashq`,
+    few: "Kam",
+    many: "Ko'p",
+  },
+
+  rating: {
+    league: (name: string) => `${name} ligasi`,
+    own: "Sizning ligangiz",
+    left: (students: number, ms: number) => {
+      const hours = Math.max(1, Math.ceil(ms / 3_600_000));
+      return `${students} kishi, ${hours < 24 ? "" : `${Math.floor(hours / 24)} kun `}${hours % 24} soat qoldi`;
+    },
+    next: "Keyingi liga",
+    below: "Siz bundan yuqoridasiz",
+    above: "Hali oldinda",
+    me: "Siz",
+    up: "Yuqori ligaga",
+    down: "Quyi ligaga",
+    closed: (students: number) => `Ligalar ${students} kishida ochiladi`,
+    active: (n: number, students: number) => `Bu hafta mashq qilganlar: ${n} / ${students}`,
+    none: "Hali guruh yo'q",
+    noneText: "1 ta mashq qiling, darajangizga yaqin guruhga kirasiz.",
+    rules: "Liga qoidasi",
+    rulesText: "Haftalik XP bo'yicha. Guruhda bandi yaqin o'quvchilar.",
+    columns: ["Faol kishi", "Yuqoriga", "Pastga"],
+    fewer: "10 dan kam",
+    top: (n: number) => (n === 1 ? "1-o'rin" : `top ${n}`),
+    last: (n: number) => (n ? `oxirgi ${n}` : "hech kim"),
+    lastPart: "oxirgi 20%",
+    ended: (place: number) => `Hafta yakuni: ${place}-o'rin`,
+  },
+
+  sheets: { goal: "Maqsad band", mock: "Mock exam", premium: "Premium", freeze: "Seriyani asrash", certificates: "Sertifikatlar", rules: "Liga qoidasi", help: "Yordam va to'lovlar" },
+
+  profile: { reminds: "Eslatmalar", vibration: "Vibratsiya" },
+
+  freeze: {
+    title: "Seriyani asrash",
+    text: "1 kun mashq qilmasangiz ham seriya saqlanadi.",
+    left: (n: number) => `Sizda: ${n} ta.`,
+    most: MOST_FREEZES,
+    buy: "1 ta olish:",
+  },
+
+  help: {
+    title: "Yordam va to'lovlar",
+    text: "Botga /paysupport yozing. To'lov sanasi va raqamini yuboring, javob beramiz.",
+    open: "Botni ochish",
+  },
+
+  pay: { waiting: "To'lov tekshirilmoqda. Bir daqiqada ochiladi." },
+
+  certificate: {
+    title: "Sertifikat",
+    all: "Sertifikatlar",
+    get: "Sertifikat olish",
+    open: "Sertifikatni ochish",
+    none: "Hali sertifikat yo'q",
+    noneText: "Mock examni tugating va oling.",
+    sample: "Sertifikat namunasi",
+    sampleText: "Namuna. Haqiqiysi mock exam tugagach beriladi.",
+    name: "Ism va familiya",
+    wrongName: `Ismni harflar bilan yozing, ko'pi bilan ${NAME_LENGTH} ta`,
+    privacy: "Keyin o'zgarmaydi. QR kodni skanerlagan odam ism va bandlarni ko'radi.",
+    toStory: "Storyga qo'yish",
+    toChat: "Chatga yuborish",
+    draws: "Tayyorlanmoqda…",
+    story: "ELEVEL mock test. Not an official IELTS result.",
   },
 
   practice: {
@@ -70,7 +163,6 @@ export const T = {
 
   review: {
     right: (right: number, total: number) => `${right} / ${total}`,
-    yours: "Sizniki",
     nothing: "Javobsiz",
     proof: "Matnda",
     script: "Audio matni",
@@ -87,7 +179,6 @@ export const T = {
     few: (n: number) => `Kamida ${n} so'z kerak`,
     late: "Vaqt tugadi. Yozishni davom ettirsa bo'ladi, imtihonda esa yo'q.",
     reading: "AI o'qiyapti",
-    kept: "Matn saqlanib qoladi.",
   },
 
   speaking: {
@@ -126,15 +217,17 @@ export const T = {
   },
 
   mock: {
-    title: "Mock exam",
-    minutes: (n: number | string) => `${n} daq`,
+    length: (minutes: number) => `4 bo'lim, taxminan ${Math.floor(minutes / 60)} soat ${minutes % 60} daqiqa`,
+    points: ["Haqiqiy imtihon tartibi", "Band va izohlar", "ELEVEL sertifikati"],
+    open: "Ochish:",
+    isOpen: "Ochiq",
+    leaving: "1 ta imtihon uchun. Boshlab chiqib ketsangiz, qaytarilmaydi.",
     rules: (days: number) => [`Chiqib ketsangiz, ${days} kunga bloklanasiz.`, "Audio bir marta eshitiladi.", "Pauza yo'q."],
     start: "Boshlash",
     trial: "Admin uchun: ko'rib chiqish, blok yo'q.",
-    locked: `${MOCK_FRIENDS} ta do'st yoki Premium ochadi`,
-    friends: (n: number) => `${Math.min(n, MOCK_FRIENDS)} / ${MOCK_FRIENDS} do'st keldi`,
+    friends: (n: number) => `${MOCK_FRIENDS} ta do'st chaqirish: ${Math.min(n, MOCK_FRIENDS)}/${MOCK_FRIENDS}`,
     invite: "Do'st chaqirish",
-    premium: "Premium olish",
+    premium: `Premium: ${PREMIUM_STARS} Stars, 30 kun`,
     banned: (until: string) => `Imtihondan chiqib ketgansiz. Keyingi urinish: ${until}.`,
     running: "Vaqt ketyapti. Hoziroq qayting.",
     back: "Qaytish",
@@ -150,18 +243,12 @@ export const T = {
   },
 
   premium: {
-    title: "Premium",
-    list: [
-      ["Mock exam", "Darhol ochiq"],
-      ["Writing va Speaking", `Kuniga ${PREMIUM_CHECKS} ta AI baho`],
-      ["Qooduq", "O'sha obuna u yerda ham"],
-    ],
-    price: `${PREMIUM_STARS} Stars`,
-    about: `≈ ${PREMIUM_PRICE}, 30 kun. Istalgan payt bekor qilinadi.`,
-    buy: "Olish",
+    list: ["Mock exam: darhol ochiq", `Writing va Speaking: kuniga ${PREMIUM_CHECKS} ta AI baho`, `Seriyani asrash: oyiga ${MOST_FREEZES} ta`, "Qooduqda ham ishlaydi"],
+    about: `30 kun, ≈ ${PREMIUM_PRICE}. Istalgan payt bekor qilinadi.`,
+    buy: "Olish:",
     active: (until: string) => `Faol: ${until} gacha`,
-    waiting: "To'lov tekshirilmoqda. Bir daqiqada ochiladi.",
+    until: (until: string) => `${until} gacha`,
   },
 
-  invite: "IELTS'ga birga tayyorlanamiz: mock exam, Writing va Speaking uchun AI baho.",
+  invite: "ELEVEL'da IELTS'ga birga tayyorlanamiz: mashqlar, mock exam va haftalik ligalar.",
 };

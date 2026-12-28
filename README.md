@@ -455,9 +455,9 @@ O'quvchini to'xtatish uchun admin panelda uni **bloklang**: o'chirilgan Telegram
 
 ---
 
-## 📐 IELTS ilovasi (`/ielts`)
+## 📐 ELEVEL, IELTS ilovasi (`/ielts`)
 
-Alohida bot uchun ikkinchi Mini App: faqat IELTS, o'yinsiz va bezaksiz. Manzili `https://qooduq.beckzodiy.com/ielts`, unga hech qayerdan havola yo'q va qidiruv tizimlari uni ko'rsatmaydi. Repozitoriy ochiq bo'lgani uchun manzil sir emas, lekin Telegram imzosisiz ilova hech narsa ko'rsatmaydi.
+Alohida bot uchun ikkinchi Mini App: faqat IELTS. To'rtta sahifa: Asosiy (band spidometri), Statistika, Reyting (haftalik ligalar) va Profil. Manzili `https://qooduq.beckzodiy.com/ielts`, unga hech qayerdan havola yo'q va qidiruv tizimlari uni ko'rsatmaydi. Repozitoriy ochiq bo'lgani uchun manzil sir emas, lekin Telegram imzosisiz ilova hech narsa ko'rsatmaydi.
 
 **Botni ulash:**
 
@@ -465,7 +465,7 @@ Alohida bot uchun ikkinchi Mini App: faqat IELTS, o'yinsiz va bezaksiz. Manzili 
 2. Tokenni Cloudflare'da saqlang: **Workers & Pages** → **qooduq** → **Settings** → **Variables and Secrets** → `IELTS_BOT_TOKEN` (turi: Secret), yoki `npx wrangler pages secret put IELTS_BOT_TOKEN --project-name qooduq`. Tokenni kodga yoki chatga yozmang: u bilan istalgan o'quvchi, hatto admin nomidan kirish mumkin.
 3. Saytni qayta deploy qiling.
 
-Qolganini bot o'zi sozlaydi (`src/lib/ielts/bot.ts`): webhook, menyu tugmasi, buyruqlar va, bo'sh bo'lsa, tavsif. Taymer buni 10 daqiqa ichida qiladi va har kuni tekshirib turadi.
+Qolganini bot o'zi sozlaydi (`src/lib/ielts/bot.ts`): webhook, menyu tugmasi, buyruqlar, nomi va, bo'sh bo'lsa, tavsif. Taymer buni 10 daqiqa ichida qiladi va har kuni tekshirib turadi.
 
 **Qooduq bilan umumiy:**
 
@@ -474,9 +474,15 @@ Qolganini bot o'zi sozlaydi (`src/lib/ielts/bot.ts`): webhook, menyu tugmasi, bu
 - Mock imtihon, uning qoidalari va natijalari bir xil. Natija haqida IELTS boti yozadi, u yerda chat bo'lmasa, Qooduq boti.
 - Taklif qilingan do'stlar ikkala ilovada ham hisoblanadi.
 
+**Seriya, XP va ligalar:** hammasini server hisoblaydi (`src/lib/ielts/progress.ts`), telefon faqat javoblarni yuboradi. Ligalar bir haftada 20 kishi mashq qilganda o'zi ochiladi va keyin yopilmaydi. Haftani taymer yoki dushanba kuni birinchi kirgan o'quvchi yakunlaydi. Bot soat 19:00 dan 21:00 gacha seriyani eslatadi (`src/lib/ielts/news.ts`), o'quvchi buni Profilda yoki `/stop` bilan o'chiradi.
+
+**Telegram Stars:** Premium 99, bitta mock imtihon 49, seriyani asrash 15. Narxlar `src/lib/premium.ts` va `src/lib/ielts/index.ts` (`EXTRAS`) da. Boshlangan imtihondan chiqib ketgan o'quvchining mock to'lovi kuyadi, bu sotib olishdan oldin yozib qo'yilgan. Savollar uchun botda `/paysupport` bor.
+
+**Sertifikat:** mock imtihonni tugatganga. Ustida "Not an official IELTS result" yozuvi bor, QR kod `/ielts/c/<raqam>` sahifasini ochadi: u yerda ism va bandlar hammaga ko'rinadi.
+
 **Mashqlar:** Listening (4 qism) va Reading (6 matn) cheklanmagan. Writing (10 mavzu) va Speaking (6 suhbat) ni AI baholaydi: 7 kunda 1 marta bepul, Premium bilan kuniga 3 marta. Hammaga kuniga jami 20 ta baho: Workers AI'ning bepul limiti (10 000 neuron) mock imtihonlarga ham yetishi kerak. Sonlar `src/lib/ielts/index.ts` da. Speaking ovozlari baho qo'yilgach o'chiriladi, tashlab ketilganlari bir soatdan keyin.
 
-Matnlar `src/lib/ielts` da, audiolar `public/ielts` da. Matn o'zgarsa: `uv run scripts/ielts.py`. Ko'rinishi haqida: [docs/design/ielts.md](docs/design/ielts.md).
+Matnlar `src/lib/ielts` da, audiolar `public/ielts` da. Matn o'zgarsa: `uv run scripts/ielts.py`. Ko'rinishi va qoidalari haqida: [docs/design/ielts.md](docs/design/ielts.md).
 
 ---
 

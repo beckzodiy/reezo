@@ -4,7 +4,7 @@ import { readBody, refuse, withUser } from "@/lib/respond";
 
 export const runtime = "edge";
 
-/** Body: { requestId, skill, item, right, total } after a part of Listening or a text of Reading */
+/** Body: { requestId, skill, item, answers, seconds } after a part of Listening or a text of Reading. Gives { result, gain } */
 export const POST = (request: Request) =>
   withUser(async (user) => {
     const result = await saveResult(user, await readBody(request));

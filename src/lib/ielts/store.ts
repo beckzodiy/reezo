@@ -1,9 +1,9 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { getAi } from "../ai";
 import { toSpeakingBand } from "../bands";
-import type { User } from "../db";
+import { PHOTO_URL, type User } from "../db";
 import { hear, judgeOneTask, judgeSpeaking, PRACTICE_PANEL, type Heard } from "../examiner";
-import { countWritten, TASK_LENGTH, type SpeakingQuestion } from "../mock";
+import { ANSWER_LENGTH, countRight, countWritten, TASK_LENGTH, type SpeakingQuestion } from "../mock";
 import { getMockState, isStaff, isVoice, loadVoices, NO_SOUND, SILENT } from "../mockStore";
 import { getPremiumUntil } from "../payments";
 import { toFirstName } from "../profile";
@@ -17,6 +17,7 @@ import {
   PREMIUM_CHECKS,
   toPartBand,
   type CheckedWork,
+  type Gain,
   type IeltsResult,
   type IeltsState,
   type NoChecks,
@@ -24,6 +25,9 @@ import {
   type StillMarking,
 } from ".";
 import { getIeltsLink } from "./bot";
+import { listCertificates } from "./certificates";
+import { PAPERS } from "./content";
+import { countWork, getProgress } from "./progress";
 import TALKS from "./speaking.json";
 import { describeChart, WRITING_TASKS } from "./writing";
 
@@ -109,11 +113,15 @@ interface Row {
 }
 
 export async function getIeltsState(user: User): Promise<IeltsState> {
-  const [mock, premiumUntil, link, student, results] = await Promise.all([
+  const premium = getPremiumUntil(user.id);
+  const [mock, premiumUntil, link, student, results, certificates, progress] = await Promise.all([
     getMockState(user),
-    getPremiumUntil(user.id),
+    premium,
     getIeltsLink(user.id),
-    d1().prepare("SELECT target, examDay FROM ielts_students WHERE userId = ?").bind(user.id).first<{ target: number | null; examDay: string | null }>(),
+    d1()
+      .prepare(`SELECT s.target, s.examDay, s.reminds, ${PHOTO_URL} AS photoUrl FROM users u LEFT JOIN ielts_students s ON s.userId = u.id LEFT JOIN photos ph ON ph.userId = u.id WHERE u.id = ?`)
+      .bind(user.id)
+      .first<{ target: number | null; examDay: string | null; reminds: number | null; photoUrl: string | null }>(),
     d1()
       .prepare(
         `SELECT id, skill, item, band, detail ->> '$.right' AS "right", detail ->> '$.total' AS total, createdAt FROM ielts_results
@@ -121,9 +129,11 @@ export async function getIeltsState(user: User): Promise<IeltsState> {
       )
       .bind(user.id)
       .all<IeltsResult>(),
+    listCertificates(user.id),
+    premium.then((until) => getProgress(user.id, until !== null)),
   ]);
   return {
-    name: toFirstName(user.name),
+    name: user.name.trim() || toFirstName(user.name),
     target: student?.target ?? null,
     examDay: student?.examDay ?? null,
     premiumUntil,
@@ -131,22 +141,37 @@ export async function getIeltsState(user: User): Promise<IeltsState> {
     checks: await getChecks(user, premiumUntil !== null),
     results: results.results,
     mock,
+    photoUrl: student?.photoUrl ?? null,
+    reminds: student?.reminds !== 0,
+    progress,
+    certificates,
   };
 }
 
-/** Listening and Reading are marked in the app. Returns null if the numbers can't be right. The same id counts once */
-export async function saveResult(user: User, { requestId, skill, item, right, total }: Record<string, unknown>): Promise<IeltsResult | null> {
+/** So much of a part has to be answered before it counts for XP and the streak */
+const LEAST_ANSWERED = 0.5;
+/** What the phone says about the time, if that can be true */
+const toSeconds = (seconds: unknown) => (typeof seconds === "number" && seconds > 0 ? seconds : 0);
+
+/** Marks a part of Listening or a text of Reading. `answers` stand in the order of the questions. The same id counts once */
+export async function saveResult(user: User, { requestId, skill, item, answers, seconds }: Record<string, unknown>): Promise<{ result: IeltsResult; gain: Gain | null } | null> {
   if (skill !== "listening" && skill !== "reading") return null;
-  if (typeof requestId !== "string" || !/^[\w-]{8,64}$/.test(requestId) || typeof item !== "string" || !/^[\w-]{1,20}$/.test(item)) return null;
-  if (!Number.isInteger(total) || !Number.isInteger(right)) return null;
-  const [all, good] = [total as number, right as number];
-  if (all < 1 || all > 40 || good < 0 || good > all) return null;
-  const result = { id: `${user.id}-${requestId}`, skill, item, band: toPartBand(skill, good, all), right: good, total: all, createdAt: Date.now() } as const;
+  const paper = PAPERS[skill].find(({ id }) => id === item);
+  if (!paper || typeof requestId !== "string" || !/^[\w-]{8,64}$/.test(requestId) || !Array.isArray(answers) || answers.length !== paper.count) return null;
+  const given = answers.map((answer) => (typeof answer === "string" ? answer.slice(0, ANSWER_LENGTH) : ""));
+  const answered = given.filter((answer) => answer.trim()).length;
+  if (!answered) return null;
+  const letter = skill === "listening" ? "L" : "R";
+  const [good] = countRight([{ groups: paper.groups }], Object.fromEntries(given.map((answer, i) => [`${letter}${i + 1}`, answer])), letter);
+  const all = paper.count;
+  const result = { id: `${user.id}-${requestId}`, skill, item: paper.id, band: toPartBand(skill, good, all), right: good, total: all, createdAt: Date.now() } as const;
   await d1()
     .prepare("INSERT OR IGNORE INTO ielts_results (id, userId, skill, item, status, band, detail, createdAt) VALUES (?, ?, ?, ?, 'done', ?, ?, ?)")
-    .bind(result.id, user.id, skill, item, result.band, JSON.stringify({ right: good, total: all }), result.createdAt)
+    .bind(result.id, user.id, skill, paper.id, result.band, JSON.stringify({ right: good, total: all }), result.createdAt)
     .run();
-  return result;
+  const isEnough = answered >= all * LEAST_ANSWERED;
+  const gain = isEnough ? await countWork(user.id, { id: result.id, skill, item: paper.id, part: good / all, seconds: toSeconds(seconds), right: good, total: all }) : null;
+  return { result, gain };
 }
 
 const find = (userId: string, id: string) =>
@@ -165,12 +190,19 @@ export async function getWork(userId: string, id: string): Promise<CheckedWork |
   return row?.status === "done" && (row.skill === "writing" || row.skill === "speaking") ? toWork(row) : null;
 }
 
-const finish = async (id: string, band: number, detail: Detail): Promise<CheckedWork> => {
-  const row = await d1()
+const HIGHEST = 9;
+
+const finish = async (id: string, band: number, detail: Detail, seconds: number): Promise<CheckedWork> => {
+  const row = (await d1()
     .prepare("UPDATE ielts_results SET status = 'done', band = ?, detail = ? WHERE id = ? RETURNING *")
     .bind(band, JSON.stringify(detail), id)
-    .first<Row>();
-  return toWork(row!);
+    .first<Row>())!;
+  // The marks are there in any case
+  const gain = await countWork(row.userId, { id, skill: row.skill, item: row.item, part: band / HIGHEST, seconds }).catch((error) => {
+    console.error("IELTS XP error:", error);
+    return null;
+  });
+  return { ...toWork(row), gain };
 };
 
 /** Lets the work go on for a while even if the student has closed the app, so that the result is there the next time */
@@ -184,7 +216,7 @@ export const BUSY = "AI hozir javob bermadi. Birozdan keyin qayta urinib ko'ring
 // ─── Writing ───
 
 /** Returns the marks, or what to tell the student */
-export async function checkWriting(user: User, { task: taskId, text, requestId }: Record<string, unknown>): Promise<CheckedWork | StillMarking | string> {
+export async function checkWriting(user: User, { task: taskId, text, requestId, seconds }: Record<string, unknown>): Promise<CheckedWork | StillMarking | string> {
   const task = WRITING_TASKS.find(({ id }) => id === taskId);
   if (!task || typeof text !== "string" || typeof requestId !== "string" || !/^[\w-]{8,64}$/.test(requestId)) return "Noto'g'ri so'rov";
   if (countWritten(text) < LEAST_WORDS) return `Kamida ${LEAST_WORDS} so'z yozing`;
@@ -205,7 +237,7 @@ export async function checkWriting(user: User, { task: taskId, text, requestId }
     try {
       const paper = { text: task.text, least: task.least, minutes: task.minutes, pictureText: task.chart && describeChart(task.chart) };
       const { marks, note } = await judgeOneTask(getAi(), paper, task.index, written);
-      return await finish(id, toSpeakingBand(marks), { marks, note, text: written });
+      return await finish(id, toSpeakingBand(marks), { marks, note, text: written }, toSeconds(seconds));
     } catch (error) {
       console.error("IELTS Writing:", error);
       await d1().prepare("DELETE FROM ielts_results WHERE id = ? AND status = 'marking'").bind(id).run();
@@ -284,6 +316,7 @@ export async function finishTalk(userId: string, id: string): Promise<CheckedWor
     .bind(Date.now(), id)
     .first<Row>();
   const talk = findTalk(known.item);
+  const seconds = known.status === "open" ? (Date.now() - known.createdAt) / 1000 : 0;
   if (!row) return { isMarking: true };
   if (!talk) return BUSY;
 
@@ -301,7 +334,7 @@ export async function finishTalk(userId: string, id: string): Promise<CheckedWor
         .slice(0, MOST_VOICES);
       const voices = longest.length ? await loadVoices(id, longest.map(({ question }) => question)) : [];
       const { marks, note } = await judgeSpeaking(getAi(), parts, voices, PRACTICE_PANEL);
-      const work = await finish(id, toSpeakingBand(marks), { marks, note, answers: questions.map(({ text }, i) => ({ question: text, text: all[i].text })) });
+      const work = await finish(id, toSpeakingBand(marks), { marks, note, answers: questions.map(({ text }, i) => ({ question: text, text: all[i].text })) }, seconds);
       // Nobody needs the voice any more
       await d1().prepare("DELETE FROM mock_voices WHERE attemptId = ?").bind(id).run();
       return work;

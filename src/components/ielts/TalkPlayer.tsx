@@ -7,7 +7,7 @@ import { openMicrophone, record, sendVoice } from "../tg/mock/microphone";
 import { Dialog, formatTime, Notice, useTick } from "../tg/mock/parts";
 import { playPart, stopExamPlayer, unlockExamPlayer } from "../tg/mock/recordings";
 import { toMessage, type Send } from "../tg/useApi";
-import type { Talk } from "./content";
+import type { Talk } from "@/lib/ielts/content";
 import { Waiting } from "./parts";
 import { waitForMarks } from "./waitForMarks";
 import { T } from "./texts";

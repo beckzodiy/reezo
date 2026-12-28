@@ -38,6 +38,7 @@ export default function WritingDesk({ task, send, onWork, onClose }: { task: Wri
   const [isLate, setLate] = useState(false);
   const [isBusy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
+  const startedAt = useRef(Date.now());
   // The same id until the text changes, so that asking again after a lost answer costs nothing
   const requestId = useRef("");
   useSwipeLock();
@@ -56,7 +57,7 @@ export default function WritingDesk({ task, send, onWork, onClose }: { task: Wri
     setBusy(true);
     setProblem("");
     try {
-      const work = await waitForMarks(() => send("/api/ielts/writing", "POST", { requestId: requestId.current, task: task.id, text }));
+      const work = await waitForMarks(() => send("/api/ielts/writing", "POST", { requestId: requestId.current, task: task.id, text, seconds: Math.round((Date.now() - startedAt.current) / 1000) }));
       write(task.id, null);
       onWork(work);
     } catch (error) {

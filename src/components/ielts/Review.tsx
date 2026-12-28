@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { Check, ChevronDown, X } from "lucide-react";
+import type { Gain } from "@/lib/ielts";
 import { countRight, isAsked, toLetter, type MockAnswers } from "@/lib/mock";
-import type { OpenGroup, Paper } from "./content";
-import { Page } from "./parts";
+import type { OpenGroup, Paper } from "@/lib/ielts/content";
+import { GainCard, Page } from "./parts";
 import { T } from "./texts";
 
 type Numbered = { group: OpenGroup; from: number; to: number };
 
 /** What was right, and where the answer stands */
-export default function Review({ paper, groups, answers, letter, right, band, audioUrl, onClose }: { paper: Paper; groups: Numbered[]; answers: MockAnswers; letter: "L" | "R"; right: number; band: string; audioUrl: string | null; onClose: () => void }) {
+export default function Review({ paper, groups, answers, letter, right, gain, band, audioUrl, onClose }: { paper: Paper; groups: Numbered[]; answers: MockAnswers; letter: "L" | "R"; right: number; gain: Gain | null; band: string; audioUrl: string | null; onClose: () => void }) {
   return (
     <div className="ie-cover">
       <Page
@@ -24,6 +25,7 @@ export default function Review({ paper, groups, answers, letter, right, band, au
           <span className="ie-big">{band}</span>
           <b>{T.review.right(right, paper.count)}</b>
         </p>
+        {gain && <GainCard gain={gain} />}
         <ol className="ie-review">{groups.map((numbered) => rows(numbered, answers, letter))}</ol>
         {paper.script && <Script paper={paper} audioUrl={audioUrl} />}
         <p className="ie-note">{T.review.note}</p>

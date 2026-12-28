@@ -3,8 +3,8 @@ import { ChevronDown } from "lucide-react";
 import { formatBand } from "@/lib/bands";
 import type { CheckedWork } from "@/lib/ielts";
 import { toMessage, type Send } from "../tg/useApi";
-import { findTitle } from "./content";
-import { Marks, Page } from "./parts";
+import { findTitle } from "@/lib/ielts/content";
+import { GainCard, Marks, Page } from "./parts";
 import { T } from "./texts";
 
 /** The marks of the AI. `work` is either there already or only known by its id */
@@ -39,6 +39,7 @@ export default function Work({ work: given, send, onBack }: { work: CheckedWork 
             <p className="ie-score">
               <span className="ie-big">{formatBand(work.band)}</span>
             </p>
+            {work.gain && <GainCard gain={work.gain} />}
             <Marks skill={work.skill} marks={work.marks} />
             {work.note && (
               <section>

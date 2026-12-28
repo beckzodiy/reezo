@@ -1,66 +1,60 @@
-import { ArrowRight, SlidersHorizontal } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { formatBand } from "@/lib/bands";
-import { countDays, getBands, getLevel, SKILLS, type IeltsState, type Skill } from "@/lib/ielts";
-import { canTakeMock, getMinutes } from "@/lib/mock";
-import Dial, { Scale } from "./Dial";
-import { Band } from "./parts";
+import { getBands, getLevel, type IeltsState, type Skill } from "@/lib/ielts";
+import { Flame, Icon, Mark, scrollRings, vars } from "./art";
+import Dial, { Bar } from "./Dial";
+import { getWidth, Photo, useRings } from "./parts";
 import { NAMES, T } from "./texts";
 
-const pad = (n: number) => String(n).padStart(2, "0");
-export const toDay = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+const ORDER: Skill[] = ["reading", "listening", "writing", "speaking"];
 
-/** "2:46": the three papers with their recording, as long as they last */
-const toLength = (audioSeconds: number) => {
-  const { listening, reading, writing } = getMinutes(audioSeconds);
-  const all = listening + reading + writing;
-  return `${Math.floor(all / 60)}:${pad(all % 60)}`;
-};
-
-export default function Home({ state, sweeps, onSkill, onMock, onGoal, onPremium }: { state: IeltsState; sweeps: boolean; onSkill: (skill: Skill) => void; onMock: () => void; onGoal: () => void; onPremium: () => void }) {
-  const { target, examDay, mock, premiumUntil } = state;
+export default function Home({ state, onSkill, onMock, onGoal, onProfile, onStats }: { state: IeltsState; onSkill: (skill: Skill) => void; onMock: () => void; onGoal: () => void; onProfile: () => void; onStats: () => void }) {
+  const { name, photoUrl, mock, progress } = state;
+  const target = state.target!;
   const bands = getBands(state);
-  const { band, known } = getLevel(bands);
-  const days = examDay ? countDays(examDay, toDay(new Date())) : null;
+  const page = useRef<HTMLElement>(null);
+  // Behind the dial
+  useRings(() => {
+    const dial = page.current!.querySelector<HTMLElement>(".el-dial")!;
+    return [getWidth() / 2, dial.offsetTop + dial.offsetHeight * 0.63];
+  });
+  useEffect(() => () => scrollRings(0), []);
   const status = mock.attempt?.status;
-  const isRunning = status === "running" || status === "speaking";
   return (
-    <main className="ie-home">
-      <header className="ie-top">
-        <strong lang="en">IELTS</strong>
-        <button type="button" onClick={onGoal} aria-label={T.home.settings} className="ie-day">
-          <span>{days !== null && days >= 0 ? T.home.days(days) : T.home.noDay}</span>
-          <SlidersHorizontal size={18} />
+    <main ref={page} className="el-screen" onScroll={(event) => scrollRings(event.currentTarget.scrollTop)}>
+      <header className="el-top">
+        <button type="button" onClick={onProfile} aria-label={T.tabs.profile} className="el-press">
+          <Photo name={name} url={photoUrl} />
+        </button>
+        <span className="el-space" />
+        <button type="button" onClick={onStats} aria-label={T.stats.streak} className="el-glass el-chip el-press el-num">
+          <Flame size={20} />
+          {progress.streak}
         </button>
       </header>
-
-      <Dial band={band} target={target} sweeps={sweeps}>
-        <span className="ie-big">{band === null ? "–" : formatBand(band)}</span>
-        <small>{band === null ? T.home.none : known < SKILLS.length ? T.home.known(known) : target !== null && T.home.target(formatBand(target))}</small>
-      </Dial>
-
-      <button type="button" onClick={onMock} data-hot={isRunning || undefined} className="ie-mock tg-press">
-        <span>{isRunning ? T.home.running : status === "waiting" ? T.home.speaking : T.home.mock}</span>
-        {!status && canTakeMock(mock) && !mock.bannedUntil && mock.next && <small>{toLength(mock.next.audioSeconds)}</small>}
-        <ArrowRight size={22} />
-      </button>
-
-      <ul className="ie-skills">
-        {SKILLS.map((skill) => (
-          <li key={skill}>
-            <button type="button" onClick={() => onSkill(skill)}>
-              <span lang="en">{NAMES[skill]}</span>
-              <Scale band={bands[skill]} target={target} />
-              <Band band={bands[skill]} />
-            </button>
-          </li>
+      <Dial band={getLevel(bands).band} target={target} onGoal={onGoal} />
+      <div className="el-grid">
+        {ORDER.map((skill, i) => (
+          <button key={skill} type="button" onClick={() => onSkill(skill)} className="el-glass el-card el-press el-rise" style={vars({ "--i": i + 1 })}>
+            <span>
+              <i>
+                <Icon name={skill} size={21} />
+              </i>
+              <b className="el-num">{bands[skill] === null ? "–" : formatBand(bands[skill]!)}</b>
+            </span>
+            <h2 lang="en">{NAMES[skill]}</h2>
+            <Bar band={bands[skill]} target={target} />
+          </button>
         ))}
-      </ul>
-
-      {!premiumUntil && (
-        <button type="button" onClick={onPremium} className="ie-quiet">
-          {T.home.premium}
-        </button>
-      )}
+      </div>
+      <button type="button" onClick={onMock} data-hot={status === "running" || status === "speaking" || undefined} className="el-glass el-mock el-press el-rise" style={vars({ "--i": 5 })}>
+        <Mark size={34} />
+        <span className="el-space">
+          <b lang="en">Mock exam</b>
+          <small>{status === "running" || status === "speaking" ? T.home.running : status === "waiting" ? T.home.speaking : T.home.mock}</small>
+        </span>
+        <Icon name="next" size={20} />
+      </button>
     </main>
   );
 }

@@ -71,7 +71,7 @@ export const getChatLink = (param: string) => getLink("start", param);
 
 const INVOICES = {
   qooduq: { title: "Qooduq Premium", description: "30 kunlik Premium obuna. Har 30 kunda avtomatik yangilanadi." },
-  ielts: { title: "IELTS Premium", description: "30 kunlik obuna. Qooduqda ham ishlaydi. Har 30 kunda avtomatik yangilanadi." },
+  ielts: { title: "ELEVEL Premium", description: "30 kunlik obuna. Qooduqda ham ishlaydi. Har 30 kunda avtomatik yangilanadi." },
 };
 
 /** It is the same Premium in both apps, whichever bot takes the Stars */

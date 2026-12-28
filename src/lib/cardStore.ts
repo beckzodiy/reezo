@@ -25,8 +25,8 @@ function isCard(picture: string): boolean {
   }
 }
 
-/** Keeps a picture, and lets Telegram prepare a message with it. Returns null if it is not one that the Mini App has drawn. */
-export async function sendCard(userId: string, picture: string, isForChat: boolean): Promise<SentCard | null> {
+/** Keeps a picture and gives it an address. Returns null if it is not one that a Mini App has drawn. */
+export async function savePicture(userId: string, picture: string): Promise<{ id: string; url: string } | null> {
   if (!isCard(picture)) return null;
   const now = Date.now();
   const [, saved] = await d1().batch([
@@ -43,8 +43,13 @@ export async function sendCard(userId: string, picture: string, isForChat: boole
   // The same picture keeps its address, so that a story and a message can both use it
   const { id } = saved.results[0] as { id: string };
   // With its ending, because Telegram looks at that to tell a picture from a video
-  const url = `${SITE_URL}/api/cards/${id}.jpg`;
-  return { url, messageId: isForChat ? await prepareMessage(userId, id, url) : null };
+  return { id, url: `${SITE_URL}/api/cards/${id}.jpg` };
+}
+
+/** Keeps a picture, and lets Telegram prepare a message with it */
+export async function sendCard(userId: string, picture: string, isForChat: boolean): Promise<SentCard | null> {
+  const saved = await savePicture(userId, picture);
+  return saved && { url: saved.url, messageId: isForChat ? await prepareMessage(userId, saved.id, saved.url) : null };
 }
 
 /** The student chooses in Telegram's own window who gets it. Without this message the app sends only the invitation */
