@@ -1,9 +1,10 @@
-"use client";
-
-import { motion } from "framer-motion";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, GraduationCap, LogIn } from "lucide-react";
 import PricingCards3D from "@/components/three/PricingCards3D";
+import { BOT, PLANS, PLANS_NOTE } from "@/lib/site";
+
+export const metadata: Metadata = { title: "Qooduq: narxlar" };
 
 export default function PricingPage() {
   return (
@@ -32,7 +33,7 @@ export default function PricingPage() {
       {/* Hero */}
       <section className="pt-28 pb-12 gradient-primary text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+          <div>
             <Link href="/" className="inline-flex items-center gap-2 text-white/70 hover:text-white mb-4 text-sm transition">
               <ArrowLeft className="w-4 h-4" /> Bosh sahifaga qaytish
             </Link>
@@ -40,16 +41,17 @@ export default function PricingPage() {
               Narxlar va Rejalar 💰
             </h1>
             <p className="text-base sm:text-lg text-white/80 max-w-2xl mx-auto">
-              Uchqun, Lochin yoki Humo — o&apos;zingizga mos tarifni tanlang. Bir chashka choy narxida ingliz tili! ☕
+              Hamma darslar bepul. Premium esa yuraklarni cheksiz qiladi va yopiq video darslarni ochadi.
             </p>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* Plans */}
       <section className="py-20 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <PricingCards3D showAllFeatures />
+          <PricingCards3D plans={PLANS} link={BOT} />
+          <p className="mx-auto mt-12 max-w-2xl text-center text-sm text-gray-500">{PLANS_NOTE}</p>
         </div>
       </section>
     </div>

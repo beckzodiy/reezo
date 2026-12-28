@@ -2,21 +2,14 @@ import type { Metadata } from "next";
 import { Gabarito } from "next/font/google";
 import Link from "next/link";
 import qrcode from "qrcode-generator";
-import { DECKS } from "@/components/tg/cards/memory";
-import { REGIONS } from "@/components/tg/map/places";
-import { COURSE_LESSONS, LEVELS } from "@/lib/course";
+import StudentCount from "@/components/StudentCount";
 import { DUEL_DAYS, DUEL_PRIZE } from "@/lib/duels";
-import { MAX_HEARTS } from "@/lib/hearts";
-import { MOCK_FRIENDS, VOICE_KEPT_DAYS } from "@/lib/mock";
-import { PREMIUM_PRICE, PREMIUM_STARS } from "@/lib/premium";
-import { DAYS_PER_GIFT, FRIENDS_PER_GIFT } from "@/lib/referrals";
-import { SCENES, SKILLS } from "@/lib/skills";
+import { VOICE_KEPT_DAYS } from "@/lib/mock";
+import { BOT, EXERCISES, LEVEL_ROWS, MISSIONS, PLANS, PLANS_NOTE } from "@/lib/site";
 import css from "./home.module.css";
 
 const gabarito = Gabarito({ subsets: ["latin", "latin-ext"], variable: "--font-gabarito", display: "swap" });
 
-/** Opens the chat first, so that the bot can write to the student later */
-const BOT = "https://t.me/Qooduqbot";
 const DESCRIPTION =
   "Qooduq Telegram ichida ochiladigan ilova: A1 dan C1 gacha qisqa darslar, Reading, Listening, Writing va Speaking mashqlari, IELTS mock imtihoni. Boshlash bepul.";
 
@@ -36,31 +29,10 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-// The numbers come from the app itself, so that this page is right when lessons are added or a price changes
-
 const STEPS = [
   { stop: "done", title: "Botni oching", text: "@Qooduqbot'da Start tugmasini bosing. Hisobingiz o'zi ochiladi, login va parol kerak emas." },
   { stop: "next", title: "Darajangizni tanlang", text: "A1 dan C1 gacha. Adashsangiz, keyin profilda almashtirasiz." },
   { stop: "review-open", title: "Birinchi darsni qiling", text: "5 ta oson mashq. Tugatishingiz bilan birinchi XP'ingizni olasiz." },
-];
-
-const LEVEL_ROWS = LEVELS.map(({ name, units }, index) => {
-  const regions = REGIONS.filter(({ level }) => level === index);
-  return {
-    name,
-    lessons: units.reduce((sum, unit) => sum + unit.lessons.length, 0),
-    picture: regions[Math.min(1, regions.length - 1)].key,
-    places: regions.map((region) => region.name).join(", "),
-  };
-});
-
-const EXERCISES = [
-  { picture: "reading", title: "Reading", text: `${SKILLS.reading} ta matn. Bilmagan so'zingizni bossangiz, tarjimasi chiqadi.` },
-  { picture: "headphones", title: "Listening", text: `${SKILLS.listening} ta suhbat va savollar.` },
-  { picture: "writing", title: "Writing", text: `${SKILLS.writing} ta yozma topshiriq, namuna bilan.` },
-  { picture: "speaking", title: "Speaking", text: `${SKILLS.speaking} ta mashq: tinglang, takrorlang, o'zingizni eshiting.` },
-  { picture: "flashcards", title: "Flashcards", text: `Darslardagi so'zlar ${DECKS.length} ta kartochka to'plamida.` },
-  { picture: "film", title: "Film Dictation", text: `${SCENES} ta sahna: eshitganingizni yozasiz.` },
 ];
 
 const EXAM_PARTS = [
@@ -79,23 +51,6 @@ const REASONS = [
     title: "Do'st bilan duel",
     text: `${DUEL_DAYS} kun ichida kim darslardan ko'proq XP yig'sa, o'sha ${DUEL_PRIZE} QCOIN yutadi. Yutqazgan hech narsa yo'qotmaydi.`,
   },
-];
-
-const FREE = [
-  `Barcha ${COURSE_LESSONS.length} ta missiya`,
-  "Reading, Listening, Writing va Speaking mashqlari",
-  "Flashcards va Film Dictation",
-  "Daraxt, reyting va duel",
-  `${MAX_HEARTS} ta yurak: xato bittasini oladi, 4 soatda bittasi qaytadi`,
-  `IELTS mock imtihoni, ${MOCK_FRIENDS} ta do'st taklif qilsangiz`,
-];
-const PREMIUM = [
-  "Bepul tarifdagi hamma narsa",
-  "Cheksiz yuraklar",
-  "IELTS mock imtihoni do'st taklif qilmasdan",
-  "Kunlik bonus 2 barobar",
-  "Yopiq video darslar kanali",
-  "Daraxtning 8 ta yangi turi",
 ];
 
 const QUESTIONS = [
@@ -171,11 +126,14 @@ export default function Home() {
           <div className={css.words}>
             <h1>{"Ingliz tilini Telegramda o'ynab o'rganing"}</h1>
             <p>
-              {`Qooduq Telegram ichida ochiladi, hech narsa yuklab olinmaydi. A1\u00a0dan C1\u00a0gacha ${COURSE_LESSONS.length} ta qisqa dars, to'rt ko'nikma uchun mashqlar va IELTS mock imtihoni bor.`}
+              {`Qooduq Telegram ichida ochiladi, hech narsa yuklab olinmaydi. A1\u00a0dan C1\u00a0gacha ${MISSIONS} ta qisqa dars, to'rt ko'nikma uchun mashqlar va IELTS mock imtihoni bor.`}
             </p>
             <div className={css.go}>
               <Open />
-              <span>Boshlash bepul</span>
+              <span className={css.facts}>
+                Boshlash bepul
+                <StudentCount label="o'quvchi qo'shilgan" />
+              </span>
             </div>
           </div>
           <div className={css.scene}>
@@ -213,7 +171,7 @@ export default function Home() {
               {LEVEL_ROWS.map(({ name, lessons, picture, places }) => (
                 <li key={name}>
                   <b>{name}</b>
-                  <Picture src={`/map/region-${picture}.webp`} size={[304, 224]} />
+                  <Picture src={picture} size={[304, 224]} />
                   <span>
                     <strong>{lessons} ta missiya</strong>
                     <small>{places}</small>
@@ -284,29 +242,20 @@ export default function Home() {
         <section className={`${css.wide} ${css.part}`}>
           <h2>{"Bepul o'rganing, xohlasangiz Premium oling"}</h2>
           <div className={css.plans}>
-            <div className={css.plan}>
-              <h3>Bepul</h3>
-              <p className={css.price}>{"0 so'm"}</p>
-              <ul>
-                {FREE.map((text) => (
-                  <li key={text}>{text}</li>
-                ))}
-              </ul>
-            </div>
-            <div className={css.plan} data-is-gold>
-              <h3>Premium</h3>
-              <p className={css.price}>{`Oyiga ${PREMIUM_STARS} Stars`}</p>
-              <p className={css.soft}>{`Taxminan ${PREMIUM_PRICE}. Stars Telegramning o'zida sotib olinadi.`}</p>
-              <ul>
-                {PREMIUM.map((text) => (
-                  <li key={text}>{text}</li>
-                ))}
-              </ul>
-            </div>
+            {PLANS.map(({ name, price, about, features, isPremium }) => (
+              <div key={name} className={css.plan} data-is-gold={isPremium || undefined}>
+                <h3>{name}</h3>
+                <p className={css.price}>{price}</p>
+                {about && <p className={css.soft}>{about}</p>}
+                <ul>
+                  {features.map((text) => (
+                    <li key={text}>{text}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
-          <p className={css.note}>
-            {`${FRIENDS_PER_GIFT} ta yangi do'st olib kelsangiz, ${DAYS_PER_GIFT} kunlik Premium bepul yoqiladi. Obuna har 30 kunda o'zi yangilanadi, uni Telegram sozlamalarida bekor qilasiz. 18 yoshga to'lmagan bo'lsangiz, avval ota-onangizdan ruxsat oling.`}
-          </p>
+          <p className={css.note}>{PLANS_NOTE}</p>
         </section>
 
         <section className={`${css.wide} ${css.part}`}>

@@ -95,7 +95,7 @@
 /* The domes begin at 37 % of the picture: they always stand below the words */
 .hero .town {
   --width: max(100vw, 52rem);
-  top: calc(31rem - var(--width) * 0.75 * 0.37);
+  top: calc(33.75rem - var(--width) * 0.75 * 0.37);
   width: var(--width);
 }
 .top {
@@ -150,8 +150,14 @@
   gap: 0.875rem 1.25rem;
   margin-top: 1.5rem;
 }
-.go span {
+.facts {
+  display: grid;
   font-weight: 600;
+  line-height: 1.5;
+  text-align: left;
+}
+.facts > span {
+  font-weight: 500;
 }
 .town {
   position: absolute;
@@ -192,6 +198,12 @@
   from {
     opacity: 0;
     transform: translateY(4rem);
+  }
+}
+
+@media (max-width: 22rem) {
+  .hero .town {
+    top: calc(36rem - var(--width) * 0.75 * 0.37);
   }
 }
 

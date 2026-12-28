@@ -8,7 +8,8 @@
 
 `/` Telegram Mini App nima ekanini tushuntiradi va botni ochadi (`src/app/page.tsx`, ko'rinishi `src/app/home.module.css` da).
 
-- Missiyalar, mashqlar soni, Premium narxi va boshqa sonlar ilova kodidan olinadi: dars qo'shilsa yoki narx o'zgarsa, sahifa o'zi yangilanadi.
+- O'quvchilar soni bazadan olinadi (`/api/stats`, soatiga bir marta qayta sanaladi, adminlar va o'qituvchilar kirmaydi). Bazaga ulanib bo'lmasa, son ko'rinmaydi.
+- Missiyalar, mashqlar soni, Premium narxi va boshqa sonlar ilova kodidan olinadi (`src/lib/site.ts`): dars qo'shilsa yoki narx o'zgarsa, keyingi deployda o'zi yangilanadi. `/courses`, `/pricing` va `/about` ham shulardan foydalanadi.
 - `public/site` dagi rasmlar ilovaning haqiqiy ekranlari (ismlar va natijalar namuna). `share.jpg` havola yuborilganda chiqadi.
 
 ---

@@ -1,6 +1,4 @@
-"use client";
-
-import { motion } from "framer-motion";
+import type { Metadata } from "next";
 import Link from "next/link";
 import Reveal3D from "@/components/three/Reveal3D";
 import {
@@ -15,41 +13,13 @@ import {
   Users,
   BookOpen,
   GraduationCap,
-  ThumbsUp,
+  Headphones,
   LogIn,
-  Send,
 } from "lucide-react";
+import StudentCount from "@/components/StudentCount";
+import { EXERCISE_COUNT, LEVEL_ROWS, MISSIONS } from "@/lib/site";
 
-const team = [
-  {
-    name: "Bekzod",
-    role: "Asoschisi va Bosh Dasturchi",
-    desc: "Ta'lim innovatori va platforma yaratuvchisi.",
-    initials: "B",
-    color: "bg-primary",
-  },
-  {
-    name: "Nodira Karimova",
-    role: "Bosh o'qituvchi",
-    desc: "CELTA sertifikatiga ega, 8 yillik ingliz tili o'qituvchisi.",
-    initials: "NK",
-    color: "bg-accent",
-  },
-  {
-    name: "Sardor Alimov",
-    role: "Metodist",
-    desc: "IELTS 8.5 sohibi, metodika bo'yicha mutaxassis.",
-    initials: "SA",
-    color: "bg-secondary",
-  },
-  {
-    name: "Dilnoza Rahimova",
-    role: "O'quvchilar koordinatori",
-    desc: "O'quvchilar bilan ishlash bo'yicha mutaxassis.",
-    initials: "DR",
-    color: "bg-pink-500",
-  },
-];
+export const metadata: Metadata = { title: "Qooduq: biz haqimizda" };
 
 const values = [
   {
@@ -79,10 +49,10 @@ const values = [
 ];
 
 const stats = [
-  { num: "10,000+", label: "O'quvchilar", icon: <Users className="w-6 h-6" /> },
-  { num: "500+", label: "Video darslar", icon: <BookOpen className="w-6 h-6" /> },
-  { num: "50+", label: "O'qituvchilar", icon: <GraduationCap className="w-6 h-6" /> },
-  { num: "98%", label: "Qoniqish", icon: <ThumbsUp className="w-6 h-6" /> },
+  { num: <StudentCount />, label: "O'quvchilar", icon: <Users className="w-6 h-6" /> },
+  { num: MISSIONS, label: "Missiyalar", icon: <BookOpen className="w-6 h-6" /> },
+  { num: EXERCISE_COUNT, label: "Reading, Listening, Writing va Speaking mashqlari", icon: <Headphones className="w-6 h-6" /> },
+  { num: LEVEL_ROWS.length, label: `Daraja: ${LEVEL_ROWS[0].name} dan ${LEVEL_ROWS[LEVEL_ROWS.length - 1].name} gacha`, icon: <TrendingUp className="w-6 h-6" /> },
 ];
 
 export default function AboutPage() {
@@ -112,7 +82,7 @@ export default function AboutPage() {
       {/* Hero */}
       <section className="pt-28 pb-12 gradient-primary text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+          <div>
             <Link href="/" className="inline-flex items-center gap-2 text-white/70 hover:text-white mb-4 text-sm transition">
               <ArrowLeft className="w-4 h-4" /> Bosh sahifaga qaytish
             </Link>
@@ -122,7 +92,7 @@ export default function AboutPage() {
             <p className="text-base sm:text-lg text-white/80 max-w-2xl mx-auto">
               Qooduq — O&apos;zbekistonlik o&apos;quvchilarga ingliz tilini oson va qiziqarli o&apos;rgatishga bag&apos;ishlangan zamonaviy ta&apos;lim platformasi
             </p>
-          </motion.div>
+          </div>
         </div>
       </section>
 
