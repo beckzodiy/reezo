@@ -100,7 +100,7 @@ cloudflared tunnel run --url http://localhost:3000 qooduq
 
 ## 🔑 Production sozlamalari
 
-D1 bepul tarifda kuniga 5 million qator o'qiydi, keyin 00:00 UTC gacha (Toshkentda 05:00) ilova ishlamaydi. Shuning uchun reyting `xp_events` ni har safar qo'shib chiqmaydi, tayyor yig'indilarni `xp_sums` dan oladi: ularni bazadagi triggerlar yangilab turadi (`migrations/0024_xp_sums.sql`).
+D1 bepul tarifda kuniga 5 million qator o'qiydi, keyin 00:00 UTC gacha (Toshkentda 05:00) ilova ishlamaydi. Shuning uchun reyting `xp_events` ni har safar qo'shib chiqmaydi, tayyor yig'indilarni `xp_sums` dan oladi: ularni bazadagi triggerlar yangilab turadi (`migrations/0024_xp_sums.sql`). Boshqa o'quvchilarning yig'indisi 3 daqiqagacha `meta` jadvalida ham saqlanadi, o'quvchining o'z XP'si esa har doim eng yangisi (`src/lib/rating.ts`).
 
 2026-yil 27-dekabrda shu limit tugagan edi. Undan oldin dars qilganlarga 28–31-dekabr kunlari ilovada bir marta uzr so'raladi (`src/lib/apology.ts`, keyin o'chirib tashlasa bo'ladi).
 

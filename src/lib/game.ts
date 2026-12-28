@@ -132,11 +132,11 @@ const EXERCISE_KINDS: string[] = [...SKILL_NAMES, EXAM, "ielts", "film"];
 async function getProgress(userId: string) {
   const db = d1();
   const [eventRows, shieldRows, scoreRows] = await db.batch([
-    db.prepare("SELECT kind, ref, xp, day FROM xp_events WHERE userId = ? ORDER BY day").bind(userId),
+    db.prepare("SELECT rowid, kind, ref, xp, day FROM xp_events WHERE userId = ? ORDER BY day").bind(userId),
     db.prepare("SELECT id, day, usedFor FROM shields WHERE userId = ?").bind(userId),
     db.prepare("SELECT ref, score FROM scores WHERE userId = ?").bind(userId),
   ]);
-  const events = eventRows.results as LearningEvent[];
+  const events = eventRows.results as (LearningEvent & { rowid: number })[];
   const today = tashkentDay();
   // A story, the channel and what friends bring change nothing but the XP
   const active = new Set(events.filter(isActive).map((e) => e.day));
@@ -273,9 +273,11 @@ export async function getGameState(userId: string): Promise<GameState> {
   const db = d1();
   const premium = await getPremium(userId);
   const isPremium = premium !== null;
+  const loading = getProgress(userId);
   const [progress, garden, hearts, [duels, coins], intro, story, channel, newYear, [mistakes, seen, levels]] = await Promise.all([
-    getProgress(userId),
-    getGarden(userId, isPremium),
+    loading,
+    // The database counts every row that is read, so the same events are not read twice
+    getGarden(userId, isPremium, loading.then(({ events }) => events)),
     getHeartCount(userId),
     // The coins come second, because a duel that has just ended brings some
     getDuels(userId).then(async (duels) => [duels, await getCoins(userId)] as const),

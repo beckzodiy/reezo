@@ -1,13 +1,13 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { IS_SHOWN, SHOWN_PHOTO } from "./db";
-import { getStart, type Period } from "./periods";
+import { getStart, PERIODS, type Period } from "./periods";
 import { DEFAULT_BADGE } from "./profile";
 import { NOTE_PLACES, type RatingNote } from "./ratingNotes";
 import { getNotes, type Viewer } from "./ratingNoteStore";
 import { tashkentDay } from "./time";
 
 /** How many students come at once. The page asks for the next ones when somebody scrolls that far */
-const PAGE_SIZE = 100;
+const PAGE_SIZE = 40;
 
 export interface RatingEntry {
   place: number;
@@ -48,24 +48,53 @@ const byPlace = (a: Standing, b: Standing) => b.xp - a.xp || compare(a.createdAt
 /*
  * D1 counts every row that it reads, and only so many are free in a day. That is why the sums come from xp_sums, which triggers
  * keep up to date (migrations/0024_xp_sums.sql), and not from all of xp_events, and why the places are counted here: sorting
- * inside of the database reads everybody several times more.
+ * inside of the database reads everybody several times more. The sums of all students are also kept for a short time in `meta`,
+ * so that not everybody who opens the ranking has them read again.
  */
-const sumOf = (name: string, period: string, start: string) =>
-  `LEFT JOIN xp_sums ${name} ON ${name}.period = ${period} AND ${name}.start = ${start} AND ${name}.userId = u.id`;
+const FRESH_MS = 3 * 60_000;
+/** In `meta` */
+const KEY = "standings";
+
+/** What one student has earned in each period and today */
+type Sums = { id: string; createdAt: string; today: number } & Record<Period, number>;
+
+const sumOf = (name: string, period: Period | "day", start: string) =>
+  `LEFT JOIN xp_sums ${name} ON ${name}.period = '${period}' AND ${name}.start = ${start} AND ${name}.userId = u.id`;
+/** Needs the first days of the week and the month, and today */
+const SUMS = `SELECT u.id, u.createdAt, coalesce(a.xp, 0) AS "all", coalesce(m.xp, 0) AS month, coalesce(w.xp, 0) AS week, coalesce(t.xp, 0) AS today
+  FROM users u ${sumOf("a", "all", "''")} ${sumOf("m", "month", "?2")} ${sumOf("w", "week", "?1")} ${sumOf("t", "day", "?3")}
+  WHERE ${IS_SHOWN}`;
+
+/** All who are in the ranking. The numbers of the others can be a few minutes old, but those of this student are the newest */
+async function getSums(userId: string): Promise<Sums[]> {
+  const db = getRequestContext().env.DB;
+  const today = tashkentDay();
+  const starts = [getStart("week"), getStart("month"), today];
+  const [own, kept] = await db.batch([
+    db.prepare(`${SUMS} AND u.id = ?4`).bind(...starts, userId),
+    db.prepare("SELECT value FROM meta WHERE key = ?").bind(KEY),
+  ]);
+  const row = kept.results[0] as { value: string } | undefined;
+  const stored = row && (JSON.parse(row.value) as { day: string; at: number; sums: Sums[] });
+  if (stored && stored.day === today && Math.abs(Date.now() - stored.at) < FRESH_MS)
+    return stored.sums.filter(({ id }) => id !== userId).concat(own.results as unknown as Sums[]);
+
+  const { results } = await db.prepare(SUMS).bind(...starts).all<Sums>();
+  await db
+    .prepare("INSERT INTO meta (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = ?2")
+    .bind(KEY, JSON.stringify({ day: today, at: Date.now(), sums: results }))
+    .run();
+  return results;
+}
+
+const toStanding = ({ id, createdAt }: Sums, xp: number): Standing => ({ id, createdAt, xp: Math.max(xp, 0) });
 
 /** The best of the places that a student has in the rankings of the three periods */
 export async function getBestPlace(userId: string): Promise<number | null> {
-  const { results } = await getRequestContext()
-    .env.DB.prepare(
-      `SELECT u.id, u.createdAt, coalesce(a.xp, 0) AS ever, coalesce(m.xp, 0) AS month, coalesce(w.xp, 0) AS week
-       FROM users u ${sumOf("a", "'all'", "''")} ${sumOf("m", "'month'", "?1")} ${sumOf("w", "'week'", "?2")}
-       WHERE ${IS_SHOWN}`
-    )
-    .bind(getStart("month"), getStart("week"))
-    .all<{ id: string; createdAt: string; ever: number; month: number; week: number }>();
-  if (!results.some(({ id }) => id === userId)) return null;
-  const places = (["ever", "month", "week"] as const).map((key) => {
-    const all = results.map(({ id, createdAt, [key]: xp }) => ({ id, createdAt, xp: Math.max(xp, 0) }));
+  const sums = await getSums(userId);
+  if (!sums.some(({ id }) => id === userId)) return null;
+  const places = PERIODS.map((period) => {
+    const all = sums.map((row) => toStanding(row, row[period]));
     const me = all.find(({ id }) => id === userId)!;
     return 1 + all.filter((other) => byPlace(other, me) < 0).length;
   });
@@ -78,16 +107,9 @@ export const canWriteNote = ({ place, xp }: { place: number; xp: number }) => pl
 /** Every student has a place, also without XP: with the same XP, who joined first is higher. `after` is the last place that the page has already */
 export async function getRating(viewer: Viewer, period: Period, after = 0): Promise<Rating> {
   const db = getRequestContext().env.DB;
-  const { results } = await db
-    .prepare(
-      `SELECT u.id, u.createdAt, coalesce(s.xp, 0) AS xp, coalesce(t.xp, 0) AS today
-       FROM users u ${sumOf("s", "?1", "?2")} ${sumOf("t", "'day'", "?3")}
-       WHERE ${IS_SHOWN}`
-    )
-    .bind(period, getStart(period), tashkentDay())
-    .all<Standing & { today: number }>();
-  const students = results.map((row) => ({ ...row, xp: Math.max(row.xp, 0) })).sort(byPlace);
-  const yesterday = results.map((row) => ({ ...row, xp: Math.max(row.xp - row.today, 0) })).sort(byPlace);
+  const sums = await getSums(viewer.id);
+  const students = sums.map((row) => toStanding(row, row[period])).sort(byPlace);
+  const yesterday = sums.map((row) => toStanding(row, row[period] - row.today)).sort(byPlace);
   const before = new Map(yesterday.map(({ id, xp }, i) => [id, { xp, place: i + 1 }]));
 
   const mine = students.findIndex(({ id }) => id === viewer.id);

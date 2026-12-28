@@ -27,9 +27,10 @@ export async function getApology(userId: string): Promise<Apology | null> {
   if (today < FIRST || today > LAST) return null;
   const row = await getRequestContext()
     .env.DB.prepare(
+      // Most have seen it, and CASE does not read their events then
       `SELECT EXISTS (SELECT 1 FROM shields WHERE userId = ?1 AND id = ?2) AS isSaved
-       WHERE EXISTS (SELECT 1 FROM xp_events WHERE userId = ?1 AND day <= ?3 AND ${IS_LEARNING})
-         AND NOT EXISTS (SELECT 1 FROM rewards_seen WHERE userId = ?1 AND reward = ?4)`
+       WHERE CASE WHEN EXISTS (SELECT 1 FROM rewards_seen WHERE userId = ?1 AND reward = ?4) THEN 0
+             ELSE EXISTS (SELECT 1 FROM xp_events WHERE userId = ?1 AND day <= ?3 AND ${IS_LEARNING}) END`
     )
     .bind(userId, SHIELD, OUTAGE, SEEN)
     .first<{ isSaved: number }>();

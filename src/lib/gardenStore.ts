@@ -61,9 +61,29 @@ const LEARNING_KINDS = Object.keys(XP).map((kind) => `'${kind}'`).join(", ");
 /** Old lessons and mistakes, and flashcards */
 const isPractice = (kind: string) => kind === "practice" || kind === "mistakes" || kind === "cards";
 
-/** Lessons, unopened chests and the garden as they are stored, all from the same moment */
-async function read(userId: string) {
+/** What somebody else has read anyway: all events of the student, with their place in the table */
+type Known = Promise<(LearningEvent & { rowid: number })[]>;
+
+const isLesson = <E extends LearningEvent>(event: E): event is E & FinishedLesson => event.kind in XP;
+
+/**
+ * Lessons, unopened chests and the garden as they are stored, all from the same moment. With `known` the lessons may be from a
+ * moment before or after. That is fine: they only ever get more, and what is new is saved only if nobody was faster.
+ */
+async function read(userId: string, known?: Known) {
   const db = d1();
+  if (known) {
+    const [events, [gardens, chests]] = await Promise.all([
+      known,
+      db.batch([
+        db.prepare("SELECT * FROM gardens WHERE userId = ?").bind(userId),
+        db.prepare("SELECT source, openedAt FROM chests WHERE userId = ? AND openedAt IS NULL").bind(userId),
+      ]),
+    ]);
+    const garden = (gardens.results[0] as GardenRow | undefined) ?? null;
+    const lessons = events.filter(isLesson).sort((a, b) => a.rowid - b.rowid);
+    return { garden, lessons: lessons.slice(garden?.counted ?? 0), chests: chests.results as Chest[] };
+  }
   const [gardens, lessons, chests] = await db.batch([
     db.prepare("SELECT * FROM gardens WHERE userId = ?").bind(userId),
     // Rows are never deleted one by one, so the number of counted ones tells which are new
@@ -143,11 +163,12 @@ interface Change<T> {
  */
 async function edit<T>(
   userId: string,
-  change: (g: GardenRow, chests: Chest[], guarded: Guarded) => Change<T>
+  change: (g: GardenRow, chests: Chest[], guarded: Guarded) => Change<T>,
+  known?: Known
 ): Promise<{ garden: GardenRow; chests: number; result: T }> {
   const db = d1();
   for (let attempt = 0; attempt < 5; attempt++) {
-    const { garden: g, lessons, chests } = await read(userId);
+    const { garden: g, lessons, chests } = await read(userId, attempt === 0 ? known : undefined);
     if (!g) {
       await plant(userId, lessons);
       continue;
@@ -202,8 +223,8 @@ function toState({ garden: g, chests }: { garden: GardenRow; chests: number }, i
   };
 }
 
-export const getGarden = async (userId: string, isPremium: boolean) =>
-  toState(await edit(userId, () => ({ result: null })), isPremium);
+export const getGarden = async (userId: string, isPremium: boolean, known?: Known) =>
+  toState(await edit(userId, () => ({ result: null }), known), isPremium);
 
 /** The tree of any student as it is now. Looking at it changes nothing. Null if there is no garden yet. */
 export async function seeTree(userId: string, isPremium: boolean): Promise<SeenTree | null> {
