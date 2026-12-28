@@ -62,6 +62,8 @@ function describe({ kind, detail, amount }: CoinEvent) {
       return { lead: <Tile icon="at" color="blue" />, label: (amount < 0 ? W.username : W.usernameBack)(detail) };
     case "duel":
       return { lead: <Tile icon="trophy" color="gold" />, label: D.title };
+    case "gift":
+      return { lead: <Tile icon="gift" color="clay" />, label: W.gift };
     case "shield":
       return { lead: <Tile icon="shield-check" color="blue" />, label: S.shield };
   }

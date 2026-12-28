@@ -255,6 +255,7 @@ export const P = {
     toTree: "Daraxtga o'tish",
     history: "Tarix",
     noHistory: "Hali harakatlar yo'q. Birinchi hosilingizni kutib qolamiz!",
+    gift: "Sovg'a",
     harvest: (name: string) => `${name} savati sotildi`,
     purchase: (name: string) => `Market: ${name}`,
     username: (name: string) => `Username: @${name}`,
