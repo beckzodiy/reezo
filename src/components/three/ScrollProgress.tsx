@@ -8,7 +8,7 @@ export default function ScrollProgress() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 25 });
   const pathname = usePathname();
-  if (pathname === "/" || pathname.startsWith("/tg") || pathname.startsWith("/ielts")) return null; // these have their own design
+  if (pathname === "/" || pathname.startsWith("/tg") || pathname.startsWith("/ielts") || pathname === "/test") return null; // these have their own design
   return (
     <motion.div
       aria-hidden

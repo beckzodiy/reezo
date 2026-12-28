@@ -486,6 +486,12 @@ Matnlar `src/lib/ielts` da, audiolar `public/ielts` da. Matn o'zgarsa: `uv run s
 
 ---
 
+## 🧪 Test nusxa (`/test`)
+
+Qooduq ilovasining daraxt, QCOIN va marketsiz nusxasi: asosiy sahifada darrov xarita ochiladi. Telegram, server va baza kerak emas (`src/components/test/server.ts`), hisob va reyting o'ylab topilgan. Haqiqiy ilovaga (`/tg`) ta'sir qilmaydi. Kerak bo'lmasa, `src/app/test` va `src/components/test` ni o'chirish kifoya.
+
+---
+
 ## 📞 Aloqa
 - **Telefon:** +998 77 028 0039
 - **Email:** info@qooduq.uz

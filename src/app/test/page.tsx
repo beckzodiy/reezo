@@ -1,0 +1,279 @@
+"use client";
+
+// A copy of the Mini App to try out: the map is the first page, and there is no tree, no QCOIN and no market. It needs neither
+// Telegram nor the server, see components/test/server.ts. The real Mini App in ../tg is not changed by it.
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, MotionConfig } from "framer-motion";
+import { COURSE_LESSONS, type CourseLesson } from "@/lib/course";
+import { findPlace } from "@/lib/coursePlace";
+import { useDeviceSettings } from "@/lib/deviceSettings";
+import { useTapVibration, vibrate } from "@/lib/haptics";
+import type { MyProfile } from "@/lib/profile";
+import { EXAM } from "@/lib/skills";
+import { playEffect } from "@/lib/sound";
+import MapPage from "@/components/test/MapPage";
+import Practice from "@/components/test/Practice";
+import Profile from "@/components/test/Profile";
+import { NOT_HERE, send, startAgain } from "@/components/test/server";
+import TabBar, { type Tab } from "@/components/test/TabBar";
+import Bota from "@/components/tg/bota/Bota";
+import { useCollection } from "@/components/tg/collection/useCollection";
+import CoursePlayer from "@/components/tg/CoursePlayer";
+import { HeartsPanel } from "@/components/tg/Hearts";
+import { Calendar } from "@/components/tg/home/DayCard";
+import { S } from "@/components/tg/home/texts";
+import LevelQuestion from "@/components/tg/intro/LevelQuestion";
+import MistakesPlayer from "@/components/tg/MistakesPlayer";
+import type { PlayerApp } from "@/components/tg/player/ExercisePlayer";
+import { ProfileProvider, type ProfileApp, type Say, type Screen } from "@/components/tg/profile/context";
+import Screens, { type OpenScreen } from "@/components/tg/profile/Screens";
+import Toast from "@/components/tg/profile/Toast";
+import { useProfile } from "@/components/tg/profile/useProfile";
+import RatingView from "@/components/tg/RatingView";
+import Sheet from "@/components/tg/Sheet";
+import { LaterPage, LaterPlayer } from "@/components/tg/skills/Later";
+import type { GameState, Overlay } from "@/components/tg/types";
+import { Loader } from "@/components/tg/ui";
+import { useGame } from "@/components/tg/useGame";
+import "@/components/tg/profile/profile.css";
+import "@/components/tg/mock/mock.css";
+
+type Playing = { kind: "lesson"; lesson: CourseLesson } | { kind: "mistakes" } | { kind: "exercise"; id: string };
+
+/** These need the server */
+const isMissing = (page: Overlay): page is "course" | "lessons" | typeof EXAM => page === "course" || page === "lessons" || page === EXAM;
+
+export default function TestCopy() {
+  const [tab, setTab] = useState<Tab>("home");
+  /** A list of exercises, over the tab that leads to it */
+  const [list, setList] = useState<Exclude<Overlay, "course" | "lessons" | typeof EXAM> | null>(null);
+  const [playing, setPlaying] = useState<Playing | null>(null);
+  const [dialog, setDialog] = useState<"hearts" | "streak" | null>(null);
+  const [asksLevel, setAsksLevel] = useState(false);
+  const [screens, setScreens] = useState<OpenScreen[]>([]);
+  const screenCount = useRef(0);
+  const [toast, setToast] = useState<{ text: string; isError?: boolean } | null>(null);
+  const { game, hearts, setGame, ...progress } = useGame(send);
+  const say: Say = useCallback((text, isError) => {
+    setToast({ text, isError });
+    if (isError) vibrate("error");
+  }, []);
+  const { me, setProfile, actions } = useProfile(send, say, () => {});
+  const collection = useCollection(send, false, () => {});
+  useTapVibration();
+
+  const load = useCallback(async () => {
+    const [{ profile }, state] = await Promise.all([send<{ profile: MyProfile }>("/api/profile"), send<GameState>("/api/game")]);
+    setProfile(profile);
+    setGame(state);
+  }, [setProfile, setGame]);
+  useEffect(() => void load(), [load]);
+
+  const { theme } = useDeviceSettings();
+  useEffect(() => {
+    const dark = matchMedia("(prefers-color-scheme: dark)");
+    const follow = () => {
+      document.querySelector<HTMLElement>(".tg-app")!.dataset.theme = theme === "auto" ? (dark.matches ? "dark" : "light") : theme;
+    };
+    follow();
+    dark.addEventListener("change", follow);
+    return () => dark.removeEventListener("change", follow);
+  }, [theme]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 2600);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  // Nobody can press or read what lies under a screen
+  const page = useRef<HTMLDivElement>(null);
+  const isCovered = screens.length > 0 || asksLevel;
+  useEffect(() => {
+    if (page.current) page.current.inert = isCovered;
+  }, [isCovered]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [tab, list]);
+
+  const open = (screen: Screen) => setScreens((all) => [...all, { ...screen, key: ++screenCount.current }]);
+  const refuse = () => say(NOT_HERE, true);
+  const goTo = (next: Tab) => {
+    setDialog(null);
+    setList(null);
+    setTab(next);
+  };
+  const openLesson = (id: string) => setPlaying({ kind: "lesson", lesson: COURSE_LESSONS.find((one) => one.id === id)! });
+  const closePlayer = () => {
+    setPlaying(null);
+    void progress.refresh(); // all hearts are back
+  };
+
+  if (!me || !game || !hearts)
+    return (
+      <main className="tg-main mx-auto max-w-xl px-4">
+        <Loader />
+      </main>
+    );
+
+  const next = findPlace(game).current;
+  let content: React.ReactNode;
+  if (list)
+    content = <LaterPage skill={list} game={game} onOpen={(id) => setPlaying({ kind: "exercise", id })} onBack={() => setList(null)} />;
+  else if (tab === "home")
+    content = (
+      <MapPage
+        key={game.startLevel}
+        place={game}
+        hearts={hearts}
+        isCovered={dialog !== null}
+        onOpen={openLesson}
+        onShowHearts={() => setDialog("hearts")}
+        onAskLevel={() => setAsksLevel(true)}
+        onShowStreak={() => setDialog("streak")}
+      />
+    );
+  else if (tab === "practice")
+    content = (
+      <Practice
+        me={me}
+        game={game}
+        hearts={hearts}
+        hasNext={!!next}
+        onOpen={(view) => (isMissing(view) ? refuse() : setList(view))}
+        onMistakes={() => setPlaying({ kind: "mistakes" })}
+        onBonus={async () => {
+          await progress.claimBonus();
+          playEffect("xp");
+        }}
+        onGoal={() => open({ name: "goal" })}
+        onStreak={() => setDialog("streak")}
+        onHearts={() => setDialog("hearts")}
+        onRating={() => goTo("rating")}
+        onProfile={() => goTo("profile")}
+      />
+    );
+  else if (tab === "rating")
+    content = <RatingView send={send} onSearch={refuse} onOpen={({ isMe }) => (isMe ? goTo("profile") : refuse())} onStudy={() => goTo("home")} onShare={refuse} />;
+  else
+    content = (
+      <Profile
+        onMap={() => goTo("home")}
+        onReset={() => {
+          startAgain();
+          void load();
+          goTo("home");
+        }}
+      />
+    );
+  const isWide = !list && (tab === "home" || tab === "profile");
+
+  const profileApp: ProfileApp = {
+    ...actions,
+    me,
+    isPremium: false,
+    game,
+    collection,
+    load: send,
+    open,
+    refreshGame: progress.refresh,
+    setDuels: progress.setDuels,
+    setMyClass: progress.setMyClass,
+    study: () => goTo("home"),
+    openPanel: refuse,
+    choosePhoto: refuse,
+    openThing: refuse,
+    over: null,
+    navigate: refuse,
+    buyPremium: async () => NOT_HERE,
+    showWelcome: refuse,
+    askLevel: () => setAsksLevel(true),
+    say,
+  };
+  const playerApp: PlayerApp = {
+    game,
+    goal: me.goal,
+    hearts,
+    onLoseHeart: progress.loseHeart,
+    onBuyPremium: async () => NOT_HERE,
+    onClose: closePlayer,
+  };
+  const sheetButton = (
+    <button type="button" onClick={() => setDialog(null)} className="mt-3 w-full rounded-full py-3 font-heading font-bold">
+      {S.close}
+    </button>
+  );
+
+  return (
+    <MotionConfig reducedMotion="user">
+      {playing ? (
+        playing.kind === "lesson" ? (
+          <CoursePlayer
+            key={playing.lesson.id}
+            lesson={playing.lesson}
+            isRepeat={false}
+            isFirst={false}
+            onNext={next && hearts.left ? () => openLesson(next.id) : undefined}
+            onFinish={({ score, mistakes }) => progress.finishLesson(playing.lesson.id, score, mistakes)}
+            onLeave={progress.saveMistakes}
+            {...playerApp}
+          />
+        ) : playing.kind === "mistakes" ? (
+          <MistakesPlayer onFinish={({ solved, score }) => progress.finishMistakes(solved, score)} {...playerApp} />
+        ) : (
+          <LaterPlayer id={playing.id} onSave={(score) => progress.finishLesson(playing.id, score)} {...playerApp} />
+        )
+      ) : (
+        <ProfileProvider value={profileApp}>
+          <div ref={page} className="pf-under" data-covered={screens.length > 0 || undefined}>
+            {isWide ? content : <main className="tg-main mx-auto max-w-xl px-4">{content}</main>}
+            <TabBar active={tab} onSelect={goTo} />
+          </div>
+          <Screens screens={screens} onClose={(key) => setScreens((all) => all.filter((screen) => screen.key !== key))} />
+          {dialog === "hearts" && (
+            <Sheet label="Yuraklar" onClose={() => setDialog(null)}>
+              <HeartsPanel hearts={hearts} />
+              {sheetButton}
+            </Sheet>
+          )}
+          {dialog === "streak" && (
+            <Sheet label={S.title(game.streak)} onClose={() => setDialog(null)}>
+              <Bota move="streak" className="mx-auto mt-2 w-[min(6.5rem,13vh)]" />
+              <h2 className="mt-3 font-heading text-2xl font-bold">{S.title(game.streak)}</h2>
+              <p className="tg-hint mt-1 text-sm">{S.today}</p>
+              <div className="mt-4">
+                <Calendar game={game} />
+              </div>
+              <p className="tg-hint mt-2.5 text-xs font-semibold">{S.bonus}</p>
+              {sheetButton}
+            </Sheet>
+          )}
+          <Toast toast={toast} />
+        </ProfileProvider>
+      )}
+      <AnimatePresence>
+        {asksLevel && (
+          <motion.div
+            key="level"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="tg-player bg-tg-page"
+          >
+            <LevelQuestion
+              game={game}
+              onChoose={async (level, isStart) => {
+                await progress.chooseLevel(level, isStart);
+                setAsksLevel(false);
+              }}
+              onClose={() => setAsksLevel(false)}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </MotionConfig>
+  );
+}
