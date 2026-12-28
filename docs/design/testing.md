@@ -23,6 +23,9 @@
 | The open channel: XP once a day for whoever is in it, nothing for others, no task while the bot is no administrator there | the same |
 | The bonus that grows with the streak, with and without Premium, with a shield, after a missed day | the same |
 | Duels: inviting by link and from a profile, a new student, two who accept at once, what counts, the last day, the end asked for by many at once, a draw, too little XP, too many invitations, a deleted account, `/stop` | through the interface with a pretend Telegram, 59 checks, and in the browser, 375 × 667 and 320 × 568 |
+| Gifts for one, three and seven friends and for the friend, one message for all of them, friends from before | through the interface, 18 checks, and the migration on a copy of the database |
+| Classes: names, joining by link, what counts, who looks after it, full classes, the end of a week, the prize, `/stop`, admins | through the interface, 50 checks, and in the browser as a new student up to the end of the first lesson |
+| Pictures to share: what is refused, the address, a day later, what Telegram gets, the code on them | through the interface, 19 checks, and all four codes were read back. Never tried in a real Telegram |
 | The warning about the limit of the database: below 80 %, above, once a day, only to admins, without the key | with pretend statistics |
 | Notes of the first three in the ranking: who can write, what is refused, channels, reactions, falling out of the first three, a new week, removal by an admin, no AI | the same, 48 checks |
 | IELTS mock exam: the clock of each part, who may start, leaving, being away, a closed app, two phones, bans, marks, a recording for each answer | through the interface and in the browser with a pretend microphone |

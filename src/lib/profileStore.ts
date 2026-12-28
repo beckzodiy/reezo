@@ -197,7 +197,7 @@ export async function changeProfile(userId: string, { name, ...changes }: Profil
 // ─── Pictures ───
 
 /** Width and height that a JPEG says it has, or null for everything else */
-function getJpegSize(bytes: Uint8Array): [number, number] | null {
+export function getJpegSize(bytes: Uint8Array): [number, number] | null {
   if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
   const read = (i: number) => (bytes[i] << 8) | bytes[i + 1];
   // Goes from one part of the file to the next, up to the frame, which the picture itself follows

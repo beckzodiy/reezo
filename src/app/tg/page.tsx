@@ -8,10 +8,10 @@ import { findPlace } from "@/lib/coursePlace";
 import { useDeviceSettings } from "@/lib/deviceSettings";
 import type { Intro } from "@/lib/gifts";
 import type { MockState } from "@/lib/mock";
+import { readClassParam } from "@/lib/classes";
 import { DUEL_PARAM } from "@/lib/duels";
 import { useTapVibration, vibrate } from "@/lib/haptics";
 import { PROFILE_PARAM, type MyProfile } from "@/lib/profile";
-import { FRIENDS_PER_GIFT } from "@/lib/referrals";
 import { EXAM, SKILL_NAMES } from "@/lib/skills";
 import { playEffect } from "@/lib/sound";
 import type { StartPage } from "@/lib/botApi";
@@ -171,13 +171,15 @@ export default function TelegramMiniApp() {
       } else if (param?.startsWith(DUEL_PARAM)) {
         open({ name: "duel", call: param.slice(DUEL_PARAM.length) });
       }
+      const linkedClass = readClassParam(param);
+      if (linkedClass) open({ name: "class", join: linkedClass.id });
       // A button under a message of the bot, see appButton in botApi.ts
       const asked = new URLSearchParams(window.location.search).get("page") as StartPage | null;
-      if (asked === "premium" || asked === "duel") open({ name: asked });
+      if (asked === "premium" || asked === "duel" || asked === "class") open({ name: asked });
       if (asked === "mockWorks" && profile.canTeach) open({ name: "mockWorks" });
       // Whoever has closed the app in the middle of the exam has to be back in a minute
       if (asked === "mock" || hasOpenMock()) setOverlay(EXAM);
-      const isLed = !!asked || hasOpenMock() || !!param?.startsWith(TEST_PARAM) || !!param?.startsWith(DUEL_PARAM) || lessons.some(({ id }) => id === param);
+      const isLed = !!asked || hasOpenMock() || !!param?.startsWith(TEST_PARAM) || !!param?.startsWith(DUEL_PARAM) || !!linkedClass || lessons.some(({ id }) => id === param);
       opensFirstLesson.current = !isLed && !profile.canTeach && isNewcomer(state);
       // Otherwise it comes after the question for the level
       if (opensFirstLesson.current && !state.intro && state.level !== null) setPlaying(toFirstLesson(state));
@@ -276,7 +278,7 @@ export default function TelegramMiniApp() {
   const navigate = (view: View) => {
     setShown(null);
     setDialog(null);
-    if (view === "premium" || view === "coins" || view === "invite" || view === "duel") return open({ name: view });
+    if (view === "premium" || view === "coins" || view === "invite" || view === "duel" || view === "class") return open({ name: view });
     setLessonId(null);
     setScreens([]);
     setPanel(null);
@@ -434,6 +436,7 @@ export default function TelegramMiniApp() {
         onPractice={() => setOverlay("practice")}
         onInvite={() => navigate("invite")}
         onPremium={() => navigate("premium")}
+        onShare={(card) => open({ name: "card", cards: [card] })}
         onBack={goBack}
       />
     );
@@ -446,6 +449,7 @@ export default function TelegramMiniApp() {
         onSearch={() => open({ name: "find" })}
         onOpen={({ isMe, publicId }) => (isMe ? navigate("profile") : publicId && open({ name: "student", publicId }))}
         onStudy={study}
+        onShare={(card) => open({ name: "card", cards: [card] })}
       />
     );
   else if (tab === "tree") {
@@ -500,6 +504,7 @@ export default function TelegramMiniApp() {
       open,
       refreshGame: progress.refresh,
       setDuels: progress.setDuels,
+      setMyClass: progress.setMyClass,
       study,
       openPanel,
       choosePhoto: () => setChoosesPhoto(true),
@@ -594,6 +599,10 @@ export default function TelegramMiniApp() {
                 game={game}
                 onBuyShield={progress.buyShield}
                 onCoins={() => navigate("coins")}
+                onShare={() => {
+                  setDialog(null);
+                  open({ name: "card", cards: [{ kind: "streak", days: game.streak, xp: game.xp }] });
+                }}
                 onClose={() => setDialog(null)}
               />
             )}
@@ -614,7 +623,7 @@ export default function TelegramMiniApp() {
                   <>
                     <BuyPremiumButton label="Cheksiz yurak" onBuy={buyPremium} />
                     <button type="button" onClick={() => navigate("invite")} className="tg-button-plain mt-3 w-full rounded-full px-4 py-3 text-sm font-bold">
-                      {H.invite.free(FRIENDS_PER_GIFT)}
+                      {H.invite.free}
                     </button>
                   </>
                 )}

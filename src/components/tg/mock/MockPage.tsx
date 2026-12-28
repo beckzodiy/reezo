@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { formatBand } from "@/lib/bands";
+import type { Card } from "@/lib/cards";
 import { canTakeMock, getBanDays, getMinutes, MOCK_FRIENDS, SPEAKING_CRITERIA, WRITING_CRITERIA, type MockResult, type MockState } from "@/lib/mock";
+import { K } from "../share/texts";
 import { ErrorState, Header, Loader } from "../ui";
 import { toMessage, type Send } from "../useApi";
 import { keep } from "./kept";
@@ -17,6 +19,8 @@ export interface MockPageProps {
   onPractice: () => void;
   onInvite: () => void;
   onPremium: () => void;
+  /** Opens a picture with a result */
+  onShare: (card: Card) => void;
   onBack: () => void;
 }
 
@@ -49,7 +53,7 @@ export default function MockPage({ send, isCovered, onBack, ...page }: MockPageP
   );
 }
 
-function Content({ state, onStart, onPractice, onInvite, onPremium }: { state: MockState } & Omit<MockPageProps, "send" | "isCovered" | "onBack">) {
+function Content({ state, onStart, onPractice, onInvite, onPremium, onShare }: { state: MockState } & Omit<MockPageProps, "send" | "isCovered" | "onBack">) {
   const { attempt, next, results, leaves } = state;
   const isRunning = attempt?.status === "running" || attempt?.status === "speaking";
   const minutes = getMinutes(attempt?.audioSeconds ?? next?.audioSeconds ?? 27 * 60);
@@ -80,7 +84,7 @@ function Content({ state, onStart, onPractice, onInvite, onPremium }: { state: M
             <section>
               <h2 className="mp-title">{M.results.title}</h2>
               {results.map((result, i) => (
-                <Result key={result.id} result={result} isOpen={i === 0} />
+                <Result key={result.id} result={result} isOpen={i === 0} onShare={onShare} />
               ))}
             </section>
           )}
@@ -171,7 +175,7 @@ function Locked({ friends, onInvite, onPremium }: { friends: number; onInvite: (
   );
 }
 
-function Result({ result, isOpen }: { result: MockResult; isOpen: boolean }) {
+function Result({ result, isOpen, onShare }: { result: MockResult; isOpen: boolean; onShare: MockPageProps["onShare"] }) {
   const [showsMore, setShowsMore] = useState(false);
   const { listening, reading, writing, speaking, overall, isDone, isTrial } = result;
   const R = M.results;
@@ -206,6 +210,17 @@ function Result({ result, isOpen }: { result: MockResult; isOpen: boolean }) {
         ))}
       </dl>
       {!isDone ? <p className="mp-small">{R.later}</p> : overall === null && <p className="mp-small">{R.noOverall}</p>}
+      {overall !== null && !isTrial && (
+        <button
+          type="button"
+          onClick={() =>
+            onShare({ kind: "mock", overall: formatBand(overall), parts: PARTS.map((part) => ({ name: M.about.parts[part].name, band: bands[part] })) })
+          }
+          className="tg-button mt-3 w-full rounded-full py-3 font-heading font-bold"
+        >
+          {K.share}
+        </button>
+      )}
       <button type="button" aria-expanded={showsMore} onClick={() => setShowsMore(!showsMore)} className="mp-more">
         {showsMore ? R.less : R.more}
       </button>

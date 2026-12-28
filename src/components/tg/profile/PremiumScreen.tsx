@@ -1,7 +1,6 @@
 "use client";
 
 import { getBonusXp, PREMIUM_BONUS_STEP } from "@/lib/premium";
-import { FRIENDS_PER_GIFT } from "@/lib/referrals";
 import { MOST_TEST_XP } from "@/lib/tests";
 import { BuyPremiumButton } from "../Hearts";
 import { useProfileApp } from "./context";
@@ -38,7 +37,7 @@ export default function PremiumScreen() {
       </div>
       {!isPremium && (
         <Group>
-          <LinkRow icon="users" color="blue" label={T.free} sub={T.freeText(FRIENDS_PER_GIFT)} onClick={() => open({ name: "invite" })} />
+          <LinkRow icon="users" color="blue" label={T.free} sub={T.freeText} onClick={() => open({ name: "invite" })} />
         </Group>
       )}
       <Group title={T.learning}>

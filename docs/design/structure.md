@@ -7,6 +7,7 @@ Tab bar
 │  ├─ 1 Kunlik missiyalar ──► map of the journey ──► lesson ──► result ──► map
 │  │      └─ "Davom etish" starts the next lesson at once
 │  ├─ Duel with a friend: score · invitation ──► duel
+│  ├─ Class: XP of this week ──► class battle: own class · classmates · ranking of the classes
 │  ├─ 2 Reading · 3 Listening · 4 Speaking ──► list of exercises ──► exercise
 │  ├─ 5 Mock Exam ──► the IELTS mock exam (without tab bar): locked · rules · results
 │  │      ├─ exam ──► get ready ──► sound ──► rules ──► Listening ──► Reading ──► Writing ──► Speaking
@@ -16,7 +17,7 @@ Tab bar
 │  ├─ Yana mashqlar: old mistakes · Writing · Video
 │  ├─ Bugun: daily goal · streak · tree · chests · bonus · open channel · story
 │  └─ Haftalik natija: this week · all XP ──► Reyting
-├─ Reyting    week, month, all time · notes of the first three · search
+├─ Reyting    week, month, all time · notes of the first three · picture to share for the first ten · search
 ├─ Daraxt     the life tree
 ├─ Market     shop, own things, rewards
 └─ Profil     who I am ► what I have learned ► rewards ► my page ► learning ► what I have ► settings
@@ -46,15 +47,23 @@ level. *Profil* → *Ingliz tili darajam* opens the question again, and so does 
 first page and the map show this level alone, so nobody has to look for it.
 
 **Get Premium for friends.** Last row of the first page, *Profil*, *QOODUQ Premium* or the sheet of the empty hearts →
-*Do'stlarni taklif qilish* → send the link → the seventh new friend switches a week on, and Bo'ta writes it.
+*Do'stlarni taklif qilish* → send the link → the first new friend brings QCOIN, the third one three days and the seventh one a week,
+and Bo'ta writes it. The friend sees an own gift at the end of the first lesson.
 
 **Compete with a friend.** Card under the missions, or *Duelga chaqirish* on a profile → send the link, or invite the student → the
 friend presses *Qabul qilish* → the score stands on the first page for seven days → *Natijani ko'rish* → *Revansh*. Whoever is
 new answers the question for the level first, then sees the invitation, and *Dars qilish* there opens the very short first
 lesson. The card is not shown to whoever has learned nothing yet, unless somebody has invited them.
 
+**Compete with the class.** Card under the duel → name of the class → *Sinfdoshlarni chaqirish* → a classmate presses *Start* and
+*Sinfni ochish* → *Qo'shilish*. From five learners on, the class stands in the ranking of the week. The card is not shown to
+whoever has learned nothing yet, unless they are in a class.
+
+**Show a result.** The row over the podium (first ten), a marked mock exam, the streak from three days on, or *Natijam bilan rasm* below the
+own link → the picture → *Hikoyaga qo'yish* or *Do'stga yuborish*. The code on it is the own invitation.
+
 **Come through a friend.** Link or QR code → chat with the bot → *Start* → Bo'ta waves, and the bot says who has sent it →
-*Ilovani ochish*, *Profilni ochish* for the link of a profile, or *Duelni ochish* for a duel. So the bot can write to whoever comes, which it can't if a
+*Ilovani ochish*, *Profilni ochish* for the link of a profile, *Duelni ochish* for a duel, or *Sinfni ochish* for a class. So the bot can write to whoever comes, which it can't if a
 link opens the app at once.
 
 **Go somewhere else on the map.** Button with level and region at the top → list of the regions of the level with their
@@ -83,7 +92,7 @@ with the sentence that proves it. The same texts stand in *Reading*, one at a ti
 - The answers of an unfinished IELTS test stay on the phone. Its clock goes on, as in a real exam.
 - The map does not open by itself. The first page stays the way in, the map has one job.
 - In a duel nobody can lose anything: no QCOIN are staked, because many students are children. Only learning counts, so that
-  Premium does not win by its bonus.
+  Premium does not win by its bonus. The same is true for classes, and a prize needs own XP for the class.
 - One way for each thing: what the tab bar leads to has no second card on the first page.
 - Flashcards and scenes are all open from the start, like the other exercises.
 - What a student knows in *Flashcards* stays on the phone (`localStorage`). The server only learns that a deck or a scene is

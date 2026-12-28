@@ -9,7 +9,7 @@ import Page from "./Page";
 import { HeadButton, Group, LinkRow, SearchField, type TileColor } from "./parts";
 import { P, simplify } from "./texts";
 
-type Simple = Exclude<Screen["name"], "student" | "crop" | "username" | "account" | "testEdit" | "testResults" | "testAnswers" | "takeTest" | "mockWork" | "duel">;
+type Simple = Exclude<Screen["name"], "student" | "crop" | "username" | "account" | "testEdit" | "testResults" | "testAnswers" | "takeTest" | "mockWork" | "duel" | "class" | "card">;
 type Target = Simple | "badge" | "emoji" | "photo" | "level";
 type Entry = [title: string, path: string, icon: string, color: TileColor, target: Target, more?: string];
 

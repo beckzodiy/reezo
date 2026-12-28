@@ -24,6 +24,8 @@ export interface TelegramWebApp {
   openTelegramLink(url: string): void;
   /** Opens the window for a new story. Nobody is told whether it was posted */
   shareToStory(mediaUrl: string, params?: { text?: string; widget_link?: { url: string; name?: string } }): void;
+  /** Lets the student choose who gets a message that the bot has prepared. From version 8.0 on */
+  shareMessage?(messageId: string, callback?: (isSent: boolean) => void): void;
   /** `event.response` is signed by Telegram. It is missing if the answer took too long */
   requestContact(callback: (shared: boolean, event: { response?: string }) => void): void;
   requestWriteAccess(callback: (isAllowed: boolean) => void): void;

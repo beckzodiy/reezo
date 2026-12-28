@@ -2,9 +2,12 @@ import { getRequestContext } from "@cloudflare/next-on-pages";
 
 /** One change of a QCOIN balance. There is no coin without a record of where it came from. */
 export interface CoinEvent {
-  kind: "harvest" | "purchase" | "shield" | "username" | "duel" | "gift";
+  kind: "harvest" | "purchase" | "shield" | "username" | "duel" | "gift" | "invite" | "class";
   amount: number;
-  /** The kind of tree that was harvested, the item or the username that was bought. Empty for a shield, a duel and a gift of the owner */
+  /**
+   * The kind of tree that was harvested, the item or the username that was bought, or the class that has won. Empty for a shield, a duel and a gift of the owner.
+   * Of an invitation it is "friend" for the first friend, and "welcome" for whoever has come through one
+   */
   detail: string;
   /** In milliseconds */
   createdAt: number;

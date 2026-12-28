@@ -214,7 +214,7 @@ button.pf-row:active, label.pf-row:active {
   color: var(--pf-soft);
   font-weight: 600;
 }
-.pf-friend[data-is-last] {
+.pf-friend[data-has-gift] {
   background: var(--tg-gold-tint);
   color: var(--tg-gold-text);
 }

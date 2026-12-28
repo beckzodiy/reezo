@@ -5,7 +5,11 @@ import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "framer-
 import { A } from "@/components/admin/texts";
 import { useBackButton, useSwipeLock } from "@/lib/telegramWebApp";
 import { AccountScreen, AdminNamesScreen, AdminNewYearScreen, AdminScreen, AdminSendScreen, AdminStoriesScreen, AdminVideosScreen } from "./AdminScreens";
+import ClassScreen from "../class/ClassScreen";
+import { C } from "../class/texts";
 import DuelScreen from "../duel/DuelScreen";
+import CardScreen from "../share/CardScreen";
+import { K } from "../share/texts";
 import { D } from "../duel/texts";
 import { M } from "../mock/texts";
 import WorksScreen, { WorkScreen } from "../mock/WorksScreen";
@@ -83,6 +87,8 @@ const LABELS: Record<Screen["name"], string> = {
   account: A.account.title,
   student: P.student.title,
   duel: D.title,
+  class: C.title,
+  card: K.title,
   crop: P.photo.crop,
 };
 
@@ -156,6 +162,10 @@ function drawScreen(screen: Screen): ReactNode {
       return <AccountScreen id={screen.id} />;
     case "student":
       return <StudentScreen publicId={screen.publicId} />;
+    case "card":
+      return <CardScreen cards={screen.cards} />;
+    case "class":
+      return <ClassScreen join={screen.join} />;
     case "duel":
       return <DuelScreen call={screen.call} />;
     case "crop":

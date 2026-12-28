@@ -4,12 +4,12 @@ import { ChevronRight, Lock, MapPin } from "lucide-react";
 import Avatar from "@/components/Avatar";
 import { LEVELS } from "@/lib/course";
 import { splitName, type MyProfile } from "@/lib/profile";
-import { FRIENDS_PER_GIFT } from "@/lib/referrals";
 import { EXAM, SKILLS, type Skill } from "@/lib/skills";
 import { tashkentHour } from "@/lib/time";
 import { XP } from "@/lib/xp";
 import Bubble from "./bota/Bubble";
 import { countKnown } from "./cards/memory";
+import ClassCard from "./class/ClassCard";
 import DuelCard from "./duel/DuelCard";
 import { countScenes } from "./film/memory";
 import { useTheme } from "./garden/useTheme";
@@ -117,6 +117,7 @@ export default function HomeView({
       {(!isNewcomer(game) || game.duels.duel || game.duels.calls.length > 0) && (
         <DuelCard me={me} duels={game.duels} onOpen={() => onNavigate("duel")} />
       )}
+      {(!isNewcomer(game) || game.myClass) && <ClassCard myClass={game.myClass} onOpen={() => onNavigate("class")} />}
       <ul className="mb-8 mt-3 grid grid-cols-2 gap-3">
         {sections.map(({ view, ...section }) => (
           <li key={view}>
@@ -173,7 +174,7 @@ export default function HomeView({
       </WeekCard>
 
       <div className="tg-card mt-3 rounded-3xl px-3.5">
-        <Row picture="gift" title={H.invite.title} text={H.invite.text(FRIENDS_PER_GIFT)} onClick={() => onNavigate("invite")} />
+        <Row picture="gift" title={H.invite.title} text={H.invite.text} onClick={() => onNavigate("invite")} />
       </div>
     </>
   );

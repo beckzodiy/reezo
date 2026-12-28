@@ -1,4 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import type { Card } from "@/lib/cards";
+import type { MyClass } from "@/lib/classes";
 import type { DuelState } from "@/lib/duels";
 import type { MyProfile, ProfileChanges } from "@/lib/profile";
 import type { Session } from "@/lib/sessions";
@@ -46,6 +48,10 @@ export type Screen =
   | { name: "account"; id: string }
   /** The duel with a friend. `call` is the id of an invitation whose link was opened */
   | { name: "duel"; call?: string }
+  /** The own class. `join` is the id of another one whose link was opened */
+  | { name: "class"; join?: string }
+  /** A picture with a result, to share */
+  | { name: "card"; cards: Card[] }
   /** Another student */
   | { name: "student"; publicId: string }
   /** A private test: writes or changes it, shows its results or the answers of one student to its teacher, or lets a student take it */
@@ -93,6 +99,7 @@ export interface ProfileApp extends ProfileActions {
   /** Fetches the XP and everything else about the own progress again */
   refreshGame: () => Promise<unknown>;
   setDuels: (reply: { duels: DuelState; coins: number }) => void;
+  setMyClass: (myClass: MyClass | null) => void;
   /** Opens the next lesson */
   study: () => void;
   /** Goes to the profile and opens the floating panel there. Without Premium it opens the screen of Premium. */

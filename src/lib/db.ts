@@ -174,6 +174,9 @@ const USER_TABLES = [
   "rating_notes",
   "rating_note_reactions",
   "rating_note_tries",
+  "class_members",
+  "class_xp",
+  "cards",
 ];
 
 /** Returns false if there was no such user. */

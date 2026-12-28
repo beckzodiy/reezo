@@ -1,6 +1,7 @@
 // All texts of the first page in one place, so that another language only needs another copy of this list.
 import { CHANNEL_XP, OPEN_CHANNEL } from "@/lib/openChannel";
 import { BONUS_STEP, PREMIUM_BONUS_STEP } from "@/lib/premium";
+import { EARLY_GIFT, WELCOME_COINS } from "@/lib/referrals";
 import { BOT_NAME } from "@/lib/story";
 import { MAX_SHIELDS } from "@/lib/streak";
 
@@ -95,9 +96,11 @@ export const H = {
 
   invite: {
     title: "Do'stlarni taklif qiling",
-    text: (friends: number) => `${friends} ta do'st = 1 hafta Premium, ustiga XP ham`,
+    text: "Birinchi do'stdayoq sovg'a, keyin Premium ham",
+    /** After the first lesson of whoever has come through an invitation */
+    welcome: `+${WELCOME_COINS} QCOIN: do'stingiz taklifi bilan kelganingiz uchun sovg'a!`,
     /** Under the price of Premium */
-    free: (friends: number) => `Bepul: ${friends} ta do'stni taklif qiling`,
+    free: `Bepul: ${EARLY_GIFT.friends} ta do'st = ${EARLY_GIFT.days} kunlik Premium`,
   },
 
   week: {

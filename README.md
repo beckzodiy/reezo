@@ -315,11 +315,19 @@ Harakat, tebranish va tovush vaqtlari bitta joyda: `src/components/tg/garden/cel
 
 ### Do'stlarni taklif qilish
 
-Havolasi orqali 7 ta yangi o'quvchi olib kelgan o'quvchiga 1 haftalik Premium o'zi yoqiladi, Bo'ta esa bu haqda botdan yozadi. Keyingi har 7 ta do'st yana bir hafta beradi.
+Havolasi orqali yangi o'quvchilarni olib kelgan o'quvchi sovg'a oladi, Bo'ta esa bu haqda botdan yozadi:
+
+| Do'stlar | Sovg'a |
+| --- | --- |
+| 1 ta | 10 QCOIN (Premium emas, chunki u mock imtihonni ochib yuborardi) |
+| 3 ta | 3 kunlik Premium |
+| har 7 ta | 1 haftalik Premium |
+
+Do'stning o'zi ham birinchi darsi yoki mashqidan keyin 10 QCOIN oladi. Buni bazaning o'zi beradi (`migrations/0027_invite_gifts.sql` dagi `welcome_coins` triggeri), shuning uchun son o'zgarsa, triggerni ham yangilash kerak.
 
 - Sonlar `src/lib/referrals.ts`, qoidalar va xabar matni `src/lib/referralStore.ts` faylida. Kim kimni olib kelgani `referrals` jadvalida ("Start" bosilganda yoziladi, lekin hisob ochilgandagina sanaladi), sovg'aning o'zi `premium_gifts` jadvalida turadi.
 - Do'st hisobga o'tishi uchun botga taklif yoki profil havolasidan (QR koddan) kirib, ilovani birinchi marta ochishi kerak. Bir nechta do'stining havolasini bosgan bo'lsa, birinchisi hisoblanadi. Oldindan hisobi borlar, bloklanganlar va o'quvchining o'zi hisoblanmaydi.
-- Bitta sovg'a ikki marta berilmaydi. Premiumi bor o'quvchida hafta uning oxiriga qo'shiladi.
+- Bitta sovg'a ikki marta berilmaydi. Premiumi bor o'quvchida sovg'a uning oxiriga qo'shiladi. Bir vaqtda bir nechta sovg'a chiqsa ham, bot bitta xabar yozadi.
 - Bot faqat uni ishga tushirgan o'quvchiga yoza oladi, qolganlar sovg'ani ilovada ko'radi. Soat 21:00 dan 8:00 gacha xabar tovushsiz keladi.
 - Do'sti yig'gan har 7 XP uchun taklif qilgan o'quvchi ham 1 XP oladi (1/7, ya'ni 14,29%), do'stning XP'si kamaymaydi. Buni bazaning o'zi hisoblaydi: `migrations/0019_friend_xp.sql` dagi trigger har kun uchun `friends` turidagi bitta qator yozadi. `migrations/0026_friend_xp_index.sql` dagi indeks tufayli u faqat do'stlarning shu kungi qatorlarini o'qiydi. Do'stning do'stidan XP kelmaydi. Bu XP reytingga qo'shiladi, kunlik maqsad, seriya va daraxtga esa qo'shilmaydi.
 - O'quvchi havolasini, do'stlarini va ulardan kelgan XP'ni "Do'stlarni taklif qilish" sahifasida ko'radi. Admin o'quvchining sahifasida nechta do'st olib kelgani va uni kim taklif qilganini ko'radi.
@@ -333,6 +341,24 @@ Ikki o'quvchi 7 kun davomida bellashadi: kim darslar va mashqlardan ko'proq XP y
 - G'olib kamida 300 XP yig'gan bo'lsa, QCOIN oladi, shunda bo'sh hisob bilan duel qilish foyda bermaydi. Durang bo'lsa, har biriga 5 tadan. QCOIN tikilmaydi va yutqazgandan hech narsa olinmaydi.
 - Bir vaqtda bitta duel. Taklif 3 kun amal qiladi, bir kunda ko'pi bilan 3 kishini chaqirish mumkin. Rad etgan o'quvchini o'sha odam 7 kun qayta chaqira olmaydi.
 - Bot taklif kelganda (bir kunda ko'pi bilan bitta), duel boshlanganda, oxirgi kuni va natija chiqqanda yozadi. `/stop` yozganlar hammasini faqat ilovada ko'radi. Duelni taymer yakunlaydi, o'quvchi ilovani undan oldin ochsa, o'sha paytda yakunlanadi.
+
+### Sinflar jangi
+
+Sinfdoshlar bitta sinfga yig'iladi va sinflar har hafta umumiy XP bo'yicha bellashadi. Sonlar `src/lib/classes.ts`, qoidalar va bot xabarlari `src/lib/classStore.ts`, sahifalar `src/components/tg/class` da.
+
+- Sinfni har kim ochishi mumkin (kuniga ko'pi bilan 3 ta). Nomini AI tekshiradi. AI javob bermasa, sinf ochiladi va adminlarga xabar boradi, admin mos kelmagan sinfni ro'yxatda bosib o'chiradi.
+- Sinfga havola orqali qo'shilinadi (`?start=c_<sinf>_<o'quvchi>`). Har kim o'z havolasini yuboradi, shuning uchun Qooduqqa birinchi marta kirgan sinfdosh uning taklif qilgan do'sti ham hisoblanadi.
+- Bitta o'quvchi bitta sinfda, bitta sinfda ko'pi bilan 50 o'quvchi. Eng oldin qo'shilgan o'quvchi sinf boshlig'i bo'ladi va boshqalarni chiqara oladi. U ketsa, bu vazifa keyingisiga o'tadi.
+- Faqat qo'shilgandan keyin dars va mashqlardan yig'ilgan XP hisoblanadi. Hisobni bazaning o'zi yuritadi (`migrations/0028_classes.sql` dagi `class_points` triggeri). Sinfdan chiqqan o'quvchining XP'si sinfda qoladi.
+- Haftada kamida 5 o'quvchisi dars qilgan sinf jangga kiradi. Dushanba kuni taymer o'tgan haftaning g'olibini topadi: sinfga kamida 300 XP olib kelgan har bir o'quvchi 20 QCOIN oladi va bot unga yozadi. Jangda bitta sinf bo'lsa, g'olib yo'q.
+
+### Natija rasmi
+
+O'quvchi natijasini rasm qilib Telegram hikoyasiga qo'yadi yoki do'stiga yuboradi: reytingdagi o'rni (faqat TOP 10: haftalik, oylik yoki umumiy), IELTS mock balli, darajasi yoki seriyasi (3 kundan boshlab). Rasmda uning taklif havolasi QR kod bo'lib turadi.
+
+- Rasmni telefonning o'zi chizadi (`src/components/tg/share/drawCard.ts`), server uni bir kun saqlaydi (`src/lib/cardStore.ts`, `cards` jadvali), chunki Telegram rasmni manzilidan oladi. Har o'quvchida bitta rasm turadi.
+- Hikoya faqat telefondagi Telegram 7.8 dan boshlab ochiladi. Matnida bot nomi bor, shuning uchun u kunlik hikoya topshirig'i uchun ham hisoblanadi.
+- Do'stga yuborish uchun bot tayyor xabar tuzadi (`savePreparedInlineMessage`, Telegram 8.0). Telegram buni qabul qilmasa, o'rniga oddiy taklif havolasi ochiladi.
 
 ### Yuraklar
 

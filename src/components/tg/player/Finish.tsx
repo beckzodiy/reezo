@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { getGrowthFactor, getLook, getStage, getStageProgress, RIPE_FROM, RULES, type GardenState } from "@/lib/garden";
 import { vibrate } from "@/lib/haptics";
+import { WELCOME_COINS } from "@/lib/referrals";
 import { playEffect } from "@/lib/sound";
 import Bota from "../bota/Bota";
 import Caption, { type CaptionId } from "../bota/Caption";
@@ -12,6 +13,7 @@ import GardenCanvas from "../garden/GardenCanvas";
 import { getStageName, T } from "../garden/texts";
 import { useTheme } from "../garden/useTheme";
 import { Flame } from "../home/DayCard";
+import { H } from "../home/texts";
 import { isNewcomer } from "../progress";
 import type { GameState } from "../types";
 import { Art, Bar, Dots } from "../ui";
@@ -114,6 +116,8 @@ export default function Finish({
     );
 
   const won = game.xp - before.xp;
+  /** Lessons give no QCOIN, except the gift for whoever has come through an invitation. A duel could have ended meanwhile */
+  const hasWelcome = game.coins >= before.coins + WELCOME_COINS && !game.duels.duel?.prize;
   /** What is only known once the lesson has been saved */
   const wait = (value: ReactNode) => (saving === "yes" ? <Dots /> : saving === "failed" ? "–" : value);
   const isReached = game.todayXp >= goal;
@@ -164,16 +168,23 @@ export default function Finish({
               {wait(`${game.streak} kun`)}
             </Stat>
           </dl>
-          <div className="mt-4 w-full max-w-xs">
-            <p className={`mb-1.5 flex justify-between text-sm font-bold ${isReached ? "text-tg-green-text" : "tg-hint"}`}>
-              <span>{isReached ? "Bugungi maqsad bajarildi!" : "Kunlik maqsad"}</span>
-              <span>
-                {game.todayXp} / {goal} XP
-              </span>
+          {/* The gift comes only once, and the goal of the day stands on the next page too */}
+          {hasWelcome ? (
+            <p className="tg-pop mt-4 flex w-full max-w-xs items-center gap-3 rounded-2xl bg-tg-gold-tint px-3 py-2 text-left text-sm font-bold text-tg-gold-text">
+              <Art name="gift" className="h-10 w-10 flex-shrink-0" /> {H.invite.welcome}
             </p>
-            <Bar value={game.todayXp} max={goal} />
-          </div>
-          {accuracy !== undefined && accuracy < 100 && won > 0 && (
+          ) : (
+            <div className="mt-4 w-full max-w-xs">
+              <p className={`mb-1.5 flex justify-between text-sm font-bold ${isReached ? "text-tg-green-text" : "tg-hint"}`}>
+                <span>{isReached ? "Bugungi maqsad bajarildi!" : "Kunlik maqsad"}</span>
+                <span>
+                  {game.todayXp} / {goal} XP
+                </span>
+              </p>
+              <Bar value={game.todayXp} max={goal} />
+            </div>
+          )}
+          {accuracy !== undefined && accuracy < 100 && won > 0 && !hasWelcome && (
             <p className="tg-hint mt-3 max-w-xs text-sm">XP aniqlikka qarab beriladi: 100% bo&apos;lsa, hammasi sizniki!</p>
           )}
           {children}

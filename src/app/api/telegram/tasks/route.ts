@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { goOnSending } from "@/lib/broadcastStore";
 import { lookAfterChannel, sendPremiumNotes } from "@/lib/channelStore";
+import { lookAfterClasses } from "@/lib/classStore";
 import { lookAfterDuels } from "@/lib/duelStore";
 import { warnOfLimit } from "@/lib/limitStore";
 import { lookAfterMocks } from "@/lib/mockStore";
@@ -16,7 +17,7 @@ export async function POST(request: Request) {
   if (!(await isFromTimer(request.headers.get("x-timer-key")))) return refuse("Ruxsat berilmagan", 403);
   try {
     // One thing in each call, because together they would need too many requests
-    const isMore = (await lookAfterStories()) || (await greetNewcomers()) || (await goOnSending()) || (await lookAfterChannel()) || (await sendPremiumNotes()) || (await lookAfterMocks()) || (await lookAfterDuels());
+    const isMore = (await lookAfterStories()) || (await greetNewcomers()) || (await goOnSending()) || (await lookAfterChannel()) || (await sendPremiumNotes()) || (await lookAfterMocks()) || (await lookAfterDuels()) || (await lookAfterClasses());
     if (!isMore) {
       await warnOfLimit().catch((error) => console.error("Limit error:", error));
       await findOpenChannel();

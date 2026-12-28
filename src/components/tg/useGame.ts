@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import type { MyClass } from "@/lib/classes";
 import type { DuelState } from "@/lib/duels";
 import type { GameState } from "@/lib/game";
 import { getStage } from "@/lib/garden";
@@ -76,6 +77,9 @@ export function useGame(send: Send) {
 
     /** What the server says about the duels. A won one brings coins. */
     setDuels: ({ duels, coins }: { duels: DuelState; coins: number }) => change(() => ({ duels, coins })),
+
+    /** The own class, after it was founded, joined or left */
+    setMyClass: (myClass: MyClass | null) => change(() => ({ myClass })),
 
     /** Something else was bought. `coins` is what is left. */
     setCoins: (coins: number) => change(() => ({ coins })),

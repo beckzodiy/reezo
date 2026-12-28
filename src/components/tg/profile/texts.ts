@@ -1,5 +1,6 @@
 // All texts of the profile in one place, so that another language only needs another copy of this list.
 import type { Color, Pattern } from "@/lib/profile";
+import { DAYS_PER_GIFT, EARLY_GIFT, FIRST_FRIEND_COINS, FRIENDS_PER_GIFT, WELCOME_COINS } from "@/lib/referrals";
 
 export const COLOR_NAMES: Record<Color, string> = {
   blue: "Ko'k",
@@ -201,7 +202,7 @@ export const P = {
     namesText: "4 belgidan boshlab, 5 tagacha",
     buy: "Premium olish",
     free: "Bepul olish",
-    freeText: (friends: number) => `${friends} ta do'stingizni olib keling, 1 hafta Premium bizdan`,
+    freeText: `${EARLY_GIFT.friends} ta do'st: ${EARLY_GIFT.days} kun, ${FRIENDS_PER_GIFT} ta do'st: ${DAYS_PER_GIFT} kun Premium`,
   },
   gift: {
     title: "Premium sovg'a qilish",
@@ -221,16 +222,21 @@ export const P = {
   level: "Ingliz tili darajam",
   invite: {
     title: "Do'stlarni taklif qilish",
-    heading: (friends: number) => `${friends} ta do'st = 1 hafta Premium`,
-    text: "Havolangizni do'stlaringizga yuboring. Hammasi qo'shilishi bilan Premium o'zi yoqiladi va Bo'ta sizga botdan yozadi.",
-    way: "Sovg'agacha",
+    heading: "Do'st chaqiring, sovg'a oling",
+    text: `Birinchi do'stdayoq sovg'a bor. Do'stingiz ham birinchi darsidan keyin ${WELCOME_COINS} QCOIN oladi.`,
+    way: "Sovg'alar",
+    coins: { title: `${FIRST_FRIEND_COINS} QCOIN`, text: "Birinchi do'st uchun" },
+    early: { title: `${EARLY_GIFT.days} kunlik Premium`, text: `${EARLY_GIFT.friends} ta do'st uchun` },
+    week: { title: "1 haftalik Premium", text: `Har ${FRIENDS_PER_GIFT} ta do'st uchun` },
+    more: (friends: number) => `yana ${friends} ta`,
+    done: "Olindi",
     count: (have: number, all: number) => `${have} / ${all}`,
-    left: (friends: number) => `Yana ${friends} ta do'st qoldi`,
-    got: (gifts: number) => `Olgan sovg'alaringiz: ${gifts} ta`,
+    next: "Keyingi haftagacha",
+    got: (gifts: number) => `Olgan haftalaringiz: ${gifts} ta`,
     place: (number: number) => `${number}-do'st uchun joy`,
-    rule: "Havolangiz orqali botni boshlab, ilovani birinchi marta ochgan do'st hisoblanadi. Premiumingiz bo'lsa, hafta uning oxiriga qo'shiladi.",
+    rule: "Havolangiz orqali botni boshlab, ilovani birinchi marta ochgan do'st hisoblanadi. Premiumingiz bo'lsa, sovg'a uning oxiriga qo'shiladi.",
     share: "Do'stlarga yuborish",
-    message: "Men Qooduqda ingliz tilini o'ynab o'rganyapman. Sen ham qo'shil! 🐪",
+    message: `Men Qooduqda ingliz tilini o'ynab o'rganyapman. Sen ham qo'shil, birinchi darsdan keyin ${WELCOME_COINS} QCOIN sovg'a bor! 🐪`,
     xp: "Do'stlardan XP",
     xpRule: (part: number) => `Do'stingizning har ${part} XP'si uchun sizga 1 XP`,
     xpPercent: "Bu 14,29 foiz. Do'stingizdan hech narsa kamaymaydi",
@@ -256,6 +262,8 @@ export const P = {
     history: "Tarix",
     noHistory: "Hali harakatlar yo'q. Birinchi hosilingizni kutib qolamiz!",
     gift: "Sovg'a",
+    friend: "Birinchi do'stingiz uchun",
+    welcome: "Taklif sovg'asi: birinchi dars",
     harvest: (name: string) => `${name} savati sotildi`,
     purchase: (name: string) => `Market: ${name}`,
     username: (name: string) => `Username: @${name}`,

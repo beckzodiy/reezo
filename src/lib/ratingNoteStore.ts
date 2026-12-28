@@ -84,9 +84,9 @@ export const cleanNote = (text: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-const LINK = /https?:|www\.|\w\.me\/|\b[a-z0-9-]+\.(?:com|uz|ru|net|org|io|xyz|bet|ly|gg)\b/i;
+export const LINK = /https?:|www\.|\w\.me\/|\b[a-z0-9-]+\.(?:com|uz|ru|net|org|io|xyz|bet|ly|gg)\b/i;
 /** Phone numbers and numbers of bank cards */
-const LONG_NUMBER = /(?:\d[\s().-]*){9,}/;
+export const LONG_NUMBER = /(?:\d[\s().-]*){9,}/;
 
 interface Channel {
   username: string;
@@ -142,7 +142,7 @@ export async function isFit(ai: Ai, note: string, channel: Channel | null): Prom
 }
 
 /** Counts this try. Returns false if there were too many today */
-async function canTry(userId: string): Promise<boolean> {
+export async function canTry(userId: string): Promise<boolean> {
   const row = await d1()
     .prepare(
       `INSERT INTO rating_note_tries (userId, day, tries) VALUES (?1, ?2, 1)

@@ -8,7 +8,7 @@ import { COURSE_LESSONS, LEVELS } from "./course";
 import { MAX_HEARTS } from "./hearts";
 import { MOCK_FRIENDS } from "./mock";
 import { PREMIUM_PRICE, PREMIUM_STARS } from "./premium";
-import { DAYS_PER_GIFT, FRIENDS_PER_GIFT } from "./referrals";
+import { DAYS_PER_GIFT, EARLY_GIFT, FRIENDS_PER_GIFT } from "./referrals";
 import { SCENES, SKILLS } from "./skills";
 
 /** Opens the chat first, so that the bot can write to the student later */
@@ -77,4 +77,4 @@ export const PLANS: Plan[] = [
   },
 ];
 
-export const PLANS_NOTE = `${FRIENDS_PER_GIFT} ta yangi do'st olib kelsangiz, ${DAYS_PER_GIFT} kunlik Premium bepul yoqiladi. Obuna har 30 kunda o'zi yangilanadi, uni Telegram sozlamalarida bekor qilasiz. 18 yoshga to'lmagan bo'lsangiz, avval ota-onangizdan ruxsat oling.`;
+export const PLANS_NOTE = `${EARLY_GIFT.friends} ta yangi do'st olib kelsangiz ${EARLY_GIFT.days} kunlik, ${FRIENDS_PER_GIFT} ta olib kelsangiz ${DAYS_PER_GIFT} kunlik Premium bepul yoqiladi. Obuna har 30 kunda o'zi yangilanadi, uni Telegram sozlamalarida bekor qilasiz. 18 yoshga to'lmagan bo'lsangiz, avval ota-onangizdan ruxsat oling.`;

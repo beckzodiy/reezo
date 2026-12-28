@@ -1,11 +1,13 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { SHARED_STREAK } from "@/lib/cards";
 import type { GameState } from "@/lib/game";
 import { vibrate } from "@/lib/haptics";
 import { MAX_SHIELDS, SHIELD_PRICE } from "@/lib/streak";
 import { playEffect } from "@/lib/sound";
 import Bota from "../bota/Bota";
+import { K } from "../share/texts";
 import Sheet from "../Sheet";
 import { Art, Dots } from "../ui";
 import { newRequestId, toMessage } from "../useApi";
@@ -17,12 +19,15 @@ export default function StreakSheet({
   game,
   onBuyShield,
   onCoins,
+  onShare,
   onClose,
 }: {
   game: GameState;
   /** Throws with a message for the student. The same id never buys two. */
   onBuyShield: (requestId: string) => Promise<unknown>;
   onCoins: () => void;
+  /** Opens a picture with the streak */
+  onShare: () => void;
   onClose: () => void;
 }) {
   const { streak, isTodayDone, results, shields, coins } = game;
@@ -86,6 +91,11 @@ export default function StreakSheet({
         <p role={message.isError ? "alert" : "status"} className={`mt-3 text-sm font-bold ${message.isError ? "text-tg-red-text" : "text-tg-green-text"}`}>
           {message.text}
         </p>
+      )}
+      {streak >= SHARED_STREAK && (
+        <button type="button" onClick={onShare} className="tg-button-plain mt-3 w-full rounded-full py-3 font-heading font-bold">
+          {K.share}
+        </button>
       )}
       <button type="button" onClick={onClose} className="mt-2 w-full rounded-full py-3 font-heading font-bold">
         {S.close}

@@ -3,7 +3,7 @@
 import { requireSecret } from "./auth";
 import { hmacSha256, toHex } from "./crypto";
 
-const SITE_URL = "https://qooduq.beckzodiy.com";
+export const SITE_URL = "https://qooduq.beckzodiy.com";
 const MINI_APP_URL = `${SITE_URL}/tg`;
 const WEBHOOK_URL = `${SITE_URL}/api/telegram/webhook`;
 
@@ -49,7 +49,7 @@ export async function ensureWebhook() {
 }
 
 /** A page of the Mini App that a button can open, see app/tg/page.tsx */
-export type StartPage = "premium" | "mock" | "mockWorks" | "duel";
+export type StartPage = "premium" | "mock" | "mockWorks" | "duel" | "class";
 
 /** What a button tells the Mini App. `start` is the same as behind "startapp=" in a link */
 type StartQuery = { page?: StartPage } | { start?: string };

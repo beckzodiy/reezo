@@ -1,12 +1,13 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { findStickers, sendMessage, type Message } from "./botApi";
+import { CLASS_PARAM, readClassParam } from "./classes";
 import { SHOWN_PHOTO, type User } from "./db";
 import { DUEL_PARAM } from "./duels";
 import { findCaller } from "./duelStore";
 import { giveGift } from "./gifts";
 import { getChatLink } from "./payments";
 import { PROFILE_PARAM, toFirstName } from "./profile";
-import { DAYS_PER_GIFT, FRIENDS_PER_GIFT, INVITE_PARAM, type Referrals } from "./referrals";
+import { DAYS_PER_GIFT, EARLY_GIFT, FIRST_FRIEND_COINS, FRIENDS_PER_GIFT, INVITE_PARAM, type Referrals } from "./referrals";
 import { writeTo } from "./reach";
 import { isNight } from "./time";
 
@@ -18,19 +19,26 @@ const GIVER = "Qooduq";
 /** Stands where otherwise the id of an admin stands */
 const NO_ADMIN = "referrals";
 const THANKS = (count: number) => `${count} ta do'stingizni olib keldingiz. Rahmat!`;
-const writeNews = (name: string, count: number): Message => ({
+/** `gifts` came for the first `count` friends */
+const writeNews = (name: string, count: number, gifts: string[]): Message => ({
   sticker: "love",
-  text: `Barakalla${name && `, ${name}`}! 🎉\n\nTaklifingiz bilan ${count} ta do'stingiz Qooduqqa qo'shildi. Va'da qilingan sovg'a tayyor: 1 haftalik Premium 👑\n\nIlovani oching, u sizni kutyapti!`,
-  button: "🎁 Sovg'ani ochish",
+  text: `Barakalla${name && `, ${name}`}! 🎉\n\nTaklifingiz bilan ${count} ta do'stingiz Qooduqqa qo'shildi. Va'da qilingan sovg'a tayyor: ${gifts.join(" va ")}.\n\nKeyingisi: ${
+    count < EARLY_GIFT.friends
+      ? `${EARLY_GIFT.friends} ta do'stga ${toPremium(EARLY_GIFT.days)}`
+      : `${count < FRIENDS_PER_GIFT ? "" : "yana "}${FRIENDS_PER_GIFT} ta do'stga ${toPremium(DAYS_PER_GIFT)}`
+  }.`,
+  button: "🎁 Ilovani ochish",
 });
+const toPremium = (days: number) => `${days} kunlik Premium 👑`;
 
 function d1() {
   return getRequestContext().env.DB;
 }
 
-/** Whose link it is. It counts whether the friend has sent the invitation, the own profile or a duel */
+/** Whose link it is. It counts whether the friend has sent the invitation, the own profile, a duel or the class */
 async function toPublicId(param: string | undefined): Promise<string | undefined> {
   if (param?.startsWith(DUEL_PARAM)) return findCaller(param.slice(DUEL_PARAM.length));
+  if (param?.startsWith(CLASS_PARAM)) return readClassParam(param)?.publicId;
   const kind = [INVITE_PARAM, PROFILE_PARAM].find((start) => param?.startsWith(start));
   return kind && param!.slice(kind.length);
 }
@@ -39,20 +47,29 @@ async function toPublicId(param: string | undefined): Promise<string | undefined
 const ADD_REFERRAL = `INSERT OR IGNORE INTO referrals (userId, inviterId, createdAt)
   SELECT ?1, id, ?2 FROM users WHERE publicId = ?3 AND id <> ?1 AND status = 'active'`;
 
+/** Whose link somebody has used */
+export interface Sender {
+  name: string;
+  isMe: boolean;
+  /** Who comes has no account yet, so there is a gift after the first lesson */
+  isNew: boolean;
+}
+
 /**
  * Somebody starts the bot, maybe through the link of a student. Who has no account yet gets one when the app opens, and only
  * then the friend counts. Returns whose link it was, or null.
  */
-export async function meetByLink(userId: string, param: string | undefined): Promise<{ name: string; isMe: boolean } | null> {
+export async function meetByLink(userId: string, param: string | undefined): Promise<Sender | null> {
   const publicId = await toPublicId(param);
   if (!publicId) return null;
   const db = d1();
-  const [, senders] = await db.batch([
+  const [, senders, accounts] = await db.batch([
     db.prepare(`${ADD_REFERRAL} AND NOT EXISTS (SELECT 1 FROM users WHERE id = ?1)`).bind(userId, Date.now(), publicId),
     db.prepare("SELECT id, name FROM users WHERE publicId = ? AND status = 'active'").bind(publicId),
+    db.prepare("SELECT 1 FROM users WHERE id = ?").bind(userId),
   ]);
   const sender = senders.results[0] as { id: string; name: string } | undefined;
-  return sender ? { name: toFirstName(sender.name), isMe: sender.id === userId } : null;
+  return sender ? { name: toFirstName(sender.name), isMe: sender.id === userId, isNew: accounts.results.length === 0 } : null;
 }
 
 /**
@@ -68,39 +85,51 @@ export async function addReferral(user: User, param: string | undefined): Promis
   if (inviter) getRequestContext().ctx.waitUntil(rewardFriends(inviter.id).catch((error) => console.error("Referral gift error:", error)));
 }
 
-/** Gives the Premium for every full seven friends that has not been given yet. The bot tells it each time. */
-async function rewardFriends(inviterId: string): Promise<void> {
+/** Gives what the friends have brought and what has not been given yet, and the bot tells it. Returns whether there was something */
+async function rewardFriends(inviterId: string): Promise<boolean> {
   const inviter = await d1()
     .prepare(
       `SELECT name,
               (SELECT count(*) FROM referrals r JOIN users f ON f.id = r.userId
                WHERE r.inviterId = u.id AND f.status = 'active') AS friends,
-              (SELECT count(*) FROM premium_gifts WHERE userId = u.id AND adminId = ?2) AS gifts
+              (SELECT json_group_array(id) FROM premium_gifts WHERE userId = u.id AND adminId = ?2) AS given
        FROM users u WHERE id = ?1 AND status = 'active'`
     )
     .bind(inviterId, NO_ADMIN)
-    .first<{ name: string; friends: number; gifts: number }>();
-  if (!inviter) return;
-  // A whole class can come at the same moment, so it may be more than one
-  for (let number = inviter.gifts + 1; number * FRIENDS_PER_GIFT <= inviter.friends; number++) {
-    const count = number * FRIENDS_PER_GIFT;
-    const isNew = await giveGift({
-      // The same for the same friends, so each comes only once
-      id: `referrals-${inviterId}-${number}`,
-      userId: inviterId,
-      adminId: NO_ADMIN,
-      giver: GIVER,
-      message: THANKS(count),
+    .first<{ name: string; friends: number; given: string }>();
+  if (!inviter || inviter.friends === 0) return false;
+
+  const given: string[] = JSON.parse(inviter.given);
+  const news: { friends: number; gift: string }[] = [];
+  const { meta } = await d1()
+    .prepare(
+      `INSERT OR IGNORE INTO coin_events (userId, kind, ref, amount, detail, createdAt) VALUES (?, 'invite', 'friend', ?, 'friend', ?)`
+    )
+    .bind(inviterId, FIRST_FRIEND_COINS, Date.now())
+    .run();
+  if (meta.changes > 0) news.push({ friends: 1, gift: `${FIRST_FRIEND_COINS} QCOIN` });
+  // The ids are the same for the same friends, so each comes only once. A whole class can come at the same moment
+  const gifts = [
+    { id: `referrals-${inviterId}-early`, ...EARLY_GIFT },
+    ...Array.from({ length: Math.floor(inviter.friends / FRIENDS_PER_GIFT) }, (_, i) => ({
+      id: `referrals-${inviterId}-${i + 1}`,
+      friends: (i + 1) * FRIENDS_PER_GIFT,
       days: DAYS_PER_GIFT,
-    });
-    if (!isNew) continue;
-    const news = writeNews(toFirstName(inviter.name), count);
-    // Whoever has never started the bot, or has blocked it, sees the gift in the app
-    const stickers = await findStickers().catch(() => ({}));
-    await writeTo(inviterId, (chat) => sendMessage(chat, news, stickers, isNight())).catch((error) =>
-      console.error("Referral message error:", error)
-    );
+    })),
+  ].filter(({ id, friends }) => friends <= inviter.friends && !given.includes(id));
+  for (const { id, friends, days } of gifts) {
+    const isNew = await giveGift({ id, userId: inviterId, adminId: NO_ADMIN, giver: GIVER, message: THANKS(friends), days });
+    if (isNew) news.push({ friends, gift: toPremium(days) });
   }
+  if (news.length === 0) return false;
+
+  const text = writeNews(toFirstName(inviter.name), news[news.length - 1].friends, news.map(({ gift }) => gift));
+  // Whoever has never started the bot, or has blocked it, sees the gift in the app
+  const stickers = await findStickers().catch(() => ({}));
+  await writeTo(inviterId, (chat) => sendMessage(chat, text, stickers, isNight())).catch((error) =>
+    console.error("Referral message error:", error)
+  );
+  return true;
 }
 
 /** What the student sends to friends. Whoever opens it for the first time counts as invited */
@@ -120,7 +149,10 @@ export async function countFriends(userId: string): Promise<number> {
 
 export async function getReferrals(userId: string): Promise<Referrals> {
   // Only if something went wrong when the last friend came
-  await rewardFriends(userId).catch((error) => console.error("Referral gift error:", error));
+  const hasNews = await rewardFriends(userId).catch((error) => {
+    console.error("Referral gift error:", error);
+    return false;
+  });
   const db = d1();
   const [counts, xp, friends] = await db.batch([
     db
@@ -140,6 +172,7 @@ export async function getReferrals(userId: string): Promise<Referrals> {
     link: await getInviteLink(userId),
     count: (counts.results[0] as { n: number }).n,
     xp: (xp.results[0] as { xp: number }).xp,
+    hasNews,
     friends: (friends.results as Referrals["friends"]).map((friend) => ({ ...friend, name: friend.name.split(" ")[0] })),
   };
 }

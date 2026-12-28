@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { ChevronDown, ChevronUp, Search } from "lucide-react";
+import { ChevronDown, ChevronUp, Search, Share2 } from "lucide-react";
 import Avatar from "@/components/Avatar";
+import { CARD_PLACES, type Card } from "@/lib/cards";
 import { vibrate } from "@/lib/haptics";
 import type { Period } from "@/lib/periods";
 import type { Rating, RatingEntry } from "@/lib/rating";
@@ -16,7 +17,8 @@ import { Banner, Bubble, WriteButton } from "./rating/Bubble";
 import NoteSheet from "./rating/NoteSheet";
 import Portrait, { METALS, RISE } from "./rating/Portrait";
 import WriteSheet from "./rating/WriteSheet";
-import { Dots, ErrorState, Segmented } from "./ui";
+import { K } from "./share/texts";
+import { Art, Dots, ErrorState, Segmented } from "./ui";
 import type { Send } from "./useApi";
 
 const PERIODS: { id: Period; label: string; about: string; empty: string }[] = [
@@ -48,6 +50,7 @@ export default function RatingView({
   onSearch,
   onOpen,
   onStudy,
+  onShare,
 }: {
   send: Send;
   /** Opens the search for a student */
@@ -55,6 +58,8 @@ export default function RatingView({
   onOpen: (entry: RatingEntry) => void;
   /** Opens the next lesson */
   onStudy: () => void;
+  /** Opens the picture with the own place */
+  onShare: (card: Card) => void;
 }) {
   const [period, setPeriod] = useState<Period>("week");
   // What was seen once is shown at once, and brought up to date in the background
@@ -127,7 +132,7 @@ export default function RatingView({
     content = (
       <>
         {!rating.top[0]?.xp && <Nobody text={empty} onStudy={onStudy} />}
-        <Places key={period} rating={rating} onMore={fetchPlaces} onOpen={onOpen} onNote={setSheet} onStudy={onStudy} />
+        <Places key={period} rating={rating} onMore={fetchPlaces} onOpen={onOpen} onNote={setSheet} onStudy={onStudy} onShare={({ place, xp }) => onShare({ kind: "place", period, place, xp })} />
       </>
     );
   else if (failed) content = <ErrorState message="" onRetry={load} />;
@@ -169,6 +174,7 @@ function Places({
   onOpen,
   onNote,
   onStudy,
+  onShare,
 }: {
   rating: Rating;
   /** Loads what comes after a place */
@@ -177,6 +183,7 @@ function Places({
   /** Opens the note over a place, or the field for the own one */
   onNote: (place: number | "write") => void;
   onStudy: () => void;
+  onShare: (me: RatingEntry) => void;
 }) {
   // Nobody stands on the podium without XP
   const winners = top.slice(0, PODIUM.length).filter(({ xp }) => xp > 0);
@@ -197,6 +204,7 @@ function Places({
 
   return (
     <>
+      {me && me.xp > 0 && me.place <= CARD_PLACES && <ShareRow place={me.place} onClick={() => onShare(me)} />}
       {winners.length > 0 && (
         <div className="mx-auto mb-6 grid max-w-sm grid-cols-3 items-end">
           {PODIUM.map(({ place, height, delay }) => {
@@ -268,6 +276,21 @@ function Places({
     </>
   );
 }
+
+/** For the best ones: a picture with the own place, for a story or a friend */
+const ShareRow = ({ place, onClick }: { place: number; onClick: () => void }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="tg-press mx-auto mb-3 flex min-h-[2.75rem] w-full max-w-sm items-center gap-2.5 rounded-full border border-tg-gold-border bg-tg-gold-tint py-1 pl-3 pr-4 text-left"
+  >
+    <Art name={place <= 3 ? `medal${place}` : "trophy"} className="h-8 w-8 flex-shrink-0" />
+    <span className="min-w-0 flex-1 text-sm leading-snug">
+      <b className="text-tg-gold-text">{K.top(place)}</b> {K.topText}
+    </span>
+    <Share2 aria-hidden className="h-5 w-5 flex-shrink-0 text-tg-gold-text" strokeWidth={2.5} />
+  </button>
+);
 
 /** The end of what is loaded. The next places come by themselves before anybody gets there */
 function More({ onSeen }: { onSeen: () => Promise<void> }) {
