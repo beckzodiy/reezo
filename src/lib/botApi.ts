@@ -5,7 +5,15 @@ import { hmacSha256, toHex } from "./crypto";
 
 export const SITE_URL = "https://qooduq.beckzodiy.com";
 const MINI_APP_URL = `${SITE_URL}/tg`;
-const WEBHOOK_URL = `${SITE_URL}/api/telegram/webhook`;
+
+/** There are two bots with the same students: the one of Qooduq, and the one of the IELTS app */
+export type BotName = "qooduq" | "ielts";
+const BOTS = {
+  qooduq: { token: "TELEGRAM_BOT_TOKEN", webhook: `${SITE_URL}/api/telegram/webhook`, secret: "telegram-webhook" },
+  ielts: { token: "IELTS_BOT_TOKEN", webhook: `${SITE_URL}/api/ielts/webhook`, secret: "ielts-webhook" },
+} as const;
+
+export const getBotToken = (bot: BotName) => requireSecret(BOTS[bot].token);
 
 export class BotApiError extends Error {
   constructor(
@@ -19,9 +27,8 @@ export class BotApiError extends Error {
   }
 }
 
-export async function callBotApi<T>(method: string, params: object = {}): Promise<T> {
-  const token = requireSecret("TELEGRAM_BOT_TOKEN");
-  const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+export async function callBotApi<T>(method: string, params: object = {}, bot: BotName = "qooduq"): Promise<T> {
+  const res = await fetch(`https://api.telegram.org/bot${getBotToken(bot)}/${method}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(params),
@@ -33,19 +40,24 @@ export async function callBotApi<T>(method: string, params: object = {}): Promis
 }
 
 /** Telegram sends this back in a header, which proves that an update is from Telegram. */
-export async function getWebhookSecret(): Promise<string> {
-  return toHex(await hmacSha256(requireSecret("AUTH_SECRET"), "telegram-webhook"));
+export async function getWebhookSecret(bot: BotName = "qooduq"): Promise<string> {
+  return toHex(await hmacSha256(requireSecret("AUTH_SECRET"), BOTS[bot].secret));
 }
 
 /** From then on the bot hears of commands, payments, who blocks it, and who comes into the channel for Premium. */
-export async function ensureWebhook() {
-  const { url } = await callBotApi<{ url: string }>("getWebhookInfo");
-  if (url && url !== WEBHOOK_URL) throw new Error("The bot already has a webhook of another service");
-  await callBotApi("setWebhook", {
-    url: WEBHOOK_URL,
-    secret_token: await getWebhookSecret(),
-    allowed_updates: ["message", "pre_checkout_query", "my_chat_member", "chat_member", "subscription"],
-  });
+export async function ensureWebhook(bot: BotName = "qooduq") {
+  const { webhook } = BOTS[bot];
+  const { url } = await callBotApi<{ url: string }>("getWebhookInfo", {}, bot);
+  if (url && url !== webhook) throw new Error("The bot already has a webhook of another service");
+  await callBotApi(
+    "setWebhook",
+    {
+      url: webhook,
+      secret_token: await getWebhookSecret(bot),
+      allowed_updates: ["message", "pre_checkout_query", "my_chat_member", "chat_member", "subscription"],
+    },
+    bot
+  );
 }
 
 /** A page of the Mini App that a button can open, see app/tg/page.tsx */

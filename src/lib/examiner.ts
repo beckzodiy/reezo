@@ -117,14 +117,16 @@ const mean = (numbers: number[]) => numbers.reduce((sum, n) => sum + n, 0) / num
 
 /** So many read the work, because each one is a little too strict or too kind by chance */
 const PANEL = 5;
-/** With fewer the marks are not reliable enough */
-const LEAST = 3;
+/** Practice is read by fewer, because all of it shares what the AI may do in a day with the exams */
+export const PRACTICE_PANEL = 3;
+/** With fewer than this part of them the marks are not reliable enough */
+const LEAST = 0.6;
 
 /** What the panel gives on average, not rounded yet. The feedback is that of the one who is closest to it */
-async function agree(ai: Ai, criteria: readonly string[], descriptors: string[], work: object): Promise<Opinion> {
-  const answers = await Promise.allSettled(Array.from({ length: PANEL }, () => ask(ai, criteria, descriptors, work)));
+async function agree(ai: Ai, criteria: readonly string[], descriptors: string[], work: object, panel: number): Promise<Opinion> {
+  const answers = await Promise.allSettled(Array.from({ length: panel }, () => ask(ai, criteria, descriptors, work)));
   const opinions = answers.flatMap((answer) => (answer.status === "fulfilled" ? answer.value : []));
-  if (opinions.length < LEAST) throw answers.find((answer): answer is PromiseRejectedResult => answer.status === "rejected")!.reason;
+  if (opinions.length < panel * LEAST) throw answers.find((answer): answer is PromiseRejectedResult => answer.status === "rejected")!.reason;
   const bands = criteria.map((_, i) => mean(opinions.map((opinion) => opinion.bands[i])));
   const distance = (opinion: Opinion) => opinion.bands.reduce((sum, band, i) => sum + Math.abs(band - bands[i]), 0);
   const [closest] = [...opinions].sort((a, b) => distance(a) - distance(b));
@@ -140,17 +142,24 @@ const toNote = ({ good, better }: Opinion) => [good, better].join("\n").replace(
 /** IELTS gives band 1 to so few words, and 0 to none */
 const HARDLY_ANY = 20;
 
-async function judgeTask(ai: Ai, { text: question, pictureText, least }: Writing["tasks"][number], index: number, text: string): Promise<Opinion> {
+async function judgeTask(ai: Ai, { text: question, pictureText, least }: Writing["tasks"][number], index: number, text: string, panel = PANEL): Promise<Opinion> {
   const words = countWritten(text);
   if (words <= HARDLY_ANY) return { bands: WRITING_CRITERIA.map(() => (words ? 1 : 0)), good: "", better: "" };
-  return agree(ai, WRITING_CRITERIA, [TASK[index], COHERENCE, LEXICAL, GRAMMAR], {
+  const work = {
     paper: `IELTS Academic Writing, Task ${index + 1}`,
     question,
     ...(pictureText && { whatThePictureShows: pictureText }),
     wordsAskedFor: least,
     wordsWritten: words,
     answerOfTheCandidate: text,
-  });
+  };
+  return agree(ai, WRITING_CRITERIA, [TASK[index], COHERENCE, LEXICAL, GRAMMAR], work, panel);
+}
+
+/** One task for practice. `index` is 0 for Task 1 and 1 for Task 2 */
+export async function judgeOneTask(ai: Ai, task: Writing["tasks"][number], index: number, text: string): Promise<{ marks: number[]; note: string }> {
+  const opinion = await judgeTask(ai, task, index, text, PRACTICE_PANEL);
+  return { marks: opinion.bands.map(toBand), note: toNote(opinion) };
 }
 
 export async function judgeWriting(ai: Ai, tasks: Writing["tasks"], texts: string[]): Promise<WritingMarks> {
@@ -271,10 +280,10 @@ export interface Talk {
 }
 
 /** `voices` are the longest answers, to judge the pronunciation by */
-export async function judgeSpeaking(ai: Ai, parts: Talk[], voices: Voice[]): Promise<SpeakingMarks> {
+export async function judgeSpeaking(ai: Ai, parts: Talk[], voices: Voice[], panel = PANEL): Promise<SpeakingMarks> {
   const words = countWritten(parts.flatMap(({ answers }) => answers.map(({ heard }) => heard.text)).join(" "));
   if (words <= HARDLY_ANY) return { marks: SPEAKING_CRITERIA.map(() => (words ? 1 : 0)), note: "" };
-  const [opinion, sound] = await Promise.all([judgeTalk(ai, parts), judgeSound(ai, voices)]);
+  const [opinion, sound] = await Promise.all([judgeTalk(ai, parts, panel), judgeSound(ai, voices)]);
   const [heard, lexical, grammar] = opinion.bands.map(correct);
   const fluency = Math.min(heard, mean([lexical, grammar]) + MOST_AHEAD);
   // The least certain of the marks, and in real exams it is seldom far from the others, so they count as much as the sound
@@ -284,9 +293,9 @@ export async function judgeSpeaking(ai: Ai, parts: Talk[], voices: Voice[]): Pro
 }
 
 /** Fluency, words and grammar. How it sounds is not in the transcript */
-function judgeTalk(ai: Ai, parts: Talk[]): Promise<Opinion> {
+function judgeTalk(ai: Ai, parts: Talk[], panel: number): Promise<Opinion> {
   const criteria = SPEAKING_CRITERIA.filter((name) => name !== "pronunciation");
-  return agree(ai, criteria, [FLUENCY, LEXICAL, GRAMMAR, HEARD], {
+  const work = {
     paper: "IELTS Speaking",
     parts: parts.map(({ title, answers }) => ({
       title,
@@ -297,5 +306,6 @@ function judgeTalk(ai: Ai, parts: Talk[]): Promise<Opinion> {
         ...(seconds > 5 && { wordsPerMinute: Math.round((countWritten(text) / seconds) * 60), pausesOverTwoSeconds: pauses }),
       })),
     })),
-  });
+  };
+  return agree(ai, criteria, [FLUENCY, LEXICAL, GRAMMAR, HEARD], work, panel);
 }

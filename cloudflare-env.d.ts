@@ -22,6 +22,8 @@ interface CloudflareEnv {
   AUTH_SECRET?: string;
   ADMIN_PASSWORD?: string;
   TELEGRAM_BOT_TOKEN?: string;
+  /** The bot of the IELTS app, see src/lib/ielts/bot.ts */
+  IELTS_BOT_TOKEN?: string;
   /** Id of the account, from wrangler.toml */
   CLOUDFLARE_ACCOUNT?: string;
   /** Can read the statistics of the account and nothing else, see src/lib/limitStore.ts */

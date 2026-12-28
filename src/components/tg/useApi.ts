@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-const FAILED = "Server bilan bog'lanib bo'lmadi. Qayta urinib ko'ring.";
+export const FAILED = "Server bilan bog'lanib bo'lmadi. Qayta urinib ko'ring.";
 
 /** What went wrong, in words for the student */
 export const toMessage = (error: unknown) => (error instanceof Error ? error.message : FAILED);

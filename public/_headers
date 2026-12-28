@@ -20,3 +20,5 @@
   Cache-Control: public,max-age=604800,stale-while-revalidate=2592000
 /sfx/*
   Cache-Control: public,max-age=604800,stale-while-revalidate=2592000
+/ielts/*
+  Cache-Control: public,max-age=604800,stale-while-revalidate=2592000

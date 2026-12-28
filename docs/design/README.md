@@ -13,6 +13,7 @@ White plaster, glazed turquoise and cobalt, warm brick, and dark ink for the wor
 | [motion.md](motion.md) | What moves, for how long, and what happens with reduced motion |
 | [sounds.md](sounds.md) | All sounds with their source and licence, and how files are named |
 | [haptics.md](haptics.md) | What the hand feels, and what it does not |
+| [ielts.md](ielts.md) | The IELTS app at `/ielts`, which has a look of its own |
 | [testing.md](testing.md) | The checks before a release, and what they showed |
 
 ## Five rules

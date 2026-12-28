@@ -12,7 +12,7 @@ export async function countStudents(): Promise<number> {
   const kept = row && (JSON.parse(row.value) as { at: number; count: number });
   if (kept && Math.abs(Date.now() - kept.at) < FRESH_MS) return kept.count;
 
-  const count = (await d1().prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'student' AND status = 'active'").first<{ n: number }>())?.n ?? 0;
+  const count = (await d1().prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'student' AND status = 'active' AND onlyIelts = 0").first<{ n: number }>())?.n ?? 0;
   await d1()
     .prepare("INSERT INTO meta (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = ?2")
     .bind(KEY, JSON.stringify({ at: Date.now(), count }))

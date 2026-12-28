@@ -1,5 +1,5 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
-import { appButton, callBotApi, ensureWebhook, toUserId } from "./botApi";
+import { appButton, callBotApi, ensureWebhook, toUserId, type BotName } from "./botApi";
 import { connectChannel, onChannelMember, onSubscription, type MemberUpdate, type SharedChat } from "./channelStore";
 import { checkGift, onGiftPaid, onGiftRefunded, readGift } from "./giftStore";
 import { toIsoSql } from "./gifts";
@@ -69,22 +69,31 @@ export const getMiniAppLink = (param: string) => getLink("startapp", param);
 /** A link that opens the chat with the bot first. Whoever presses "Start" there can get its messages from then on */
 export const getChatLink = (param: string) => getLink("start", param);
 
-export async function createPremiumInvoice(userId: string): Promise<string> {
-  await ensureWebhook(); // without it payments can't be confirmed
-  return callBotApi<string>("createInvoiceLink", {
-    title: "Qooduq Premium",
-    description: "30 kunlik Premium obuna. Har 30 kunda avtomatik yangilanadi.",
-    payload: PAYLOAD_PREFIX + userId,
-    provider_token: "", // empty for Telegram Stars
-    currency: "XTR",
-    prices: [{ label: "Premium, 30 kun", amount: PREMIUM_STARS }],
-    subscription_period: PREMIUM_PERIOD_SECONDS,
-  });
+const INVOICES = {
+  qooduq: { title: "Qooduq Premium", description: "30 kunlik Premium obuna. Har 30 kunda avtomatik yangilanadi." },
+  ielts: { title: "IELTS Premium", description: "30 kunlik obuna. Qooduqda ham ishlaydi. Har 30 kunda avtomatik yangilanadi." },
+};
+
+/** It is the same Premium in both apps, whichever bot takes the Stars */
+export async function createPremiumInvoice(userId: string, bot: BotName = "qooduq"): Promise<string> {
+  await ensureWebhook(bot); // without it payments can't be confirmed
+  return callBotApi<string>(
+    "createInvoiceLink",
+    {
+      ...INVOICES[bot],
+      payload: PAYLOAD_PREFIX + userId,
+      provider_token: "", // empty for Telegram Stars
+      currency: "XTR",
+      prices: [{ label: "Premium, 30 kun", amount: PREMIUM_STARS }],
+      subscription_period: PREMIUM_PERIOD_SECONDS,
+    },
+    bot
+  );
 }
 
 // ─── Webhook updates ───
 
-interface Update {
+export interface Update {
   pre_checkout_query?: { id: string; from: { id: number }; invoice_payload: string };
   /** Somebody comes into a channel where the bot is an administrator, or leaves it */
   chat_member?: MemberUpdate;
@@ -109,10 +118,10 @@ interface Update {
   };
 }
 
-const SUPPORT_TEXT =
+export const SUPPORT_TEXT =
   "To'lov bo'yicha yordam: info@qooduq.uz yoki +998 77 028 0039.\n\nXabaringizda to'lov sanasi va kvitansiyadagi tranzaksiya raqamini yozing.";
 
-const TERMS_TEXT = `Qooduq Premium shartlari
+export const TERMS_TEXT = `Qooduq Premium shartlari
 
 • Narxi: ${PREMIUM_STARS} Telegram Stars (taxminan ${PREMIUM_PRICE}), 30 kunga.
 • Obuna har 30 kunda avtomatik yangilanadi.
@@ -141,8 +150,11 @@ const CLASS_TEXT = (name: string, classroom: string, isNew: boolean) =>
     isNew ? ` Birinchi darsingizdan keyin ${WELCOME_COINS} QCOIN sovg'a ham bor 🎁` : ""
   }\n\nQo'shilish uchun pastdagi tugmani bosing.`;
 
-/** Handles one update. The returned object is a Bot API call that Telegram runs for us. */
-export async function handleUpdate(update: Update): Promise<object | null> {
+/**
+ * Everything about money, which is the same for both bots. Returns undefined if the update is about something else, or else
+ * like handleUpdate()
+ */
+export async function handlePayment(update: Update): Promise<object | null | undefined> {
   const checkout = update.pre_checkout_query;
   if (checkout) {
     const gift = readGift(checkout.invoice_payload);
@@ -160,24 +172,13 @@ export async function handleUpdate(update: Update): Promise<object | null> {
     };
   }
 
-  if (update.my_chat_member) {
-    const { chat, new_chat_member } = update.my_chat_member;
-    await onMembership(update.my_chat_member);
-    await onOwnMembership(chat.username, new_chat_member.status);
-    return null;
-  }
-  if (update.chat_member) {
-    await onChannelMember(update.chat_member);
-    return null;
-  }
   if (update.subscription?.invoice_payload.startsWith(PAYLOAD_PREFIX)) {
     await onSubscription(update.subscription.invoice_payload.slice(PAYLOAD_PREFIX.length), update.subscription.state);
     return null;
   }
 
   const message = update.message;
-  if (!message) return null;
-
+  if (!message) return undefined;
   const payment = message.successful_payment;
   const gift = payment && readGift(payment.invoice_payload);
   if (gift) {
@@ -216,7 +217,26 @@ export async function handleUpdate(update: Update): Promise<object | null> {
     await onGiftRefunded(chargeId);
     return null;
   }
+  return undefined;
+}
 
+/** Handles one update. The returned object is a Bot API call that Telegram runs for us. */
+export async function handleUpdate(update: Update): Promise<object | null> {
+  const paid = await handlePayment(update);
+  if (paid !== undefined) return paid;
+  if (update.my_chat_member) {
+    const { chat, new_chat_member } = update.my_chat_member;
+    await onMembership(update.my_chat_member);
+    await onOwnMembership(chat.username, new_chat_member.status);
+    return null;
+  }
+  if (update.chat_member) {
+    await onChannelMember(update.chat_member);
+    return null;
+  }
+
+  const message = update.message;
+  if (!message) return null;
   if (message.chat.type !== "private") return null;
   await setReachable(toUserId(message.chat.id)); // somebody who writes has not blocked the bot
   if (message.story) return onStory({ ...message, story: message.story });

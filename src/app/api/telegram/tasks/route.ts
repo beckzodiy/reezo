@@ -4,6 +4,8 @@ import { lookAfterChannel, sendPremiumNotes } from "@/lib/channelStore";
 import { lookAfterClasses } from "@/lib/classStore";
 import { lookAfterDuels } from "@/lib/duelStore";
 import { warnOfLimit } from "@/lib/limitStore";
+import { lookAfterIeltsBot } from "@/lib/ielts/bot";
+import { lookAfterIelts } from "@/lib/ielts/store";
 import { lookAfterMocks } from "@/lib/mockStore";
 import { findOpenChannel } from "@/lib/openChannelStore";
 import { greetNewcomers, isFromTimer } from "@/lib/reminders";
@@ -21,6 +23,8 @@ export async function POST(request: Request) {
     if (!isMore) {
       await warnOfLimit().catch((error) => console.error("Limit error:", error));
       await findOpenChannel();
+      await lookAfterIelts();
+      await lookAfterIeltsBot().catch((error) => console.error("IELTS bot error:", error));
     }
     return NextResponse.json({ next: isMore ? "" : null });
   } catch (error) {

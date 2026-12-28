@@ -1,0 +1,440 @@
+[
+ {
+  "id": "sport",
+  "title": "Sport",
+  "parts": [
+   {
+    "title": "Part 1",
+    "questions": [
+     {
+      "text": "Do you do any sport?",
+      "most": 30,
+      "said": "Let's talk about sport. Do you do any sport?",
+      "from": 0.0,
+      "to": 3.12
+     },
+     {
+      "text": "Which sport do people in your country like most?",
+      "most": 30,
+      "from": 3.52,
+      "to": 6.48
+     },
+     {
+      "text": "Did you move more as a child than you do now?",
+      "most": 30,
+      "from": 6.88,
+      "to": 9.55
+     }
+    ]
+   },
+   {
+    "title": "Part 2",
+    "card": {
+     "topic": "Describe a sports event that you enjoyed watching.",
+     "points": [
+      "what event it was",
+      "where and with whom you watched it",
+      "what happened"
+     ],
+     "last": "and explain why you enjoyed it."
+    },
+    "questions": [
+     {
+      "text": "Describe a sports event that you enjoyed watching.",
+      "most": 120,
+      "prepare": 60,
+      "said": "Now I'm going to give you a topic, and I'd like you to talk about it for one to two minutes. First you have one minute to think about what you're going to say. Here is your topic.",
+      "from": 9.95,
+      "to": 20.11
+     }
+    ]
+   },
+   {
+    "title": "Part 3",
+    "questions": [
+     {
+      "text": "Why do so many people feel close to a team that they have never met?",
+      "most": 60,
+      "said": "We've been talking about a sports event, and I'd like to ask you one or two more general questions. Why do so many people feel close to a team that they have never met?",
+      "from": 20.51,
+      "to": 30.28
+     },
+     {
+      "text": "Should schools give more time to sport, even if there is less time for other subjects?",
+      "most": 60,
+      "from": 30.68,
+      "to": 36.02
+     }
+    ]
+   }
+  ],
+  "end": "Thank you very much. That is the end of the speaking test.",
+  "endFrom": 36.42,
+  "endTo": 40.29
+ },
+ {
+  "id": "money",
+  "title": "Money",
+  "parts": [
+   {
+    "title": "Part 1",
+    "questions": [
+     {
+      "text": "Do you usually pay in cash or by card?",
+      "most": 30,
+      "said": "Let's talk about money. Do you usually pay in cash or by card?",
+      "from": 0.0,
+      "to": 4.23
+     },
+     {
+      "text": "Are you good at saving money?",
+      "most": 30,
+      "from": 4.63,
+      "to": 6.62
+     },
+     {
+      "text": "Who taught you how to use money?",
+      "most": 30,
+      "from": 7.02,
+      "to": 9.16
+     }
+    ]
+   },
+   {
+    "title": "Part 2",
+    "card": {
+     "topic": "Describe something expensive that you would like to buy one day.",
+     "points": [
+      "what it is",
+      "how you know about it",
+      "how long you would have to save for it"
+     ],
+     "last": "and explain why you would like to have it."
+    },
+    "questions": [
+     {
+      "text": "Describe something expensive that you would like to buy one day.",
+      "most": 120,
+      "prepare": 60,
+      "said": "Now I'm going to give you a topic, and I'd like you to talk about it for one to two minutes. First you have one minute to think about what you're going to say. Here is your topic.",
+      "from": 9.56,
+      "to": 19.72
+     }
+    ]
+   },
+   {
+    "title": "Part 3",
+    "questions": [
+     {
+      "text": "Why do some people buy things that they do not really need?",
+      "most": 60,
+      "said": "We've been talking about something expensive, and I'd like to ask you one or two more general questions. Why do some people buy things that they do not really need?",
+      "from": 20.12,
+      "to": 29.83
+     },
+     {
+      "text": "Is it a good idea for parents to pay their children for helping at home?",
+      "most": 60,
+      "from": 30.23,
+      "to": 34.4
+     }
+    ]
+   }
+  ],
+  "end": "Thank you very much. That is the end of the speaking test.",
+  "endFrom": 34.8,
+  "endTo": 38.66
+ },
+ {
+  "id": "apps",
+  "title": "Apps",
+  "parts": [
+   {
+    "title": "Part 1",
+    "questions": [
+     {
+      "text": "How much time do you spend on your phone every day?",
+      "most": 30,
+      "said": "Let's talk about phones. How much time do you spend on your phone every day?",
+      "from": 0.0,
+      "to": 4.68
+     },
+     {
+      "text": "What do you use your phone for most often?",
+      "most": 30,
+      "from": 5.08,
+      "to": 7.57
+     },
+     {
+      "text": "Could you live without your phone for a week?",
+      "most": 30,
+      "from": 7.97,
+      "to": 10.49
+     }
+    ]
+   },
+   {
+    "title": "Part 2",
+    "card": {
+     "topic": "Describe an app or a website that is really useful for you.",
+     "points": [
+      "what it is",
+      "how you found it",
+      "how often you use it"
+     ],
+     "last": "and explain why it is so useful for you."
+    },
+    "questions": [
+     {
+      "text": "Describe an app or a website that is really useful for you.",
+      "most": 120,
+      "prepare": 60,
+      "said": "Now I'm going to give you a topic, and I'd like you to talk about it for one to two minutes. First you have one minute to think about what you're going to say. Here is your topic.",
+      "from": 10.89,
+      "to": 21.05
+     }
+    ]
+   },
+   {
+    "title": "Part 3",
+    "questions": [
+     {
+      "text": "How have phones changed the way that people talk to each other?",
+      "most": 60,
+      "said": "We've been talking about a useful app, and I'd like to ask you one or two more general questions. How have phones changed the way that people talk to each other?",
+      "from": 21.45,
+      "to": 30.55
+     },
+     {
+      "text": "Do you think that computers will replace teachers one day?",
+      "most": 60,
+      "from": 30.95,
+      "to": 34.47
+     }
+    ]
+   }
+  ],
+  "end": "Thank you very much. That is the end of the speaking test.",
+  "endFrom": 34.87,
+  "endTo": 38.74
+ },
+ {
+  "id": "food",
+  "title": "Food",
+  "parts": [
+   {
+    "title": "Part 1",
+    "questions": [
+     {
+      "text": "What do you usually eat in the morning?",
+      "most": 30,
+      "said": "Let's talk about food. What do you usually eat in the morning?",
+      "from": 0.0,
+      "to": 3.84
+     },
+     {
+      "text": "Can you cook?",
+      "most": 30,
+      "from": 4.24,
+      "to": 5.63
+     },
+     {
+      "text": "Do you prefer to eat at home or in a restaurant?",
+      "most": 30,
+      "from": 6.03,
+      "to": 9.04
+     }
+    ]
+   },
+   {
+    "title": "Part 2",
+    "card": {
+     "topic": "Describe a meal that you still remember.",
+     "points": [
+      "when and where you had it",
+      "who was there",
+      "what you ate"
+     ],
+     "last": "and explain why you still remember it."
+    },
+    "questions": [
+     {
+      "text": "Describe a meal that you still remember.",
+      "most": 120,
+      "prepare": 60,
+      "said": "Now I'm going to give you a topic, and I'd like you to talk about it for one to two minutes. First you have one minute to think about what you're going to say. Here is your topic.",
+      "from": 9.44,
+      "to": 19.6
+     }
+    ]
+   },
+   {
+    "title": "Part 3",
+    "questions": [
+     {
+      "text": "Why do traditional dishes matter to people?",
+      "most": 60,
+      "said": "We've been talking about a meal, and I'd like to ask you one or two more general questions. Why do traditional dishes matter to people?",
+      "from": 20.0,
+      "to": 28.02
+     },
+     {
+      "text": "Who should make sure that people eat healthy food: the government, or people themselves?",
+      "most": 60,
+      "from": 28.42,
+      "to": 33.78
+     }
+    ]
+   }
+  ],
+  "end": "Thank you very much. That is the end of the speaking test.",
+  "endFrom": 34.18,
+  "endTo": 38.05
+ },
+ {
+  "id": "work",
+  "title": "Work",
+  "parts": [
+   {
+    "title": "Part 1",
+    "questions": [
+     {
+      "text": "Do you work, or are you a student?",
+      "most": 30,
+      "said": "Let's talk about what you do. Do you work, or are you a student?",
+      "from": 0.0,
+      "to": 3.94
+     },
+     {
+      "text": "What do you like about it?",
+      "most": 30,
+      "from": 4.34,
+      "to": 6.25
+     },
+     {
+      "text": "Would you like to work with other people or alone?",
+      "most": 30,
+      "from": 6.65,
+      "to": 9.69
+     }
+    ]
+   },
+   {
+    "title": "Part 2",
+    "card": {
+     "topic": "Describe a job that you would like to have in the future.",
+     "points": [
+      "what the job is",
+      "what you would have to learn for it",
+      "what a normal day would be like"
+     ],
+     "last": "and explain why you would like to do it."
+    },
+    "questions": [
+     {
+      "text": "Describe a job that you would like to have in the future.",
+      "most": 120,
+      "prepare": 60,
+      "said": "Now I'm going to give you a topic, and I'd like you to talk about it for one to two minutes. First you have one minute to think about what you're going to say. Here is your topic.",
+      "from": 10.09,
+      "to": 20.25
+     }
+    ]
+   },
+   {
+    "title": "Part 3",
+    "questions": [
+     {
+      "text": "What is more important in a job, a high salary or interesting work?",
+      "most": 60,
+      "said": "We've been talking about jobs, and I'd like to ask you one or two more general questions. What is more important in a job, a high salary or interesting work?",
+      "from": 20.65,
+      "to": 30.74
+     },
+     {
+      "text": "Will people work less in the future than they do today?",
+      "most": 60,
+      "from": 31.14,
+      "to": 34.36
+     }
+    ]
+   }
+  ],
+  "end": "Thank you very much. That is the end of the speaking test.",
+  "endFrom": 34.76,
+  "endTo": 38.63
+ },
+ {
+  "id": "cities",
+  "title": "Cities",
+  "parts": [
+   {
+    "title": "Part 1",
+    "questions": [
+     {
+      "text": "Have you visited many places in your country?",
+      "most": 30,
+      "said": "Let's talk about places. Have you visited many places in your country?",
+      "from": 0.0,
+      "to": 4.78
+     },
+     {
+      "text": "Do you prefer big cities or small towns?",
+      "most": 30,
+      "from": 5.18,
+      "to": 8.12
+     },
+     {
+      "text": "How do you usually get around in your town?",
+      "most": 30,
+      "from": 8.52,
+      "to": 11.16
+     }
+    ]
+   },
+   {
+    "title": "Part 2",
+    "card": {
+     "topic": "Describe a city that you would like to visit.",
+     "points": [
+      "where it is",
+      "what you know about it",
+      "what you would do there"
+     ],
+     "last": "and explain why you would like to go there."
+    },
+    "questions": [
+     {
+      "text": "Describe a city that you would like to visit.",
+      "most": 120,
+      "prepare": 60,
+      "said": "Now I'm going to give you a topic, and I'd like you to talk about it for one to two minutes. First you have one minute to think about what you're going to say. Here is your topic.",
+      "from": 11.56,
+      "to": 21.72
+     }
+    ]
+   },
+   {
+    "title": "Part 3",
+    "questions": [
+     {
+      "text": "What makes a city a good place to live in?",
+      "most": 60,
+      "said": "We've been talking about cities, and I'd like to ask you one or two more general questions. What makes a city a good place to live in?",
+      "from": 22.12,
+      "to": 30.27
+     },
+     {
+      "text": "How do tourists change the places that they visit?",
+      "most": 60,
+      "from": 30.67,
+      "to": 33.9
+     }
+    ]
+   }
+  ],
+  "end": "Thank you very much. That is the end of the speaking test.",
+  "endFrom": 34.3,
+  "endTo": 38.17
+ }
+]

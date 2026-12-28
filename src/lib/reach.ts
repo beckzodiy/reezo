@@ -11,7 +11,7 @@ function d1() {
 }
 
 /** SQL for the students (users u) who have an open chat with the bot, as far as it knows */
-export const IS_REACHABLE = `u.id LIKE 'tg-%' AND u.status = 'active' AND NOT EXISTS (SELECT 1 FROM unreachable WHERE userId = u.id)`;
+export const IS_REACHABLE = `u.id LIKE 'tg-%' AND u.status = 'active' AND u.onlyIelts = 0 AND NOT EXISTS (SELECT 1 FROM unreachable WHERE userId = u.id)`;
 
 /** SQL for the students (users u) who don't want messages that they have not asked for */
 export const IS_SILENT = "coalesce((SELECT reminders FROM profiles WHERE userId = u.id), 1) = 0";
@@ -81,7 +81,7 @@ const AT_ONCE = 8;
  */
 export async function checkReach(after: string): Promise<{ next: string | null }> {
   const { results } = await d1()
-    .prepare("SELECT id FROM users WHERE id LIKE 'tg-%' AND id > ? AND status = 'active' ORDER BY id LIMIT ?")
+    .prepare("SELECT id FROM users WHERE id LIKE 'tg-%' AND id > ? AND status = 'active' AND onlyIelts = 0 ORDER BY id LIMIT ?")
     .bind(after, LOOK_AT)
     .all<{ id: string }>();
   const reachable: string[] = [];

@@ -42,6 +42,7 @@ import {
   type WritingMarks,
   type WritingWork,
 } from "./mock";
+import { tellIeltsStudent } from "./ielts/bot";
 import { getPremiumUntil } from "./payments";
 import { IS_REACHABLE, writeTo } from "./reach";
 import { countFriends } from "./referralStore";
@@ -388,11 +389,15 @@ export async function startSpeaking(user: User, id: string, pageId: string): Pro
 /** Letters of base64 in one row. A row of D1 holds 2 MB */
 const PIECE_LENGTH = 1_500_000;
 
+/** Whether a piece of a recording looks as it should: base64, and not too long */
+export const isVoice = (type: string, data: string) =>
+  data !== "" && data.length <= PIECE_LENGTH && !/[^A-Za-z0-9+/=]/.test(data.slice(0, 200)) && /^audio\/[\w.+-]+(;\s*codecs=[\w."-]+)?$/.test(type);
+
 /** Keeps a piece of an answer. Sending it twice does no harm */
 export async function saveVoice(user: User, id: string, question: number, piece: number, type: string, data: string, isLast: boolean) {
   const row = await find(user.id, id);
   if (!row || row.status !== "speaking" || Date.now() > row.speakAt! + SPEAK_MOST_MS + LATE_MS) return false;
-  if (!data || data.length > PIECE_LENGTH || /[^A-Za-z0-9+/=]/.test(data.slice(0, 200)) || !/^audio\/[\w.+-]+(;\s*codecs=[\w."-]+)?$/.test(type)) return false;
+  if (!isVoice(type, data)) return false;
   await d1()
     .prepare("INSERT OR REPLACE INTO mock_voices (attemptId, question, piece, type, data) VALUES (?, ?, ?, ?, ?)")
     .bind(id, question, piece, type, data)
@@ -428,7 +433,7 @@ const MOST_TRIES = 30;
 /** Answers that are written down in one call. Each is a request, and Cloudflare allows 50 */
 const HEARD_AT_ONCE = 3;
 
-const loadVoices = async (id: string, questions: number[]): Promise<Voice[]> => {
+export const loadVoices = async (id: string, questions: number[]): Promise<Voice[]> => {
   const { results } = await d1()
     .prepare(`SELECT question, type, data FROM mock_voices WHERE attemptId = ? AND question IN (${questions.map(() => "?").join()}) ORDER BY question, piece`)
     .bind(id, ...questions)
@@ -439,9 +444,9 @@ const loadVoices = async (id: string, questions: number[]): Promise<Voice[]> => 
   });
 };
 
-const SILENT: Heard = { text: "", seconds: 0, pauses: 0 };
+export const SILENT: Heard = { text: "", seconds: 0, pauses: 0 };
 /** A phone whose microphone has failed sends a few letters, see sendVoice() */
-const NO_SOUND = 100;
+export const NO_SOUND = 100;
 
 /** Writes down the next answers. When all are there, it marks them. Returns null until then */
 async function markSpeaking(row: Row): Promise<SpeakingMarks | null> {
@@ -578,7 +583,7 @@ async function closeIfMarked(row: Row): Promise<Row> {
   const done = await change(row, "status = 'done', doneAt = ?", Date.now());
   if (done.status !== "done") return done;
   const { overall } = toResult(done);
-  tell([done.userId], {
+  tellResult(done.userId, {
     sticker: "love",
     text: `IELTS mock imtihoningiz natijasi tayyor 📄\n\n${overall === null ? "Speaking topshirilmagani uchun umumiy ball chiqmadi, qolgan ballaringiz ilovada." : `Umumiy ball: ${overall.toFixed(1)}. Har bir bo'lim balli va izohlar ilovada.`}`,
     button: "Natijani ko'rish",
@@ -597,6 +602,18 @@ function tell(userIds: string[], message: Message) {
       if (!id.startsWith("tg-")) continue;
       await writeTo(id, (chat) => sendMessage(chat, message, stickers, isNight())).catch((error) => console.error("Mock message error:", error));
     }
+  };
+  getRequestContext().ctx.waitUntil(write());
+}
+
+/** The bot of the IELTS app writes to those who use it, and otherwise the one of Qooduq */
+function tellResult(userId: string, message: Message) {
+  const write = async () => {
+    const isTold = await tellIeltsStudent(userId, { text: message.text.replace(" 📄", ""), button: message.button, page: "mock" }, isNight()).catch((error) => {
+      console.error("IELTS message error:", error);
+      return false;
+    });
+    if (!isTold) tell([userId], message);
   };
   getRequestContext().ctx.waitUntil(write());
 }

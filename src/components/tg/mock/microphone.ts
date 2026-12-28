@@ -48,8 +48,8 @@ const toBase64 = (blob: Blob) =>
     reader.readAsDataURL(blob);
   });
 
-/** Sends an answer, again and again until it has arrived or nobody waits for it any more */
-export async function sendVoice(send: Send, attemptId: string, question: number, voice: Blob, isGone: () => boolean): Promise<void> {
+/** Sends an answer to `path`, again and again until it has arrived or nobody waits for it any more */
+export async function sendVoice(send: Send, path: string, question: number, voice: Blob, isGone: () => boolean): Promise<void> {
   // Something has to arrive for every question, even if the microphone has failed
   const data = (voice.size ? await toBase64(voice) : "") || "AAAA";
   const type = encodeURIComponent((voice.type || "audio/webm").replace(/\s/g, ""));
@@ -57,7 +57,7 @@ export async function sendVoice(send: Send, attemptId: string, question: number,
   for (let piece = 0; piece < count && !isGone(); ) {
     const body = new Blob([data.slice(piece * PIECE, (piece + 1) * PIECE)], { type: "text/plain" });
     try {
-      await send(`/api/mock/${attemptId}/voice/${question}?type=${type}&piece=${piece}&last=${piece === count - 1 ? 1 : 0}`, "PUT", body);
+      await send(`${path}/${question}?type=${type}&piece=${piece}&last=${piece === count - 1 ? 1 : 0}`, "PUT", body);
       piece++;
     } catch {
       await new Promise((resolve) => setTimeout(resolve, RETRY_MS));

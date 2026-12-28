@@ -8,7 +8,7 @@ const SALT = "qooduq_secret_salt";
 const COOKIE_NAME = "qooduq_auth_token";
 const SESSION_SECONDS = 60 * 60 * 24 * 30; // 30 days
 
-export function requireSecret(name: "AUTH_SECRET" | "ADMIN_PASSWORD" | "TELEGRAM_BOT_TOKEN"): string {
+export function requireSecret(name: "AUTH_SECRET" | "ADMIN_PASSWORD" | "TELEGRAM_BOT_TOKEN" | "IELTS_BOT_TOKEN"): string {
   const value = getRequestContext().env[name];
   if (!value) throw new Error(`${name} secret is not set`);
   return value;

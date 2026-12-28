@@ -1,5 +1,4 @@
-import { requireSecret } from "./auth";
-import { toUserId } from "./botApi";
+import { getBotToken, toUserId, type BotName } from "./botApi";
 import { insertOrTouchUser, User } from "./db";
 import { fromBase64Url, hmacSha256, sameBytes, toHex } from "./crypto";
 import { NO_NAME } from "./profile";
@@ -11,6 +10,8 @@ export interface TelegramProfile {
   photoUrl?: string;
   /** What stood behind "startapp=" in the link that has opened the Mini App */
   startParam?: string;
+  /** The bot that has opened the Mini App may write to the student */
+  canWrite?: boolean;
 }
 
 const MAX_DATA_AGE = 60 * 60 * 24; // seconds
@@ -18,21 +19,21 @@ const ISSUER = "https://oauth.telegram.org";
 
 /** The Client ID of Telegram Login is the bot's id: the part of its token before the colon. */
 export function getBotId(): string {
-  return requireSecret("TELEGRAM_BOT_TOKEN").split(":")[0];
+  return getBotToken("qooduq").split(":")[0];
 }
 
 /**
  * Reads data that Telegram gave to the Mini App. Returns null if Telegram has not signed it, or long ago.
  * https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app
  */
-async function readSignedData(data: string): Promise<URLSearchParams | null> {
+async function readSignedData(data: string, bot: BotName = "qooduq"): Promise<URLSearchParams | null> {
   const params = new URLSearchParams(data);
   const hash = params.get("hash");
   params.delete("hash");
   if (!hash) return null;
 
   const checkString = Array.from(params, ([key, value]) => `${key}=${value}`).sort().join("\n");
-  const key = await hmacSha256("WebAppData", requireSecret("TELEGRAM_BOT_TOKEN"));
+  const key = await hmacSha256("WebAppData", getBotToken(bot));
   const expected = toHex(await hmacSha256(key, checkString));
   const encoder = new TextEncoder();
   if (!sameBytes(encoder.encode(expected), encoder.encode(hash))) return null;
@@ -41,8 +42,8 @@ async function readSignedData(data: string): Promise<URLSearchParams | null> {
   return age < MAX_DATA_AGE ? params : null;
 }
 
-export async function verifyInitData(initData: string): Promise<TelegramProfile | null> {
-  const params = await readSignedData(initData);
+export async function verifyInitData(initData: string, bot?: BotName): Promise<TelegramProfile | null> {
+  const params = await readSignedData(initData, bot);
   const user = JSON.parse(params?.get("user") || "null");
   if (!Number.isSafeInteger(user?.id)) return null;
   return {
@@ -51,6 +52,7 @@ export async function verifyInitData(initData: string): Promise<TelegramProfile 
     username: user.username,
     photoUrl: user.photo_url,
     startParam: params?.get("start_param") ?? undefined,
+    canWrite: user.allows_write_to_pm === true,
   };
 }
 
@@ -112,8 +114,8 @@ export async function verifyIdToken(idToken: string): Promise<TelegramProfile | 
   };
 }
 
-/** Finds the account of a verified Telegram user, creating it on the first visit. */
-export function loginTelegramUser(profile: TelegramProfile): Promise<User> {
+/** Finds the account of a verified Telegram user, creating it on the first visit. Both apps have the same accounts. */
+export function loginTelegramUser(profile: TelegramProfile, bot: BotName = "qooduq"): Promise<User> {
   const now = new Date().toISOString();
   return insertOrTouchUser({
     id: toUserId(profile.id),
@@ -122,12 +124,13 @@ export function loginTelegramUser(profile: TelegramProfile): Promise<User> {
     name: profile.name || NO_NAME,
     role: "student",
     status: "active",
-    course: "General English",
+    course: bot === "ielts" ? "IELTS" : "General English",
     notes: profile.username ? `Telegram: @${profile.username}` : "Telegram",
     createdAt: now,
     lastLogin: now,
     completedLessons: [],
     photoUrl: profile.photoUrl?.startsWith("https://") ? profile.photoUrl : null,
     telegram: profile.username ?? null,
+    onlyIelts: bot === "ielts" ? 1 : 0,
   });
 }

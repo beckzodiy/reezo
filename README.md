@@ -130,6 +130,7 @@ npx wrangler d1 migrations apply qooduq-db --remote
 openssl rand -hex 32 | npx wrangler pages secret put AUTH_SECRET --project-name qooduq
 npx wrangler pages secret put ADMIN_PASSWORD --project-name qooduq
 npx wrangler pages secret put TELEGRAM_BOT_TOKEN --project-name qooduq
+npx wrangler pages secret put IELTS_BOT_TOKEN --project-name qooduq   # IELTS ilovasining boti, bo'lmasa ham sayt ishlaydi
 ```
 
 Admin logini `admin`, paroli — `ADMIN_PASSWORD`. Secret o'zgartirilgach, saytni qayta deploy qiling. `AUTH_SECRET` almashsa, hamma qaytadan kiradi.
@@ -451,6 +452,31 @@ Asosiy sahifadagi "Video darslar" qatori faqat Premium o'quvchilarga ochiladi va
 - Shartlar to'lovdan oldin yana tekshiriladi. Pul qaytarilsa, sovg'a tugaydi, ism ham o'chadi. Olgan hisob shu orada o'chirilgan bo'lsa, bot Stars'ni o'zi qaytaradi.
 
 O'quvchini to'xtatish uchun admin panelda uni **bloklang**: o'chirilgan Telegram hisobi keyingi kirishda qayta yaratiladi.
+
+---
+
+## 📐 IELTS ilovasi (`/ielts`)
+
+Alohida bot uchun ikkinchi Mini App: faqat IELTS, o'yinsiz va bezaksiz. Manzili `https://qooduq.beckzodiy.com/ielts`, unga hech qayerdan havola yo'q va qidiruv tizimlari uni ko'rsatmaydi. Repozitoriy ochiq bo'lgani uchun manzil sir emas, lekin Telegram imzosisiz ilova hech narsa ko'rsatmaydi.
+
+**Botni ulash:**
+
+1. [@BotFather](https://t.me/BotFather) da `/newbot`, keyin **Bot Settings** → **Configure Mini App** → **Enable Mini App** → `https://qooduq.beckzodiy.com/ielts`.
+2. Tokenni Cloudflare'da saqlang: **Workers & Pages** → **qooduq** → **Settings** → **Variables and Secrets** → `IELTS_BOT_TOKEN` (turi: Secret), yoki `npx wrangler pages secret put IELTS_BOT_TOKEN --project-name qooduq`. Tokenni kodga yoki chatga yozmang: u bilan istalgan o'quvchi, hatto admin nomidan kirish mumkin.
+3. Saytni qayta deploy qiling.
+
+Qolganini bot o'zi sozlaydi (`src/lib/ielts/bot.ts`): webhook, menyu tugmasi, buyruqlar va, bo'sh bo'lsa, tavsif. Taymer buni 10 daqiqa ichida qiladi va har kuni tekshirib turadi.
+
+**Qooduq bilan umumiy:**
+
+- Hisob bitta, chunki Telegram ikkala botga ham bir xil ID beradi. Faqat IELTS ilovasini ochgan o'quvchi (`users.onlyIelts = 1`) Qooduqning reytingida, eslatmalarida va ommaviy xabarlarida qatnashmaydi. Qooduqni ochishi bilan u yerda ham oddiy o'quvchi bo'ladi.
+- Premium bitta: qaysi botda olinsa ham, ikkalasida ishlaydi. Pulni qaytarish (`refundStarPayment`) faqat to'lovni olgan bot tokeni bilan ishlaydi.
+- Mock imtihon, uning qoidalari va natijalari bir xil. Natija haqida IELTS boti yozadi, u yerda chat bo'lmasa, Qooduq boti.
+- Taklif qilingan do'stlar ikkala ilovada ham hisoblanadi.
+
+**Mashqlar:** Listening (4 qism) va Reading (6 matn) cheklanmagan. Writing (10 mavzu) va Speaking (6 suhbat) ni AI baholaydi: 7 kunda 1 marta bepul, Premium bilan kuniga 3 marta. Hammaga kuniga jami 20 ta baho: Workers AI'ning bepul limiti (10 000 neuron) mock imtihonlarga ham yetishi kerak. Sonlar `src/lib/ielts/index.ts` da. Speaking ovozlari baho qo'yilgach o'chiriladi, tashlab ketilganlari bir soatdan keyin.
+
+Matnlar `src/lib/ielts` da, audiolar `public/ielts` da. Matn o'zgarsa: `uv run scripts/ielts.py`. Ko'rinishi haqida: [docs/design/ielts.md](docs/design/ielts.md).
 
 ---
 

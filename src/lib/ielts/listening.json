@@ -1,0 +1,843 @@
+[
+ {
+  "id": "climbing",
+  "title": "Joining a climbing centre",
+  "voices": {
+   "woman": "sandra",
+   "man": "daniel"
+  },
+  "script": [
+   [
+    "narrator",
+    "Part 1. You will hear a man phoning a climbing centre, because he would like to learn to climb. First, you have some time to look at questions 1 to 5."
+   ],
+   20,
+   [
+    "narrator",
+    "Now listen carefully, and answer questions 1 to 5."
+   ],
+   1.5,
+   [
+    "woman",
+    "Good morning, Northgate Climbing Centre. How can I help you?"
+   ],
+   [
+    "man",
+    "Hello. I've never climbed before, but I'd like to learn. Could you tell me a bit about how it works?"
+   ],
+   [
+    "woman",
+    "Of course. First of all, do you know where we are?"
+   ],
+   [
+    "man",
+    "I think so. You're behind the station, aren't you?"
+   ],
+   [
+    "woman",
+    "We used to be. We moved last spring, and now we're in Mill Lane. If you come by bus, get off opposite the library. It's two minutes on foot from there. Most people still get off at the station, and then they have a long walk."
+   ],
+   [
+    "man",
+    "Opposite the library. Good. And do you have something for beginners?"
+   ],
+   [
+    "woman",
+    "Yes, we have a course for beginners. The one on Tuesday evenings is already full, I'm afraid, but there's another one that starts next month, and that's on Thursdays, from seven to half past eight."
+   ],
+   [
+    "man",
+    "Thursdays would be fine. And how long does the course go on for?"
+   ],
+   [
+    "woman",
+    "It was eight weeks in the past, but people found that hard to fit in, so now it's six weeks. You learn just as much."
+   ],
+   [
+    "man",
+    "And what does it cost?"
+   ],
+   [
+    "woman",
+    "The normal price is ninety pounds. But if you book this week, it's only seventy-five."
+   ],
+   [
+    "man",
+    "Seventy-five. That sounds fair. Do I have to buy any equipment for that?"
+   ],
+   [
+    "woman",
+    "No, not for the course. Shoes and ropes are all here, and you don't pay anything for them. The only thing we ask you to bring is a small padlock. There are lockers in the changing rooms, but they don't have keys."
+   ],
+   [
+    "man",
+    "A padlock. Right, I'll remember that."
+   ],
+   1.5,
+   [
+    "narrator",
+    "Before you hear the rest of the conversation, you have some time to look at questions 6 to 10."
+   ],
+   20,
+   [
+    "narrator",
+    "Now listen, and answer questions 6 to 10."
+   ],
+   1.5,
+   [
+    "man",
+    "Well, I'd like to book a place, if I may."
+   ],
+   [
+    "woman",
+    "Lovely. Let me take some details. What's your name, please?"
+   ],
+   [
+    "man",
+    "It's Martin Kessell."
+   ],
+   [
+    "woman",
+    "Could you spell your surname for me?"
+   ],
+   [
+    "man",
+    "Yes, it's K, E, double S, E, double L."
+   ],
+   [
+    "woman",
+    "Thank you. And a phone number? A mobile would be best."
+   ],
+   [
+    "man",
+    "It's oh, double seven, double oh, nine double oh, three one eight."
+   ],
+   [
+    "woman",
+    "So that's nine hundred, three one eight at the end. Great. Now, I have to ask you about your health. Is there anything that we should know? Any problems with your heart, or your back?"
+   ],
+   [
+    "man",
+    "No, nothing like that. I did hurt my shoulder two years ago, when I was playing tennis. It's all right now, but I should probably mention it."
+   ],
+   [
+    "woman",
+    "I'll make a note of it, and please tell your trainer as well. Next question: how did you hear about us? Was it our website?"
+   ],
+   [
+    "man",
+    "I did look at the website this morning. But it was a colleague who told me about you. She comes here every weekend."
+   ],
+   [
+    "woman",
+    "That's nice to hear. Now, the first evening of the course is the twenty-first of January. But we like everybody to come in once before that, just to look round and try on the shoes. Would the twelfth suit you?"
+   ],
+   [
+    "man",
+    "I'm away on the twelfth. What about two days later, the fourteenth?"
+   ],
+   [
+    "woman",
+    "The fourteenth of January. Yes, that's fine. Come at any time after four."
+   ],
+   [
+    "man",
+    "Perfect. Thank you very much for your help."
+   ],
+   [
+    "woman",
+    "You're welcome. See you then!"
+   ],
+   1.5,
+   [
+    "narrator",
+    "That is the end of Part 1."
+   ],
+   1
+  ],
+  "groups": [
+   {
+    "kind": "gap",
+    "task": [
+     "Complete the notes below.",
+     "Write ONE WORD AND/OR A NUMBER for each answer."
+    ],
+    "title": "Northgate Climbing Centre",
+    "items": [
+     {
+      "ask": "# Getting there"
+     },
+     {
+      "ask": "Get off the bus opposite the ___",
+      "answer": "library"
+     },
+     {
+      "ask": "# Course for beginners"
+     },
+     {
+      "ask": "Day: ___ evenings",
+      "answer": "Thursday/Thursdays"
+     },
+     {
+      "ask": "Length: ___ weeks",
+      "answer": "6/six"
+     },
+     {
+      "ask": "Price if booked this week: £ ___",
+      "answer": "75/seventy-five/seventy five"
+     },
+     {
+      "ask": "Shoes and ropes are free, but bring a ___",
+      "answer": "padlock"
+     }
+    ]
+   },
+   {
+    "kind": "gap",
+    "task": [
+     "Complete the notes below.",
+     "Write ONE WORD AND/OR A NUMBER for each answer."
+    ],
+    "title": "Booking",
+    "items": [
+     {
+      "ask": "Name: Martin ___",
+      "answer": "Kessell"
+     },
+     {
+      "ask": "Mobile: 07700 900 ___",
+      "answer": "318"
+     },
+     {
+      "ask": "Health: once hurt his ___",
+      "answer": "shoulder"
+     },
+     {
+      "ask": "Heard about the centre from a ___",
+      "answer": "colleague"
+     },
+     {
+      "ask": "First visit: ___ January",
+      "answer": "14/14th/fourteenth"
+     }
+    ]
+   }
+  ],
+  "seconds": 277.75
+ },
+ {
+  "id": "marathon",
+  "title": "Helpers at a city marathon",
+  "voices": {
+   "guide": "guide"
+  },
+  "script": [
+   [
+    "narrator",
+    "Part 2. You will hear a man talking to a group of people who are going to help at a city marathon. First, you have some time to look at questions 11 to 15."
+   ],
+   25,
+   [
+    "narrator",
+    "Now listen carefully, and answer questions 11 to 15."
+   ],
+   1.5,
+   [
+    "guide",
+    "Good evening, everybody, and thank you for giving us your Sunday. Without you there would be no marathon. I can see some faces from last year, so let me begin with what has changed. We still expect about nine thousand runners, and the first of them will set off at half past eight, as always. But you'll remember that we used to start at the old harbour. The bridge there is being repaired, so this year the race begins at the football stadium. Please don't go to the harbour out of habit, because you'll be all alone there."
+   ],
+   0.8,
+   [
+    "guide",
+    "Now, the times. The gates open for the runners at half past seven. Your team leaders will be in the stadium from quarter past six. The rest of you can sleep a little longer, but we do need everyone by quarter to seven, because that's when your leader explains the day, and we can't do that twice."
+   ],
+   0.8,
+   [
+    "guide",
+    "People always ask what they should wear. Whatever keeps you warm. In the past you had yellow jackets from us, but the police wear yellow too, and visitors kept asking you the way to the airport. So this time everyone gets an orange cap. Please keep it on, even if you don't like the colour, so that runners can see from far away that you belong to us. We don't have name badges any more. Nobody ever read them."
+   ],
+   0.8,
+   [
+    "guide",
+    "One serious point. Runners do get ill, and it may happen right in front of you. I know that you'll want to do something at once, to bring them some water, or to walk with them to the medical tent. Please do neither. Somebody who is ill should not drink before a doctor has seen them, and should not be moved. What you do is ring the control room. The number is printed inside your cap, and a doctor on a bicycle will be there in three minutes."
+   ],
+   0.8,
+   [
+    "guide",
+    "And when it's all over? In other years we all had a hot meal together, but the stadium kitchen is closed on Sundays, so I'm afraid that isn't possible. What we can offer you is this: next year you may run the marathon yourselves without paying for your place. And if you'd like one of the T-shirts, they're ten pounds at the shop, for you as for everyone else."
+   ],
+   1.5,
+   [
+    "narrator",
+    "Before you hear the rest of the talk, you have some time to look at questions 16 to 20."
+   ],
+   25,
+   [
+    "narrator",
+    "Now listen, and answer questions 16 to 20."
+   ],
+   1.5,
+   [
+    "guide",
+    "So, let's look at the teams. On the back of your letter there's a colour, and that's your team."
+   ],
+   0.5,
+   [
+    "guide",
+    "The blue team stays inside the stadium, under the main stand. Before the race, nine thousand people will leave their things with you, their clothes, phones and keys, and four hours later they'll all want them back at the same moment. Put everything in the order of the runners' numbers, and you'll have no trouble."
+   ],
+   0.5,
+   [
+    "guide",
+    "If you're in the green team, you'll stand where the small streets along the river meet the course. We've written to everybody who lives there, but there's always someone who has forgotten that the road is closed, and who has to be at work in ten minutes. Be friendly, and show them another way round."
+   ],
+   0.5,
+   [
+    "guide",
+    "The red team will be out on the course, between kilometre five and kilometre thirty-five. The scouts have the tables with the water this year, so that's not your job. You come after them. Nine thousand people throw away an awful lot of cups, and the road has to be clean again before the first bus comes at three o'clock."
+   ],
+   0.5,
+   [
+    "guide",
+    "White team, you're the last people that the runners see before they start. Every runner has a number, with a little chip on the back that measures the time. It has to be on the chest. If it's on a leg, or in a pocket, the runner won't get a time at all, so look at every single one of them."
+   ],
+   0.5,
+   [
+    "guide",
+    "And finally, the silver team. You have the nicest job of all. You'll be just behind the finishing line, and whoever comes across it, first or last, gets something bright and heavy round the neck from you. Last year some of you cried more than the runners did."
+   ],
+   0.8,
+   [
+    "guide",
+    "Right. If there are any questions, I'll be here until nine."
+   ],
+   1.5,
+   [
+    "narrator",
+    "That is the end of Part 2."
+   ],
+   1
+  ],
+  "groups": [
+   {
+    "kind": "pick",
+    "task": [
+     "Choose the correct letter, A, B or C."
+    ],
+    "items": [
+     {
+      "ask": "What is different about this year's marathon?",
+      "options": [
+       "It starts in another place.",
+       "It has fewer runners.",
+       "It starts at another time."
+      ],
+      "answer": "A"
+     },
+     {
+      "ask": "When do most of the helpers have to be there?",
+      "options": [
+       "at 6.15",
+       "at 6.45",
+       "at 7.30"
+      ],
+      "answer": "B"
+     },
+     {
+      "ask": "What will all the helpers wear?",
+      "options": [
+       "a yellow jacket",
+       "an orange cap",
+       "a name badge"
+      ],
+      "answer": "B"
+     },
+     {
+      "ask": "What should helpers do if a runner is ill?",
+      "options": [
+       "bring some water",
+       "go to the medical tent",
+       "make a phone call"
+      ],
+      "answer": "C"
+     },
+     {
+      "ask": "What will the helpers get?",
+      "options": [
+       "a hot meal",
+       "a free place in the next race",
+       "a T-shirt"
+      ],
+      "answer": "B"
+     }
+    ]
+   },
+   {
+    "kind": "list",
+    "task": [
+     "What will each team do?",
+     "Choose FIVE answers from the box and write the correct letter, A–G."
+    ],
+    "title": "Jobs",
+    "choices": [
+     "hand out water",
+     "look after bags",
+     "send drivers another way",
+     "give out medals",
+     "clear away rubbish",
+     "play music",
+     "check numbers"
+    ],
+    "items": [
+     {
+      "ask": "blue team",
+      "answer": "B"
+     },
+     {
+      "ask": "green team",
+      "answer": "C"
+     },
+     {
+      "ask": "red team",
+      "answer": "E"
+     },
+     {
+      "ask": "white team",
+      "answer": "G"
+     },
+     {
+      "ask": "silver team",
+      "answer": "D"
+     }
+    ]
+   }
+  ],
+  "seconds": 358.32
+ },
+ {
+  "id": "scooters",
+  "title": "A project on electric scooters",
+  "voices": {
+   "tutor": "tutor",
+   "maya": "maya",
+   "tom": "tom"
+  },
+  "script": [
+   [
+    "narrator",
+    "Part 3. You will hear two students, called Maya and Tom, talking to their tutor about a project on electric scooters. First, you have some time to look at questions 21 to 26."
+   ],
+   30,
+   [
+    "narrator",
+    "Now listen carefully, and answer questions 21 to 26."
+   ],
+   1.5,
+   [
+    "tutor",
+    "Come in, both of you. So, the electric scooters. You've finished your survey, haven't you? How did it go?"
+   ],
+   [
+    "maya",
+    "Really well. We asked two hundred people who had just parked one."
+   ],
+   [
+    "tutor",
+    "And did you learn anything that you didn't know before?"
+   ],
+   [
+    "tom",
+    "We did. Everybody thinks of scooters as something for teenagers. But more than half of the people we met were over thirty, and on their way to work. I wasn't expecting that at all."
+   ],
+   [
+    "maya",
+    "Neither was I. Then we counted the helmets. Hardly anyone had one. But we'd read about that in every single article, so it was no news to us."
+   ],
+   [
+    "tom",
+    "And most people said that it was too expensive, which is what people always say. The interesting question was the last one: how would you have gone if there had been no scooter?"
+   ],
+   [
+    "maya",
+    "I was sure they'd say by car. That's what the companies tell us, that scooters keep cars off the road. But nearly all of them would simply have walked."
+   ],
+   [
+    "tom",
+    "We thought we'd made a mistake. We went through the numbers twice."
+   ],
+   [
+    "tutor",
+    "That's an excellent result. Now, in your plan you wanted to interview one of the scooter companies. I didn't find that in your draft."
+   ],
+   [
+    "tom",
+    "No, we've taken it out. It wasn't that they didn't want to talk to us. They answered the same day, and they gave us a whole hour."
+   ],
+   [
+    "maya",
+    "But whatever we asked, we got a sentence from their advertising. There was nothing in it that we could use."
+   ],
+   [
+    "tutor",
+    "I see. Well, let's look at your draft. I've read the introduction. The length is right, and I enjoyed the part about the first scooters, with all the dates. But I was on page four before I understood what you wanted to find out. Put your question at the very beginning."
+   ],
+   [
+    "maya",
+    "All right. We'll do that."
+   ],
+   [
+    "tutor",
+    "And how are you going to present your results next week?"
+   ],
+   [
+    "maya",
+    "We'd love to show a short film. We've got some great pictures of the city centre."
+   ],
+   [
+    "tutor",
+    "You only have ten minutes, and a film would take up half of that."
+   ],
+   [
+    "tom",
+    "Then what about a table with all the figures?"
+   ],
+   [
+    "maya",
+    "People would have to read it, and then nobody listens. I'd rather take a map of the city and mark every scooter that we found. Then everyone sees at once that they're all in the centre, and none in the suburbs, where people really need them."
+   ],
+   [
+    "tutor",
+    "Yes, do that. That's much stronger than a table."
+   ],
+   [
+    "tom",
+    "Good. I like that too."
+   ],
+   [
+    "tutor",
+    "Is there anything that worries you about the talk, Tom?"
+   ],
+   [
+    "tom",
+    "Not the speaking. I've given talks without notes before. And I quite like it when people ask questions. But we've got sixty pages of material, and I'd like to keep all of it. I just can't decide what to throw out."
+   ],
+   [
+    "tutor",
+    "That's a good problem to have."
+   ],
+   1.5,
+   [
+    "narrator",
+    "Before you hear the rest of the conversation, you have some time to look at questions 27 to 30."
+   ],
+   20,
+   [
+    "narrator",
+    "Now listen, and answer questions 27 to 30."
+   ],
+   1.5,
+   [
+    "tutor",
+    "Let's go through your sources quickly. What about the report by the city council?"
+   ],
+   [
+    "tom",
+    "It's very clear, and it has some nice photographs. But they counted the scooters in twenty nineteen."
+   ],
+   [
+    "maya",
+    "There were three hundred of them then. Now there are four thousand. You can't really use those figures today."
+   ],
+   [
+    "tom",
+    "No, you can't."
+   ],
+   [
+    "tutor",
+    "And Hansen's book? It's on every reading list."
+   ],
+   [
+    "maya",
+    "It's a pleasure to read. But before he wrote it, he was the director of a scooter company for ten years."
+   ],
+   [
+    "tom",
+    "And you notice it. He writes a whole chapter about clean air, and one line about accidents."
+   ],
+   [
+    "maya",
+    "Exactly. He only tells you one side."
+   ],
+   [
+    "tutor",
+    "Good, you should say that in your text. Then there's the article in Transport Today."
+   ],
+   [
+    "tom",
+    "I was so pleased when I found it, because it's only a month old. But when I read it, I had the feeling that I knew it already."
+   ],
+   [
+    "maya",
+    "It takes its numbers from the council, and its ideas from Hansen. There isn't a single new thought in it."
+   ],
+   [
+    "tom",
+    "That's right. We could leave it out, and nobody would miss it."
+   ],
+   [
+    "tutor",
+    "And finally, the study from Lisbon."
+   ],
+   [
+    "maya",
+    "Now, that one has a wonderful method. They followed people for a whole month, and we'd like to do the same one day."
+   ],
+   [
+    "tom",
+    "It's just a pity that they only followed twenty-two of them."
+   ],
+   [
+    "maya",
+    "Yes. You can't say very much about a whole city with twenty-two people."
+   ],
+   [
+    "tutor",
+    "Very good. You've read all this with your eyes open. Send me the next draft on Friday."
+   ],
+   1.5,
+   [
+    "narrator",
+    "That is the end of Part 3."
+   ],
+   1
+  ],
+  "groups": [
+   {
+    "kind": "two",
+    "task": [
+     "Choose TWO letters, A–E."
+    ],
+    "items": [
+     {
+      "ask": "Which TWO results of the survey surprised the students?",
+      "options": [
+       "Many riders were over thirty.",
+       "Few riders wore a helmet.",
+       "Riders found scooters expensive.",
+       "Most riders would have walked.",
+       "Most riders would have taken a car."
+      ],
+      "answer": "A"
+     },
+     {
+      "ask": "",
+      "answer": "D"
+     }
+    ]
+   },
+   {
+    "kind": "pick",
+    "task": [
+     "Choose the correct letter, A, B or C."
+    ],
+    "items": [
+     {
+      "ask": "Why is there no interview with a company in the draft?",
+      "options": [
+       "The company refused to take part.",
+       "The answers were not useful.",
+       "The students ran out of time."
+      ],
+      "answer": "B"
+     },
+     {
+      "ask": "What does the tutor say about the introduction?",
+      "options": [
+       "It is too long.",
+       "It needs more dates.",
+       "Its question should come sooner."
+      ],
+      "answer": "C"
+     },
+     {
+      "ask": "How will the students show their results?",
+      "options": [
+       "on a map",
+       "in a film",
+       "in a table"
+      ],
+      "answer": "A"
+     },
+     {
+      "ask": "What does Tom find difficult about the talk?",
+      "options": [
+       "speaking without notes",
+       "answering questions",
+       "choosing what to leave out"
+      ],
+      "answer": "C"
+     }
+    ]
+   },
+   {
+    "kind": "list",
+    "task": [
+     "What do the students say about each source?",
+     "Choose FOUR answers from the box and write the correct letter, A–F."
+    ],
+    "title": "Opinions",
+    "choices": [
+     "It is out of date.",
+     "It is hard to understand.",
+     "It shows only one side.",
+     "It contains nothing new.",
+     "It has no clear method.",
+     "It is based on too few people."
+    ],
+    "items": [
+     {
+      "ask": "the report by the city council",
+      "answer": "A"
+     },
+     {
+      "ask": "Hansen's book",
+      "answer": "C"
+     },
+     {
+      "ask": "the article in Transport Today",
+      "answer": "D"
+     },
+     {
+      "ask": "the study from Lisbon",
+      "answer": "F"
+     }
+    ]
+   }
+  ],
+  "seconds": 379.9
+ },
+ {
+  "id": "concrete",
+  "title": "The story of concrete",
+  "voices": {
+   "lecturer": "lecturer"
+  },
+  "script": [
+   [
+    "narrator",
+    "Part 4. You will hear part of a lecture about the history of concrete. First, you have some time to look at questions 31 to 40."
+   ],
+   45,
+   [
+    "narrator",
+    "Now listen carefully, and answer questions 31 to 40."
+   ],
+   1.5,
+   [
+    "lecturer",
+    "Today I'd like to talk about something so ordinary that you probably walked across it this morning without looking down. After water, concrete is the material that people use more than any other. And yet its history is full of surprises."
+   ],
+   0.6,
+   [
+    "lecturer",
+    "Let's begin with the Romans. They weren't the first to mix lime with sand and broken stone, but they added something that nobody had used on such a scale before: ash, which they dug out of the ground near the volcanoes around Naples. With this ash, their concrete became hard even under water, and so they could build harbours wherever they wanted. Now, here's a strange thing. Modern concrete slowly falls apart in a harbour. But when scientists examined Roman harbour walls, they found that wherever the sea had touched them, new crystals had grown inside, and the walls had become stronger over two thousand years, not weaker."
+   ],
+   0.6,
+   [
+    "lecturer",
+    "The most famous building of this kind is of course the Pantheon in Rome. Its dome is more than forty-three metres wide, and there's no steel in it at all. How does it carry its own weight? The builders used heavy stone in the lower part of the dome, but the closer they came to the top, the lighter the stones were that they put into the mixture. Up there, they even used pumice, a stone that can float on water."
+   ],
+   0.6,
+   [
+    "lecturer",
+    "When the Roman empire came to an end, most of this knowledge was lost, and for more than a thousand years hardly anybody built with concrete. The new beginning came in England, in the seventeen fifties. An engineer called John Smeaton had been asked to build a lighthouse on a rock in the sea. Two others had stood there before. One had been carried away by a storm, and one had burned down. So Smeaton needed a material that would get hard in spite of the waves, and he tried out every kind of limestone that he could find. What he discovered was unexpected. It wasn't the purest limestone that worked best, but the kind that had some clay in it. That was the secret."
+   ],
+   0.6,
+   [
+    "lecturer",
+    "Seventy years later, in eighteen twenty-four, a builder from Leeds made use of this. He burned limestone and clay together, ground the result to a powder, and sold it as Portland cement. It didn't come from Portland at all. But when it was dry, it looked like Portland stone, which was very fashionable in London at that time. It was a clever name, and we still use it today."
+   ],
+   0.6,
+   [
+    "lecturer",
+    "Now, concrete has one great weakness. You can press on it as hard as you like, but if you pull it or bend it, it breaks. The person who found the answer was not an engineer. Joseph Monier was a gardener in Paris, and he was tired of pots that cracked. So he put a net of iron wire inside the concrete, and in eighteen sixty-seven he showed his pots to the public. Soon there were pipes, then bridges, then whole houses built in the same way. And we've been lucky here. When the temperature goes up or down, all materials change their size a little. It so happens that steel and concrete do this in almost exactly the same way. If they didn't, every building of this kind would tear itself to pieces in its first summer."
+   ],
+   0.6,
+   [
+    "lecturer",
+    "So where are we today? The problem of concrete is no longer its strength but its effect on the climate. Making cement causes about eight per cent of the carbon dioxide that people produce. What can be done? One answer is to use less new material. When a building is pulled down, its concrete can be crushed, and most of it ends up as a base under new roads. Another answer is to make concrete that lasts longer. In the Netherlands, researchers have mixed it with bacteria, which sleep inside the wall for years. When a small crack appears and water comes in, they wake up, and produce limestone until the crack is closed. In a way, this brings us back to the Romans, whose walls could also repair themselves."
+   ],
+   1.5,
+   [
+    "narrator",
+    "That is the end of Part 4."
+   ],
+   1
+  ],
+  "groups": [
+   {
+    "kind": "gap",
+    "task": [
+     "Complete the notes below.",
+     "Write ONE WORD ONLY for each answer."
+    ],
+    "title": "The story of concrete",
+    "items": [
+     {
+      "ask": "# The Romans"
+     },
+     {
+      "ask": "used ___ from volcanoes in their concrete",
+      "answer": "ash"
+     },
+     {
+      "ask": "harbour walls became stronger where the ___ touched them",
+      "answer": "sea"
+     },
+     {
+      "ask": "Pantheon: lighter stones were used near the ___ of the dome",
+      "answer": "top"
+     },
+     {
+      "ask": "# A new beginning"
+     },
+     {
+      "ask": "1750s: Smeaton had to build a ___",
+      "answer": "lighthouse"
+     },
+     {
+      "ask": "he discovered that the best limestone contained ___",
+      "answer": "clay"
+     },
+     {
+      "ask": "Portland cement was named after a ___ that it looked like",
+      "answer": "stone"
+     },
+     {
+      "ask": "# Concrete and metal"
+     },
+     {
+      "ask": "Monier, who put wire into his pots, was a ___",
+      "answer": "gardener"
+     },
+     {
+      "ask": "steel and concrete react to ___ in nearly the same way",
+      "answer": "temperature"
+     },
+     {
+      "ask": "# Today"
+     },
+     {
+      "ask": "old concrete is crushed and used under new ___",
+      "answer": "roads"
+     },
+     {
+      "ask": "small cracks can be closed by ___ inside the concrete",
+      "answer": "bacteria"
+     }
+    ]
+   }
+  ],
+  "seconds": 355.99
+ }
+]

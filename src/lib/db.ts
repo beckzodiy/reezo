@@ -22,6 +22,8 @@ export interface User {
   photoUrl?: string | null;
   /** Username in Telegram, without @. Others see it only if the student shows it */
   telegram?: string | null;
+  /** 1 for somebody who has only ever opened the IELTS app, see src/lib/ielts */
+  onlyIelts?: number;
 }
 
 export interface Lesson {
@@ -63,8 +65,8 @@ export const PHOTO_URL = "coalesce('/api/photo/' || ph.id, u.photoUrl)";
 /** The same for others, if the student shows it (profiles p) */
 export const SHOWN_PHOTO = `CASE WHEN p.showPhoto = 0 THEN NULL ELSE ${PHOTO_URL} END`;
 
-/** SQL for the accounts (users u) that students can see. Admins learn here too, but the main admin is only a login */
-export const IS_SHOWN = `u.status = 'active' AND u.id <> '${MAIN_ADMIN_ID}'`;
+/** SQL for the accounts (users u) that the students of Qooduq can see. Admins learn here too, but the main admin is only a login */
+export const IS_SHOWN = `u.status = 'active' AND u.id <> '${MAIN_ADMIN_ID}' AND u.onlyIelts = 0`;
 
 export async function getUserById(id: string): Promise<User | null> {
   const row = await d1().prepare("SELECT * FROM users WHERE id = ?").bind(id).first<UserRow>();
@@ -86,8 +88,8 @@ export async function listUsers(): Promise<User[]> {
 
 // The public id opens the profile for others, who must not see the Telegram id
 const insertUserSql = `INSERT INTO users
-  (id, username, passwordHash, plainPassword, name, phone, role, status, course, notes, completedLessons, createdAt, lastLogin, photoUrl, telegram, publicId)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, lower(hex(randomblob(8))))`;
+  (id, username, passwordHash, plainPassword, name, phone, role, status, course, notes, completedLessons, createdAt, lastLogin, photoUrl, telegram, onlyIelts, publicId)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, lower(hex(randomblob(8))))`;
 
 function bindUser(statement: D1PreparedStatement, u: User) {
   return statement.bind(
@@ -105,7 +107,8 @@ function bindUser(statement: D1PreparedStatement, u: User) {
     u.createdAt,
     u.lastLogin ?? null,
     u.photoUrl ?? null,
-    u.telegram ?? null
+    u.telegram ?? null,
+    u.onlyIelts ?? 0
   );
 }
 
@@ -116,7 +119,8 @@ export async function insertUser(user: User): Promise<void> {
 /** Creates the user, or only updates lastLogin and what Telegram tells if the id is already registered. */
 export async function insertOrTouchUser(user: User): Promise<User> {
   const sql = `${insertUserSql} ON CONFLICT(id) DO UPDATE SET lastLogin = excluded.lastLogin,
-    photoUrl = excluded.photoUrl, telegram = excluded.telegram, publicId = coalesce(publicId, excluded.publicId) RETURNING *`;
+    photoUrl = excluded.photoUrl, telegram = excluded.telegram, onlyIelts = min(onlyIelts, excluded.onlyIelts),
+    publicId = coalesce(publicId, excluded.publicId) RETURNING *`;
   const row = await bindUser(d1().prepare(sql), user).first<UserRow>();
   if (!row) throw new Error("User was not saved");
   return toUser(row);
@@ -177,6 +181,8 @@ const USER_TABLES = [
   "class_members",
   "class_xp",
   "cards",
+  "ielts_students",
+  "ielts_results",
 ];
 
 /** Returns false if there was no such user. */
@@ -188,7 +194,7 @@ export async function deleteUser(id: string): Promise<boolean> {
     db.prepare("DELETE FROM duels WHERE callerId = ?1 OR friendId = ?1").bind(id),
     db.prepare("DELETE FROM test_results WHERE testId IN (SELECT id FROM tests WHERE teacherId = ?)").bind(id),
     db.prepare("DELETE FROM tests WHERE teacherId = ?").bind(id),
-    db.prepare("DELETE FROM mock_voices WHERE attemptId IN (SELECT id FROM mock_attempts WHERE userId = ?)").bind(id),
+    db.prepare("DELETE FROM mock_voices WHERE attemptId IN (SELECT id FROM mock_attempts WHERE userId = ?1 UNION ALL SELECT id FROM ielts_results WHERE userId = ?1)").bind(id),
     db.prepare("DELETE FROM rating_note_reactions WHERE noteId IN (SELECT id FROM rating_notes WHERE userId = ?)").bind(id),
     ...USER_TABLES.map((table) => db.prepare(`DELETE FROM ${table} WHERE userId = ?`).bind(id)),
   ]);

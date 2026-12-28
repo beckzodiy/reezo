@@ -264,4 +264,5 @@ def main():
     print("In public/mock:", *listening["audio"], speaking["audio"])
 
 
-main()
+if __name__ == "__main__":
+    main()

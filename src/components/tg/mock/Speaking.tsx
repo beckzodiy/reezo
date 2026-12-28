@@ -77,7 +77,7 @@ export default function Speaking({
   const hand = useCallback(
     (number: number, voice: Blob) => {
       setWaiting((n) => n + 1);
-      queue.current = queue.current.then(() => sendVoice(send, attempt.id, number, voice, () => isGone.current)).finally(() => setWaiting((n) => n - 1));
+      queue.current = queue.current.then(() => sendVoice(send, `/api/mock/${attempt.id}/voice`, number, voice, () => isGone.current)).finally(() => setWaiting((n) => n - 1));
     },
     [send, attempt.id]
   );
