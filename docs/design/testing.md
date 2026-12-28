@@ -193,7 +193,7 @@ Not tried, because only a real channel can show it: how Telegram answers when th
 | What | Result |
 | --- | --- |
 | Who can get Premium as a gift | the first ten of the week, the month or all time. Not oneself, not the eleventh. Asked again right before the payment |
-| The invoice | 7 Stars for 7 days, 30 for 30, once. Only the student who has asked for it can pay it |
+| The invoice | 23 Stars for 7 days, 99 for 30 (until 28 December 7 and 30), once. A link with an earlier price is refused. Only the student who has asked for it can pay it |
 | After the payment | told three times by Telegram: one gift, one message of the bot. The name stands on both views of the profile for 7 or 30 days, then it is gone |
 | Two gifts at the same moment, or one for a subscription | they follow each other. When the subscription goes on, the gift moves with it |
 | The money goes back | the gift ends and the name goes. If the account was deleted meanwhile, the bot gives the money back |

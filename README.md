@@ -446,7 +446,7 @@ Asosiy sahifadagi "Video darslar" qatori faqat Premium o'quvchilarga ochiladi va
 **O'quvchidan o'quvchiga sovg'a** (`src/lib/giftStore.ts`):
 
 - Haftalik, oylik yoki umumiy reytingda birinchi 10 talikka kirgan o'quvchining profilida "Premium sovg'a qilish" qatori chiqadi (`GIFT_PLACES`). O'ziga sovg'a qilib bo'lmaydi.
-- 7 kun 7 Stars, 30 kun 30 Stars turadi (`STUDENT_GIFTS`, `src/lib/premium.ts`). Bir marta to'lanadi, o'zi yangilanmaydi.
+- 30 kun obuna bilan bir xil, 99 Stars, 7 kun shunga mos ravishda 23 Stars turadi (`STUDENT_GIFTS`, `src/lib/premium.ts`). Bir marta to'lanadi, o'zi yangilanmaydi. Eski narxdagi havola bilan to'lab bo'lmaydi.
 - Sovg'a qilganning ismi va rasmi olgan o'quvchining profilida sovg'a muddati davomida turadi: 7 yoki 30 kun (`premium_gifts.shownUntil`).
 - Olgan o'quvchiga bot yozadi va ilovada sovg'a qutisi ochiladi. Premiumi borga sovg'a uning oxiriga qo'shiladi, obunasi yangilansa, sovg'a ham u bilan suriladi.
 - Shartlar to'lovdan oldin yana tekshiriladi. Pul qaytarilsa, sovg'a tugaydi, ism ham o'chadi. Olgan hisob shu orada o'chirilgan bo'lsa, bot Stars'ni o'zi qaytaradi.

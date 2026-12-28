@@ -1,7 +1,7 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { appButton, callBotApi, ensureWebhook, toUserId, type BotName } from "./botApi";
 import { connectChannel, onChannelMember, onSubscription, type MemberUpdate, type SharedChat } from "./channelStore";
-import { checkGift, onGiftPaid, onGiftRefunded, readGift } from "./giftStore";
+import { checkGiftPayment, onGiftPaid, onGiftRefunded, readGift } from "./giftStore";
 import { toIsoSql } from "./gifts";
 import { readClassParam } from "./classes";
 import { findClass } from "./classStore";
@@ -94,7 +94,7 @@ export async function createPremiumInvoice(userId: string, bot: BotName = "qoodu
 // ─── Webhook updates ───
 
 export interface Update {
-  pre_checkout_query?: { id: string; from: { id: number }; invoice_payload: string };
+  pre_checkout_query?: { id: string; from: { id: number }; total_amount: number; invoice_payload: string };
   /** Somebody comes into a channel where the bot is an administrator, or leaves it */
   chat_member?: MemberUpdate;
   subscription?: { user: { id: number }; invoice_payload: string; state: string };
@@ -159,7 +159,7 @@ export async function handlePayment(update: Update): Promise<object | null | und
   if (checkout) {
     const gift = readGift(checkout.invoice_payload);
     if (gift) {
-      const error = await checkGift(gift, toUserId(checkout.from.id));
+      const error = await checkGiftPayment(gift, toUserId(checkout.from.id), checkout.total_amount);
       return { method: "answerPreCheckoutQuery", pre_checkout_query_id: checkout.id, ok: !error, ...(error && { error_message: error }) };
     }
     // An invoice link can be forwarded, but it must be paid by the account that gets Premium

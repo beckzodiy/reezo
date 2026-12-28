@@ -19,8 +19,9 @@ export const getBonusXp = (day: number, isPremium: boolean) => (BONUS_XP + day *
 
 /** What a student can give to another one: days of Premium, and their price in Telegram Stars. It does not renew itself */
 export const STUDENT_GIFTS = [
-  { days: 7, stars: 7 },
-  { days: 30, stars: 30 },
+  // As much for a day as in a whole month: 23.1
+  { days: 7, stars: Math.round((PREMIUM_STARS * 7) / 30) },
+  { days: 30, stars: PREMIUM_STARS },
 ] as const;
 /** Only those who have one of so many places in the ranking can get it */
 export const GIFT_PLACES = 10;

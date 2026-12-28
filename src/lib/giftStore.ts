@@ -18,6 +18,7 @@ const REFUSED = {
   self: "O'zingizga sovg'a qilib bo'lmaydi",
   place: `Premium faqat reytingdagi eng yaxshi ${GIFT_PLACES} o'quvchiga sovg'a qilinadi`,
   payer: "Bu to'lov boshqa hisob uchun yaratilgan. Sovg'ani o'z ilovangizdan qiling.",
+  price: "Sovg'a narxi o'zgardi. Uni ilovada qaytadan tanlang.",
 };
 
 export interface StarGift {
@@ -52,6 +53,12 @@ export async function checkGift({ giverId, userId }: Pick<StarGift, "giverId" | 
   if (giverId !== payerId) return REFUSED.payer;
   if (giverId === userId) return REFUSED.self;
   return (await canGetGift(userId)) ? null : REFUSED.place;
+}
+
+/** Like checkGift(), but right before the payment: links with an earlier price can still be opened */
+export async function checkGiftPayment(gift: StarGift, payerId: string, stars: number): Promise<string | null> {
+  const isPriceOfToday = STUDENT_GIFTS.some((option) => option.days === gift.days && option.stars === stars);
+  return isPriceOfToday ? checkGift(gift, payerId) : REFUSED.price;
 }
 
 export async function createGiftInvoice(giver: User, receiver: User, { days, stars }: (typeof STUDENT_GIFTS)[number]): Promise<string> {
