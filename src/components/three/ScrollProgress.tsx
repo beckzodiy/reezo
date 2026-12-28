@@ -8,7 +8,7 @@ export default function ScrollProgress() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 25 });
   const pathname = usePathname();
-  if (pathname.startsWith("/tg")) return null; // the Mini App has its own design
+  if (pathname === "/" || pathname.startsWith("/tg")) return null; // the main page and the Mini App have their own design
   return (
     <motion.div
       aria-hidden

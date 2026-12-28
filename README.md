@@ -4,6 +4,15 @@
 
 ---
 
+## 🏠 Bosh sahifa
+
+`/` Telegram Mini App nima ekanini tushuntiradi va botni ochadi (`src/app/page.tsx`, ko'rinishi `src/app/home.module.css` da).
+
+- Missiyalar, mashqlar soni, Premium narxi va boshqa sonlar ilova kodidan olinadi: dars qo'shilsa yoki narx o'zgarsa, sahifa o'zi yangilanadi.
+- `public/site` dagi rasmlar ilovaning haqiqiy ekranlari (ismlar va natijalar namuna). `share.jpg` havola yuborilganda chiqadi.
+
+---
+
 ## 🌟 Asosiy Imkoniyatlar
 
 ### 1. 📺 YouTube Video Bazasi (`@MilliySfera`)

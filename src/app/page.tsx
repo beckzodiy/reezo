@@ -1,809 +1,354 @@
-"use client";
-
-import { useState } from "react";
-import { motion } from "framer-motion";
+import type { Metadata } from "next";
+import { Gabarito } from "next/font/google";
 import Link from "next/link";
-import WhyStory3D from "@/components/three/WhyStory3D";
-import SideHustle3D from "@/components/three/SideHustle3D";
-import Reveal3D from "@/components/three/Reveal3D";
-import Hero3D from "@/components/three/Hero3D";
-import TiltCard from "@/components/three/TiltCard";
-import PricingCards3D from "@/components/three/PricingCards3D";
-import {
-  BookOpen,
-  GraduationCap,
-  Users,
-  Trophy,
-  Globe,
-  Smartphone,
-  Target,
-  Gamepad2,
-  ChevronDown,
-  ChevronUp,
-  Check,
-  Star,
-  Menu,
-  X,
-  Mail,
-  MapPin,
-  Phone,
-  ArrowRight,
-  Play,
-  Sparkles,
-  LogIn,
-  Send,
-} from "lucide-react";
+import qrcode from "qrcode-generator";
+import { DECKS } from "@/components/tg/cards/memory";
+import { REGIONS } from "@/components/tg/map/places";
+import { COURSE_LESSONS, LEVELS } from "@/lib/course";
+import { DUEL_DAYS, DUEL_PRIZE } from "@/lib/duels";
+import { MAX_HEARTS } from "@/lib/hearts";
+import { MOCK_FRIENDS, VOICE_KEPT_DAYS } from "@/lib/mock";
+import { PREMIUM_PRICE, PREMIUM_STARS } from "@/lib/premium";
+import { DAYS_PER_GIFT, FRIENDS_PER_GIFT } from "@/lib/referrals";
+import { SCENES, SKILLS } from "@/lib/skills";
+import css from "./home.module.css";
 
-/* ─── animation variants ─── */
-const fadeUp = {
-  hidden: { opacity: 0, y: 30 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.1, duration: 0.5 },
-  }),
+const gabarito = Gabarito({ subsets: ["latin", "latin-ext"], variable: "--font-gabarito", display: "swap" });
+
+/** Opens the chat first, so that the bot can write to the student later */
+const BOT = "https://t.me/Qooduqbot";
+const DESCRIPTION =
+  "Qooduq Telegram ichida ochiladigan ilova: A1 dan C1 gacha qisqa darslar, Reading, Listening, Writing va Speaking mashqlari, IELTS mock imtihoni. Boshlash bepul.";
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://qooduq.beckzodiy.com"),
+  title: "Qooduq: ingliz tilini Telegramda o'ynab o'rganing",
+  description: DESCRIPTION,
+  openGraph: {
+    title: "Ingliz tilini Telegramda o'ynab o'rganing",
+    description: DESCRIPTION,
+    siteName: "Qooduq",
+    type: "website",
+    locale: "uz_UZ",
+    url: "/",
+    images: [{ url: "/site/share.jpg", width: 1200, height: 630 }],
+  },
+  twitter: { card: "summary_large_image" },
 };
 
-const stagger = {
-  visible: { transition: { staggerChildren: 0.1 } },
-};
+// The numbers come from the app itself, so that this page is right when lessons are added or a price changes
 
-/* ─── data ─── */
-const features = [
+const STEPS = [
+  { stop: "done", title: "Botni oching", text: "@Qooduqbot'da Start tugmasini bosing. Hisobingiz o'zi ochiladi, login va parol kerak emas." },
+  { stop: "next", title: "Darajangizni tanlang", text: "A1 dan C1 gacha. Adashsangiz, keyin profilda almashtirasiz." },
+  { stop: "review-open", title: "Birinchi darsni qiling", text: "5 ta oson mashq. Tugatishingiz bilan birinchi XP'ingizni olasiz." },
+];
+
+const LEVEL_ROWS = LEVELS.map(({ name, units }, index) => {
+  const regions = REGIONS.filter(({ level }) => level === index);
+  return {
+    name,
+    lessons: units.reduce((sum, unit) => sum + unit.lessons.length, 0),
+    picture: regions[Math.min(1, regions.length - 1)].key,
+    places: regions.map((region) => region.name).join(", "),
+  };
+});
+
+const EXERCISES = [
+  { picture: "reading", title: "Reading", text: `${SKILLS.reading} ta matn. Bilmagan so'zingizni bossangiz, tarjimasi chiqadi.` },
+  { picture: "headphones", title: "Listening", text: `${SKILLS.listening} ta suhbat va savollar.` },
+  { picture: "writing", title: "Writing", text: `${SKILLS.writing} ta yozma topshiriq, namuna bilan.` },
+  { picture: "speaking", title: "Speaking", text: `${SKILLS.speaking} ta mashq: tinglang, takrorlang, o'zingizni eshiting.` },
+  { picture: "flashcards", title: "Flashcards", text: `Darslardagi so'zlar ${DECKS.length} ta kartochka to'plamida.` },
+  { picture: "film", title: "Film Dictation", text: `${SCENES} ta sahna: eshitganingizni yozasiz.` },
+];
+
+const EXAM_PARTS = [
+  ["Listening", "40 savol, audio bir marta"],
+  ["Reading", "3 matn, 60 daqiqa"],
+  ["Writing", "2 topshiriq, 60 daqiqa"],
+  ["Speaking", "3 qism, ovozli javob"],
+];
+
+const REASONS = [
+  { picture: "flame", title: "Seriya", text: "Har kuni bitta dars seriyani uzaytiradi. Muz qalqoningiz bo'lsa, bir kun qoldirsangiz ham u uzilmaydi." },
+  { picture: "tree", title: "Hayot daraxti", text: "Har bir darsdan daraxtingiz o'sadi. Hosilini QCOIN'ga almashtirasiz." },
+  { picture: "medal1", title: "Reyting", text: "Haftalik, oylik va umumiy. Hafta har dushanba noldan boshlanadi." },
   {
-    icon: <Gamepad2 className="w-8 h-8" />,
-    title: "Interaktiv video darslar",
-    desc: "Qiziqarli mavzular, o'yin va viktorinalar orqali ingliz tilini qulay o'rganing.",
-    color: "from-purple-500 to-indigo-500",
-  },
-  {
-    icon: <Target className="w-8 h-8" />,
-    title: "Shaxsiy o'quv rejasi",
-    desc: "Har bir o'quvchi uchun maxsus tuzilgan individual ta'lim dasturi.",
-    color: "from-orange-500 to-red-500",
-  },
-  {
-    icon: <Users className="w-8 h-8" />,
-    title: "Professional ustozlar",
-    desc: "CELTA va IELTS sertifikatiga ega tajribali o'qituvchilar jamoasi.",
-    color: "from-teal-500 to-emerald-500",
-  },
-  {
-    icon: <Smartphone className="w-8 h-8" />,
-    title: "Zamonaviy platforma",
-    desc: "Istalgan qurilma va telefonda qulay video darslarni tomosha qiling.",
-    color: "from-blue-500 to-cyan-500",
-  },
-  {
-    icon: <Trophy className="w-8 h-8" />,
-    title: "Sertifikatlar",
-    desc: "Har bir bosqichni muvaffaqiyatli tugatganingizda rasmiy sertifikat oling.",
-    color: "from-yellow-500 to-orange-500",
-  },
-  {
-    icon: <Globe className="w-8 h-8" />,
-    title: "Jonli mashg'ulotlar",
-    desc: "Real vaqtda o'qituvchi bilan jonli suhbat darslari va guruh mashqlari.",
-    color: "from-pink-500 to-rose-500",
+    picture: "trophy",
+    title: "Do'st bilan duel",
+    text: `${DUEL_DAYS} kun ichida kim darslardan ko'proq XP yig'sa, o'sha ${DUEL_PRIZE} QCOIN yutadi. Yutqazgan hech narsa yo'qotmaydi.`,
   },
 ];
 
-const courses = [
-  {
-    level: "A1-A2",
-    title: "Boshlang'ich",
-    desc: "Ingliz tili asoslarini noldan o'rganing. Alifbo, kundalik so'zlar va oddiy jumlalar.",
-    lessons: 30,
-    duration: "3 oy",
-    price: "Bepul",
-    color: "bg-emerald-500",
-    border: "border-emerald-200",
-  },
-  {
-    level: "B1-B2",
-    title: "O'rta daraja",
-    desc: "Grammatikani mustahkamlang va erkin suhbatlashishni o'rganing.",
-    lessons: 50,
-    duration: "5 oy",
-    price: "⚡ Uchqun · 9,900 so'm",
-    color: "bg-blue-500",
-    border: "border-blue-200",
-  },
-  {
-    level: "C1-C2",
-    title: "Yuqori daraja",
-    desc: "Professional darajada ingliz tilini egallang va erkin muloqot qiling.",
-    lessons: 40,
-    duration: "4 oy",
-    price: "🦅 Lochin · 14,500 so'm",
-    color: "bg-primary",
-    border: "border-primary-200",
-  },
-  {
-    level: "IELTS",
-    title: "IELTS Tayyorgarlik",
-    desc: "IELTS imtihoniga to'liq tayyorgarlik: Reading, Writing, Speaking, Listening.",
-    lessons: 60,
-    duration: "6 oy",
-    price: "👑 Humo · 39,900 so'm",
-    color: "bg-secondary",
-    border: "border-secondary-200",
-  },
+const FREE = [
+  `Barcha ${COURSE_LESSONS.length} ta missiya`,
+  "Reading, Listening, Writing va Speaking mashqlari",
+  "Flashcards va Film Dictation",
+  "Daraxt, reyting va duel",
+  `${MAX_HEARTS} ta yurak: xato bittasini oladi, 4 soatda bittasi qaytadi`,
+  `IELTS mock imtihoni, ${MOCK_FRIENDS} ta do'st taklif qilsangiz`,
+];
+const PREMIUM = [
+  "Bepul tarifdagi hamma narsa",
+  "Cheksiz yuraklar",
+  "IELTS mock imtihoni do'st taklif qilmasdan",
+  "Kunlik bonus 2 barobar",
+  "Yopiq video darslar kanali",
+  "Daraxtning 8 ta yangi turi",
 ];
 
-const steps = [
-  {
-    num: "01",
-    title: "Login oling",
-    desc: "Administrator tomonidan berilgan shaxsiy login va parolni oling.",
-    icon: <Mail className="w-6 h-6" />,
-  },
-  {
-    num: "02",
-    title: "O'quv xonasiga kiring",
-    desc: "Saytga kirib barcha video darslar va vazifalarni oching.",
-    icon: <LogIn className="w-6 h-6" />,
-  },
-  {
-    num: "03",
-    title: "Video darslarni ko'ring",
-    desc: "Platformamizdagi qulay HD pleyer orqali darslarni tomosha qiling.",
-    icon: <Play className="w-6 h-6" />,
-  },
-  {
-    num: "04",
-    title: "Natijaga erishing",
-    desc: "Mashqlarni bajaring va ingliz tilida erkin gapiring.",
-    icon: <Trophy className="w-6 h-6" />,
-  },
+const QUESTIONS = [
+  ["Ilovani yuklab olish kerakmi?", "Yo'q. Qooduq Telegram ichida ochiladi. Telefoningizda Telegram bo'lsa, yetarli."],
+  [
+    "Ingliz tilini umuman bilmayman. Bo'ladimi?",
+    "Ha. A1 darajasi hello, yes va no so'zlaridan boshlanadi, tushuntirishlar o'zbek tilida.",
+  ],
+  [
+    "Xato qilsam nima bo'ladi?",
+    "Yangi darsda har bir xato bitta yurak oladi. Yuraklar tugasa, mashqlar, kartochkalar va o'tilgan darslar baribir ochiq: ularda yurak ketmaydi. Xato qilgan so'zlaringiz alohida mashqda qaytadan so'raladi.",
+  ],
+  [
+    "Bot ko'p yozmaydimi?",
+    "Dars eslatmasi kuniga ko'pi bilan bitta keladi. Botga /stop deb yozsangiz, eslatmalar to'xtaydi.",
+  ],
+  [
+    "Yozganlarim va ovozim qayerga boradi?",
+    `Writing va Speaking mashqlarida ular telefoningizda qoladi. Faqat IELTS mock imtihonida tekshirish uchun yuboriladi, ovoz yozuvi natijadan ${VOICE_KEPT_DAYS} kun o'tgach o'chiriladi.`,
+  ],
+  [
+    "Mock imtihon balli rasmiymi?",
+    "Yo'q, taxminiy. Listening va Reading javoblarini tizim, Writing va Speaking'ni sun'iy intellekt tekshiradi va izoh yozadi.",
+  ],
 ];
 
-const testimonials = [
-  {
-    name: "Aziza Karimova",
-    level: "B2 daraja",
-    text: "Qooduq menga ingliz tilini juda qiziqarli qilib o'rgatdi. 6 oyda A1 dan B2 gacha ko'tarildim! O'qituvchilar juda yaxshi.",
-    initials: "AK",
-    color: "bg-purple-500",
-  },
-  {
-    name: "Jasur Aliyev",
-    level: "IELTS 7.5",
-    text: "IELTS tayyorgarlik kursi ajoyib! Qooduq orqali IELTS dan 7.5 ball oldim. Hamma mavzular juda sodda tushuntirilgan.",
-    initials: "JA",
-    color: "bg-orange-500",
-  },
-  {
-    name: "Malika Toshmatova",
-    level: "C1 daraja",
-    text: "Video darslar juda qulay joylashtirilgan. Istalgan vaqtda kirib darslarni qayta ko'rish mumkin. Hammaga tavsiya qilaman!",
-    initials: "MT",
-    color: "bg-teal-500",
-  },
-];
+/** For those who read this on a computer */
+function toPath(text: string): { size: number; path: string } {
+  const code = qrcode(0, "M");
+  code.addData(text);
+  code.make();
+  const size = code.getModuleCount();
+  let path = "";
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (code.isDark(y, x)) path += `M${x} ${y}h1v1h-1z`;
+  return { size, path };
+}
+const CODE = toPath(BOT);
 
-const faqs = [
-  {
-    q: "Native speakerlar bilan gaplasha olamanmi?",
-    a: "Ha! Humo tarifida AQSh, Buyuk Britaniya va Avstraliyadan bo'lgan native speakerlar bilan jonli suhbat darslari mavjud. Bu imkoniyat faqat Humo tarifida.",
-  },
-  {
-    q: "Qooduq qanday ishlaydi?",
-    a: "Qooduq — bu zamonaviy onlayn ingliz tili maktabi. Administrator sizga shaxsiy login va parol beradi. O'quv xonasiga kirib barcha video darslarni tomosha qilasiz va vazifalarni bajarasiz.",
-  },
-  {
-    q: "Bepul darslarni qayerda ko'rish mumkin?",
-    a: "Bepul darslar va kundalik foydali materiallarni bizning rasmiy Telegram kanalimizda (https://t.me/qooduq) bemalol kuzatib borishingiz mumkin!",
-  },
-  {
-    q: "Qaysi yoshdagilar uchun mo'ljallangan?",
-    a: "Qooduq 7 yoshdan kattalar uchun mo'ljallangan. Bolalar, o'smirlar va kattalar uchun alohida darajalarga bo'lingan kurslar mavjud.",
-  },
-  {
-    q: "Darslar qancha davom etadi?",
-    a: "Har bir video dars o'rtacha 15-30 daqiqa davom etadi. Siz o'zingizga qulay vaqtda, telefon yoki kompyuteringiz orqali o'rganishingiz mumkin.",
-  },
-  {
-    q: "To'lovni qanday amalga oshiraman?",
-    a: "Payme, Click, Uzum Bank va karta orqali to'lov qilishingiz mumkin.",
-  },
-];
-
-/* ─── COMPONENT ─── */
-export default function Home() {
-  const [mobileMenu, setMobileMenu] = useState(false);
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-
+/** A real picture of the app, without the empty strip under the buttons of Telegram */
+function Phone({ name, about, isFirst }: { name: string; about: string; isFirst?: boolean }) {
   return (
-    <div className="min-h-screen bg-white">
-      {/* ═══ NAVBAR ═══ */}
-      <nav className="fixed top-0 left-0 right-0 z-50 glass border-b border-white/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            {/* Logo */}
-            <Link href="/" className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-white shadow-md">
-                <GraduationCap className="w-6 h-6" />
-              </div>
-              <span className="text-2xl font-heading font-extrabold text-gradient">
-                Qooduq
-              </span>
-            </Link>
+    <div className={css.phone}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`/site/${name}.webp`} alt={about} width={600} height={1149} loading={isFirst ? "eager" : "lazy"} />
+    </div>
+  );
+}
 
-            {/* Desktop nav */}
-            <div className="hidden md:flex items-center gap-8">
-              <Link
-                href="/"
-                className="text-sm font-semibold text-gray-700 hover:text-primary transition"
-              >
-                Bosh sahifa
-              </Link>
-              <Link
-                href="/courses"
-                className="text-sm font-semibold text-gray-700 hover:text-primary transition"
-              >
-                Kurslar
-              </Link>
-              <Link
-                href="/pricing"
-                className="text-sm font-semibold text-gray-700 hover:text-primary transition"
-              >
-                Narxlar
-              </Link>
-              <Link
-                href="/about"
-                className="text-sm font-semibold text-gray-700 hover:text-primary transition"
-              >
-                Biz haqimizda
-              </Link>
-            </div>
+function Picture({ src, className, size }: { src: string; className?: string; size?: [number, number] }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} alt="" className={className} width={size?.[0]} height={size?.[1]} loading="lazy" />;
+}
 
-            {/* CTA + mobile toggle */}
-            <div className="flex items-center gap-3">
-              <a
-                href="https://t.me/qooduq"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 bg-purple-50 text-primary text-xs font-bold rounded-xl hover:bg-purple-100 transition"
-              >
-                <Send className="w-3.5 h-3.5" /> @qooduq kanali
-              </a>
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-white text-sm font-bold rounded-2xl hover:bg-primary-600 transition shadow-lg shadow-primary/25"
-              >
-                <LogIn className="w-4 h-4" /> Kirish
-              </Link>
-              <button
-                className="md:hidden p-2 text-gray-600"
-                onClick={() => setMobileMenu(!mobileMenu)}
-              >
-                {mobileMenu ? (
-                  <X className="w-6 h-6" />
-                ) : (
-                  <Menu className="w-6 h-6" />
-                )}
-              </button>
+const Open = () => (
+  <a href={BOT} className={css.button}>
+    Telegramda ochish
+  </a>
+);
+
+export default function Home() {
+  return (
+    <div className={`${css.page} ${gabarito.variable}`}>
+      <header className={css.hero}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/map/home.webp" alt="" className={css.town} width={1440} height={1080} />
+        <div className={`${css.wide} ${css.top}`}>
+          <span className={css.logo}>QOODUQ</span>
+          <Link href="/login" className={css.login}>
+            Saytga kirish
+          </Link>
+        </div>
+        <div className={`${css.wide} ${css.first}`}>
+          <div className={css.words}>
+            <h1>{"Ingliz tilini Telegramda o'ynab o'rganing"}</h1>
+            <p>
+              {`Qooduq Telegram ichida ochiladi, hech narsa yuklab olinmaydi. A1\u00a0dan C1\u00a0gacha ${COURSE_LESSONS.length} ta qisqa dars, to'rt ko'nikma uchun mashqlar va IELTS mock imtihoni bor.`}
+            </p>
+            <div className={css.go}>
+              <Open />
+              <span>Boshlash bepul</span>
             </div>
+          </div>
+          <div className={css.scene}>
+            <Phone name="home" about="Ilovaning asosiy sahifasi: keyingi missiya, duel va mashqlar" isFirst />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/bota/hello.webp" alt="Do'ppi kiygan bo'taloq Bo'ta qo'l silkiyapti" className={css.bota} />
           </div>
         </div>
+      </header>
 
-        {/* Mobile menu */}
-        {mobileMenu && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            className="md:hidden glass border-t border-white/20"
-          >
-            <div className="px-4 py-4 space-y-3">
-              <Link
-                href="/"
-                className="block text-gray-700 font-medium"
-                onClick={() => setMobileMenu(false)}
-              >
-                Bosh sahifa
-              </Link>
-              <Link
-                href="/courses"
-                className="block text-gray-700 font-medium"
-                onClick={() => setMobileMenu(false)}
-              >
-                Kurslar
-              </Link>
-              <Link
-                href="/pricing"
-                className="block text-gray-700 font-medium"
-                onClick={() => setMobileMenu(false)}
-              >
-                Narxlar
-              </Link>
-              <Link
-                href="/about"
-                className="block text-gray-700 font-medium"
-                onClick={() => setMobileMenu(false)}
-              >
-                Biz haqimizda
-              </Link>
-              <a
-                href="https://t.me/qooduq"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block text-center px-4 py-2 bg-purple-50 text-primary font-bold rounded-xl"
-              >
-                ✈️ @qooduq Telegram Kanali
-              </a>
-              <Link
-                href="/login"
-                className="block text-center px-5 py-2.5 bg-primary text-white font-bold rounded-xl"
-              >
-                O&apos;quv xonasiga kirish
-              </Link>
-            </div>
-          </motion.div>
-        )}
-      </nav>
-
-      {/* ═══ HERO ═══ */}
-      <section className="relative pt-32 pb-20 overflow-hidden">
-        {/* Animated blobs */}
-        <div className="absolute top-0 -left-4 w-80 h-80 bg-purple-300 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob" />
-        <div className="absolute top-0 -right-4 w-80 h-80 bg-yellow-300 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000" />
-        <div className="absolute -bottom-8 left-20 w-80 h-80 bg-pink-300 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-4000" />
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-12 lg:grid-cols-2">
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-            className="text-center lg:text-left"
-          >
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-50 text-primary text-sm font-bold mb-6">
-              <Sparkles className="w-4 h-4" />
-              O&apos;zbekiston bolalari uchun zamonaviy ingliz tili maktabi
-            </div>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-heading font-extrabold text-gray-900 mb-6 leading-tight">
-              Ingliz tilini{" "}
-              <span className="text-gradient">Qooduq</span> bilan erkin
-              o&apos;rganing! 🚀
-            </h1>
-            <p className="text-lg sm:text-xl text-gray-600 mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-              Qiziqarli video darslar, professional ustozlar va qulay o&apos;quv platformasi.
-              Har bir darsni o&apos;zingizga qulay vaqtda tomosha qiling!
-            </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
-              <Link
-                href="/login"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 bg-primary text-white text-lg font-bold rounded-2xl hover:bg-primary-600 transition-all shadow-xl shadow-primary/30 hover:shadow-2xl hover:scale-105"
-              >
-                O&apos;quv xonasiga kirish <ArrowRight className="w-5 h-5" />
-              </Link>
-              <a
-                href="https://t.me/qooduq"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-gray-700 text-lg font-semibold rounded-2xl border-2 border-gray-200 hover:border-primary hover:text-primary transition-all"
-              >
-                <Send className="w-5 h-5 text-primary" /> Bepul Telegram Kanal
-              </a>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.6, rotateY: -60 }}
-            animate={{ opacity: 1, scale: 1, rotateY: 0 }}
-            transition={{ duration: 1.1, ease: [0.2, 0.8, 0.2, 1] }}
-            style={{ transformPerspective: 1200 }}
-          >
-            <Hero3D />
-          </motion.div>
-          </div>
-
-          {/* Stats */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, duration: 0.6 }}
-            className="mt-16 grid grid-cols-3 gap-4 max-w-2xl mx-auto"
-          >
-            {[
-              { num: "10,000+", label: "O'quvchilar" },
-              { num: "500+", label: "Video darslar" },
-              { num: "50+", label: "Tajribali ustozlar" },
-            ].map((s, i) => (
-              <TiltCard key={i} max={18} className="text-center p-5 glass rounded-2xl shadow-lg">
-                <p style={{ transform: "translateZ(30px)" }} className="text-2xl sm:text-3xl font-heading font-bold text-gradient">
-                  {s.num}
-                </p>
-                <p className="text-xs sm:text-sm text-gray-500 mt-1">{s.label}</p>
-              </TiltCard>
+      <main className={css.sheet}>
+        <section className={`${css.wide} ${css.part}`}>
+          <h2>Uch qadamda boshlang</h2>
+          <ol className={css.steps}>
+            {STEPS.map(({ stop, title, text }) => (
+              <li key={stop} className={css.step}>
+                <Picture src={`/map/stop-${stop}.webp`} />
+                <div>
+                  <h3>{title}</h3>
+                  <p className={css.soft}>{text}</p>
+                </div>
+              </li>
             ))}
-          </motion.div>
+          </ol>
+        </section>
+
+        <section className={`${css.wide} ${css.part} ${css.pair}`}>
+          <Phone name="map" about="Missiyalar xaritasi: Andijondagi yo'l va bajarilgan darslar" />
+          <div>
+            <h2>{"Darslar xarita bo'ylab ketadi"}</h2>
+            <p className={`${css.soft} ${css.lead}`}>
+              {"Har bir missiya qisqa dars: yangi so'zlar, gaplar va ularning ovozi. Avval O'zbekiston viloyatlaridan o'tasiz, B2 dan boshlab chet ellarga chiqasiz."}
+            </p>
+            <ul className={css.levels}>
+              {LEVEL_ROWS.map(({ name, lessons, picture, places }) => (
+                <li key={name}>
+                  <b>{name}</b>
+                  <Picture src={`/map/region-${picture}.webp`} size={[304, 224]} />
+                  <span>
+                    <strong>{lessons} ta missiya</strong>
+                    <small>{places}</small>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className={`${css.wide} ${css.part}`}>
+          <h2>{"Har bir ko'nikma uchun mashq"}</h2>
+          <p className={`${css.soft} ${css.lead}`}>{"Hammasi boshidan ochiq, xato qilsangiz ham yurak ketmaydi."}</p>
+          <ul className={css.skills}>
+            {EXERCISES.map(({ picture, title, text }) => (
+              <li key={picture} className={css.skill}>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
+                <Picture src={`/tg/${picture}.webp`} size={[384, 384]} />
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className={`${css.wide} ${css.part}`}>
+          <div className={css.mock}>
+            <div>
+              <h2>{"IELTS'ni imtihondan oldin sinab ko'ring"}</h2>
+              <p className={css.lead}>
+                {"Mock Exam haqiqiy IELTS Academic tartibida o'tadi: o'sha vaqt, tanaffus yo'q. Oxirida har bir bo'lim uchun taxminiy ball, Writing va Speaking uchun izoh ham olasiz."}
+              </p>
+              <dl className={css.sections}>
+                {EXAM_PARTS.map(([name, about]) => (
+                  <div key={name}>
+                    <dt>{name}</dt>
+                    <dd>{about}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <Phone name="mock" about="Mock Exam sahifasi: bo'limlar va vaqtlari" />
+          </div>
+        </section>
+
+        <section className={`${css.wide} ${css.part} ${css.pair}`} data-is-turned>
+          <div className={css.phones}>
+            <Phone name="tree" about="Hayot daraxti: olma daraxti hosili bilan" />
+            <Phone name="rating" about="Haftalik reyting va birinchi uch o'rin" />
+          </div>
+          <div>
+            <h2>Ertaga ham qaytib kelasiz</h2>
+            <ul className={css.reasons}>
+              {REASONS.map(({ picture, title, text }) => (
+                <li key={picture}>
+                  <Picture src={`/tg/${picture}.webp`} size={[384, 384]} />
+                  <div>
+                    <h3>{title}</h3>
+                    <p>{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className={`${css.wide} ${css.part}`}>
+          <h2>{"Bepul o'rganing, xohlasangiz Premium oling"}</h2>
+          <div className={css.plans}>
+            <div className={css.plan}>
+              <h3>Bepul</h3>
+              <p className={css.price}>{"0 so'm"}</p>
+              <ul>
+                {FREE.map((text) => (
+                  <li key={text}>{text}</li>
+                ))}
+              </ul>
+            </div>
+            <div className={css.plan} data-is-gold>
+              <h3>Premium</h3>
+              <p className={css.price}>{`Oyiga ${PREMIUM_STARS} Stars`}</p>
+              <p className={css.soft}>{`Taxminan ${PREMIUM_PRICE}. Stars Telegramning o'zida sotib olinadi.`}</p>
+              <ul>
+                {PREMIUM.map((text) => (
+                  <li key={text}>{text}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <p className={css.note}>
+            {`${FRIENDS_PER_GIFT} ta yangi do'st olib kelsangiz, ${DAYS_PER_GIFT} kunlik Premium bepul yoqiladi. Obuna har 30 kunda o'zi yangilanadi, uni Telegram sozlamalarida bekor qilasiz. 18 yoshga to'lmagan bo'lsangiz, avval ota-onangizdan ruxsat oling.`}
+          </p>
+        </section>
+
+        <section className={`${css.wide} ${css.part}`}>
+          <div className={css.questions}>
+            <h2>Savollar</h2>
+            {QUESTIONS.map(([question, answer]) => (
+              <details key={question}>
+                <summary>{question}</summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </main>
+
+      <section className={css.night}>
+        <Picture src="/map/home-night.webp" className={css.town} size={[1440, 1080]} />
+        <div className={`${css.wide} ${css.end}`}>
+          <h2>Birinchi dars 5 ta mashqdan iborat</h2>
+          <p>Botni oching, Start tugmasini bosing va darajangizni tanlang. Dars shu zahoti boshlanadi.</p>
+          <Open />
+          <div className={css.scan}>
+            <svg viewBox={`0 0 ${CODE.size} ${CODE.size}`} aria-hidden>
+              <path d={CODE.path} fill="#16323a" shapeRendering="crispEdges" />
+            </svg>
+            <span>
+              Telefonda ochish uchun
+              <br />
+              kamerani shu kodga tuting
+            </span>
+          </div>
         </div>
       </section>
 
-      {/* ═══ WHY QOODUQ (scroll story) ═══ */}
-      <WhyStory3D />
-
-      {/* ═══ FEATURES ═══ */}
-      <Reveal3D as="section" className="py-20 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0, margin: "0px 0px 150px 0px" }}
-            variants={stagger}
-            className="text-center mb-16"
-          >
-            <motion.h2
-              variants={fadeUp}
-              custom={0}
-              className="text-3xl sm:text-4xl font-heading font-bold text-gray-900"
-            >
-              Nima uchun <span className="text-gradient">Qooduq</span>?
-            </motion.h2>
-            <motion.p
-              variants={fadeUp}
-              custom={1}
-              className="mt-4 text-lg text-gray-600 max-w-2xl mx-auto"
-            >
-              Biz bilan ingliz tilini o&apos;rganish oson, qiziqarli va samarali!
-            </motion.p>
-          </motion.div>
-
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0, margin: "0px 0px 150px 0px" }}
-            variants={stagger}
-            className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"
-          >
-            {features.map((f, i) => (
-              <motion.div
-                key={i}
-                variants={fadeUp}
-                custom={i}
-              >
-                <TiltCard className="group p-8 bg-white rounded-3xl shadow-sm border border-gray-100 hover:shadow-xl transition-shadow duration-300">
-                <div
-                  style={{ transform: "translateZ(50px)" }}
-                  className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${f.color} flex items-center justify-center text-white mb-6 group-hover:scale-110 transition-transform shadow-md`}
-                >
-                  {f.icon}
-                </div>
-                <h3 className="text-xl font-heading font-bold text-gray-900 mb-2">
-                  {f.title}
-                </h3>
-                <p className="text-gray-600 leading-relaxed text-sm">{f.desc}</p>
-                </TiltCard>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </Reveal3D>
-
-      {/* ═══ SIDE HUSTLE ═══ */}
-      <SideHustle3D />
-
-      {/* ═══ COURSES ═══ */}
-      <Reveal3D as="section" className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-heading font-bold text-gray-900">
-              Bizning <span className="text-gradient">kurslar</span>
-            </h2>
-            <p className="mt-4 text-lg text-gray-600">
-              Har bir daraja uchun maxsus tayyorlangan video darslar
-            </p>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {courses.map((c, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0, margin: "0px 0px 150px 0px" }}
-                transition={{ delay: i * 0.1 }}
-                whileHover={{ y: -8 }}
-                className={`bg-white rounded-3xl overflow-hidden shadow-sm border ${c.border} hover:shadow-xl transition-all duration-300 flex flex-col justify-between`}
-              >
-                <div>
-                  <div className={`${c.color} p-6 text-white relative overflow-hidden`}>
-                    <span className="inline-block px-3 py-1 text-xs font-bold bg-white/20 rounded-full mb-3">
-                      {c.level}
-                    </span>
-                    <h3 className="text-xl font-heading font-bold">{c.title}</h3>
-                  </div>
-                  <div className="p-6">
-                    <p className="text-gray-600 text-sm mb-4 leading-relaxed">{c.desc}</p>
-                    <div className="flex items-center gap-4 text-xs text-gray-500 mb-4">
-                      <span className="flex items-center gap-1">
-                        <BookOpen className="w-4 h-4" /> {c.lessons} dars
-                      </span>
-                      <span>{c.duration}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-6 pt-0 flex items-center justify-between">
-                  <span className="font-heading font-bold text-gray-900 text-sm">
-                    {c.price}
-                  </span>
-                  <Link
-                    href="/login"
-                    className="text-primary text-sm font-bold hover:underline"
-                  >
-                    Boshlash →
-                  </Link>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </Reveal3D>
-
-      {/* ═══ HOW IT WORKS ═══ */}
-      <Reveal3D as="section" className="py-20 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-heading font-bold text-gray-900">
-              Qanday <span className="text-gradient">ishlaydi</span>?
-            </h2>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {steps.map((s, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0, margin: "0px 0px 150px 0px" }}
-                transition={{ delay: i * 0.15 }}
-                className="relative text-center"
-              >
-                <div className="relative inline-flex items-center justify-center w-20 h-20 rounded-3xl gradient-primary text-white mb-4 shadow-lg shadow-primary/25">
-                  {s.icon}
-                  <span className="absolute -top-2 -right-2 w-7 h-7 bg-secondary text-white text-xs font-bold rounded-full flex items-center justify-center">
-                    {s.num}
-                  </span>
-                </div>
-                <h3 className="text-lg font-heading font-bold text-gray-900 mb-2">
-                  {s.title}
-                </h3>
-                <p className="text-gray-600 text-xs leading-relaxed">{s.desc}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </Reveal3D>
-
-      {/* ═══ TESTIMONIALS ═══ */}
-      <Reveal3D as="section" className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-heading font-bold text-gray-900">
-              O&apos;quvchilarimiz <span className="text-gradient">fikrlari</span>
-            </h2>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {testimonials.map((t, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0, margin: "0px 0px 150px 0px" }}
-                transition={{ delay: i * 0.1 }}
-                className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 hover:shadow-lg transition-shadow"
-              >
-                <div className="flex items-center gap-1 mb-4">
-                  {[...Array(5)].map((_, j) => (
-                    <Star
-                      key={j}
-                      className="w-4 h-4 text-yellow-400 fill-yellow-400"
-                    />
-                  ))}
-                </div>
-                <p className="text-gray-600 mb-6 leading-relaxed italic text-sm">
-                  &quot;{t.text}&quot;
-                </p>
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`w-10 h-10 ${t.color} rounded-full flex items-center justify-center text-white font-bold text-sm`}
-                  >
-                    {t.initials}
-                  </div>
-                  <div>
-                    <p className="font-bold text-gray-900 text-sm">{t.name}</p>
-                    <p className="text-xs text-gray-500">{t.level}</p>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </Reveal3D>
-
-      {/* ═══ PRICING ═══ */}
-      <Reveal3D as="section" id="pricing" className="py-20 bg-slate-50 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-heading font-bold text-gray-900">
-              <span className="text-gradient">Narxlar</span>
-            </h2>
-            <p className="mt-4 text-lg text-gray-600">
-              Uchqundan boshlang, Lochindek uching, Humoga aylaning! 🚀
-            </p>
-          </div>
-
-          <PricingCards3D />
-        </div>
-      </Reveal3D>
-
-      {/* ═══ FAQ ═══ */}
-      <Reveal3D as="section" className="py-20">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-heading font-bold text-gray-900">
-              Ko&apos;p beriladigan <span className="text-gradient">savollar</span>
-            </h2>
-          </div>
-
-          <div className="space-y-4">
-            {faqs.map((faq, i) => (
-              <div
-                key={i}
-                className="bg-white rounded-2xl border border-gray-100 overflow-hidden"
-              >
-                <button
-                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                  className="w-full flex items-center justify-between p-6 text-left hover:bg-gray-50 transition"
-                >
-                  <span className="font-bold text-gray-900 pr-4 text-sm sm:text-base">
-                    {faq.q}
-                  </span>
-                  {openFaq === i ? (
-                    <ChevronUp className="w-5 h-5 text-primary flex-shrink-0" />
-                  ) : (
-                    <ChevronDown className="w-5 h-5 text-gray-400 flex-shrink-0" />
-                  )}
-                </button>
-                {openFaq === i && (
-                  <div className="px-6 pb-6 text-xs sm:text-sm text-gray-600 leading-relaxed">
-                    {faq.a}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </Reveal3D>
-
-      {/* ═══ CTA ═══ */}
-      <Reveal3D as="section" className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="gradient-hero rounded-3xl p-10 sm:p-16 text-center text-white relative overflow-hidden shadow-2xl">
-            <div className="relative z-10 max-w-2xl mx-auto">
-              <h2 className="text-3xl sm:text-4xl font-heading font-bold mb-4">
-                Bugun ingliz tilini o&apos;rganishni boshlang! 🎯
-              </h2>
-              <p className="text-sm sm:text-base text-white/80 mb-8">
-                Qooduq orqali ingliz tilini qiziqarli video darslar bilan mustahkamlang
-              </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <Link
-                  href="/login"
-                  className="inline-flex items-center gap-2 px-8 py-4 bg-secondary text-white font-bold rounded-2xl hover:bg-secondary-500 transition-all shadow-lg hover:scale-105"
-                >
-                  O&apos;quv xonasiga kirish <ArrowRight className="w-5 h-5" />
-                </Link>
-                <a
-                  href="https://t.me/qooduq"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-8 py-4 bg-white/20 backdrop-blur-md text-white font-bold rounded-2xl hover:bg-white/30 transition-all border border-white/30"
-                >
-                  <Send className="w-5 h-5" /> @qooduq Telegram Kanali
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </Reveal3D>
-
-      {/* ═══ FOOTER ═══ */}
-      <footer className="bg-gray-900 text-white pt-16 pb-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-4 gap-8 mb-12">
-            {/* Brand */}
-            <div className="md:col-span-1">
-              <Link href="/" className="flex items-center gap-2 mb-4">
-                <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center text-white">
-                  <GraduationCap className="w-5 h-5" />
-                </div>
-                <span className="text-2xl font-heading font-bold">Qooduq</span>
-              </Link>
-              <p className="text-gray-400 text-xs leading-relaxed">
-                O&apos;zbekiston bolalari va o&apos;smirlari uchun qiziqarli ingliz tili onlayn maktabi.
-              </p>
-            </div>
-
-            {/* Links */}
-            <div>
-              <h4 className="font-heading font-semibold text-sm mb-4">Kurslar</h4>
-              <ul className="space-y-2 text-xs text-gray-400">
-                <li>
-                  <Link href="/courses" className="hover:text-white transition">
-                    Boshlang&apos;ich
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/courses" className="hover:text-white transition">
-                    O&apos;rta daraja
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/courses" className="hover:text-white transition">
-                    IELTS Tayyorgarlik
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="font-heading font-semibold text-sm mb-4">Kompaniya</h4>
-              <ul className="space-y-2 text-xs text-gray-400">
-                <li>
-                  <Link href="/about" className="hover:text-white transition">
-                    Biz haqimizda
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/pricing" className="hover:text-white transition">
-                    Narxlar
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/login" className="hover:text-white transition">
-                    O&apos;quv xonasi
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="font-heading font-semibold text-sm mb-4">Bog&apos;lanish</h4>
-              <ul className="space-y-3 text-xs text-gray-400">
-                <li className="flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-primary" />
-                  Toshkent, O&apos;zbekiston
-                </li>
-                <li className="flex items-center gap-2">
-                  <Mail className="w-4 h-4 text-primary" />
-                  info@qooduq.uz
-                </li>
-                <li className="flex items-center gap-2">
-                  <Phone className="w-4 h-4 text-primary" />
-                  +998 77 028 0039
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="border-t border-gray-800 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
-            <p>© 2026 Qooduq. Barcha huquqlar himoyalangan.</p>
-            <div className="flex items-center gap-4">
-              <a
-                href="https://t.me/qooduq"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-white transition flex items-center gap-1 text-purple-400 font-semibold"
-              >
-                <Send className="w-3.5 h-3.5" /> Telegram: @qooduq
-              </a>
-            </div>
-          </div>
+      <footer className={css.foot}>
+        <div className={css.wide}>
+          <a href={BOT}>@Qooduqbot</a>
+          <a href="https://t.me/qooduq">@qooduq kanali</a>
+          <a href="https://t.me/addstickers/botaligim_qudooq">{"Bo'ta stikerlari"}</a>
+          <a href="tel:+998770280039">+998 77 028 0039</a>
+          <Link href="/login">Saytga kirish</Link>
+          <p>{"© 2026 Qooduq. Rasmlardagi ismlar va natijalar namuna."}</p>
         </div>
       </footer>
     </div>
