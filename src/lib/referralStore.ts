@@ -122,11 +122,10 @@ export async function getReferrals(userId: string): Promise<Referrals> {
   // Only if something went wrong when the last friend came
   await rewardFriends(userId).catch((error) => console.error("Referral gift error:", error));
   const db = d1();
-  const [counts, xp, friends] = await db.batch([
+  const [counts, friends] = await db.batch([
     db
       .prepare("SELECT count(*) AS n FROM referrals r JOIN users u ON u.id = r.userId WHERE r.inviterId = ? AND u.status = 'active'")
       .bind(userId),
-    db.prepare("SELECT coalesce(sum(xp), 0) AS xp FROM xp_events WHERE userId = ? AND kind = 'friends'").bind(userId),
     db
       .prepare(
         `SELECT u.publicId, u.name, ${SHOWN_PHOTO} AS photoUrl
@@ -139,7 +138,6 @@ export async function getReferrals(userId: string): Promise<Referrals> {
   return {
     link: await getInviteLink(userId),
     count: (counts.results[0] as { n: number }).n,
-    xp: (xp.results[0] as { xp: number }).xp,
     friends: (friends.results as Referrals["friends"]).map((friend) => ({ ...friend, name: friend.name.split(" ")[0] })),
   };
 }
