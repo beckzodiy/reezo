@@ -26,5 +26,6 @@ export const STICKERS = {
   grad: { length: 2.4, emoji: "🎓" },
   gift: { length: 3, emoji: "🎁" },
   streak: { length: 2, emoji: "🔥" },
+  no: { length: 2.4, emoji: "🙅" },
   strong: { length: 2.4, emoji: "💪" },
 };

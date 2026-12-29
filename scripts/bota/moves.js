@@ -517,6 +517,40 @@ const MOVES = {
     },
   },
 
+  /** Says no: shakes its head, wags a finger against it, and then will not even look */
+  no: {
+    length: 2.4,
+    pose: (t) => {
+      const shaking = rise(t, 0.04, 0.2) * (1 - rise(t, 1.38, 1.6));
+      const beat = Math.sin((t - 0.04) * TAU * 2.25) * shaking;
+      const proud = rise(t, 1.58, 1.8, "back") * (1 - rise(t, 2.1, 2.36));
+      const lid = Math.max(0.4, rise(t, 1.55, 1.68) * (1 - rise(t, 2.12, 2.28)));
+      const finger = { at: [-1.2 + 0.13 * beat, 1.12 + 0.05 * proud, 0.62], turn: 4 - 26 * beat, twist: 0, hand: "point", bow: 1.05, out: [0.9, -0.4, 0.2] };
+      return {
+        ...full({ armL: finger, armR: "hip" }),
+        mouth: mouthOf("pout", { w: 0.1, bend: -0.035 - 0.012 * proud }),
+        lid,
+        lidR: lid,
+        brow: 0.35 + 0.35 * proud,
+        browR: 0.35 + 0.35 * proud,
+        browTilt: 8,
+        gazeX: -0.35 * beat, // the eyes stay with whoever it says no to
+        yaw: 18,
+        side: 0.015 * beat,
+        up: 0.03 * proud,
+        tall: 1 + 0.03 * proud,
+        roll: -2,
+        headYaw: 8 + 25 * beat + 14 * proud,
+        headRoll: 4 * beat,
+        headPitch: -9 * proud,
+        headY: 0.03 * proud,
+        earL: -14 - 10 * proud,
+        earR: -14 - 10 * proud,
+        tail: 14 * swing(t, 0.6) * shaking,
+      };
+    },
+  },
+
   /** Thinks, and has an idea */
   think: {
     length: 3,
