@@ -1,18 +1,18 @@
 // Shared by the server and the Mini App, so keep it free of server imports.
 
 export const MAX_HEARTS = 5;
-/** One lost heart comes back every 4 hours, so all five are back after 20. */
-const REGROW_MS = 4 * 60 * 60 * 1000;
+/** All hearts are back 4 hours after the first one was lost. One comes back earlier for a session with old mistakes, see learning.ts */
+export const REGROW_MS = 4 * 60 * 60 * 1000;
 
 export interface Hearts {
   left: number;
-  /** Milliseconds until the next heart is back, 0 if none is missing */
+  /** Milliseconds until all hearts are back, 0 if none is missing */
   nextIn: number;
   /** With Premium no heart is ever lost */
   unlimited: boolean;
 }
 
-/** What the database keeps: the hearts at one moment, from which the next one started to grow. */
+/** What the database keeps: how many hearts there were, and when the first of the missing ones was lost. */
 export interface HeartCount {
   count: number;
   since: number;
@@ -20,13 +20,9 @@ export interface HeartCount {
 
 export const FULL_HEARTS: HeartCount = { count: MAX_HEARTS, since: 0 };
 
-/** Adds the hearts that have come back since then. */
-export function regrow({ count, since }: HeartCount, now: number): HeartCount {
-  const back = Math.floor((now - since) / REGROW_MS);
-  return count + back >= MAX_HEARTS
-    ? { count: MAX_HEARTS, since: now }
-    : { count: count + back, since: since + back * REGROW_MS };
-}
+/** Fills them up if it is time. With all hearts the time starts anew, because the next one that is lost is the first one again. */
+export const regrow = (stored: HeartCount, now: number): HeartCount =>
+  stored.count >= MAX_HEARTS || now - stored.since >= REGROW_MS ? { count: MAX_HEARTS, since: now } : stored;
 
 export function toHearts(stored: HeartCount, now: number, unlimited: boolean): Hearts {
   const { count, since } = regrow(stored, now);

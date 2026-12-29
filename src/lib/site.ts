@@ -56,7 +56,7 @@ export const PLANS: Plan[] = [
       "Reading, Listening, Writing va Speaking mashqlari",
       "Flashcards va Film Dictation",
       "Reyting, seriya va duel",
-      `${MAX_HEARTS} ta yurak: xato bittasini oladi, 4 soatda bittasi qaytadi`,
+      `${MAX_HEARTS} ta yurak: xato bittasini oladi, 4 soatda hammasi qaytadi`,
       `IELTS mock imtihoni, ${MOCK_FRIENDS} ta do'st taklif qilsangiz`,
     ],
     isPremium: false,

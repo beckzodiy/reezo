@@ -37,7 +37,7 @@ function Countdown({ until }: { until: number }) {
   );
 }
 
-/** How many hearts there are, and when the next one is back. */
+/** How many hearts there are, and when all of them are back. */
 export function HeartsPanel({
   hearts: { left, nextAt, unlimited },
   isLoud = false,
@@ -52,7 +52,7 @@ export function HeartsPanel({
       <Bota
         move={isFull || unlimited ? "love" : left ? "please" : "cry"}
         isLoud={isLoud}
-        className="mx-auto mt-2 w-[min(7rem,12vh)] [@media(max-height:700px)]:w-[9vh] [@media(max-height:600px)]:hidden"
+        className="mx-auto mt-2 w-[min(7rem,12vh)] low:mt-0 [@media(max-height:700px)]:w-[9vh] [@media(max-height:600px)]:hidden"
       />
       <h2 className="mt-3 font-heading text-2xl font-bold">
         {unlimited
@@ -63,7 +63,7 @@ export function HeartsPanel({
               ? `${left} ta yurak qoldi`
               : "Yuraklar tugadi"}
       </h2>
-      <div aria-hidden className="my-3 flex justify-center gap-1.5">
+      <div aria-hidden className="my-3 flex justify-center gap-1.5 low:my-2">
         {Array.from({ length: MAX_HEARTS }, (_, i) => (
           <Art key={i} name="heart" className={`h-9 w-9 ${i < left ? "" : "opacity-30 grayscale"}`} />
         ))}
@@ -74,19 +74,26 @@ export function HeartsPanel({
         <>
           {!isFull && (
             <p className="text-lg">
-              Keyingi yurak: <Countdown until={nextAt} />
+              Hammasi to&apos;lishiga: <Countdown until={nextAt} />
             </p>
           )}
           <p className="tg-hint mt-1 text-sm">
             {isFull
-              ? "Yangi darsda har bir xato bitta yurak oladi. U 4 soatda qaytadi."
-              : "Har 4 soatda bitta yurak qaytadi, 20 soatda hammasi to'ladi. Mashqlarda va tugatgan darslaringizda yurak ketmaydi."}
+              ? "Yangi darsda har bir xato bitta yurak oladi. Birinchisi ketganidan 4 soat o'tgach, hammasi qaytadi."
+              : "Mashq va takrorlashda yurak ketmaydi."}
           </p>
         </>
       )}
     </>
   );
 }
+
+/** Opens a session with old mistakes, which brings one heart back at once */
+export const FixButton = ({ onFix }: { onFix: () => void }) => (
+  <button type="button" onClick={onFix} className="tg-button mb-3 w-full low:mb-2.5 low:py-3 rounded-full px-4 py-3.5 font-heading font-bold">
+    Xatolarni tuzatish: +1 yurak
+  </button>
+);
 
 /** Buys Premium, with everything that must be known before that. */
 export function BuyPremiumButton({

@@ -298,6 +298,18 @@ The map became the first page, the exercises got a tab of their own, and the tre
 
 Not tried: Safari's engine, which was missing on the computer of this release, and a real phone.
 
+### Hearts that come back sooner (29 December 2026)
+
+On that day 41 of about 70 students who tried a lesson lost all hearts, most of them within the first two lessons. Since then all
+hearts are back 4 hours after the first one was lost, and a session with old mistakes brings one back at once.
+
+| What | Result |
+| --- | --- |
+| Server, 20 checks | the time starts with the first loss, a session brings one heart and leaves the time as it is, never more than five, nothing without old mistakes, hearts from before the change are full after 4 hours |
+| In the browser, 375 × 667 light and 320 × 568 dark, 17 checks each | last heart lost in a lesson → session → the lesson goes on at the same exercise and can be finished. Leaving the session leads back to the lesson. The sheet on the map and the list of the exercises offer it too |
+
+The database did not change, so going back needs only a revert.
+
 ## How to undo it
 
 The redesign of 25 December changes neither the server nor the database. To go back, revert its commit and push: progress,

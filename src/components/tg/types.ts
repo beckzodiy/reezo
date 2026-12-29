@@ -7,7 +7,7 @@ export type TgLesson = Lesson & { isCompleted: boolean };
 
 export interface HeartState {
   left: number;
-  /** When the next heart is back, by the clock of this phone. 0 if none is missing */
+  /** When all hearts are back, by the clock of this phone. 0 if none is missing */
   nextAt: number;
   /** With Premium */
   unlimited: boolean;

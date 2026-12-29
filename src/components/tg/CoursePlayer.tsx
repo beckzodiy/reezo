@@ -1,19 +1,22 @@
 "use client";
 
+import { useState } from "react";
 import { COURSE, type CourseLesson } from "@/lib/course";
 import { buildExercises, buildFirst } from "@/lib/exercises";
 import { XP } from "@/lib/xp";
 import Bota from "./bota/Bota";
 import { SayButton } from "./ExerciseView";
+import MistakesPlayer from "./MistakesPlayer";
 import ExercisePlayer, { type Outcome, type PlayerApp } from "./player/ExercisePlayer";
 import { Message, PICTURE } from "./player/parts";
 import { Art, Marked } from "./ui";
 
-/** One lesson of the course: new words, exercises and the result. */
+/** One lesson of the course: new words, exercises and the result. Without hearts it can wait until old mistakes are fixed. */
 export default function CoursePlayer({
   lesson,
   isRepeat,
   isFirst,
+  onFixed,
   ...app
 }: PlayerApp & {
   lesson: CourseLesson;
@@ -23,18 +26,26 @@ export default function CoursePlayer({
   isRepeat: boolean;
   onFinish: (outcome: Outcome) => Promise<unknown>;
   onLeave: (mistakes: string[]) => void;
+  /** Saves the session with old mistakes that brings a heart back */
+  onFixed: (outcome: Outcome) => Promise<unknown>;
 }) {
+  const [isFixing, setFixing] = useState(false);
   const unit = COURSE.findIndex((u) => u.lessons.includes(lesson));
   return (
-    <ExercisePlayer
-      build={() => (isFirst ? buildFirst(lesson) : buildExercises(lesson))}
-      costsHearts={!isRepeat && !isFirst}
-      startLabel={isRepeat ? "Boshlash" : `Boshlash +${XP.course} XP`}
-      intro={isFirst ? null : <Intro lesson={lesson} unit={unit} isRepeat={isRepeat} />}
-      title={isFirst ? "Birinchi darsingiz yakunlandi!" : lesson.isReview ? `${unit + 1}-bo'lim yakunlandi!` : "Dars yakunlandi!"}
-      finalMove={lesson.isReview ? "trophy" : undefined}
-      {...app}
-    />
+    <>
+      <ExercisePlayer
+        build={() => (isFirst ? buildFirst(lesson) : buildExercises(lesson))}
+        costsHearts={!isRepeat && !isFirst}
+        startLabel={isRepeat ? "Boshlash" : `Boshlash +${XP.course} XP`}
+        intro={isFirst ? null : <Intro lesson={lesson} unit={unit} isRepeat={isRepeat} />}
+        title={isFirst ? "Birinchi darsingiz yakunlandi!" : lesson.isReview ? `${unit + 1}-bo'lim yakunlandi!` : "Dars yakunlandi!"}
+        finalMove={lesson.isReview ? "trophy" : undefined}
+        isPaused={isFixing}
+        onFix={() => setFixing(true)}
+        {...app}
+      />
+      {isFixing && <MistakesPlayer {...app} onFinish={onFixed} onNext={undefined} onClose={() => setFixing(false)} />}
+    </>
   );
 }
 

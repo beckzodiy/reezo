@@ -283,6 +283,9 @@ for (const lesson of COURSE_LESSONS) {
 /** Finds a word or sentence by the name of its recording, which is also its name in the database. */
 export const getItem = (name: string) => ITEMS.get(name);
 
+/** Whether a session can be made of these mistakes */
+export const canPractice = (names: string[]) => names.some((name) => ITEMS.has(name));
+
 /** The word or sentence of the course that an exercise is about, if it is only about one */
 export function getItemName(exercise: Exercise): string | null {
   const text = spokenText(exercise);

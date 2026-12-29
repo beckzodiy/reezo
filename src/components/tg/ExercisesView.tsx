@@ -2,6 +2,7 @@
 
 import { ChevronRight, Lock } from "lucide-react";
 import Avatar from "@/components/Avatar";
+import { MAX_HEARTS } from "@/lib/hearts";
 import { splitName, type MyProfile } from "@/lib/profile";
 import { EXAM, SKILLS, type Skill } from "@/lib/skills";
 import { tashkentHour } from "@/lib/time";
@@ -108,7 +109,7 @@ export default function ExercisesView({
               picture="mistakes"
               title={H.mistakes.title}
               text={H.mistakes.text(game.mistakes.length)}
-              note={game.mistakesXp > 0 ? `+${game.mistakesXp} XP` : undefined}
+              note={hearts.left < MAX_HEARTS ? H.mistakes.heart.label : game.mistakesXp > 0 ? `+${game.mistakesXp} XP` : undefined}
               onClick={onPractice}
             />
           )}

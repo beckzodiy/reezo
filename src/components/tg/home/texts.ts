@@ -76,6 +76,12 @@ export const H = {
     text: (n: number) => `${n} ta so'z va gap takrorlashni kutmoqda`,
     about: "Avval xato javob bergan so'z va gaplaringizni takrorlaymiz. Bu yerda yurak ketmaydi, to'g'ri javoblar esa ro'yxatdan chiqadi.",
     done: "Xatolar ustida ishladingiz!",
+    /** While hearts are missing: before the session, on its button and in the list, and after it */
+    heart: {
+      about: "Oxirigacha boring, bitta yurak qaytadi!",
+      label: "+1 yurak",
+      won: (left: number) => `Yurak qaytdi! Endi ${left} ta yurak bor.`,
+    },
   },
 
   invite: {

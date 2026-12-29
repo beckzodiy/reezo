@@ -28,7 +28,9 @@ Before all that, once: one page of welcome, the question *Ingliz tilini qanchali
 ## The main ways
 
 **Learn something now.** Open the app → the map stands at the next mission → tap on its tile → lesson → back on the map, the tile is
-laid and the next one opens. Without hearts, the sheet with the hearts opens instead.
+laid and the next one opens. Without hearts, the sheet with the hearts opens instead. From there, and from a lesson in which the
+last heart is lost, *Xatolarni tuzatish* leads to a session with old mistakes. It brings one heart back, and then the lesson goes
+on where it was.
 
 **Start.** First opening → *Boshlash* → one of the five levels → *Birinchi darsni boshlash* → five exercises, without a page
 before them and without hearts → result → the page of the day → *Keyingi dars*, or the map. Whoever has learned nothing yet

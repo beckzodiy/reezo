@@ -2,14 +2,14 @@
 
 import { useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { checkAnswer, getItemName, spokenText, type Exercise, type Verdict } from "@/lib/exercises";
+import { canPractice, checkAnswer, getItemName, spokenText, type Exercise, type Verdict } from "@/lib/exercises";
 import { playEffect, preload, say, stopTalking } from "@/lib/sound";
 import Bota from "../bota/Bota";
 import Caption, { type CaptionId } from "../bota/Caption";
 import type { Move } from "../bota/moves";
 import { preloadMoves } from "../bota/sheets";
 import ExerciseView from "../ExerciseView";
-import { BuyPremiumButton, HeartCount, HeartsPanel } from "../Hearts";
+import { BuyPremiumButton, FixButton, HeartCount, HeartsPanel } from "../Hearts";
 import type { BuyPremium, GameState, HeartState } from "../types";
 import Finish from "./Finish";
 import { BOTA, BUTTON, Confetti, Feedback, Message, Player, QUIET_BUTTON, Screen, SPRING } from "./parts";
@@ -72,8 +72,11 @@ export default function ExercisePlayer({
   hearts,
   onLoseHeart,
   onBuyPremium,
+  givesHeart,
+  isPaused = false,
   onFinish,
   onLeave,
+  onFix,
   onNext,
   onClose,
 }: PlayerApp & {
@@ -91,10 +94,16 @@ export default function ExercisePlayer({
   /** The result, and what Bo'ta does there. Without it, that depends on the mistakes */
   title: string;
   finalMove?: Move;
+  /** The result tells about a heart that has come back */
+  givesHeart?: boolean;
+  /** Something else is on the screen now, and it goes on afterwards where it was */
+  isPaused?: boolean;
   /** Saves the result, throws if that did not work */
   onFinish: (outcome: Outcome) => Promise<unknown>;
-  /** Called with the mistakes so far if the student leaves early */
+  /** Called with the mistakes so far if the student leaves early, or fixes them in between */
   onLeave?: (mistakes: string[]) => void;
+  /** Without hearts: opens a session with old mistakes, which brings one back */
+  onFix?: () => void;
 }) {
   const [run, setRun] = useState<Run>(() => {
     const queue = build();
@@ -134,6 +143,12 @@ export default function ExercisePlayer({
   const leave = () => {
     onLeave?.(mistakes);
     onClose();
+  };
+
+  const fix = () => {
+    onLeave?.(mistakes);
+    setRun({ ...run, mistakes: [] }); // they are saved, and the ones that get fixed now must not come back at the end
+    onFix?.();
   };
 
   const check = (given: string) => {
@@ -176,6 +191,8 @@ export default function ExercisePlayer({
     else if (answer.trim()) check(answer);
   };
 
+  if (isPaused) return null;
+
   if (position === queue.length && !showsOutro) {
     const names = new Set(queue.map(getItemName).filter((name) => name !== null));
     const outcome: Outcome = {
@@ -192,6 +209,7 @@ export default function ExercisePlayer({
         before={before}
         game={game}
         goal={goal}
+        givesHeart={givesHeart}
         onSave={() => onFinish(outcome)}
         onNext={onNext}
         onClose={onClose}
@@ -255,6 +273,7 @@ export default function ExercisePlayer({
       <Screen
         footer={
           <>
+            {onFix && canPractice([...game.mistakes, ...mistakes]) && <FixButton onFix={fix} />}
             <BuyPremiumButton label="Cheksiz yurak" onBuy={onBuyPremium} />
             <button type="button" onClick={leave} className={QUIET_BUTTON}>
               Chiqish

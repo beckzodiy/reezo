@@ -26,6 +26,7 @@ export default function Finish({
   before,
   game,
   goal,
+  givesHeart = false,
   onSave,
   onNext,
   onClose,
@@ -45,6 +46,8 @@ export default function Finish({
   game: GameState;
   /** XP for one day */
   goal: number;
+  /** This can bring a heart back, and then it says so */
+  givesHeart?: boolean;
   /** Throws if that did not work */
   onSave: () => Promise<unknown>;
   /** Opens the next lesson of the course */
@@ -102,6 +105,7 @@ export default function Finish({
   const won = game.xp - before.xp;
   /** The gift for whoever has come through an invitation. It comes with the first thing that was learned */
   const hasWelcome = isNewcomer(before) && game.shields > before.shields;
+  const hasHeart = givesHeart && game.hearts.left > before.hearts.left;
   /** What is only known once the lesson has been saved */
   const wait = (value: ReactNode) => (saving === "yes" ? <Dots /> : saving === "failed" ? "–" : value);
   const isReached = game.todayXp >= goal;
@@ -157,6 +161,10 @@ export default function Finish({
             <p className="tg-pop mt-4 flex w-full max-w-xs items-center gap-3 rounded-2xl bg-tg-gold-tint px-3 py-2 text-left text-sm font-bold text-tg-gold-text">
               <Art name="shield" className="h-10 w-10 flex-shrink-0" /> {H.invite.welcome}
             </p>
+          ) : hasHeart ? (
+            <p className="tg-pop mt-4 flex w-full max-w-xs items-center gap-3 rounded-2xl bg-tg-gold-tint px-3 py-2 text-left text-sm font-bold text-tg-gold-text">
+              <Art name="heart" className="h-10 w-10 flex-shrink-0" /> {H.mistakes.heart.won(game.hearts.left)}
+            </p>
           ) : (
             <div className="mt-4 w-full max-w-xs">
               <p className={`mb-1.5 flex justify-between text-sm font-bold ${isReached ? "text-tg-green-text" : "tg-hint"}`}>
@@ -168,7 +176,7 @@ export default function Finish({
               <Bar value={game.todayXp} max={goal} />
             </div>
           )}
-          {accuracy !== undefined && accuracy < 100 && won > 0 && !hasWelcome && (
+          {accuracy !== undefined && accuracy < 100 && won > 0 && !hasWelcome && !hasHeart && (
             <p className="tg-hint mt-3 max-w-xs text-sm">XP aniqlikka qarab beriladi: 100% bo&apos;lsa, hammasi sizniki!</p>
           )}
           {children}

@@ -2,6 +2,7 @@ import { getRequestContext } from "@cloudflare/next-on-pages";
 import { COURSE, COURSE_LESSONS } from "./course";
 import { canFinish, isPastStart } from "./coursePlace";
 import { getItem } from "./exercises";
+import { MAX_HEARTS, REGROW_MS } from "./hearts";
 import { EXAM, getIelts, getSkill, isOneOf, SCENES } from "./skills";
 import { tashkentDay } from "./time";
 import { DECKS_PER_DAY, EXAM_PASS, getXp, IELTS_LEAST, MISTAKES_PER_DAY, XP, type Learning } from "./xp";
@@ -134,10 +135,17 @@ export async function saveMistakes(userId: string, names: unknown) {
   if (statements.length > 0) await d1().batch(statements);
 }
 
-/** Rewards a session with old mistakes, and forgets the ones that were answered right this time. */
+/** Rewards a session with old mistakes, also with a heart if one is missing, and forgets what was answered right this time. */
 export async function finishMistakes(userId: string, solved: unknown, score: unknown) {
   const db = d1();
   await db.batch([
+    // Hearts that were lost longer ago are all back anyway, see regrow() in hearts.ts
+    db
+      .prepare(
+        `UPDATE hearts SET count = count + 1
+         WHERE userId = ?1 AND count < ?2 AND since > ?3 AND EXISTS (SELECT 1 FROM mistakes WHERE userId = ?1)`
+      )
+      .bind(userId, MAX_HEARTS, Date.now() - REGROW_MS),
     // Only for somebody who really had mistakes, and only a few times a day
     db
       .prepare(

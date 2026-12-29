@@ -227,6 +227,7 @@ export default function TestCopy() {
             onNext={next && hearts.left ? () => openLesson(next.id) : undefined}
             onFinish={({ score, mistakes }) => progress.finishLesson(playing.lesson.id, score, mistakes)}
             onLeave={progress.saveMistakes}
+            onFixed={({ solved, score }) => progress.finishMistakes(solved, score)}
             {...playerApp}
           />
         ) : playing.kind === "mistakes" ? (

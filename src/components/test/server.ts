@@ -3,7 +3,7 @@
 import { COURSE, COURSE_LESSONS } from "@/lib/course";
 import { isPastStart, levelOf } from "@/lib/coursePlace";
 import type { GameState } from "@/lib/game";
-import { FULL_HEARTS, toHearts } from "@/lib/hearts";
+import { FULL_HEARTS, MAX_HEARTS, regrow, toHearts } from "@/lib/hearts";
 import type { Period } from "@/lib/periods";
 import { getBonusXp } from "@/lib/premium";
 import type { MyProfile } from "@/lib/profile";
@@ -228,10 +228,12 @@ function answer(path: string, method: string, body: Record<string, unknown>): un
       const my = load();
       if (my.mistakesDone < MISTAKES_PER_DAY) earn(getXp("mistakes", body.score as number));
       save({ mistakes: my.mistakes.filter((name) => !(body.solved as string[]).includes(name)), mistakesDone: my.mistakesDone + 1 });
+      hearts = { ...hearts, count: Math.min(MAX_HEARTS, hearts.count + 1) };
       return getGame();
     }
     case "POST /api/hearts":
-      hearts = { count: Math.max(0, hearts.count - 1), since: Date.now() };
+      hearts = regrow(hearts, Date.now());
+      hearts = { ...hearts, count: Math.max(0, hearts.count - 1) };
       return toHearts(hearts, Date.now(), false);
     case "GET /api/profile":
       return { profile: getProfile() };

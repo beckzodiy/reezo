@@ -6,7 +6,9 @@ import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { COURSE_LESSONS, type CourseLesson } from "@/lib/course";
 import { findPlace } from "@/lib/coursePlace";
 import { useDeviceSettings } from "@/lib/deviceSettings";
+import { canPractice } from "@/lib/exercises";
 import type { Intro } from "@/lib/gifts";
+import { MAX_HEARTS } from "@/lib/hearts";
 import type { MockState } from "@/lib/mock";
 import { DUEL_PARAM } from "@/lib/duels";
 import { useTapVibration, vibrate } from "@/lib/haptics";
@@ -23,7 +25,7 @@ import ItemPanel, { type Shown } from "@/components/tg/collection/ItemPanel";
 import { useCollection } from "@/components/tg/collection/useCollection";
 import CoursePlayer from "@/components/tg/CoursePlayer";
 import ExercisesView from "@/components/tg/ExercisesView";
-import { BuyPremiumButton, HeartsPanel } from "@/components/tg/Hearts";
+import { BuyPremiumButton, FixButton, HeartsPanel } from "@/components/tg/Hearts";
 import IntroOverlay from "@/components/tg/intro/IntroOverlay";
 import LevelQuestion from "@/components/tg/intro/LevelQuestion";
 import News from "@/components/tg/intro/News";
@@ -509,6 +511,7 @@ export default function TelegramMiniApp() {
               onNext={nextLesson && hearts?.left ? () => openLesson(nextLesson.id) : undefined}
               onFinish={({ score, mistakes }) => progress.finishLesson(playing.lesson.id, score, mistakes)}
               onLeave={progress.saveMistakes}
+              onFixed={({ solved, score }) => progress.finishMistakes(solved, score)}
               {...playerApp}
             />
           ) : playing.kind === "mistakes" ? (
@@ -568,11 +571,19 @@ export default function TelegramMiniApp() {
             {dialog === "hearts" && hearts && (
               <Sheet label="Yuraklar" onClose={() => setDialog(null)}>
                 <HeartsPanel hearts={hearts} />
-                <div className="h-5" />
+                <div className="h-5 low:h-3" />
                 {!hearts.unlimited && (
                   <>
+                    {hearts.left < MAX_HEARTS && game && canPractice(game.mistakes) && (
+                      <FixButton
+                        onFix={() => {
+                          setDialog(null);
+                          setPlaying({ kind: "mistakes" });
+                        }}
+                      />
+                    )}
                     <BuyPremiumButton label="Cheksiz yurak" onBuy={buyPremium} />
-                    <button type="button" onClick={() => navigate("invite")} className="tg-button-plain mt-3 w-full rounded-full px-4 py-3 text-sm font-bold">
+                    <button type="button" onClick={() => navigate("invite")} className="tg-button-plain mt-3 w-full rounded-full px-4 py-3 text-sm font-bold low:mt-2.5 low:py-2.5">
                       {H.invite.free}
                     </button>
                   </>
@@ -580,7 +591,7 @@ export default function TelegramMiniApp() {
                 <button
                   type="button"
                   onClick={() => setDialog(null)}
-                  className="mt-2 w-full rounded-full py-3 font-heading font-bold"
+                  className="mt-2 w-full rounded-full py-3 font-heading font-bold low:mt-1 low:pb-0 low:pt-2"
                 >
                   Yopish
                 </button>

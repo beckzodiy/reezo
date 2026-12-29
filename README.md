@@ -355,7 +355,9 @@ O'quvchi natijasini rasm qilib Telegram hikoyasiga qo'yadi yoki do'stiga yuborad
 
 ### Yuraklar
 
-Tugatilmagan darsda har bir xato bitta yurak oladi, tanlangan darajadan pastdagi, o'tkazib yuborilgan darslarda ham. Yurak 4 soatda qaytadi, beshtasi 20 soatda (`src/lib/hearts.ts`). Haqiqatan tugatilgan darsni takrorlashda, mashqlar, kartalar va xatolar ustida ishlashda yurak ketmaydi, Premium bilan yuraklar cheksiz.
+Tugatilmagan darsda har bir xato bitta yurak oladi, tanlangan darajadan pastdagi, o'tkazib yuborilgan darslarda ham. Birinchi yurak ketganidan 4 soat o'tgach, hammasi qaytadi (`src/lib/hearts.ts`). Haqiqatan tugatilgan darsni takrorlashda, mashqlar, kartalar va xatolar ustida ishlashda yurak ketmaydi, Premium bilan yuraklar cheksiz.
+
+Kutmasdan ham bitta yurakni qaytarish mumkin: "Xatolar ustida ishlash" mashg'uloti oxirigacha bajarilsa, bitta yurak qaytadi (`finishMistakes`, `src/lib/learning.ts`). Dars o'rtasida yurak tugasa, shu mashg'ulot darsning o'zidan ochiladi, keyin dars to'xtagan joyidan davom etadi.
 
 ### Olib tashlangan narsalar
 
