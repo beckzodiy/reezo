@@ -15,7 +15,6 @@ export default function DayCard({
   goal,
   onGoal,
   onStreak,
-  onBonus,
   onChannel,
   onPost,
 }: {
@@ -23,7 +22,6 @@ export default function DayCard({
   goal: number;
   onGoal: () => void;
   onStreak: () => void;
-  onBonus: () => Promise<void>;
   /** Returns whether the student is in the open channel. Throws with a message for the student */
   onChannel: () => Promise<boolean>;
   /** Opens the task with the story */
@@ -63,12 +61,9 @@ export default function DayCard({
         <Calendar game={game} />
       </button>
 
-      {game.bonusClaimed ? (
+      {/* Until then it stands at the top of the page */}
+      {game.bonusClaimed && (
         <p className="tg-hint py-3.5 text-center text-sm font-semibold">✓ {H.bonus.taken(game.bonusXp, getBonusXp(streak + 1, game.premiumUntil !== null))}</p>
-      ) : (
-        <Task picture={<Art name="gift" className="h-11 w-11" />} title={H.bonus.title} text={H.bonus.text}>
-          <TaskButton label={H.bonus.take(game.bonusXp)} onClick={onBonus} />
-        </Task>
       )}
       {game.channel && <ChannelTask isDone={game.channel === "done"} onCollect={onChannel} />}
       {game.story === "open" ? (

@@ -57,7 +57,7 @@ export const P = {
     setPhoto: "Profil rasmini o'rnatish",
     changePhoto: "Profil rasmini o'zgartirish",
     badge: "Premium belgisini o'zgartirish",
-    developer: "Developer",
+    developer: "Dasturchi bilan bog'lanish",
     welcome: "Ilova bilan tanishuv",
   },
   panel: {

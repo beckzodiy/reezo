@@ -150,6 +150,7 @@ export default function TestCopy() {
         me={me}
         game={game}
         lessons={[]}
+        onStudy={() => next && openLesson(next.id)}
         onPractice={() => setPlaying({ kind: "mistakes" })}
         onBonus={takeBonus}
         onChannel={async () => false}

@@ -39,7 +39,7 @@ Sizes: 24 (title of a screen), 20, 18 (heading), 16 (text), 14, 12 (notes), 11 (
 | Part | Where | Normal | Pressed | Chosen | Off, locked | Waiting | Wrong, empty |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Main button `.tg-button` | everywhere | glazed turquoise | sinks in | – | grey, no shadow | three dots | – |
-| Reward button `.tg-button-gold` | bonus on the map, Premium | glazed gold | sinks in | – | – | three dots | – |
+| Reward button `.tg-button-gold` | bonus on the map and in *Mashqlar*, Premium | glazed gold | sinks in | – | – | three dots | – |
 | Play button `.tg-button-play` | Film Dictation | glazed cobalt | smaller | – | – | three dots | words below it |
 | Second button `.tg-button-plain` | beside a main one | tint of turquoise | smaller | – | – | – | – |
 | `SectionCard` | *Mashqlar* | card with tint and picture | smaller | – | – | – | no number yet |

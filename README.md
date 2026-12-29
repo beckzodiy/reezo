@@ -302,7 +302,7 @@ Yangi o'quvchi ikki marta bosib darsga kiradi: bitta salomlashish sahifasi → d
 - Hali hech narsa o'rganmagan o'quvchi ilovani qayta ochsa ham, dars o'zi ochiladi. O'qituvchilarga, sinov havolasi yoki botning maxsus tugmasi bilan kirganlarga ochilmaydi.
 - **Kunning birinchi mashg'ulotidan keyin** seriya sahifasi chiqadi (`player/DayPage.tsx`): shu hafta kalendari va ertaga nima kutayotgani, ya'ni kattaroq bonus va uzunroq seriya.
 - **Dars oxirida** "Keyingi dars" tugmasi bor.
-- **Olinmagan kunlik bonus** xaritaning tepasida, oltin tugmada turadi. Yangi o'quvchi uni birinchi darsdan keyin ko'radi.
+- **Olinmagan kunlik bonus** xaritaning tepasida va "Mashqlar"da "Keyingi dars" tugmasi yonida, oltin tugmada turadi. Yangi o'quvchi uni birinchi darsdan keyin ko'radi.
 
 ### Tanishuv sahifalari
 

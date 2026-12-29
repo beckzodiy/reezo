@@ -9,6 +9,7 @@ import { SHIELD_NAME } from "@/lib/streak";
 export const H = {
   profile: "Profil",
 
+  next: { title: "Keyingi dars", first: "Birinchi dars" },
   cards: { title: "Flashcards", text: "So'z kartochkalari" },
   film: { title: "Film Dictation", text: "Eshitib yozish" },
 
@@ -20,7 +21,6 @@ export const H = {
   },
   bonus: {
     title: "Kunlik bonus",
-    text: "Seriya uzaysa, bonus ham ortadi",
     take: (xp: number) => `+${xp} XP`,
     /** On the map */
     button: (xp: number) => `Bonus: +${xp} XP`,

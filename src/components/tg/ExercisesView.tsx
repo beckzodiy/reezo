@@ -11,6 +11,7 @@ import DuelCard from "./duel/DuelCard";
 import { countScenes } from "./film/memory";
 import DayCard from "./home/DayCard";
 import { greet } from "./home/greeting";
+import NextStep from "./home/NextStep";
 import SectionCard, { type Accent } from "./home/SectionCard";
 import { H } from "./home/texts";
 import WeekCard from "./home/WeekCard";
@@ -27,6 +28,7 @@ export default function ExercisesView({
   me,
   game,
   lessons,
+  onStudy,
   onPractice,
   onBonus,
   onChannel,
@@ -38,6 +40,8 @@ export default function ExercisesView({
   me: MyProfile;
   game: GameState;
   lessons: TgLesson[];
+  /** Opens the next lesson */
+  onStudy: () => void;
   /** Starts a session with old mistakes */
   onPractice: () => void;
   onBonus: () => Promise<void>;
@@ -83,6 +87,7 @@ export default function ExercisesView({
       </header>
 
       <Bubble move={greeting.move}>{greeting.text}</Bubble>
+      <NextStep game={game} title={(inCourse ?? video)?.title} onStudy={onStudy} onBonus={onBonus} />
 
       {hasDuel && <div className="mt-4">{duel}</div>}
       <ul className="mb-8 mt-4 grid grid-cols-2 gap-3">
@@ -128,7 +133,6 @@ export default function ExercisesView({
           goal={me.goal}
           onGoal={onShowGoal}
           onStreak={onShowStreak}
-          onBonus={onBonus}
           onChannel={onChannel}
           onPost={onShowStory}
         />

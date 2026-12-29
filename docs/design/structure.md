@@ -8,6 +8,7 @@ Tab bar
 │  └─ next mission ──► lesson ──► result ──► map
 ├─ Mashqlar (first page)
 │  ├─ Bo'ta's greeting · way to the profile
+│  ├─ Keyingi dars ──► lesson ──► result ──► Mashqlar · bonus of the day
 │  ├─ Duel: score or invitation, as long as there is one ──► duel
 │  ├─ 1 Reading · 2 Listening · 3 Speaking ──► list of exercises ──► exercise
 │  ├─ 4 Mock Exam ──► the IELTS mock exam (without tab bar): locked · rules · results
@@ -16,7 +17,7 @@ Tab bar
 │  ├─ 5 Flashcards ──► decks ──► cards
 │  ├─ 6 Film Dictation ──► scenes ──► dictation
 │  ├─ Yana mashqlar: old mistakes · Writing · Video
-│  ├─ Bugun: daily goal · streak · bonus · open channel · story
+│  ├─ Bugun: daily goal · streak · open channel · story
 │  ├─ Haftalik natija: this week · all XP ──► Reyting
 │  └─ Duel with a friend · invitations
 ├─ Reyting    week, month, all time · notes of the first three · picture to share for the first ten · search
@@ -43,8 +44,8 @@ gets into this lesson every time the app opens, unless a link or a button of the
 Telegram's window asks once whether the bot may write: with *Birinchi darsni boshlash*, or for older students at the page of
 the day. The lesson never waits for the answer.
 
-**Come back.** The first lesson of a day ends with the page of the day: the streak, and what waits tomorrow. On the map
-the bonus of the day lies under the bar until it is taken. The end of every lesson leads into the next one.
+**Come back.** The first lesson of a day ends with the page of the day: the streak, and what waits tomorrow. The bonus of
+the day lies beside *Keyingi dars* and under the bar of the map until it is taken. The end of every lesson leads into the next one.
 
 **Go to another level.** Who has already begun and chooses another level is asked once more: go on here, or at the new
 level. *Profil* → *Ingliz tili darajam* opens the question again, and so does the last button in the list of the regions. The
@@ -103,7 +104,8 @@ with the sentence that proves it. The same texts stand in *Reading*, one at a ti
 - One currency less: a shield for the streak is what friends and duels bring. It cannot be bought.
 - In a duel nobody can lose anything, because many students are children. Only learning counts, so that Premium does not win by its
   bonus.
-- One way for each thing: what the tab bar leads to has no second card in *Mashqlar*.
+- One way for each thing: what the tab bar leads to has no second card in *Mashqlar*. Only the next lesson and the bonus of the day
+  stand both there and on the map, because most students come for them and the app opens with *Mashqlar*.
 - Flashcards and scenes are all open from the start, like the other exercises.
 - What a student knows in *Flashcards* stays on the phone (`localStorage`). The server only learns that a deck or a scene is
   finished, gives XP for it, and keeps the best result of a scene.

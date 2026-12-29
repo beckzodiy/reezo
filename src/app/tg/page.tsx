@@ -329,12 +329,12 @@ export default function TelegramMiniApp() {
     else if (intro) void progress.closeIntro(intro);
   };
 
-  /** On the map the button is gone then, so a message tells what it has brought */
-  const claimBonus = async (tells: boolean) => {
+  /** The button is gone then, so a message tells what it has brought */
+  const claimBonus = async () => {
     try {
       const { bonusXp, streak, premiumUntil } = await progress.claimBonus();
       playEffect("xp");
-      if (tells) say(H.bonus.taken(bonusXp, getBonusXp(streak + 1, premiumUntil !== null)));
+      say(H.bonus.taken(bonusXp, getBonusXp(streak + 1, premiumUntil !== null)));
     } catch (problem) {
       say(toMessage(problem), true);
     }
@@ -437,7 +437,7 @@ export default function TelegramMiniApp() {
         isCovered={dialog !== null || hasNews || hasIntro}
         onOpen={openLesson}
         onShowStreak={() => setDialog("streak")}
-        onBonus={() => claimBonus(true)}
+        onBonus={claimBonus}
         onAskLevel={() => setLevelAnswer("asked")}
       />
     );
@@ -462,8 +462,9 @@ export default function TelegramMiniApp() {
         me={me}
         game={game}
         lessons={lessons}
+        onStudy={study}
         onPractice={() => setPlaying({ kind: "mistakes" })}
-        onBonus={() => claimBonus(false)}
+        onBonus={claimBonus}
         onChannel={claimChannel}
         onShowGoal={() => open({ name: "goal" })}
         onShowStreak={() => setDialog("streak")}
