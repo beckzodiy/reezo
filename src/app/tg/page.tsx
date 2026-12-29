@@ -8,6 +8,7 @@ import { findPlace } from "@/lib/coursePlace";
 import { useDeviceSettings } from "@/lib/deviceSettings";
 import type { Intro } from "@/lib/gifts";
 import type { MockState } from "@/lib/mock";
+import type { Speaker } from "@/lib/native";
 import { DUEL_PARAM } from "@/lib/duels";
 import { useTapVibration, vibrate } from "@/lib/haptics";
 import { savesData } from "@/lib/phone";
@@ -34,6 +35,8 @@ import LessonView from "@/components/tg/LessonView";
 import MissionMap from "@/components/tg/map/MissionMap";
 import { preloadTiles } from "@/components/tg/map/places";
 import MistakesPlayer from "@/components/tg/MistakesPlayer";
+import NativeView from "@/components/tg/native/NativeView";
+import ShadowView from "@/components/tg/native/ShadowView";
 import NewYear from "@/components/tg/newyear/NewYear";
 import { NewYearProvider } from "@/components/tg/newyear/useNewYear";
 import { hasOpenMock } from "@/components/tg/mock/kept";
@@ -104,6 +107,8 @@ export default function TelegramMiniApp() {
   const [shown, setShown] = useState<Shown | null>(null);
   /** The video that is open */
   const [lessonId, setLessonId] = useState<string | null>(null);
+  /** The native speaker whose video is open */
+  const [speaker, setSpeaker] = useState<Speaker | null>(null);
   const [playing, setPlaying] = useState<Playing | null>(null);
   const [dialog, setDialog] = useState<"streak" | "story" | null>(null);
   /** Whoever has learned nothing yet gets into the first lesson by itself, unless something else was to be opened */
@@ -257,19 +262,21 @@ export default function TelegramMiniApp() {
   const goBack = () => {
     if (dialog) setDialog(null);
     else if (lesson) setLessonId(null);
+    else if (speaker) setSpeaker(null);
     else setOverlay(overlay === "practice" ? EXAM : null);
   };
-  useBackButton(!playing && (dialog || lesson || overlay) ? goBack : null);
+  useBackButton(!playing && (dialog || lesson || speaker || overlay) ? goBack : null);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
-  }, [tab, overlay, lessonId]);
+  }, [tab, overlay, lessonId, speaker]);
 
   const navigate = (view: View) => {
     setShown(null);
     setDialog(null);
     if (view === "premium" || view === "invite" || view === "duel") return open({ name: view });
     setLessonId(null);
+    setSpeaker(null);
     setScreens([]);
     setPanel(null);
     if (isOverlay(view)) {
@@ -301,7 +308,10 @@ export default function TelegramMiniApp() {
     try {
       if (!(await pay(() => send("/api/premium", "POST")))) return null;
       // The celebration follows, see `intro`
-      const hasArrived = await waitForPayment(async () => !!(await progress.refresh()).premiumUntil);
+      const hasArrived = await waitForPayment(async () => {
+        const { premiumUntil, premiumGiver } = await progress.refresh();
+        return premiumUntil !== null && premiumGiver === null; // a gift may be running already
+      });
       return hasArrived ? null : "To'lov tekshirilmoqda. Ilovani birozdan so'ng qayta oching.";
     } catch (problem) {
       return toMessage(problem);
@@ -421,7 +431,13 @@ export default function TelegramMiniApp() {
         onAskLevel={() => setLevelAnswer("asked")}
       />
     );
-  } else
+  } else if (tab === "native")
+    content = speaker ? (
+      <ShadowView key={speaker.id} speaker={speaker} onBack={goBack} />
+    ) : (
+      <NativeView isOpen={game.hasNative} onOpen={setSpeaker} onBuy={buyPremium} />
+    );
+  else
     content = (
       <ExercisesView
         me={me}
@@ -504,7 +520,7 @@ export default function TelegramMiniApp() {
               {!isProfile && <div aria-hidden className="tg-edge tg-edge-top z-40" />}
               {overlay !== EXAM && <TabBar active={tab} onSelect={navigate} />}
               {/* Nothing moves beside a video */}
-              {game?.isNewYear && !lesson && <NewYear hasLights={!isProfile && !isMap} />}
+              {game?.isNewYear && !lesson && !speaker && <NewYear hasLights={!isProfile && !isMap} />}
             </div>
             {profileApp && <Screens screens={screens} onClose={closeScreen} />}
             <AnimatePresence>

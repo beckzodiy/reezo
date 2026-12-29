@@ -20,6 +20,8 @@ Tab bar
 │  ├─ Haftalik natija: this week · all XP ──► Reyting
 │  └─ Duel with a friend · invitations
 ├─ Reyting    week, month, all time · notes of the first three · picture to share for the first ten · search
+├─ Native     shadowing: men, women ──► video · own voice to compare | talking with native speakers: soon
+│             closed without a subscription or a gift of more than a week: the list shows, nothing in it opens
 └─ Profil     who I am ► what I have learned ► rewards ► my page ► learning ► what I have ► settings
 ```
 

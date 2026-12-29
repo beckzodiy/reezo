@@ -110,7 +110,7 @@ function Channel({ load }: { load: Send }) {
 }
 
 /** Video picture. Shimmers while it loads, and stays a play button if there is no picture. */
-function Thumbnail({ src }: { src?: string | null }) {
+export function Thumbnail({ src }: { src?: string | null }) {
   const [status, setStatus] = useState<"loading" | "loaded" | "failed">(src ? "loading" : "failed");
   return (
     <span

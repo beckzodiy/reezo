@@ -9,7 +9,7 @@ import { award, type LearningEvent } from "./learning";
 import { isNewYear } from "./newYearStore";
 import type { ChannelTask } from "./openChannel";
 import { getChannelTask } from "./openChannelStore";
-import { getPremium, getPremiumUntil } from "./payments";
+import { getPremium, getPremiumUntil, hasLongGift } from "./payments";
 import { getBonusXp } from "./premium";
 import { IS_RETIRED, REWARDS, type Results } from "./rewards";
 import { EXAM, SKILL_NAMES } from "./skills";
@@ -60,6 +60,8 @@ export interface GameState extends CourseState {
   premiumUntil: string | null;
   /** Who has given the Premium, or null if the student pays for it */
   premiumGiver: string | null;
+  /** May use the tab "Native": with a subscription or a gift of more than a week, and those who work here */
+  hasNative: boolean;
   /** What the student has to see first, before anything else */
   intro: Exclude<Intro, News> | null;
   /** After that there are news. Not in `intro`, because an app that was opened before would show its old news */
@@ -257,23 +259,24 @@ export async function getGameState(userId: string): Promise<GameState> {
   // Before the rest, because a duel that has just ended can bring a shield
   const [premium, duels] = await Promise.all([getPremium(userId), getDuels(userId)]);
   const isPremium = premium !== null;
-  const [progress, intro, story, channel, newYear, [mistakes, seen, levels]] = await Promise.all([
+  const [progress, intro, story, channel, newYear, isLong, [mistakes, seen, levels]] = await Promise.all([
     getProgress(userId),
     getIntro(userId),
     getStoryTask(userId),
     getChannelTask(userId),
     isNewYear(),
+    premium !== null && (premium.isPaid || hasLongGift(userId)),
     db.batch([
       db.prepare("SELECT item FROM mistakes WHERE userId = ? ORDER BY createdAt, item").bind(userId),
       db.prepare("SELECT reward FROM rewards_seen WHERE userId = ?").bind(userId),
       db
-        .prepare("SELECT englishLevel AS level, startLevel, EXISTS (SELECT 1 FROM collectibles WHERE userId = u.id) AS hasThings FROM users u WHERE id = ?")
+        .prepare("SELECT englishLevel AS level, startLevel, role <> 'student' AS isStaff, EXISTS (SELECT 1 FROM collectibles WHERE userId = u.id) AS hasThings FROM users u WHERE id = ?")
         .bind(userId),
     ]),
   ]);
   await saveShields(userId, progress.newlyUsed);
   const seenRewards = (seen.results as { reward: string }[]).map((r) => r.reward);
-  const { level, startLevel, hasThings } = levels.results[0] as Pick<GameState, "level" | "startLevel"> & { hasThings: number };
+  const { level, startLevel, hasThings, isStaff } = levels.results[0] as Pick<GameState, "level" | "startLevel"> & Record<"hasThings" | "isStaff", number>;
   const { current } = findPlace({ courseDone: progress.state.courseDone, startLevel });
   return {
     ...progress.state,
@@ -287,6 +290,7 @@ export async function getGameState(userId: string): Promise<GameState> {
     isNewYear: newYear,
     premiumUntil: premium?.until ?? null,
     premiumGiver: premium && !premium.isPaid ? premium.giver : null,
+    hasNative: isLong || isStaff === 1,
     intro: intro?.kind === "news" ? null : intro,
     hasNews: intro?.kind === "news",
     mistakes: (mistakes.results as { item: string }[]).map((r) => r.item),

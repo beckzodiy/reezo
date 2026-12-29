@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Mic, Play, Square, Volume2 } from "lucide-react";
+import { Play, Volume2 } from "lucide-react";
 import { SPEAKING } from "@/lib/skills/speaking";
 import { playEffect, playVoice, preload, say, stopTalking } from "@/lib/sound";
 import { preloadMoves } from "../bota/sheets";
@@ -10,7 +10,7 @@ import type { PlayerApp } from "../player/ExercisePlayer";
 import Finish from "../player/Finish";
 import { BUTTON, Player, QUIET_BUTTON, Screen, SPRING } from "../player/parts";
 import { Marked } from "../ui";
-import { TopicTitle } from "./parts";
+import { Pill, RecordButton, TopicTitle } from "./parts";
 import { K } from "./texts";
 import { useRecorder } from "./useRecorder";
 
@@ -84,7 +84,8 @@ export default function SpeakingPlayer({
 }
 
 function Sentence({ text: [en, uz], onDone }: { text: [string, string]; onDone: () => void }) {
-  const { status, problem, voice, start, stop } = useRecorder();
+  const recorder = useRecorder();
+  const { status, problem, voice } = recorder;
   const isRecording = status === "recording";
   useEffect(() => void say(en, { delay: 500 }), [en]);
   const isReady = !!voice && !isRecording;
@@ -137,37 +138,9 @@ function Sentence({ text: [en, uz], onDone }: { text: [string, string]; onDone: 
         </div>
 
         <div className="my-auto py-4">
-          <button
-            type="button"
-            disabled={status === "asking"}
-            onClick={isRecording ? stop : () => void start()}
-            className="tg-mic"
-            data-recording={isRecording || undefined}
-          >
-            <span>{isRecording ? <Square className="h-8 w-8" fill="currentColor" /> : <Mic className="h-10 w-10" />}</span>
-            <span className="sr-only">{isRecording ? K.speaking.recording : voice ? K.speaking.again : K.speaking.record}</span>
-          </button>
-          <p aria-hidden className="mt-3 text-sm font-bold">
-            {status === "asking"
-              ? K.speaking.asking
-              : isRecording
-                ? K.speaking.recording
-                : voice
-                  ? K.speaking.again
-                  : K.speaking.record}
-          </p>
+          <RecordButton recorder={recorder} />
         </div>
       </motion.div>
     </Screen>
   );
 }
-
-const Pill = ({ children, ...button }: { onClick: () => void; disabled?: boolean; children: ReactNode }) => (
-  <button
-    type="button"
-    {...button}
-    className="tg-option tg-press flex h-12 items-center gap-2 !rounded-full px-4 text-sm disabled:opacity-45"
-  >
-    {children}
-  </button>
-);

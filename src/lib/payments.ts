@@ -4,6 +4,7 @@ import { connectChannel, onChannelMember, onSubscription, type MemberUpdate, typ
 import { checkGiftPayment, onGiftPaid, onGiftRefunded, readGift } from "./giftStore";
 import { toIsoSql } from "./gifts";
 import { DUEL_DAYS, DUEL_PARAM } from "./duels";
+import { SHORT_PREMIUM_DAYS } from "./native";
 import { onOwnMembership } from "./openChannelStore";
 import { PREMIUM_PERIOD_SECONDS, PREMIUM_PRICE, PREMIUM_STARS, STUDENT_GIFTS } from "./premium";
 import { PROFILE_PARAM } from "./profile";
@@ -15,6 +16,7 @@ import { SHIELD_NAME } from "./streak";
 import { SUPPORT, SUPPORT_LINK } from "./support";
 
 const PAYLOAD_PREFIX = "premium:";
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 function d1() {
   return getRequestContext().env.DB;
@@ -48,6 +50,27 @@ export async function getPremium(userId: string): Promise<PremiumStatus | null> 
 
 /** ISO date until which the user has Premium, or null. */
 export const getPremiumUntil = async (userId: string): Promise<string | null> => (await getPremium(userId))?.until ?? null;
+
+/**
+ * Whether Premium that was not paid with Stars opens the tab "Native": one of the gifts has to be longer than a week by itself.
+ * Every gift is added to the end of what the student already had, so its dates alone don't tell how long it is
+ */
+export async function hasLongGift(userId: string): Promise<boolean> {
+  const { results } = await d1()
+    .prepare(
+      `SELECT createdAt, expiresAt, endedAt IS NULL AS isOpen FROM premium_gifts WHERE userId = ?1
+       UNION ALL SELECT unixepoch(createdAt) * 1000, expiresAt, 0 FROM star_payments WHERE userId = ?1 ORDER BY createdAt`
+    )
+    .bind(userId)
+    .all<{ createdAt: number; expiresAt: string; isOpen: number }>();
+  let end = 0;
+  return results.some(({ createdAt, expiresAt, isOpen }) => {
+    const until = Date.parse(expiresAt);
+    const days = Math.round((until - Math.max(createdAt, end)) / DAY_MS);
+    end = Math.max(end, until);
+    return isOpen === 1 && until > Date.now() && days > SHORT_PREMIUM_DAYS;
+  });
+}
 
 /** Everybody who has Premium, by the ids of the users */
 export async function listPremium(): Promise<Map<string, PremiumStatus>> {

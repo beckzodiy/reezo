@@ -1,4 +1,5 @@
 // All texts of the profile in one place, so that another language only needs another copy of this list.
+import { SPEAKERS } from "@/lib/native";
 import type { Color, Pattern } from "@/lib/profile";
 import { DAYS_PER_GIFT, EARLY_GIFT, FRIENDS_PER_GIFT } from "@/lib/referrals";
 import { SHIELD_NAME } from "@/lib/streak";
@@ -166,6 +167,8 @@ export const P = {
     videosText: "Faqat Premium o'quvchilar uchun yopiq kanal",
     tests: "O'qituvchi testlari uchun XP",
     testsText: (xp: number) => `Bitta test uchun ${xp} XP gacha`,
+    native: "Native bo'limi",
+    nativeText: `${SPEAKERS.length} ta native speaker bilan shadowing, faqat to'liq Premium bilan`,
     cup: "Premium kubok",
     cupText: "Mukofotlaringiz orasida maxsus kubok",
     tools: "Profilingiz uchun",

@@ -17,6 +17,7 @@ export default function PremiumScreen() {
     { icon: "gift", label: T.bonus, sub: T.bonusText(getBonusXp(1, true), PREMIUM_BONUS_STEP) },
     { icon: "book-open", label: T.videos, sub: T.videosText },
     { icon: "graduation-cap", label: T.tests, sub: T.testsText(MOST_TEST_XP) },
+    { icon: "speaker", label: T.native, sub: T.nativeText },
     { icon: "trophy", label: T.cup, sub: T.cupText },
   ];
   const tools = [

@@ -22,6 +22,7 @@ import { Calendar } from "@/components/tg/home/DayCard";
 import { H, S } from "@/components/tg/home/texts";
 import LevelQuestion from "@/components/tg/intro/LevelQuestion";
 import MissionMap from "@/components/tg/map/MissionMap";
+import NativeView from "@/components/tg/native/NativeView";
 import MistakesPlayer from "@/components/tg/MistakesPlayer";
 import type { PlayerApp } from "@/components/tg/player/ExercisePlayer";
 import { ProfileProvider, type ProfileApp, type Say, type Screen } from "@/components/tg/profile/context";
@@ -160,6 +161,7 @@ export default function TestCopy() {
     );
   else if (tab === "rating")
     content = <RatingView send={send} onSearch={refuse} onOpen={({ isMe }) => (isMe ? goTo("profile") : refuse())} onStudy={() => goTo("map")} onShare={refuse} />;
+  else if (tab === "native") content = <NativeView isOpen={game.hasNative} onOpen={refuse} onBuy={async () => NOT_HERE} />;
   else
     content = (
       <Profile

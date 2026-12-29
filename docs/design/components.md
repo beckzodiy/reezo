@@ -44,7 +44,8 @@ Sizes: 24 (title of a screen), 20, 18 (heading), 16 (text), 14, 12 (notes), 11 (
 | Second button `.tg-button-plain` | beside a main one | tint of turquoise | smaller | – | – | – | – |
 | `SectionCard` | *Mashqlar* | card with tint and picture | smaller | – | – | – | no number yet |
 | `TabBar` | below every tab | glass, the page shines through | the drop grows, light runs along the edge; it can be pulled to another tab | drop of turquoise glass, filled icon | – | – | – |
-| `Segmented` | ranking, cards | card | – | turquoise tile slides there | – | – | – |
+| `Pill`, `RecordButton` | Speaking, Native | small round buttons, cobalt microphone | smaller | cobalt edge: slower | faded while recording | red with a ring: recording | words below it |
+| `Segmented` | ranking, cards, Native | card | – | turquoise tile slides there | – | – | – |
 | `Bubble` | over the first three of the ranking | gold for the first, a card for the others, two drops towards the head, at most three lines | – | – | – | – | dashed: *Fikr yozing* |
 | Streak pill, in `MissionMap` | top of the map, left | flame and number | smaller | – | grey flame: nothing learned today | – | – |
 | Place, in `MissionMap` | top of the map | card: level in a turquoise circle, region, finished missions | smaller | – | – | – | – |

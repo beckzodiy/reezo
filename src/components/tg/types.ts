@@ -9,7 +9,7 @@ export type TgLesson = Lesson & { isCompleted: boolean };
 export type BuyPremium = () => Promise<string | null>;
 
 /** The map with the lessons of the course is the first one */
-export type Tab = "map" | "exercises" | "rating" | "profile";
+export type Tab = "map" | "exercises" | "rating" | "native" | "profile";
 /** A page opened instead of the tab. `EXAM` is the IELTS mock exam, and "practice" the tests for getting ready, which it leads to */
 export type Overlay = "lessons" | "cards" | "film" | Skill | typeof EXAM | "practice";
 /** Everything that a button can lead to. The last three slide in over what is open, see profile/Screens.tsx */

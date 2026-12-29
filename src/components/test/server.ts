@@ -109,6 +109,7 @@ function getGame(): GameState {
     isNewYear: false,
     premiumUntil: null,
     premiumGiver: null,
+    hasNative: false,
     intro: null,
     hasNews: false,
     level: my.level,

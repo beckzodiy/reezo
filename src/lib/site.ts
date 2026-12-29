@@ -6,6 +6,7 @@ import { DECKS } from "@/components/tg/cards/memory";
 import { REGIONS } from "@/components/tg/map/places";
 import { COURSE_LESSONS, LEVELS } from "./course";
 import { MOCK_FRIENDS } from "./mock";
+import { SPEAKERS } from "./native";
 import { PREMIUM_PRICE, PREMIUM_STARS } from "./premium";
 import { DAYS_PER_GIFT, EARLY_GIFT, FRIENDS_PER_GIFT } from "./referrals";
 import { SCENES, SKILLS } from "./skills";
@@ -67,6 +68,7 @@ export const PLANS: Plan[] = [
       "Bepul tarifdagi hamma narsa",
       "IELTS mock imtihoni do'st taklif qilmasdan",
       "Kunlik bonus 2 barobar",
+      `Native bo'limi: ${SPEAKERS.length} ta native speaker bilan shadowing`,
       "Yopiq video darslar kanali",
       "Profil uchun belgi, ranglar va qisqa username",
     ],

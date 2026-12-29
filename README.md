@@ -395,6 +395,14 @@ Bosh admin istalgan o'quvchini **Boshqaruv** → o'quvchi sahifasidagi "O'qituvc
 - O'quvchilar boshlagan testda so'zlarni va to'g'ri javobni tuzatish mumkin, natijalar qayta hisoblanadi. Savol qo'shish uchun testning nusxasi yaratiladi.
 - Premium o'quvchi har bir to'g'ri javob uchun 5 XP oladi, bitta testdan ko'pi bilan 100 XP va faqat bir marta (`ANSWER_XP`, `MOST_TEST_XP`).
 
+### Native (shadowing)
+
+Pastki paneldagi "Native" bo'limi: o'quvchi native speaker videosini tinglaydi, unga ergashib gapiradi, ovozini yozib solishtiradi. Ovoz telefondan chiqmaydi.
+
+- **Kimga ochiq:** Stars bilan to'langan Premium, bir haftadan uzun sovg'a, o'qituvchi va adminlar (`hasLongGift`, `src/lib/payments.ts`). Do'stlar uchun beriladigan 3 va 7 kunlik Premium ochmaydi. Qolganlar ro'yxatni ko'radi, lekin video ochilmaydi. Bu tekshiruv faqat ilovada: videolar YouTube'da hammaga ochiq.
+- **Speakerlar:** ro'yxat `src/lib/native.ts` da: ism, kimligi, YouTube video ID. Videoni almashtirsangiz, muallifi saytlarga qo'yishga ruxsat berganini va so'kinish yo'qligini tekshiring.
+- **Native bilan suhbat** hozircha "Tez orada". Ko'p o'quvchilar bola, shuning uchun suhbatdoshlar avval tekshirilishi kerak.
+
 ### Video darslar va Premium kanal
 
 "Mashqlar" bo'limidagi "Video darslar" qatori faqat Premium o'quvchilarga ochiladi va yopiq Telegram kanalga olib boradi. Havola faqat bazada turadi (`meta` jadvali, `videoChannel`), uni admin **Boshqaruv** → **Video darslar** sahifasida o'zgartiradi. Repozitoriy ochiq, shuning uchun havolani kodga yozmang.

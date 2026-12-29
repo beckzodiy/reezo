@@ -11,6 +11,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "map", label: "Xarita" },
   { id: "exercises", label: "Mashqlar" },
   { id: "rating", label: "Reyting" },
+  { id: "native", label: "Native" },
   { id: "profile", label: "Profil" },
 ];
 const LAST = TABS.length - 1;
@@ -125,7 +126,7 @@ export default function TabBar({ active, onSelect }: { active: Tab; onSelect: (t
           <span aria-hidden data-pane className="tg-tabbar-place">
             <span data-tint className="tg-tabbar-drop" />
           </span>
-          <div className="relative grid h-full grid-cols-4">
+          <div className="relative grid h-full grid-cols-5">
             {TABS.map(({ id, label }) => (
               <button
                 key={id}
