@@ -81,6 +81,9 @@ type Playing =
 const OVERLAYS: readonly string[] = ["lessons", "cards", "film", ...SKILL_NAMES, EXAM, "practice"] satisfies Overlay[];
 const isOverlay = (view: View): view is Overlay => OVERLAYS.includes(view);
 
+/** The page that the app opens with */
+const FIRST_TAB: Tab = "exercises";
+
 const toFirstLesson = (game: GameState): Playing => ({
   kind: "lesson",
   lesson: findPlace(game).current ?? COURSE_LESSONS[0],
@@ -95,7 +98,7 @@ export default function TelegramMiniApp() {
   /** Null until the SDK of Telegram is there */
   const [telegramTheme, setTelegramTheme] = useState<"light" | "dark" | null>(null);
   const [videos, setVideos] = useState<TgLesson[]>([]);
-  const [tab, setTab] = useState<Tab>("map");
+  const [tab, setTab] = useState<Tab>(FIRST_TAB);
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   /** What has slid in over all that, the last one on top */
   const [screens, setScreens] = useState<OpenScreen[]>([]);
@@ -372,7 +375,7 @@ export default function TelegramMiniApp() {
 
   /** Everybody else only sees a lock in the tab bar */
   const hasNativeTab = !!game && (game.hasNative || game.isSpeaker);
-  const shownTab = tab === "native" && !hasNativeTab ? "map" : tab;
+  const shownTab = tab === "native" && !hasNativeTab ? FIRST_TAB : tab;
 
   let content: React.ReactNode;
   // These cover the whole screen

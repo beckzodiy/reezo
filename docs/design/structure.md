@@ -2,11 +2,11 @@
 
 ```
 Tab bar
-├─ Xarita (first page)
+├─ Xarita
 │  ├─ streak ──► its sheet: this week · shields ──► friends, duel · picture to share
 │  ├─ level and region ──► list of the regions · bonus of the day
 │  └─ next mission ──► lesson ──► result ──► map
-├─ Mashqlar
+├─ Mashqlar (first page)
 │  ├─ Bo'ta's greeting · way to the profile
 │  ├─ Duel: score or invitation, as long as there is one ──► duel
 │  ├─ 1 Reading · 2 Listening · 3 Speaking ──► list of exercises ──► exercise
@@ -32,12 +32,12 @@ Before all that, once: one page of welcome, the question *Ingliz tilini qanchali
 
 ## The main ways
 
-**Learn something now.** Open the app → the map stands at the next mission → tap on its tile → lesson → back on the map, the tile is
+**Learn something now.** *Xarita* → the map stands at the next mission → tap on its tile → lesson → back on the map, the tile is
 laid and the next one opens. A mistake costs nothing and stops nobody: its exercise comes once more at the end of the lesson, and
 *Xatolar ustida ishlash* in *Mashqlar* repeats it later.
 
 **Start.** First opening → *Boshlash* → one of the five levels → *Birinchi darsni boshlash* → five exercises, without a page
-before them → result → the page of the day → *Keyingi dars*, or the map. Whoever has learned nothing yet
+before them → result → the page of the day → *Keyingi dars*, or *Mashqlar*. Whoever has learned nothing yet
 gets into this lesson every time the app opens, unless a link or a button of the bot leads somewhere else.
 
 Telegram's window asks once whether the bot may write: with *Birinchi darsni boshlash*, or for older students at the page of
@@ -96,8 +96,9 @@ with the sentence that proves it. The same texts stand in *Reading*, one at a ti
 
 - IELTS texts and questions are our own (`src/lib/skills/ielts`). Nothing is copied from books with tests.
 - The answers of an unfinished IELTS test stay on the phone. Its clock goes on, as in a real exam.
-- The app opens with the map since 29 December 2026: the user wanted it as simple as the test copy (`/test`). Whoever comes sees the next
-  lesson and nothing else. The tree, chests, QCOIN, the market and the class battle are gone, because they stood between
+- The app opens with *Mashqlar* since the evening of 29 December 2026, because the user wanted it. For some hours of that day it was the map,
+  as in the test copy (`/test`), which still opens with it. `FIRST_TAB` in `src/app/tg/page.tsx` decides.
+- The tree, chests, QCOIN, the market and the class battle are gone, because they stood between
   a student and the lesson. Their tables are kept.
 - One currency less: a shield for the streak is what friends and duels bring. It cannot be bought.
 - In a duel nobody can lose anything, because many students are children. Only learning counts, so that Premium does not win by its

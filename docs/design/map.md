@@ -187,6 +187,6 @@ and a keyboard, and the names stay sharp and can be translated.
   and only while they are seen. With "reduce motion" or a phone that saves data a train stands still on the rails.
 - **After a mission:** its tile falls onto the road, the road behind it is laid, the next tile opens. If a new
   reward comes first, this waits until it is closed.
-- **The first page:** since 29 December 2026 the app opens with the map, at the next mission. The streak stands at the top on
+- **At the top:** the map opens at the next mission. The streak stands at the top on
   the left and opens its sheet. The bonus of the day lies under the bar as a golden button until it is taken; whoever is new sees
   it after the first lesson.
