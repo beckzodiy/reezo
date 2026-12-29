@@ -110,6 +110,7 @@ function getGame(): GameState {
     premiumUntil: null,
     premiumGiver: null,
     intro: null,
+    hasNews: false,
     level: my.level,
     exercisesDone: my.exercises,
     scores: my.scores,

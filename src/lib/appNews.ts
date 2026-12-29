@@ -1,34 +1,32 @@
-// On 29 December 2026 the app became simpler: no tree, no QCOIN, no shop and no classes. Whoever had learned here before is told
-// once, together with what became of the QCOIN (migrations/0032_simple.sql). After the last day this file can go, with
-// components/tg/intro/News.tsx.
+// Since the evening of 29 December 2026 there are no hearts any more. Whoever had learned here before is told once, and asked to
+// invite friends. After the last day this file can go, with components/tg/intro/News.tsx.
 
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { tashkentDay } from "./time";
 
-const CHANGED = "2026-12-29";
+/** When the hearts went. Whoever came later never saw them */
+const CHANGED = "2026-12-29T16:34:30Z";
 /** The last day on which it is said */
 const LAST = "2027-01-31";
 /** In `rewards_seen`, so that it does not come again on any device */
-const SEEN = `simple-${CHANGED}`;
+const SEEN = "no-hearts-2026-12-29";
 
 export interface News {
   kind: "news";
-  /** So many shields came for the QCOIN of the student */
-  shields: number;
 }
 
 export async function getNews(userId: string): Promise<News | null> {
   if (tashkentDay() > LAST) return null;
   const row = await getRequestContext()
     .env.DB.prepare(
-      // Most have seen it, and CASE looks at nothing else then
-      `SELECT (SELECT count(*) FROM shields WHERE userId = ?1 AND id LIKE 'coins-%') AS shields
-       WHERE CASE WHEN EXISTS (SELECT 1 FROM rewards_seen WHERE userId = ?1 AND reward = ?3) THEN 0
-             ELSE EXISTS (SELECT 1 FROM xp_events WHERE userId = ?1 AND day < ?2) END`
+      // Most have seen it, and AND looks at nothing else then
+      `SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM rewards_seen WHERE userId = ?1 AND reward = ?3)
+       AND EXISTS (SELECT 1 FROM users WHERE id = ?1 AND createdAt < ?2)
+       AND EXISTS (SELECT 1 FROM xp_events WHERE userId = ?1)`
     )
     .bind(userId, CHANGED, SEEN)
-    .first<{ shields: number }>();
-  return row && { kind: "news", shields: row.shields };
+    .first();
+  return row ? { kind: "news" } : null;
 }
 
 export async function markNews(userId: string) {

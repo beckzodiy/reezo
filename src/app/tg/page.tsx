@@ -585,7 +585,13 @@ export default function TelegramMiniApp() {
       {game &&
         intro &&
         (intro.kind === "news" ? (
-          <News shields={intro.shields} hasThings={game.hasThings} onClose={closeIntro} />
+          <News
+            onInvite={() => {
+              closeIntro();
+              navigate("invite");
+            }}
+            onClose={closeIntro}
+          />
         ) : (
           <IntroOverlay
             key={intro.kind === "gift" ? intro.id : intro.kind}

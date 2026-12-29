@@ -1,4 +1,5 @@
 // All texts of the introductions
+import { EARLY_GIFT } from "@/lib/referrals";
 import { SHIELD_NAME } from "@/lib/streak";
 
 export const I = {
@@ -50,12 +51,14 @@ export const I = {
     },
   },
 
-  /** For those who know the app from before */
+  /** For those who know the app with hearts */
   news: {
-    title: "Qooduq endi soddaroq!",
-    text: "Daraxt, Market, QCOIN va sinflar bellashuvi olib tashlandi. Endi ilova to'g'ri xaritadan ochiladi, hamma mashqlar esa bitta bo'limda.",
-    shields: (n: number) => `QCOIN'laringiz o'rniga sizga ${n} ta “${SHIELD_NAME}” berdik. Har biri seriyangizni bir kun saqlab qoladi.`,
-    things: "Marketdan olgan buyumlaringiz profilingizda qoladi.",
+    title: "Endi yuraklar kerak emas!",
+    text: "Bemalol xato qiling, dars to'xtamaydi. Xato qilgan savolingiz dars oxirida yana so'raladi.",
+    ask: "Do'stlaringizni taklif qilib, loyihamizni qo'llab-quvvatlang!",
+    gifts: `1 do'st = ${SHIELD_NAME}, ${EARLY_GIFT.friends} do'st = ${EARLY_GIFT.days} kunlik Premium`,
+    invite: "Do'stlarni taklif qilish",
+    later: "Keyinroq",
   },
 
   /** While the badge flies in, and when it is there */

@@ -1,4 +1,5 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
+import type { News } from "./appNews";
 import { COURSE_LESSONS, LEVELS } from "./course";
 import { findPlace, levelOf, type CourseState } from "./coursePlace";
 import type { DuelState } from "./duels";
@@ -60,7 +61,9 @@ export interface GameState extends CourseState {
   /** Who has given the Premium, or null if the student pays for it */
   premiumGiver: string | null;
   /** What the student has to see first, before anything else */
-  intro: Intro | null;
+  intro: Exclude<Intro, News> | null;
+  /** After that there are news. Not in `intro`, because an app that was opened before would show its old news */
+  hasNews: boolean;
   /**
    * The level of English that the student has chosen, or a higher one that was reached in the course since then. From 0 for
    * A1. Null if nobody has asked yet
@@ -284,7 +287,8 @@ export async function getGameState(userId: string): Promise<GameState> {
     isNewYear: newYear,
     premiumUntil: premium?.until ?? null,
     premiumGiver: premium && !premium.isPaid ? premium.giver : null,
-    intro,
+    intro: intro?.kind === "news" ? null : intro,
+    hasNews: intro?.kind === "news",
     mistakes: (mistakes.results as { item: string }[]).map((r) => r.item),
     hasThings: hasThings === 1,
     seenRewards,

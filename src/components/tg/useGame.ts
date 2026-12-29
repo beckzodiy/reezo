@@ -23,7 +23,8 @@ export function useGame(send: Send) {
     return state;
   };
 
-  const intro = game?.intro && !seenIntros.includes(keyOf(game.intro)) ? game.intro : null;
+  const next: Intro | null = game?.intro ?? (game?.hasNews ? { kind: "news" } : null);
+  const intro = next && !seenIntros.includes(keyOf(next)) ? next : null;
 
   return {
     game,
@@ -68,7 +69,7 @@ export function useGame(send: Send) {
         await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
         const body = { action: "intro", kind: closed.kind, id: closed.kind === "gift" ? closed.id : undefined };
         const state = await send<GameState>("/api/game", "POST", body).catch(() => null);
-        if (state) return change(() => ({ intro: state.intro }));
+        if (state) return change(() => ({ intro: state.intro, hasNews: state.hasNews }));
       }
     },
   };

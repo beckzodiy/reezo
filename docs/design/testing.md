@@ -335,6 +335,9 @@ then a mistake costs nothing. Its exercise comes once more at the end of the les
 
 The table `hearts` stays as it is, so going back needs only a revert.
 
+Whoever had learned here before reads about it once, with a button that leads to the invitations. It has taken the place of the
+news that the app is simpler.
+
 ## How to undo it
 
 The redesign of 25 December changes neither the server nor the database. To go back, revert its commit and push: progress,

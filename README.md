@@ -314,7 +314,7 @@ Ilova uchta paytda shahar rasmi ustida o'zini tanishtiradi (`src/components/tg/i
 
 Harakat, tebranish va tovush vaqtlari bitta joyda: `src/components/tg/intro/celebration.ts`, rasmlar `public/intro` papkasida.
 
-2026-yil 29-dekabrda ilova soddalashdi: daraxt, QCOIN, market va sinflar jangi olib tashlandi. Undan oldin o'rgangan har bir o'quvchi buni 31-yanvargacha bir marta o'qiydi (`src/lib/appNews.ts`, `News.tsx`). Shundan keyin bu ikki faylni o'chirish mumkin.
+2026-yil 29-dekabrda yuraklar olib tashlandi. Undan oldin o'rgangan har bir o'quvchi buni 31-yanvargacha bir marta o'qiydi, o'sha oynada do'stlarni taklif qilish tugmasi ham bor (`src/lib/appNews.ts`, `News.tsx`). Shundan keyin bu ikki faylni o'chirish mumkin.
 
 ### Do'stlarni taklif qilish
 
