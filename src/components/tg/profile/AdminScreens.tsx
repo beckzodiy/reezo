@@ -8,6 +8,7 @@ import NamesPanel from "@/components/admin/NamesPanel";
 import NewYearPanel from "@/components/admin/NewYearPanel";
 import SendPanel from "@/components/admin/SendPanel";
 import StoriesPanel from "@/components/admin/StoriesPanel";
+import TalksPanel from "@/components/admin/TalksPanel";
 import VideosPanel from "@/components/admin/VideosPanel";
 import { Numbers } from "@/components/admin/parts";
 import { A } from "@/components/admin/texts";
@@ -73,6 +74,7 @@ export function AdminScreen() {
         <LinkRow icon="image" color="green" label={A.story.title} onClick={() => open({ name: "adminStories" })} />
         <LinkRow icon="book-open" color="clay" label={A.videos.title} onClick={() => open({ name: "adminVideos" })} />
         <LinkRow icon="tag" color="gold" label={A.names.title} onClick={() => open({ name: "adminNames" })} />
+        <LinkRow icon="chat" color="main" label={A.talks.title} onClick={() => open({ name: "adminTalks" })} />
         <LinkRow icon="snowflake" color="red" label={A.newYear.title} onClick={() => open({ name: "adminNewYear" })} />
       </Group>
       <SearchField value={query} label={A.find} onChange={setQuery} className="!mx-4 !mb-6" />
@@ -143,6 +145,15 @@ export function AdminStoriesScreen() {
   return (
     <Page title={A.story.title}>
       <StoriesPanel send={load} say={say} />
+    </Page>
+  );
+}
+
+export function AdminTalksScreen() {
+  const { load, say } = useProfileApp();
+  return (
+    <Page title={A.talks.title}>
+      <TalksPanel send={load} say={say} />
     </Page>
   );
 }

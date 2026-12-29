@@ -110,6 +110,8 @@ function getGame(): GameState {
     premiumUntil: null,
     premiumGiver: null,
     hasNative: false,
+    isSpeaker: false,
+    hasTalkNews: false,
     intro: null,
     hasNews: false,
     level: my.level,

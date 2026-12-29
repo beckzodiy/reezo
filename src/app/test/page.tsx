@@ -22,7 +22,7 @@ import { Calendar } from "@/components/tg/home/DayCard";
 import { H, S } from "@/components/tg/home/texts";
 import LevelQuestion from "@/components/tg/intro/LevelQuestion";
 import MissionMap from "@/components/tg/map/MissionMap";
-import NativeView from "@/components/tg/native/NativeView";
+import { N } from "@/components/tg/native/texts";
 import MistakesPlayer from "@/components/tg/MistakesPlayer";
 import type { PlayerApp } from "@/components/tg/player/ExercisePlayer";
 import { ProfileProvider, type ProfileApp, type Say, type Screen } from "@/components/tg/profile/context";
@@ -161,7 +161,6 @@ export default function TestCopy() {
     );
   else if (tab === "rating")
     content = <RatingView send={send} onSearch={refuse} onOpen={({ isMe }) => (isMe ? goTo("profile") : refuse())} onStudy={() => goTo("map")} onShare={refuse} />;
-  else if (tab === "native") content = <NativeView isOpen={game.hasNative} onOpen={refuse} onBuy={async () => NOT_HERE} />;
   else
     content = (
       <Profile
@@ -229,7 +228,7 @@ export default function TestCopy() {
         <ProfileProvider value={profileApp}>
           <div ref={page} className="pf-under" data-covered={screens.length > 0 || undefined}>
             {isWide ? content : <main className="tg-main mx-auto max-w-xl px-4">{content}</main>}
-            <TabBar active={tab} onSelect={goTo} />
+            <TabBar active={tab} onLocked={() => say(N.locked, true)} onSelect={goTo} />
           </div>
           <Screens screens={screens} onClose={(key) => setScreens((all) => all.filter((screen) => screen.key !== key))} />
           {dialog === "streak" && (

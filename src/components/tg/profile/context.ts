@@ -3,6 +3,7 @@ import type { Card } from "@/lib/cards";
 import type { DuelState } from "@/lib/duels";
 import type { MyProfile, ProfileChanges } from "@/lib/profile";
 import type { Session } from "@/lib/sessions";
+import type { Partner, Side } from "@/lib/talk";
 import type { TestDetails, TestDraft, TestResult } from "@/lib/tests";
 import type { OwnUsername } from "@/lib/usernames";
 import type { Shown } from "../collection/ItemPanel";
@@ -37,6 +38,7 @@ export type Screen =
         | "adminNewYear"
         | "adminSend"
         | "adminStories"
+        | "adminTalks"
         | "adminVideos"
         | "tests"
         | "mockWorks";
@@ -45,6 +47,8 @@ export type Screen =
   | { name: "account"; id: string }
   /** The duel with a friend. `call` is the id of an invitation whose link was opened */
   | { name: "duel"; call?: string }
+  /** A talk with a native speaker */
+  | { name: "talk"; id: string; partner: Partner; side: Side }
   /** A picture with a result, to share */
   | { name: "card"; cards: Card[] }
   /** Another student */

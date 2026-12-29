@@ -395,13 +395,17 @@ Bosh admin istalgan o'quvchini **Boshqaruv** → o'quvchi sahifasidagi "O'qituvc
 - O'quvchilar boshlagan testda so'zlarni va to'g'ri javobni tuzatish mumkin, natijalar qayta hisoblanadi. Savol qo'shish uchun testning nusxasi yaratiladi.
 - Premium o'quvchi har bir to'g'ri javob uchun 5 XP oladi, bitta testdan ko'pi bilan 100 XP va faqat bir marta (`ANSWER_XP`, `MOST_TEST_XP`).
 
-### Native (shadowing)
+### Native (shadowing va suhbat)
 
 Pastki paneldagi "Native" bo'limi: o'quvchi native speaker videosini tinglaydi, unga ergashib gapiradi, ovozini yozib solishtiradi. Ovoz telefondan chiqmaydi.
 
-- **Kimga ochiq:** Stars bilan to'langan Premium, bir haftadan uzun sovg'a, o'qituvchi va adminlar (`hasLongGift`, `src/lib/payments.ts`). Do'stlar uchun beriladigan 3 va 7 kunlik Premium ochmaydi. Qolganlar ro'yxatni ko'radi, lekin video ochilmaydi. Bu tekshiruv faqat ilovada: videolar YouTube'da hammaga ochiq.
+- **Kimga ochiq:** Stars bilan to'langan Premium, bir haftadan uzun sovg'a, o'qituvchi va adminlar (`opensNative`, `src/lib/payments.ts`). Do'stlar uchun beriladigan 3 va 7 kunlik Premium ochmaydi. Qolganlar pastki panelda faqat qulfni ko'radi: bossa, telefon xato titrashini beradi va bo'lim ochilmaydi. Suhbatlarni server ham tekshiradi, videolar esa YouTube'da hammaga ochiq.
 - **Speakerlar:** ro'yxat `src/lib/native.ts` da: ism, kimligi, YouTube video ID. Videoni almashtirsangiz, muallifi saytlarga qo'yishga ruxsat berganini va so'kinish yo'qligini tekshiring.
-- **Native bilan suhbat** hozircha "Tez orada". Ko'p o'quvchilar bola, shuning uchun suhbatdoshlar avval tekshirilishi kerak.
+- **Native bilan suhbat:** o'quvchi native speaker bilan yozishadi yoki ovozli xabar (60 soniyagacha) yuboradi (`src/lib/talkStore.ts`, `src/components/tg/native`). Birorta native speaker tayinlanmaguncha u yerda "Tez orada" deb turadi.
+  - **Tayinlash:** odam avval botni ochadi, keyin bosh admin **Boshqaruv** → uning hisobi → "Native speaker"ni yoqadi, erkak yoki ayolligini va o'quvchilar ko'radigan qisqa ma'lumotni yozadi. Ko'p o'quvchilar bola, shuning uchun faqat o'zingiz tanigan odamni tayinlang. Uning ilovasi ingliz tilidagi suhbatlar bilan ochiladi, eslatma va ommaviy xabarlar unga bormaydi.
+  - **Kim kim bilan:** yigitlar faqat erkaklar bilan, qizlar faqat ayollar bilan. O'quvchi buni bir marta tanlaydi, keyin faqat admin o'zgartiradi.
+  - **Himoya:** telefon raqam, havola va username yuborilmaydi; native speaker o'quvchining faqat ismi va darajasini ko'radi; "Shikoyat" suhbatni darrov yopadi va adminlarga xabar beradi. Adminlar barcha suhbatlarni **Boshqaruv** → **Native suhbat** sahifasida o'qiydi (`/admin` da ham bor).
+  - Javobsiz ketma-ket 20 tadan ko'p xabar yozib bo'lmaydi. Ovozli xabarlar 30 kundan keyin o'chadi. Bot faqat birinchi o'qilmagan xabar haqida yozadi, kechasi ovozsiz.
 
 ### Video darslar va Premium kanal
 

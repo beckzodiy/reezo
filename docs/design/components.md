@@ -43,8 +43,10 @@ Sizes: 24 (title of a screen), 20, 18 (heading), 16 (text), 14, 12 (notes), 11 (
 | Play button `.tg-button-play` | Film Dictation | glazed cobalt | smaller | – | – | three dots | words below it |
 | Second button `.tg-button-plain` | beside a main one | tint of turquoise | smaller | – | – | – | – |
 | `SectionCard` | *Mashqlar* | card with tint and picture | smaller | – | – | – | no number yet |
-| `TabBar` | below every tab | glass, the page shines through | the drop grows, light runs along the edge; it can be pulled to another tab | drop of turquoise glass, filled icon | – | – | – |
+| `TabBar` | below every tab | glass, the page shines through | the drop grows, light runs along the edge; it can be pulled to another tab | drop of turquoise glass, filled icon | *Native*: grey lock, shakes when tapped | – | red dot: a new message |
 | `Pill`, `RecordButton` | Speaking, Native | small round buttons, cobalt microphone | smaller | cobalt edge: slower | faded while recording | red with a ring: recording | words below it |
+| Message `.tg-say` | talks in Native | own ones turquoise on the right, others a card on the left, time below | – | – | – | faded until it has arrived | *Qayta yuborish* below it |
+| Field `.tg-talk-field` | talks in Native | grows up to five lines; cobalt microphone beside it, turquoise arrow as soon as something is written | – | turquoise edge | one line instead of it: closed, no Premium | red dot and seconds: recording | – |
 | `Segmented` | ranking, cards, Native | card | – | turquoise tile slides there | – | – | – |
 | `Bubble` | over the first three of the ranking | gold for the first, a card for the others, two drops towards the head, at most three lines | – | – | – | – | dashed: *Fikr yozing* |
 | Streak pill, in `MissionMap` | top of the map, left | flame and number | smaller | – | grey flame: nothing learned today | – | – |

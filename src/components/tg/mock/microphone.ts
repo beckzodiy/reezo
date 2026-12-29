@@ -1,4 +1,4 @@
-// Records the answers of Speaking and sends them to the server, one after another.
+// Records the answers of Speaking and sends them to the server, one after another. The talks with native speakers use it too.
 
 import type { Send } from "../useApi";
 
@@ -40,7 +40,7 @@ export function record(stream: MediaStream): { stop: () => void; done: Promise<B
   }
 }
 
-const toBase64 = (blob: Blob) =>
+export const toBase64 = (blob: Blob) =>
   new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve((reader.result as string).split(",")[1] ?? "");

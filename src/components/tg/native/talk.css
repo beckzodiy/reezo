@@ -1,0 +1,107 @@
+/* A talk with a native speaker. Fills its screen, down to the keyboard */
+.tg-talk {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  max-width: 36rem;
+  margin: 0 auto;
+}
+.tg-talk-head {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: calc(var(--pf-top) + 0.25rem) 1rem 0.5rem;
+}
+.tg-talk-scroll {
+  flex: 1;
+  display: flex;
+  flex-direction: column-reverse;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  -webkit-mask-image: linear-gradient(transparent, #000 0.875rem);
+  mask-image: linear-gradient(transparent, #000 0.875rem);
+}
+.tg-talk-foot { padding: 0.5rem 0.75rem calc(max(0.25rem, var(--tg-bottom)) + 0.5rem); }
+.tg-talk-foot[data-typing] { padding-bottom: 0.5rem; }
+.tg-talk-field {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.6875rem 1rem;
+  border-radius: 1.375rem;
+  outline: none;
+  resize: none;
+  background: var(--tg-card);
+  box-shadow: inset 0 0 0 1.5px var(--tg-line);
+  font-size: 1rem;
+  line-height: 1.375rem;
+}
+.tg-talk-field:focus { box-shadow: inset 0 0 0 2px var(--tg-main); }
+.tg-talk-field::placeholder { color: var(--tg-hint); }
+.tg-talk-button {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+}
+.tg-talk-button:active:enabled { transform: scale(0.94); }
+.tg-talk-send { background: var(--tg-main); color: var(--tg-main-ink); }
+.tg-talk-mic { background: var(--tg-blue); color: var(--tg-blue-ink); }
+.tg-talk-mic:disabled { opacity: 0.45; }
+.tg-talk-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--tg-red);
+  animation: tg-talk-blink 1.2s ease-in-out infinite;
+}
+@keyframes tg-talk-blink {
+  50% { opacity: 0.25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-talk-dot { animation: none; }
+}
+
+/* One message */
+.tg-say {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 0.5rem;
+  align-self: flex-start;
+  max-width: 84%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 1.125rem 1.125rem 1.125rem 0.375rem;
+  background: var(--tg-card);
+  box-shadow: inset 0 0 0 1px var(--tg-line);
+  font-size: 1rem;
+  line-height: 1.375rem;
+}
+.tg-say[data-mine] {
+  align-self: flex-end;
+  border-radius: 1.125rem 1.125rem 0.375rem 1.125rem;
+  background: var(--tg-main);
+  box-shadow: none;
+  color: var(--tg-main-ink);
+}
+.tg-say[data-waits] { opacity: 0.6; }
+.tg-say-time {
+  margin-left: auto;
+  font-size: 0.6875rem;
+  line-height: 1.125rem;
+  opacity: 0.75;
+}
+.tg-say-play {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--tg-blue);
+  color: var(--tg-blue-ink);
+}
+.tg-say[data-mine] .tg-say-play { background: var(--tg-main-ink); color: var(--tg-main); }

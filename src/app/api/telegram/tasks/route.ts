@@ -11,6 +11,7 @@ import { findOpenChannel } from "@/lib/openChannelStore";
 import { greetNewcomers, isFromTimer } from "@/lib/reminders";
 import { refuse } from "@/lib/respond";
 import { lookAfterStories } from "@/lib/storyStore";
+import { lookAfterTalks } from "@/lib/talkStore";
 
 export const runtime = "edge";
 
@@ -24,6 +25,7 @@ export async function POST(request: Request) {
       await warnOfLimit().catch((error) => console.error("Limit error:", error));
       await findOpenChannel();
       await lookAfterIelts();
+      await lookAfterTalks();
       await lookAfterIeltsBot().catch((error) => console.error("IELTS bot error:", error));
     }
     return NextResponse.json({ next: isMore ? "" : null });

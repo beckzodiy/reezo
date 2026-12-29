@@ -2,6 +2,7 @@ import { getRequestContext } from "@cloudflare/next-on-pages";
 import type { News } from "./appNews";
 import { COURSE_LESSONS, LEVELS } from "./course";
 import { findPlace, levelOf, type CourseState } from "./coursePlace";
+import type { User } from "./db";
 import type { DuelState } from "./duels";
 import { getDuels } from "./duelStore";
 import { getIntro, type Intro } from "./gifts";
@@ -9,8 +10,9 @@ import { award, type LearningEvent } from "./learning";
 import { isNewYear } from "./newYearStore";
 import type { ChannelTask } from "./openChannel";
 import { getChannelTask } from "./openChannelStore";
-import { getPremium, getPremiumUntil, hasLongGift } from "./payments";
+import { getPremium, getPremiumUntil, opensNative } from "./payments";
 import { getBonusXp } from "./premium";
+import { IS_SPEAKER } from "./reach";
 import { IS_RETIRED, REWARDS, type Results } from "./rewards";
 import { EXAM, SKILL_NAMES } from "./skills";
 import type { StoryTask } from "./story";
@@ -62,6 +64,10 @@ export interface GameState extends CourseState {
   premiumGiver: string | null;
   /** May use the tab "Native": with a subscription or a gift of more than a week, and those who work here */
   hasNative: boolean;
+  /** Is one of the native speakers, and has the talks with students there. They learn nothing here, so nothing asks them to */
+  isSpeaker: boolean;
+  /** Somebody has written in a talk that was not opened since then */
+  hasTalkNews: boolean;
   /** What the student has to see first, before anything else */
   intro: Exclude<Intro, News> | null;
   /** After that there are news. Not in `intro`, because an app that was opened before would show its old news */
@@ -254,29 +260,34 @@ const FOR_OLD_APPS = {
 };
 const OLD_RESULTS = { stage: 0, harvests: 0, purchases: 0 };
 
+/** SQL for whether somebody (users u) is a native speaker, and whether there is something new in one of the talks */
+const TALKS = `${IS_SPEAKER} AS isSpeaker,
+  EXISTS (SELECT 1 FROM talks WHERE studentId = u.id AND studentSeen < lastId) OR EXISTS (SELECT 1 FROM talks WHERE speakerId = u.id AND speakerSeen < lastId) AS hasTalkNews`;
+
 export async function getGameState(userId: string): Promise<GameState> {
   const db = d1();
   // Before the rest, because a duel that has just ended can bring a shield
   const [premium, duels] = await Promise.all([getPremium(userId), getDuels(userId)]);
   const isPremium = premium !== null;
-  const [progress, intro, story, channel, newYear, isLong, [mistakes, seen, levels]] = await Promise.all([
+  const [progress, intro, story, channel, newYear, [mistakes, seen, levels]] = await Promise.all([
     getProgress(userId),
     getIntro(userId),
     getStoryTask(userId),
     getChannelTask(userId),
     isNewYear(),
-    premium !== null && (premium.isPaid || hasLongGift(userId)),
     db.batch([
       db.prepare("SELECT item FROM mistakes WHERE userId = ? ORDER BY createdAt, item").bind(userId),
       db.prepare("SELECT reward FROM rewards_seen WHERE userId = ?").bind(userId),
       db
-        .prepare("SELECT englishLevel AS level, startLevel, role <> 'student' AS isStaff, EXISTS (SELECT 1 FROM collectibles WHERE userId = u.id) AS hasThings FROM users u WHERE id = ?")
+        .prepare(`SELECT englishLevel AS level, startLevel, role, EXISTS (SELECT 1 FROM collectibles WHERE userId = u.id) AS hasThings, ${TALKS} FROM users u WHERE id = ?`)
         .bind(userId),
     ]),
   ]);
   await saveShields(userId, progress.newlyUsed);
   const seenRewards = (seen.results as { reward: string }[]).map((r) => r.reward);
-  const { level, startLevel, hasThings, isStaff } = levels.results[0] as Pick<GameState, "level" | "startLevel"> & Record<"hasThings" | "isStaff", number>;
+  const { level, startLevel, role, ...is } = levels.results[0] as Pick<GameState, "level" | "startLevel"> & Pick<User, "role"> & Record<"hasThings" | "isSpeaker" | "hasTalkNews", number>;
+  const isSpeaker = is.isSpeaker === 1;
+  const hasNative = await opensNative({ id: userId, role }, premium);
   const { current } = findPlace({ courseDone: progress.state.courseDone, startLevel });
   return {
     ...progress.state,
@@ -290,11 +301,13 @@ export async function getGameState(userId: string): Promise<GameState> {
     isNewYear: newYear,
     premiumUntil: premium?.until ?? null,
     premiumGiver: premium && !premium.isPaid ? premium.giver : null,
-    hasNative: isLong || isStaff === 1,
-    intro: intro?.kind === "news" ? null : intro,
-    hasNews: intro?.kind === "news",
+    hasNative,
+    isSpeaker,
+    hasTalkNews: is.hasTalkNews === 1 && (hasNative || isSpeaker),
+    intro: isSpeaker || intro?.kind === "news" ? null : intro,
+    hasNews: !isSpeaker && intro?.kind === "news",
     mistakes: (mistakes.results as { item: string }[]).map((r) => r.item),
-    hasThings: hasThings === 1,
+    hasThings: is.hasThings === 1,
     seenRewards,
     ...FOR_OLD_APPS,
     results: { ...toResults(progress, seenRewards, isPremium), ...OLD_RESULTS },

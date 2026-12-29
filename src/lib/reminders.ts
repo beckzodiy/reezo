@@ -4,7 +4,7 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { BotApiError, callBotApi, ensureWebhook, findStickers, sendMessage, toChat, toUserId, type Stickers } from "./botApi";
 import { toFirstName } from "./profile";
-import { IS_REACHABLE, IS_SILENT, writeTo } from "./reach";
+import { IS_REACHABLE, IS_SILENT, IS_SPEAKER, writeTo } from "./reach";
 import { FIRST_STEPS, STEPS, writeReminder, type Occasion, type Step } from "./reminderTexts";
 import { countStreak } from "./streak";
 import { isNight, tashkentDay, tashkentHour, tashkentMidnight } from "./time";
@@ -95,7 +95,7 @@ export async function sendReminders(after: string): Promise<{ next: string | nul
               (SELECT max(day) FROM xp_events WHERE userId = u.id AND ${IS_ACTIVE}) AS lastDay,
               ${HAS_LEARNED} AS hasLearned
        FROM users u LEFT JOIN profiles p ON p.userId = u.id LEFT JOIN reminders r ON r.userId = u.id
-       WHERE u.id > ?1 AND ${IS_REACHABLE} AND ${IS_LEFT_ALONE}
+       WHERE u.id > ?1 AND ${IS_REACHABLE} AND NOT ${IS_SPEAKER} AND ${IS_LEFT_ALONE}
        ORDER BY u.id LIMIT ?3`
     )
     .bind(after, tashkentMidnight(), LOOK_AT)
@@ -136,7 +136,7 @@ export async function greetNewcomers(): Promise<boolean> {
     .prepare(
       `SELECT u.id, u.name, date(u.createdAt, '+5 hours') AS joined, NULL AS day, NULL AS step, 0 AS hasLearned
        FROM users u
-       WHERE u.createdAt > ?1 AND u.createdAt <= ?3 AND u.role = 'student' AND ${IS_REACHABLE} AND NOT ${IS_SILENT}
+       WHERE u.createdAt > ?1 AND u.createdAt <= ?3 AND u.role = 'student' AND ${IS_REACHABLE} AND NOT ${IS_SILENT} AND NOT ${IS_SPEAKER}
          AND ${IS_LEFT_ALONE} AND NOT ${HAS_LEARNED} AND NOT EXISTS (SELECT 1 FROM reminders WHERE userId = u.id)
        ORDER BY u.createdAt LIMIT ?4`
     )

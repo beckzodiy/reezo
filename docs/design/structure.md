@@ -20,8 +20,10 @@ Tab bar
 │  ├─ Haftalik natija: this week · all XP ──► Reyting
 │  └─ Duel with a friend · invitations
 ├─ Reyting    week, month, all time · notes of the first three · picture to share for the first ten · search
-├─ Native     shadowing: men, women ──► video · own voice to compare | talking with native speakers: soon
-│             closed without a subscription or a gift of more than a week: the list shows, nothing in it opens
+├─ Native     talking with native speakers ──► boy or girl, asked once ──► speakers ──► talk: text, voice, report
+│             shadowing: men, women ──► video · own voice to compare
+│             a lock in the tab bar without a subscription or a gift of more than a week: nothing opens, the phone shakes
+│             a native speaker finds the talks with students here, in English, and the app opens with them
 └─ Profil     who I am ► what I have learned ► rewards ► my page ► learning ► what I have ► settings
 ```
 
@@ -56,6 +58,11 @@ friend presses *Qabul qilish* → the score stands at the top of *Mashqlar* for 
 new answers the question for the level first, then sees the invitation, and *Dars qilish* there opens the very short first
 lesson. The card is not shown to whoever has learned nothing yet, unless somebody has invited them. *Dueldan chiqish* stands at the
 very end of the running duel and asks once more: the other one has won then.
+
+**Talk with a native speaker.** *Native* → *Suhbatni boshlash* → *Yigitman* or *Qizman* → a speaker → one of three first sentences, or
+an own one → the bot tells the speaker → the answer arrives in the open talk by itself, or the bot tells of it and a dot stands on the
+tab. The section is at the end of the page and says *Tez orada* until the owner has appointed a speaker. The flag at the top closes
+the talk at once and tells the admins.
 
 **Show a result.** The row over the podium (first ten), a marked mock exam, the streak from three days on, or *Natijam bilan rasm* below the
 own link → the picture → *Hikoyaga qo'yish* or *Do'stga yuborish*. The code on it is the own invitation.

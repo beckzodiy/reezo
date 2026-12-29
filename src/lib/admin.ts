@@ -6,6 +6,7 @@ import { getMockBan } from "./mockStore";
 import { getPremium, listPremium, type PremiumStatus } from "./payments";
 import { refuse, withUser } from "./respond";
 import { countShields } from "./shieldStore";
+import { getTalker, type Talker } from "./talkStore";
 import { addDays, tashkentDay, tashkentMidnight } from "./time";
 import type { OwnUsername } from "./usernames";
 import { IS_LEARNING } from "./xp";
@@ -140,18 +141,23 @@ export interface AccountDetails {
   inviter: string | null;
   /** How often the student has left the IELTS mock exam, and until when that bans. Null if never */
   mockBan: { leaves: number; until: number } | null;
+  /** With whom the student talks in the tab "Native", or that this is a native speaker. Null if nobody has said that yet */
+  talker: Talker | null;
   /** What the admin who asks may do with it */
   canManage: boolean;
   canAppoint: boolean;
+  /** Also their own account, to try it */
+  canAppointSpeaker: boolean;
 }
 
 export async function getAccount(admin: User, target: User): Promise<AccountDetails> {
   const premium = await getPremium(target.id);
-  const [[account], numbers, shields, mockBan, more] = await Promise.all([
+  const [[account], numbers, shields, mockBan, talker, more] = await Promise.all([
     toAccounts(admin, [target], new Map(premium ? [[target.id, premium]] : []), target.id),
     getNumbers(target.id),
     countShields(target.id),
     getMockBan(target.id),
+    getTalker(target.id),
     d1()
       .prepare(
         `SELECT (SELECT englishLevel FROM users WHERE id = ?1) AS level,
@@ -169,8 +175,10 @@ export async function getAccount(admin: User, target: User): Promise<AccountDeta
     friends: more?.friends ?? 0,
     inviter: more?.inviter ?? null,
     mockBan,
+    talker,
     canManage: canManage(admin, target),
     canAppoint: !!admin.isOwner && !target.isOwner,
+    canAppointSpeaker: !!admin.isOwner,
   };
 }
 

@@ -28,6 +28,8 @@
 | The warning about the limit of the database: below 80 %, above, once a day, only to admins, without the key | with pretend statistics |
 | Notes of the first three in the ranking: who can write, what is refused, channels, reactions, falling out of the first three, a new week, removal by an admin, no AI | the same, 48 checks |
 | IELTS mock exam: the clock of each part, who may start, leaving, being away, a closed app, two phones, bans, marks, a recording for each answer | through the interface and in the browser with a pretend microphone |
+| Talks with native speakers: who can write to whom, men and women apart, phone numbers and links, the same message twice, too many without an answer, Premium that ends, a report, what admins see, a dismissed speaker, old recordings, a deleted account | through the interface with a pretend Telegram, 67 checks, and in the browser with a pretend microphone, 375 × 667 and 320 × 568 |
+| The lock on *Native*: also while the app is loading, nothing opens, one signal for errors | in the browser |
 | Tab bar: the drop runs on while the page is kept busy on purpose | in the browser and in Safari's engine |
 | Reduced motion | no animation runs |
 | Without pictures, without sounds, with a slow connection | the app can still be used |
@@ -382,6 +384,8 @@ app gives 100 or 200 XP again. It counts XP of the kind `channel` as learning, s
 
 `migrations/0021_mock_exam.sql` only adds tables. An older version of the app does not know them. Exams that were
 going on count as left when the new version comes back, and an admin has to lift those bans.
+
+`migrations/0033_talks.sql` only adds tables, which older versions ignore.
 
 The simple app of 29 December: revert its commit, then give back the two triggers and the QCOIN. Shields that came for them and are
 not used yet go away again.

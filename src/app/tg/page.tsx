@@ -37,6 +37,7 @@ import { preloadTiles } from "@/components/tg/map/places";
 import MistakesPlayer from "@/components/tg/MistakesPlayer";
 import NativeView from "@/components/tg/native/NativeView";
 import ShadowView from "@/components/tg/native/ShadowView";
+import { N } from "@/components/tg/native/texts";
 import NewYear from "@/components/tg/newyear/NewYear";
 import { NewYearProvider } from "@/components/tg/newyear/useNewYear";
 import { hasOpenMock } from "@/components/tg/mock/kept";
@@ -123,7 +124,7 @@ export default function TelegramMiniApp() {
   // Premium is celebrated at once, even in the middle of a lesson. Everything else waits for its end
   const intro = replay ?? (playing && (newIntro?.kind !== "premium" || playing.kind === "mock") ? null : newIntro);
   // Everybody is asked once. A new student has just seen the introduction then
-  const asksLevel = !!game && !playing && (levelAnswer === "asked" || (game.level === null && levelAnswer !== "later"));
+  const asksLevel = !!game && !playing && !game.isSpeaker && (levelAnswer === "asked" || (game.level === null && levelAnswer !== "later"));
   const say: Say = useCallback((text, isError) => {
     setToast({ text, isError });
     if (isError) vibrate("error");
@@ -174,9 +175,11 @@ export default function TelegramMiniApp() {
       const asked = new URLSearchParams(window.location.search).get("page") as StartPage | null;
       if (asked === "premium" || asked === "duel") open({ name: asked });
       if (asked === "mockWorks" && profile.canTeach) open({ name: "mockWorks" });
+      if (asked === "talks" && profile.isAdmin) open({ name: "adminTalks" });
+      if (asked === "native" || (state.isSpeaker && !param)) setTab("native");
       // Whoever has closed the app in the middle of the exam has to be back in a minute
       if (asked === "mock" || hasOpenMock()) setOverlay(EXAM);
-      const isLed = !!asked || hasOpenMock() || !!param?.startsWith(TEST_PARAM) || !!param?.startsWith(DUEL_PARAM) || lessons.some(({ id }) => id === param);
+      const isLed = !!asked || state.isSpeaker || hasOpenMock() || !!param?.startsWith(TEST_PARAM) || !!param?.startsWith(DUEL_PARAM) || lessons.some(({ id }) => id === param);
       opensFirstLesson.current = !isLed && !profile.canTeach && isNewcomer(state);
       // Otherwise it comes after the question for the level
       if (opensFirstLesson.current && !state.intro && state.level !== null) setPlaying(toFirstLesson(state));
@@ -367,6 +370,10 @@ export default function TelegramMiniApp() {
     else navigate("map"); // everything is done, but it can be repeated
   };
 
+  /** Everybody else only sees a lock in the tab bar */
+  const hasNativeTab = !!game && (game.hasNative || game.isSpeaker);
+  const shownTab = tab === "native" && !hasNativeTab ? "map" : tab;
+
   let content: React.ReactNode;
   // These cover the whole screen
   let isProfile = false;
@@ -404,7 +411,7 @@ export default function TelegramMiniApp() {
     );
   else if (overlay)
     content = <LaterPage skill={overlay} game={game} onOpen={(id) => setPlaying({ kind: "exercise", id })} onBack={goBack} />;
-  else if (tab === "rating")
+  else if (shownTab === "rating")
     content = (
       <RatingView
         send={send}
@@ -414,10 +421,10 @@ export default function TelegramMiniApp() {
         onShare={(card) => open({ name: "card", cards: [card] })}
       />
     );
-  else if (tab === "profile") {
+  else if (shownTab === "profile") {
     isProfile = true;
     content = <ProfileView panel={panel} onClosePanel={() => setPanel(null)} />;
-  } else if (tab === "map") {
+  } else if (shownTab === "map") {
     isMap = true;
     content = (
       <MissionMap
@@ -431,11 +438,19 @@ export default function TelegramMiniApp() {
         onAskLevel={() => setLevelAnswer("asked")}
       />
     );
-  } else if (tab === "native")
+  } else if (shownTab === "native")
     content = speaker ? (
       <ShadowView key={speaker.id} speaker={speaker} onBack={goBack} />
     ) : (
-      <NativeView isOpen={game.hasNative} onOpen={setSpeaker} onBuy={buyPremium} />
+      <NativeView
+        isSpeaker={game.isSpeaker}
+        isCovered={isCovered}
+        load={send}
+        onOpen={setSpeaker}
+        onTalk={(id, partner, side) => open({ name: "talk", id, partner, side })}
+        onNews={progress.setTalkNews}
+        onError={(problem) => say(toMessage(problem), true)}
+      />
     );
   else
     content = (
@@ -518,7 +533,15 @@ export default function TelegramMiniApp() {
 
               {/* Keeps scrolled content from showing under Telegram's buttons in full screen */}
               {!isProfile && <div aria-hidden className="tg-edge tg-edge-top z-40" />}
-              {overlay !== EXAM && <TabBar active={tab} onSelect={navigate} />}
+              {overlay !== EXAM && (
+                <TabBar
+                  active={shownTab}
+                  news={!!game?.hasTalkNews && "native"}
+                  // Also while the app is loading, so that nobody sees the lock come
+                  onLocked={hasNativeTab ? undefined : () => game && say(N.locked, true)}
+                  onSelect={navigate}
+                />
+              )}
               {/* Nothing moves beside a video */}
               {game?.isNewYear && !lesson && !speaker && <NewYear hasLights={!isProfile && !isMap} />}
             </div>

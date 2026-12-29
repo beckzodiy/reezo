@@ -9,7 +9,7 @@ import Page from "./Page";
 import { HeadButton, Group, LinkRow, SearchField, type TileColor } from "./parts";
 import { P, simplify } from "./texts";
 
-type Simple = Exclude<Screen["name"], "student" | "crop" | "username" | "account" | "testEdit" | "testResults" | "testAnswers" | "takeTest" | "mockWork" | "duel" | "card">;
+type Simple = Exclude<Screen["name"], "student" | "crop" | "username" | "account" | "testEdit" | "testResults" | "testAnswers" | "takeTest" | "mockWork" | "duel" | "talk" | "card">;
 type Target = Simple | "badge" | "emoji" | "photo" | "level";
 type Entry = [title: string, path: string, icon: string, color: TileColor, target: Target, more?: string];
 
@@ -51,6 +51,7 @@ const FOR_ADMINS: Entry[] = [
   [A.title, P.title, "shield-star", "blue", "admin", "admin premium statistika"],
   [A.names.title, A.title, "tag", "gold", "adminNames", "nom band"],
   [A.videos.title, A.title, "book-open", "clay", "adminVideos", "kanal havola premium"],
+  [A.talks.title, A.title, "chat", "main", "adminTalks", "chat shikoyat speaker"],
   [A.newYear.title, A.title, "snowflake", "red", "adminNewYear", "qor chiroqlar bayram"],
 ];
 

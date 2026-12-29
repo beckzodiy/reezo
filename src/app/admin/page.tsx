@@ -32,6 +32,7 @@ import NamesPanel from "@/components/admin/NamesPanel";
 import NewYearPanel from "@/components/admin/NewYearPanel";
 import SendPanel from "@/components/admin/SendPanel";
 import StoriesPanel from "@/components/admin/StoriesPanel";
+import TalksPanel from "@/components/admin/TalksPanel";
 import VideosPanel from "@/components/admin/VideosPanel";
 import { A } from "@/components/admin/texts";
 import Avatar from "@/components/Avatar";
@@ -61,6 +62,7 @@ const PANELS = [
   ["stories", A.story.title, StoriesPanel],
   ["videos", A.videos.title, VideosPanel],
   ["usernames", A.names.title, NamesPanel],
+  ["talks", A.talks.title, TalksPanel],
   ["newyear", A.newYear.title, NewYearPanel],
 ] as const;
 

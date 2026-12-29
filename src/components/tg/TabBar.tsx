@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useTransition, type Point
 import { vibrate } from "@/lib/haptics";
 import { Drop } from "./glass/drop";
 import Glass from "./glass/Glass";
-import { TAB_ICONS } from "./tabIcons";
+import { LOCK_ICON, TAB_ICONS } from "./tabIcons";
 import type { Tab } from "./types";
 
 const TABS: { id: Tab; label: string }[] = [
@@ -20,7 +20,19 @@ const LAST = TABS.length - 1;
 const NEAR = 40;
 
 /** A bar of glass over the page. A drop of glass lies on the open tab, follows the mouse, and can be pulled with a finger */
-export default function TabBar({ active, onSelect }: { active: Tab; onSelect: (tab: Tab) => void }) {
+export default function TabBar({
+  active,
+  news,
+  onLocked,
+  onSelect,
+}: {
+  active: Tab;
+  /** Gets a dot, because something is new there */
+  news?: Tab | false;
+  /** If it is there, the tab "Native" has a lock and does not open. Called when somebody tries */
+  onLocked?: () => void;
+  onSelect: (tab: Tab) => void;
+}) {
   // The page of a tab may take a moment to be built. In the meantime the bar already shows the tab, and goes on answering
   const [isOpening, open] = useTransition();
   const [wanted, setWanted] = useState(active);
@@ -38,7 +50,14 @@ export default function TabBar({ active, onSelect }: { active: Tab; onSelect: (t
   }, []);
   useEffect(() => drop.current!.go(index), [index]);
 
+  const isLocked = (tab: Tab) => tab === "native" && !!onLocked;
   const select = (tab: Tab) => {
+    if (isLocked(tab)) {
+      drop.current!.go(index);
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+        row.current!.querySelector("[data-locked]")?.animate({ transform: ["none", "translateX(-5px)", "translateX(4px)", "translateX(-2px)", "none"] }, 320);
+      return onLocked!();
+    }
     setWanted(tab);
     open(() => onSelect(tab));
   };
@@ -132,13 +151,21 @@ export default function TabBar({ active, onSelect }: { active: Tab; onSelect: (t
                 key={id}
                 type="button"
                 aria-current={id === shown ? "page" : undefined}
+                aria-disabled={isLocked(id) || undefined}
+                data-locked={isLocked(id) || undefined}
                 onClick={() => ignoresClick.current || select(id)}
-                className="relative flex flex-col items-center justify-center gap-0.5 rounded-[1.75rem] text-[11px] font-semibold leading-[13px]"
+                className="relative flex flex-col items-center justify-center gap-0.5 rounded-[1.75rem] text-[11px] font-semibold leading-[13px] data-[locked]:opacity-50"
               >
                 <svg aria-hidden data-icon viewBox="0 0 256 256" fill="currentColor" className="h-[25px] w-[25px]">
-                  <path d={TAB_ICONS[id][id === shown ? 1 : 0]} />
+                  <path d={isLocked(id) ? LOCK_ICON : TAB_ICONS[id][id === shown ? 1 : 0]} />
                 </svg>
                 {label}
+                {id === news && (
+                  <>
+                    <span className="sr-only">, yangi xabar bor</span>
+                    <span aria-hidden className="absolute left-1/2 top-1.5 ml-2 h-2.5 w-2.5 rounded-full bg-tg-red ring-2 ring-tg-card" />
+                  </>
+                )}
               </button>
             ))}
           </div>

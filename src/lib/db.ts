@@ -183,6 +183,7 @@ const USER_TABLES = [
   "cards",
   "ielts_students",
   "ielts_results",
+  "talkers",
 ];
 
 /** Returns false if there was no such user. */
@@ -195,6 +196,9 @@ export async function deleteUser(id: string): Promise<boolean> {
     db.prepare("DELETE FROM test_results WHERE testId IN (SELECT id FROM tests WHERE teacherId = ?)").bind(id),
     db.prepare("DELETE FROM tests WHERE teacherId = ?").bind(id),
     db.prepare("DELETE FROM mock_voices WHERE attemptId IN (SELECT id FROM mock_attempts WHERE userId = ?1 UNION ALL SELECT id FROM ielts_results WHERE userId = ?1)").bind(id),
+    db.prepare("DELETE FROM talk_voices WHERE messageId IN (SELECT m.id FROM talks t JOIN talk_messages m ON m.talkId = t.id WHERE t.studentId = ?1 OR t.speakerId = ?1)").bind(id),
+    db.prepare("DELETE FROM talk_messages WHERE talkId IN (SELECT id FROM talks WHERE studentId = ?1 OR speakerId = ?1)").bind(id),
+    db.prepare("DELETE FROM talks WHERE studentId = ?1 OR speakerId = ?1").bind(id),
     db.prepare("DELETE FROM rating_note_reactions WHERE noteId IN (SELECT id FROM rating_notes WHERE userId = ?)").bind(id),
     ...USER_TABLES.map((table) => db.prepare(`DELETE FROM ${table} WHERE userId = ?`).bind(id)),
   ]);

@@ -49,6 +49,8 @@ export function useGame(send: Send) {
     /** What the server says about the duels. A won one brings a shield. */
     setDuels: ({ duels, shields }: { duels: DuelState; shields: number }) => change(() => ({ duels, shields })),
 
+    setTalkNews: (hasTalkNews: boolean) => change((old) => (old.hasTalkNews === hasTalkNews ? {} : { hasTalkNews })),
+
     /** Remembers the mistakes of a lesson that was left. Nobody waits for it. */
     saveMistakes: (mistakes: string[]) => {
       if (mistakes.length === 0) return;

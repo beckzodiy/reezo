@@ -11,6 +11,7 @@ import { formatDate, formatMoment, formatNames, formatPhone } from "../tg/profil
 import { Dots } from "../tg/ui";
 import { newRequestId, toMessage, type Send } from "../tg/useApi";
 import { FieldRow, Numbers, RemoveButton } from "./parts";
+import TalkerGroup from "./TalkerGroup";
 import { A } from "./texts";
 
 const T = A.account;
@@ -45,7 +46,7 @@ export default function AccountPanel({ id, giver, send, say }: { id: string; /**
     }
   };
 
-  const { account, numbers, premium, level, friends, inviter, mockBan, canManage, canAppoint } = details;
+  const { account, numbers, premium, level, friends, inviter, mockBan, talker, canManage, canAppoint, canAppointSpeaker } = details;
   const name = account.name.replace(/\u00a0/g, " ");
   const until = premium && formatDate(premium.until);
   const handle = account.notes.match(/^Telegram: (@\w+)$/)?.[1];
@@ -171,6 +172,23 @@ export default function AccountPanel({ id, giver, send, say }: { id: string; /**
           ))}
         </Group>
       )}
+
+      <TalkerGroup
+        talker={talker}
+        canManage={canManage}
+        canAppoint={canAppointSpeaker}
+        isBusy={isBusy}
+        onSave={(next, done) => change(() => send(`${path}/talker`, "PUT", next), done)}
+        onDismiss={() =>
+          setAsked({
+            title: A.talks.dismissAsk(name),
+            text: A.talks.dismissText,
+            yes: T.dismissYes,
+            isRisky: true,
+            run: async () => void (await change(() => send(`${path}/talker`, "PUT", { ...talker, isSpeaker: false }), A.talks.dismissed)),
+          })
+        }
+      />
 
       {canManage || canAppoint ? (
         <Group title={T.manage}>

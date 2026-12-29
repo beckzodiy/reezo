@@ -16,6 +16,9 @@ export const IS_REACHABLE = `u.id LIKE 'tg-%' AND u.status = 'active' AND u.only
 /** SQL for the students (users u) who don't want messages that they have not asked for */
 export const IS_SILENT = "coalesce((SELECT reminders FROM profiles WHERE userId = u.id), 1) = 0";
 
+/** SQL for the native speakers (users u), who learn nothing here and read no Uzbek */
+export const IS_SPEAKER = "EXISTS (SELECT 1 FROM talkers WHERE userId = u.id AND isSpeaker = 1)";
+
 function findReason(error: unknown): Unreachable | null {
   if (!(error instanceof BotApiError)) return null;
   if (error.code === 403) return error.message.includes("blocked") ? "blocked" : "closed";

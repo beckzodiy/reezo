@@ -1,6 +1,7 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { appButton, callBotApi, ensureWebhook, toUserId, type BotName } from "./botApi";
 import { connectChannel, onChannelMember, onSubscription, type MemberUpdate, type SharedChat } from "./channelStore";
+import type { User } from "./db";
 import { checkGiftPayment, onGiftPaid, onGiftRefunded, readGift } from "./giftStore";
 import { toIsoSql } from "./gifts";
 import { DUEL_DAYS, DUEL_PARAM } from "./duels";
@@ -55,7 +56,7 @@ export const getPremiumUntil = async (userId: string): Promise<string | null> =>
  * Whether Premium that was not paid with Stars opens the tab "Native": one of the gifts has to be longer than a week by itself.
  * Every gift is added to the end of what the student already had, so its dates alone don't tell how long it is
  */
-export async function hasLongGift(userId: string): Promise<boolean> {
+async function hasLongGift(userId: string): Promise<boolean> {
   const { results } = await d1()
     .prepare(
       `SELECT createdAt, expiresAt, endedAt IS NULL AS isOpen FROM premium_gifts WHERE userId = ?1
@@ -71,6 +72,10 @@ export async function hasLongGift(userId: string): Promise<boolean> {
     return isOpen === 1 && until > Date.now() && days > SHORT_PREMIUM_DAYS;
   });
 }
+
+/** Whether somebody may use the tab "Native": with a subscription or a gift of more than a week, and those who work here */
+export const opensNative = async ({ id, role }: Pick<User, "id" | "role">, premium: PremiumStatus | null): Promise<boolean> =>
+  role !== "student" || (premium !== null && (premium.isPaid || (await hasLongGift(id))));
 
 /** Everybody who has Premium, by the ids of the users */
 export async function listPremium(): Promise<Map<string, PremiumStatus>> {

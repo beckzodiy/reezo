@@ -4,7 +4,7 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { appButton, BotApiError, callBotApi, linkButton } from "./botApi";
 import type { Broadcast, Reach, SentBroadcast } from "./broadcast";
-import { IS_REACHABLE, IS_SILENT, writeTo } from "./reach";
+import { IS_REACHABLE, IS_SILENT, IS_SPEAKER, writeTo } from "./reach";
 import { isNight } from "./time";
 
 /** How many students one call writes to: Cloudflare allows 50 requests in it, and 50 queries */
@@ -42,7 +42,7 @@ export async function startBroadcast(id: string, adminId: string, { text, button
     db
       .prepare(
         `INSERT INTO broadcast_receivers (broadcastId, userId)
-         SELECT b.id, u.id FROM broadcasts b JOIN users u ON ${IS_REACHABLE} AND NOT ${IS_SILENT}
+         SELECT b.id, u.id FROM broadcasts b JOIN users u ON ${IS_REACHABLE} AND NOT ${IS_SILENT} AND NOT ${IS_SPEAKER}
          WHERE b.id = ?1 AND NOT EXISTS (SELECT 1 FROM broadcast_receivers WHERE broadcastId = ?1)`
       )
       .bind(id),
@@ -145,7 +145,7 @@ export async function getReach(): Promise<Reach> {
     count(`u.status = 'active' AND EXISTS (SELECT 1 FROM unreachable WHERE userId = u.id AND reason = '${reason}')`);
   const row = await d1()
     .prepare(
-      `SELECT ${count(`${IS_REACHABLE} AND NOT ${IS_SILENT}`)} AS receivers, ${count(`${IS_REACHABLE} AND ${IS_SILENT}`)} AS silent,
+      `SELECT ${count(`${IS_REACHABLE} AND NOT ${IS_SILENT} AND NOT ${IS_SPEAKER}`)} AS receivers, ${count(`${IS_REACHABLE} AND ${IS_SILENT}`)} AS silent,
               ${blocked("blocked")} AS blocked, ${blocked("closed")} AS closed`
     )
     .first<Reach>();

@@ -10,6 +10,7 @@ export default function Question({
   title,
   text,
   yes,
+  no = P.cancel,
   isRisky,
   isBusy,
   onYes,
@@ -19,6 +20,7 @@ export default function Question({
   text?: string;
   /** Words on the button that does it */
   yes: string;
+  no?: string;
   /** Something gets lost, so the button is red */
   isRisky?: boolean;
   isBusy?: boolean;
@@ -34,7 +36,7 @@ export default function Question({
         {isBusy ? <Dots /> : yes}
       </button>
       <button type="button" onClick={onClose} className="mt-1 h-12 w-full rounded-full font-semibold text-[var(--pf-blue)]">
-        {P.cancel}
+        {no}
       </button>
     </Sheet>
   );

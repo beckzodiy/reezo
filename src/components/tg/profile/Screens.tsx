@@ -4,12 +4,14 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "framer-motion";
 import { A } from "@/components/admin/texts";
 import { useBackButton, useSwipeLock } from "@/lib/telegramWebApp";
-import { AccountScreen, AdminNamesScreen, AdminNewYearScreen, AdminScreen, AdminSendScreen, AdminStoriesScreen, AdminVideosScreen } from "./AdminScreens";
+import { AccountScreen, AdminNamesScreen, AdminNewYearScreen, AdminScreen, AdminSendScreen, AdminStoriesScreen, AdminTalksScreen, AdminVideosScreen } from "./AdminScreens";
 import DuelScreen from "../duel/DuelScreen";
 import CardScreen from "../share/CardScreen";
 import { K } from "../share/texts";
 import { D } from "../duel/texts";
 import { M } from "../mock/texts";
+import TalkScreen from "../native/TalkScreen";
+import { N } from "../native/texts";
 import WorksScreen, { WorkScreen } from "../mock/WorksScreen";
 import TakeTestScreen from "../tests/TakeTestScreen";
 import TestEditScreen from "../tests/TestEditScreen";
@@ -72,6 +74,7 @@ const LABELS: Record<Screen["name"], string> = {
   adminNewYear: A.newYear.title,
   adminSend: A.send.title,
   adminStories: A.story.title,
+  adminTalks: A.talks.title,
   adminVideos: A.videos.title,
   tests: T.list.title,
   testEdit: T.edit.title,
@@ -83,6 +86,7 @@ const LABELS: Record<Screen["name"], string> = {
   account: A.account.title,
   student: P.student.title,
   duel: D.title,
+  talk: N.talk.title,
   card: K.title,
   crop: P.photo.crop,
 };
@@ -135,6 +139,8 @@ function drawScreen(screen: Screen): ReactNode {
       return <AdminSendScreen />;
     case "adminStories":
       return <AdminStoriesScreen />;
+    case "adminTalks":
+      return <AdminTalksScreen />;
     case "adminVideos":
       return <AdminVideosScreen />;
     case "tests":
@@ -159,6 +165,8 @@ function drawScreen(screen: Screen): ReactNode {
       return <CardScreen cards={screen.cards} />;
     case "duel":
       return <DuelScreen call={screen.call} />;
+    case "talk":
+      return <TalkScreen id={screen.id} partner={screen.partner} side={screen.side} />;
     case "crop":
       return <CropScreen file={screen.file} />;
   }

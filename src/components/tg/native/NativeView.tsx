@@ -1,38 +1,83 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronRight, Lock } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { SPEAKERS, type Speaker, type Voice } from "@/lib/native";
+import type { Partner, Side, TalkEntry, TalkState } from "@/lib/talk";
 import Bubble from "../bota/Bubble";
-import BuyPremiumButton from "../BuyPremiumButton";
 import { Thumbnail } from "../LessonsView";
-import type { BuyPremium } from "../types";
-import { Art, Segmented } from "../ui";
+import type { Send } from "../useApi";
+import { Segmented } from "../ui";
+import SpeakerView from "./SpeakerView";
+import TalkSection from "./TalkSection";
 import { N } from "./texts";
+import { useTalks } from "./useTalks";
 
 const VOICES = (Object.keys(N.shadowing.voices) as Voice[]).map((id) => ({ id, label: N.shadowing.voices[id] }));
 
 /** Stays while the app is open, so that somebody who comes back from a video finds the same list */
 let lastVoice: Voice = "men";
 
-/** Native speakers to copy, and later to talk with. Only for those with a longer Premium, but everybody sees what is in it */
-export default function NativeView({ isOpen, onOpen, onBuy }: { isOpen: boolean; onOpen: (speaker: Speaker) => void; onBuy: BuyPremium }) {
+/**
+ * Native speakers to copy and to talk with, only for those with a longer Premium. The speakers themselves find the students there
+ * who have written to them.
+ */
+export default function NativeView({
+  isSpeaker,
+  isCovered,
+  load,
+  onOpen,
+  onTalk,
+  onNews,
+  onError,
+}: {
+  /** Is one of the native speakers */
+  isSpeaker: boolean;
+  /** Another screen lies over it, so nothing has to be loaded */
+  isCovered: boolean;
+  load: Send;
+  onOpen: (speaker: Speaker) => void;
+  onTalk: (id: string, partner: Partner, side: Side) => void;
+  /** Tells whether there is a message that was not read yet */
+  onNews: (hasNews: boolean) => void;
+  onError: (error: unknown) => void;
+}) {
+  const { state, keep } = useTalks(load, isCovered, onNews);
+  const [isBusy, setBusy] = useState(false);
   const [voice, setVoice] = useState(lastVoice);
   const choose = (next: Voice) => setVoice((lastVoice = next));
+
+  /** Does something with the server, one after another */
+  const run = async (action: () => Promise<void>) => {
+    if (isBusy) return;
+    setBusy(true);
+    await action().catch(onError);
+    setBusy(false);
+  };
+  const openTalk = ({ partner, talk, speaker }: TalkEntry) =>
+    run(async () => {
+      const id = talk?.id ?? (await load<{ id: string }>("/api/talks", "POST", { speaker })).id;
+      onTalk(id, partner, state!.side);
+    });
+
+  if (isSpeaker || state?.side === "speaker") return <SpeakerView entries={state?.entries ?? null} onOpen={(entry) => void openTalk(entry)} />;
+  const talks = state && (
+    <TalkSection
+      state={state}
+      isBusy={isBusy}
+      onChoose={(voice) => run(async () => keep(await load<TalkState>("/api/talks", "POST", { voice })))}
+      onOpen={(entry) => void openTalk(entry)}
+    />
+  );
+  // As long as there is nobody to talk with, it stands at the end
+  const isTalkFirst = state?.isReady;
 
   return (
     <>
       <h1 className="mb-4 text-center font-heading text-lg font-bold leading-[44px]">{N.title}</h1>
-      {isOpen ? (
-        <Bubble move="listen">{N.about}</Bubble>
-      ) : (
-        <section className="tg-card rounded-3xl p-5 text-center">
-          <Art name="lock" className="mx-auto h-16 w-16" />
-          <h2 className="mt-2 font-heading text-xl font-bold leading-tight">{N.locked.title}</h2>
-          <p className="tg-hint mb-4 mt-1.5 text-sm">{N.locked.text}</p>
-          <BuyPremiumButton label={N.locked.buy} onBuy={onBuy} />
-        </section>
-      )}
+      <Bubble move="listen">{N.about}</Bubble>
+
+      {isTalkFirst && talks}
 
       <section className="mt-6">
         <h2 className="mb-3 font-heading text-lg font-bold">{N.shadowing.title}</h2>
@@ -52,7 +97,6 @@ export default function NativeView({ isOpen, onOpen, onBuy }: { isOpen: boolean;
             <li key={speaker.id}>
               <button
                 type="button"
-                disabled={!isOpen}
                 onClick={() => onOpen(speaker)}
                 className="tg-card flex w-full items-center gap-3 rounded-2xl p-3 text-left active:opacity-70"
               >
@@ -61,25 +105,14 @@ export default function NativeView({ isOpen, onOpen, onBuy }: { isOpen: boolean;
                   <span lang="en" className="block font-heading font-bold">{speaker.name}</span>
                   <span className="tg-hint mt-0.5 block text-xs">{speaker.about}</span>
                 </span>
-                {isOpen ? (
-                  <ChevronRight aria-hidden className="tg-hint h-5 w-5 flex-shrink-0" />
-                ) : (
-                  <Lock aria-hidden className="tg-hint h-4 w-4 flex-shrink-0" />
-                )}
+                <ChevronRight aria-hidden className="tg-hint h-5 w-5 flex-shrink-0" />
               </button>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="tg-card mt-6 flex items-center gap-3 rounded-3xl p-4">
-        <Art name="speaking" className="h-14 w-14 flex-shrink-0" />
-        <div className="min-w-0">
-          <h2 className="font-heading font-bold leading-tight">{N.talk.title}</h2>
-          <p className="mt-1 inline-block rounded-full bg-tg-gold-tint px-2.5 py-0.5 text-xs font-bold text-tg-gold-text">{N.talk.soon}</p>
-          <p className="tg-hint mt-1.5 text-sm leading-snug">{N.talk.text}</p>
-        </div>
-      </section>
+      {!isTalkFirst && talks}
     </>
   );
 }
