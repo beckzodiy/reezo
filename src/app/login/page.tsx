@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import TelegramLoginButton from "@/components/TelegramLoginButton";
 import { useRouter } from "next/navigation";
+import { SUPPORT, SUPPORT_LINK } from "@/lib/support";
 import {
   GraduationCap,
   Lock,
@@ -171,6 +172,9 @@ export default function LoginPage() {
             <p className="text-xs text-gray-500">
               O&apos;quvchi login ma&apos;lumotlarini olish uchun maktab ma&apos;muriyatiga murojaat qiling
             </p>
+            <a href={SUPPORT_LINK} className="mt-2 inline-block py-1 text-xs font-semibold text-primary hover:underline">
+              Yordam: {SUPPORT}
+            </a>
           </div>
         </motion.div>
       </div>

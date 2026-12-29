@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     const user = await loginTelegramUser(profile);
     if (user.status === "blocked") {
       return NextResponse.json(
-        { error: "Sizning hisobingiz bloklangan. Administratorga murojaat qiling." },
+        { error: "Sizning hisobingiz bloklangan." },
         { status: 403 }
       );
     }

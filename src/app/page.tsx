@@ -6,6 +6,7 @@ import StudentCount from "@/components/StudentCount";
 import { DUEL_DAYS, DUEL_PRIZE } from "@/lib/duels";
 import { VOICE_KEPT_DAYS } from "@/lib/mock";
 import { BOT, EXERCISES, LEVEL_ROWS, MISSIONS, PLANS, PLANS_NOTE } from "@/lib/site";
+import { SUPPORT, SUPPORT_LINK } from "@/lib/support";
 import css from "./home.module.css";
 
 const gabarito = Gabarito({ subsets: ["latin", "latin-ext"], variable: "--font-gabarito", display: "swap" });
@@ -295,6 +296,7 @@ export default function Home() {
           <a href={BOT}>@Qooduqbot</a>
           <a href="https://t.me/qooduq">@qooduq kanali</a>
           <a href="https://t.me/addstickers/botaligim_qudooq">{"Bo'ta stikerlari"}</a>
+          <a href={SUPPORT_LINK}>Yordam: {SUPPORT}</a>
           <a href="tel:+998770280039">+998 77 028 0039</a>
           <Link href="/login">Saytga kirish</Link>
           <p>{"© 2026 Qooduq. Rasmlardagi ismlar va natijalar namuna."}</p>

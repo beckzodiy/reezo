@@ -14,9 +14,10 @@ import { useTapVibration, vibrate } from "@/lib/haptics";
 import { PROFILE_PARAM, type MyProfile } from "@/lib/profile";
 import { EXAM, SKILL_NAMES } from "@/lib/skills";
 import { playEffect } from "@/lib/sound";
+import { SUPPORT_LINK } from "@/lib/support";
 import type { StartPage } from "@/lib/botApi";
 import { TEST_PARAM } from "@/lib/tests";
-import { getStartParam, getWebApp, supports, useBackButton } from "@/lib/telegramWebApp";
+import { getStartParam, getWebApp, openTelegramLink, supports, useBackButton } from "@/lib/telegramWebApp";
 import CollectionView from "@/components/tg/CollectionView";
 import ItemPanel, { type Shown } from "@/components/tg/collection/ItemPanel";
 import { useCollection } from "@/components/tg/collection/useCollection";
@@ -394,7 +395,7 @@ export default function TelegramMiniApp() {
   let isProfile = false;
   let isMap = false;
   if (status === "error")
-    content = <ErrorState message={error} onRetry={() => login(getWebApp()?.initData ?? "")} />;
+    content = <ErrorState message={error} onRetry={() => login(getWebApp()?.initData ?? "")} onHelp={() => openTelegramLink(SUPPORT_LINK)} />;
   else if (status === "loading" || !me || !game || !hearts) content = <Loader />;
   else if (lesson)
     content = (

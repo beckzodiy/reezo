@@ -495,7 +495,8 @@ Qooduq ilovasining daraxt, QCOIN va marketsiz nusxasi: asosiy sahifada darrov xa
 ## 📞 Aloqa
 - **Telefon:** +998 77 028 0039
 - **Email:** info@qooduq.uz
-- **Telegram:** [@qooduq](https://t.me/qooduq)
+- **Yordam (Telegram):** [@botaAI_support](https://t.me/botaAI_support), manzil `src/lib/support.ts` faylida
+- **Telegram kanal:** [@qooduq](https://t.me/qooduq)
 - **YouTube:** [@MilliySfera](https://www.youtube.com/@MilliySfera)
 
 ---

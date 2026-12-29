@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
+import { SUPPORT } from "@/lib/support";
 import Bota from "./bota/Bota";
 import { getSmallPicture } from "./smallPicture";
 
@@ -25,7 +26,8 @@ export function Dots() {
   );
 }
 
-export function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
+/** With `onHelp` there is also a way to the support, for those who don't get any further */
+export function ErrorState({ message, onRetry, onHelp }: { message: string; onRetry: () => void; onHelp?: () => void }) {
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center gap-5 text-center">
       <Bota move="sad" className="w-32" />
@@ -35,6 +37,11 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry: () 
       <button type="button" onClick={onRetry} className="tg-button rounded-full px-8 py-3 text-sm font-bold">
         Qayta urinish
       </button>
+      {onHelp && (
+        <button type="button" onClick={onHelp} className="-mt-2 px-4 py-2 text-sm font-semibold text-tg-main-text">
+          Yordam: {SUPPORT}
+        </button>
+      )}
     </div>
   );
 }

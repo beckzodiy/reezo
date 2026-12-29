@@ -46,6 +46,8 @@ export const P = {
   actions: {
     title: "Shaxsiy sahifa",
     belongings: "Imkoniyatlar",
+    help: "Aloqa",
+    support: "Yordam va savollar",
     settings: "Sozlamalar",
     setEmoji: "Emoji holatini o'rnatish",
     changeEmoji: "Emoji holatini o'zgartirish",

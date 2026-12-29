@@ -14,6 +14,7 @@ import { onMembership, setReachable } from "./reach";
 import { meetByLink } from "./referralStore";
 import { resumeReminders, switchReminders, welcome } from "./reminders";
 import { onStory, type StoryMessage } from "./storyStore";
+import { SUPPORT, SUPPORT_LINK } from "./support";
 
 const PAYLOAD_PREFIX = "premium:";
 
@@ -118,8 +119,11 @@ export interface Update {
   };
 }
 
-export const SUPPORT_TEXT =
-  "To'lov bo'yicha yordam: info@qooduq.uz yoki +998 77 028 0039.\n\nXabaringizda to'lov sanasi va kvitansiyadagi tranzaksiya raqamini yozing.";
+export const SUPPORT_TEXT = `To'lov bo'yicha yordam: ${SUPPORT}, info@qooduq.uz yoki +998 77 028 0039.\n\nXabaringizda to'lov sanasi va kvitansiyadagi tranzaksiya raqamini yozing.`;
+
+/** For whoever writes to the bot, where nobody reads it */
+const HELP_TEXT = `Bu yerga yozilgan xabarlarni hech kim o'qimaydi 🙈\n\nSavol, taklif yoki muammo bo'lsa, bizga yozing: ${SUPPORT}`;
+const HELP_BUTTON = { inline_keyboard: [[{ text: "💬 Yordamga yozish", url: SUPPORT_LINK }]] };
 
 export const TERMS_TEXT = `Qooduq Premium shartlari
 
@@ -282,6 +286,7 @@ export async function handleUpdate(update: Update): Promise<object | null> {
     case "/terms":
       return reply(TERMS_TEXT);
     default:
-      return null;
+      // Pictures and stickers get no answer
+      return message.text ? reply(HELP_TEXT, { reply_markup: HELP_BUTTON }) : null;
   }
 }
