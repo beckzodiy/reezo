@@ -4,10 +4,11 @@ import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { SPEAKERS, type Speaker, type Voice } from "@/lib/native";
 import type { Partner, Side, TalkEntry, TalkState } from "@/lib/talk";
-import Bubble from "../bota/Bubble";
 import { Thumbnail } from "../LessonsView";
 import type { Send } from "../useApi";
+import type { GameState } from "../types";
 import { Segmented } from "../ui";
+import NativeProgress, { type NativeSkill } from "./NativeProgress";
 import SpeakerView from "./SpeakerView";
 import TalkSection from "./TalkSection";
 import { N } from "./texts";
@@ -23,19 +24,21 @@ let lastVoice: Voice = "men";
  * who have written to them.
  */
 export default function NativeView({
-  isSpeaker,
+  game,
   isCovered,
   load,
+  onPractice,
   onOpen,
   onTalk,
   onNews,
   onError,
 }: {
-  /** Is one of the native speakers */
-  isSpeaker: boolean;
+  game: GameState;
   /** Another screen lies over it, so nothing has to be loaded */
   isCovered: boolean;
   load: Send;
+  /** Opens the exercises of a skill */
+  onPractice: (skill: NativeSkill) => void;
   onOpen: (speaker: Speaker) => void;
   onTalk: (id: string, partner: Partner, side: Side) => void;
   /** Tells whether there is a message that was not read yet */
@@ -60,7 +63,7 @@ export default function NativeView({
       onTalk(id, partner, state!.side);
     });
 
-  if (isSpeaker || state?.side === "speaker") return <SpeakerView entries={state?.entries ?? null} onOpen={(entry) => void openTalk(entry)} />;
+  if (game.isSpeaker || state?.side === "speaker") return <SpeakerView entries={state?.entries ?? null} onOpen={(entry) => void openTalk(entry)} />;
   const talks = state && (
     <TalkSection
       state={state}
@@ -75,7 +78,7 @@ export default function NativeView({
   return (
     <>
       <h1 className="mb-4 text-center font-heading text-lg font-bold leading-[44px]">{N.title}</h1>
-      <Bubble move="listen">{N.about}</Bubble>
+      <NativeProgress game={game} onOpen={onPractice} />
 
       {isTalkFirst && talks}
 

@@ -3,6 +3,9 @@
 /** Premium has to last longer than this. So the short gifts for invitations do not open the tab, but a subscription does */
 export const SHORT_PREMIUM_DAYS = 7;
 
+/** The name in `scores` for the sentences that a student has said after the speakers. Every one is a percent, up to 100 */
+export const SHADOWING = "shadowing";
+
 /** Men copy the voice of a man more easily, and women that of a woman */
 export type Voice = "men" | "women";
 

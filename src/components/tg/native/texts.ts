@@ -4,7 +4,11 @@ import type { Side } from "@/lib/talk";
 
 export const N = {
   title: "Native",
-  about: "Native speakerga ergashib gapiring. Talaffuz ham, ravonlik ham shunday o'sadi!",
+
+  progress: {
+    title: "Native speakergacha",
+    text: "Darslar, mashqlar va shadowing bilan o'sadi.",
+  },
 
   /** Said when somebody taps the lock in the tab bar */
   locked: "Native to'liq Premium bilan ochiladi",

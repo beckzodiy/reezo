@@ -20,7 +20,8 @@ Tab bar
 │  ├─ Haftalik natija: this week · all XP ──► Reyting
 │  └─ Duel with a friend · invitations
 ├─ Reyting    week, month, all time · notes of the first three · picture to share for the first ten · search
-├─ Native     talking with native speakers ──► boy or girl, asked once ──► speakers ──► talk: text, voice, report
+├─ Native     how far in Listening and Speaking ──► their exercises
+│             talking with native speakers ──► boy or girl, asked once ──► speakers ──► talk: text, voice, report
 │             shadowing: men, women ──► video · own voice to compare
 │             a lock in the tab bar without a subscription or a gift of more than a week: nothing opens, the phone shakes
 │             a native speaker finds the talks with students here, in English, and the app opens with them

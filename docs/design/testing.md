@@ -29,6 +29,7 @@
 | Notes of the first three in the ranking: who can write, what is refused, channels, reactions, falling out of the first three, a new week, removal by an admin, no AI | the same, 48 checks |
 | IELTS mock exam: the clock of each part, who may start, leaving, being away, a closed app, two phones, bans, marks, a recording for each answer | through the interface and in the browser with a pretend microphone |
 | Talks with native speakers: who can write to whom, men and women apart, phone numbers and links, the same message twice, too many without an answer, Premium that ends, a report, what admins see, a dismissed speaker, old recordings, a deleted account | through the interface with a pretend Telegram, 67 checks, and in the browser with a pretend microphone, 375 × 667 and 320 × 568 |
+| The way to a native speaker: new student, each level, everything done, one sentence missing, half right answers, recordings by mistake, six at once, without Premium | 12 checks of the numbers, 6 through the interface, and in the browser |
 | The lock on *Native*: also while the app is loading, nothing opens, one signal for errors | in the browser |
 | Tab bar: the drop runs on while the page is kept busy on purpose | in the browser and in Safari's engine |
 | Reduced motion | no animation runs |

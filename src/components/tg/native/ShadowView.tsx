@@ -15,9 +15,20 @@ import { toEmbed, useYouTube } from "./useYouTube";
 /** About as long as one sentence */
 const BACK_SECONDS = 5;
 const SLOW = 0.75;
+/** Nobody says a sentence faster than that */
+const SHORTEST_MS = 1500;
 
 /** A video of a native speaker to talk along with, and one's own voice to compare */
-export default function ShadowView({ speaker, onBack }: { speaker: Speaker; onBack: () => void }) {
+export default function ShadowView({
+  speaker,
+  onSaid,
+  onBack,
+}: {
+  speaker: Speaker;
+  /** The student has said a sentence */
+  onSaid: () => void;
+  onBack: () => void;
+}) {
   const frame = useRef<HTMLIFrameElement>(null);
   const player = useYouTube(frame);
   const [isLoaded, setLoaded] = useState(false);
@@ -28,6 +39,14 @@ export default function ShadowView({ speaker, onBack }: { speaker: Speaker; onBa
   /** Where the video stood when the student began to speak */
   const said = useRef(0);
   useEffect(() => stopTalking, []);
+  /** When the microphone went on */
+  const since = useRef(0);
+  useEffect(() => {
+    if (isRecording) since.current = Date.now();
+  }, [isRecording]);
+  useEffect(() => {
+    if (voice && Date.now() - since.current >= SHORTEST_MS) onSaid();
+  }, [voice]);
 
   const goBack = (from: number) => {
     stopTalking();

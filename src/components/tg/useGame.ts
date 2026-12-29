@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { DuelState } from "@/lib/duels";
 import type { GameState } from "@/lib/game";
 import type { Intro } from "@/lib/gifts";
+import { SHADOWING } from "@/lib/native";
 import type { Send } from "./useApi";
 
 /** Seconds before each try to tell the server that an introduction was seen */
@@ -50,6 +51,14 @@ export function useGame(send: Send) {
     setDuels: ({ duels, shields }: { duels: DuelState; shields: number }) => change(() => ({ duels, shields })),
 
     setTalkNews: (hasTalkNews: boolean) => change((old) => (old.hasTalkNews === hasTalkNews ? {} : { hasTalkNews })),
+
+    /** The student has said a sentence after a native speaker. Nobody waits for it. */
+    countSentence: () => {
+      if ((game?.scores[SHADOWING] ?? 0) >= 100) return;
+      send<{ score: number }>("/api/shadowing", "POST")
+        .then(({ score }) => change((old) => ({ scores: { ...old.scores, [SHADOWING]: score } })))
+        .catch(() => {});
+    },
 
     /** Remembers the mistakes of a lesson that was left. Nobody waits for it. */
     saveMistakes: (mistakes: string[]) => {

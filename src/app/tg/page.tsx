@@ -440,12 +440,13 @@ export default function TelegramMiniApp() {
     );
   } else if (shownTab === "native")
     content = speaker ? (
-      <ShadowView key={speaker.id} speaker={speaker} onBack={goBack} />
+      <ShadowView key={speaker.id} speaker={speaker} onSaid={progress.countSentence} onBack={goBack} />
     ) : (
       <NativeView
-        isSpeaker={game.isSpeaker}
+        game={game}
         isCovered={isCovered}
         load={send}
+        onPractice={navigate}
         onOpen={setSpeaker}
         onTalk={(id, partner, side) => open({ name: "talk", id, partner, side })}
         onNews={progress.setTalkNews}
