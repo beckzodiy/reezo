@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { acceptCall, callStudent, closeCall, getDuelLink, getDuels, getLinkedCall, markDuelSeen } from "@/lib/duelStore";
+import { acceptCall, callStudent, closeCall, getDuelLink, getDuels, getLinkedCall, leaveDuel, markDuelSeen } from "@/lib/duelStore";
 import { findStudent } from "@/lib/profileStore";
 import { readBody, refuse, withUser } from "@/lib/respond";
 import { countShields } from "@/lib/shieldStore";
@@ -22,7 +22,8 @@ export const GET = (request: Request) =>
 
 /**
  * Does what `action` says: "call" invites the student with this `publicId`, "link" makes a link for a friend, "accept" starts
- * the duel with this `id`, "close" declines it or takes it back, and "seen" is for a result that the student has seen.
+ * the duel with this `id`, "close" declines it or takes it back, "leave" ends it before its time, and "seen" is for a result that the student
+ * has seen.
  */
 export const POST = (request: Request) =>
   withUser(async (user) => {
@@ -40,6 +41,8 @@ export const POST = (request: Request) =>
       if (problem) return refuse(problem, 409);
     } else if (action === "close") {
       await closeCall(user.id, id);
+    } else if (action === "leave") {
+      await leaveDuel(user.id, id);
     } else if (action === "seen") {
       await markDuelSeen(user.id, id);
     } else {

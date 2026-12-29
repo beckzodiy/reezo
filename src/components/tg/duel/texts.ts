@@ -22,11 +22,19 @@ export const D = {
   study: "Dars qilish",
   score: (name: string, mine: number, theirs: number) => `Siz ${mine} XP, ${name} ${theirs} XP`,
 
+  leave: "Dueldan chiqish",
+  leaveAsk: "Dueldan chiqasizmi?",
+  leaveText: (name: string) => `Shunda ${name} yutadi, sizga esa qalqon berilmaydi. Yig'gan XP'ingiz o'zingizda qoladi.`,
+  leaveYes: "Ha, chiqaman",
+  hasLeft: "Dueldan chiqdingiz",
+
   over: "Duel tugadi",
   see: "Natijani ko'rish",
   won: "Siz yutdingiz!",
   lost: (name: string) => `Bu safar ${name} oldinda bo'ldi`,
   drawn: "Durang!",
+  /** The other one has left */
+  wonAlone: (name: string) => `${name} dueldan chiqdi. Siz yutdingiz!`,
   got: `Sovg'angiz: ${SHIELD_NAME}. U seriyangizni bir kun saqlab qoladi`,
   noPrize: `Sovg'a uchun kamida ${DUEL_LEAST} XP kerak edi`,
   lostText: "Keyingi hafta albatta yutasiz. Revansh qilamizmi?",

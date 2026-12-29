@@ -343,7 +343,8 @@ Ikki o'quvchi 7 kun davomida bellashadi: kim darslar va mashqlardan ko'proq XP y
 - Duel qabul qilingan paytda 0 : 0 dan boshlanadi. Bonus, hikoya, kanal va do'stlardan kelgan XP qo'shilmaydi, aks holda Premium bonusi bilan yutib ketardi. Hisobni bazaning o'zi yuritadi (`migrations/0025_duels.sql` dagi `duel_xp` triggeri).
 - G'olib kamida 300 XP yig'gan bo'lsa, qalqon oladi, shunda bo'sh hisob bilan duel qilish foyda bermaydi. Durang bo'lsa, ikkalasi ham oladi. Hech narsa tikilmaydi va yutqazgandan hech narsa olinmaydi.
 - Bir vaqtda bitta duel. Taklif 3 kun amal qiladi, bir kunda ko'pi bilan 3 kishini chaqirish mumkin. Rad etgan o'quvchini o'sha odam 7 kun qayta chaqira olmaydi.
-- Bot taklif kelganda (bir kunda ko'pi bilan bitta), duel boshlanganda, oxirgi kuni va natija chiqqanda yozadi. `/stop` yozganlar hammasini faqat ilovada ko'radi. Duelni taymer yakunlaydi, o'quvchi ilovani undan oldin ochsa, o'sha paytda yakunlanadi.
+- "Dueldan chiqish" tugmasi duelni muddatidan oldin tugatadi (`leaveDuel`). Chiqqan o'quvchi qalqon olmaydi, ikkinchisi esa yutadi va 300 XP yig'gan bo'lsa, qalqon oladi, shunda yutqazayotgan o'quvchi oxirgi kuni chiqib ketib, uni qalqondan mahrum qila olmaydi. Bu ikkisi 7 kun davomida qayta bellasha olmaydi, aks holda do'stlar kuniga bir nechta qalqon yutib olardi.
+- Bot taklif kelganda (bir kunda ko'pi bilan bitta), duel boshlanganda, oxirgi kuni, natija chiqqanda va raqib dueldan chiqqanda yozadi. `/stop` yozganlar hammasini faqat ilovada ko'radi. Duelni taymer yakunlaydi, o'quvchi ilovani undan oldin ochsa, o'sha paytda yakunlanadi.
 
 ### Natija rasmi
 

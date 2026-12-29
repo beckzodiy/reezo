@@ -310,6 +310,17 @@ hearts are back 4 hours after the first one was lost, and a session with old mis
 
 The database did not change, so going back needs only a revert.
 
+### Leaving a duel (29 December 2026)
+
+A student was stuck for a week in a duel with a stranger, who had not learned anything. Since then everybody can leave.
+
+| What | Result |
+| --- | --- |
+| Server, 18 checks | whoever leaves gets no shield, even when ahead, and can start another duel at once. The other one has won, with a shield from 300 XP on, and gets one message. Both at the same moment: exactly one wins. Too late: the normal result. Neither an invitation nor a link brings the two together again within 7 days |
+| In the browser, 375 × 667 light and 320 × 568 dark, 7 checks each | the button at the end of the page, the question, no and yes, and what the other one sees |
+
+The database did not change. An older version does not know the states `callerLeft` and `friendLeft` and shows nothing of these duels.
+
 ## How to undo it
 
 The redesign of 25 December changes neither the server nor the database. To go back, revert its commit and push: progress,

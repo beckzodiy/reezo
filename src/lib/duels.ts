@@ -4,6 +4,8 @@ export const DUEL_DAYS = 7;
 /** The winner gets a shield, or both of them if they have the same. Whoever has less XP than that gets none, so that nobody wins
     them against an account that does nothing */
 export const DUEL_LEAST = 300;
+/** After somebody has left a duel, the two can't have another one for so many days. Otherwise friends could win shields all day long */
+export const LEFT_DAYS = 7;
 /** An invitation can be accepted for so many days */
 export const CALL_DAYS = 3;
 /** So many students can be invited in one day. A link counts only once, however many friends get it */
@@ -28,6 +30,8 @@ export interface Duel {
   theirs: number;
   /** Milliseconds from now, or null if it is over */
   endsIn: number | null;
+  /** The other one has left it, so this student has won */
+  hasLeft: boolean;
   /** It has brought a shield */
   hasPrize: boolean;
 }

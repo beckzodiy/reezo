@@ -9,6 +9,7 @@ import {
   DUEL_DAYS,
   DUEL_LEAST,
   DUEL_PARAM,
+  LEFT_DAYS,
   type DuelState,
   type LinkedCall,
   type Rival,
@@ -18,7 +19,7 @@ import { splitName, toFirstName } from "./profile";
 import { IS_REACHABLE, IS_SILENT, writeTo } from "./reach";
 import { giveShield } from "./shieldStore";
 import { SHIELD_NAME } from "./streak";
-import { isNight } from "./time";
+import { isNight, tashkentDay } from "./time";
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -41,6 +42,13 @@ function d1() {
 const isRunning = (...users: string[]) =>
   `d.state = 'running' AND d.endsAt > ?2 AND (${users.map((user) => `d.callerId = ${user} OR d.friendId = ${user}`).join(" OR ")})`;
 
+/** The state of a duel that one of them has left. `endsAt` is the time at which that happened */
+const LEFT = "'callerLeft', 'friendLeft'";
+/** SQL for whether one of these two has left a duel with the other one a short time ago, for which `since` stands */
+const wasLeft = (one: string, other: string, since: string) =>
+  `EXISTS (SELECT 1 FROM duels l WHERE l.state IN (${LEFT}) AND l.endsAt > ${since}
+     AND ((l.callerId = ${one} AND l.friendId = ${other}) OR (l.callerId = ${other} AND l.friendId = ${one})))`;
+
 const nameOf = (name: string) => splitName(name).first;
 /** Of the other one, when the bot writes about them */
 const callThem = (name: string) => toFirstName(name) || "Do'stingiz";
@@ -49,7 +57,7 @@ const callThem = (name: string) => toFirstName(name) || "Do'stingiz";
 
 interface Row {
   id: string;
-  state: "open" | "running" | "done";
+  state: "open" | "running" | "done" | "callerLeft" | "friendLeft";
   isCaller: number;
   endsAt: number | null;
   callerXp: number;
@@ -77,7 +85,9 @@ export async function getDuels(userId: string): Promise<DuelState> {
          LEFT JOIN profiles p ON p.userId = u.id LEFT JOIN photos ph ON ph.userId = u.id
          WHERE (d.callerId = ?1 OR d.friendId = ?1)
            AND (d.state = 'running' OR (d.state = 'open' AND d.createdAt > ?2)
-             OR (d.state = 'done' AND CASE WHEN d.callerId = ?1 THEN d.callerSeen ELSE d.friendSeen END = 0))
+             OR (d.state = 'done' AND CASE WHEN d.callerId = ?1 THEN d.callerSeen ELSE d.friendSeen END = 0)
+             OR (d.state = 'friendLeft' AND d.callerId = ?1 AND d.callerSeen = 0)
+             OR (d.state = 'callerLeft' AND d.friendId = ?1 AND d.friendSeen = 0))
          ORDER BY d.createdAt DESC`
       )
       .bind(userId, now - CALL_DAYS * DAY_MS)
@@ -90,8 +100,9 @@ export async function getDuels(userId: string): Promise<DuelState> {
     rows = (await load()).results;
   }
 
-  const find = (state: Row["state"]) => rows.find((row) => row.state === state && row.publicId);
-  const current = find("running") ?? find("done");
+  const known = rows.filter((row) => row.publicId);
+  const current = known.find((row) => row.state === "running") ?? known.find((row) => row.state !== "open");
+  const hasLeft = current?.state === "callerLeft" || current?.state === "friendLeft";
   const [mine, theirs] = !current ? [0, 0] : current.isCaller ? [current.callerXp, current.friendXp] : [current.friendXp, current.callerXp];
   const open = rows.flatMap((row) => {
     const rival = toRival(row);
@@ -105,7 +116,8 @@ export async function getDuels(userId: string): Promise<DuelState> {
           mine,
           theirs,
           endsIn: current.state === "running" ? current.endsAt! - now : null,
-          hasPrize: current.state === "done" && bringsShield(mine, theirs),
+          hasLeft,
+          hasPrize: hasLeft ? mine >= DUEL_LEAST : current.state === "done" && bringsShield(mine, theirs),
         }
       : null,
     calls: open.filter((call) => !call.isCaller).slice(0, SHOWN).map(({ id, rival }) => ({ id, rival })),
@@ -135,11 +147,12 @@ export async function getLinkedCall(userId: string, id: string): Promise<LinkedC
 
 const REFUSED = {
   self: "O'zingiz bilan duel qilib bo'lmaydi",
-  busy: "Sizda duel ketyapti. Avval uni tugating.",
+  busy: "Sizda duel ketyapti. Avval uni tugating yoki undan chiqing.",
   theyAreBusy: (name: string) => `${name} hozir boshqa duelda. Keyinroq chaqiring.`,
   noToday: `Bir kunda ko'pi bilan ${CALLS_PER_DAY} ta o'quvchini chaqirish mumkin. Ertaga yana chaqirasiz.`,
   declined: (name: string) => `${name} yaqinda rad etgan. Boshqa do'stingizni chaqiring.`,
   theyCall: (name: string) => `${name} sizni allaqachon chaqirgan. Taklifini qabul qiling!`,
+  wasLeft: (name: string) => `${name} bilan duelni biringiz tark etgansiz. ${LEFT_DAYS} kundan keyin yana bellashasiz.`,
   gone: "Bu taklif endi amal qilmaydi",
 };
 
@@ -149,7 +162,7 @@ export async function callStudent(userId: string, friend: { id: string; name: st
   const now = Date.now();
   const db = d1();
   const name = callThem(friend.name);
-  const [mine, theirs, today, answers] = await db.batch([
+  const [mine, theirs, today, answers, left] = await db.batch([
     db.prepare(`SELECT 1 FROM duels d WHERE ${isRunning("?1")}`).bind(userId, now),
     db.prepare(`SELECT 1 FROM duels d WHERE ${isRunning("?1")}`).bind(friend.id, now),
     db.prepare("SELECT 1 FROM duels WHERE callerId = ? AND friendId IS NOT NULL AND createdAt > ?").bind(userId, now - DAY_MS),
@@ -159,9 +172,11 @@ export async function callStudent(userId: string, friend: { id: string; name: st
            OR (callerId = ?2 AND friendId = ?1 AND state = 'open' AND createdAt > ?4)`
       )
       .bind(userId, friend.id, now - REST_MS, now - CALL_DAYS * DAY_MS),
+    db.prepare(`SELECT 1 WHERE ${wasLeft("?1", "?2", "?3")}`).bind(userId, friend.id, now - LEFT_DAYS * DAY_MS),
   ]);
   if (mine.results.length > 0) return REFUSED.busy;
   if (theirs.results.length > 0) return REFUSED.theyAreBusy(name);
+  if (left.results.length > 0) return REFUSED.wasLeft(name);
   const answer = (answers.results as { state: string }[])[0]?.state;
   if (answer) return answer === "open" ? REFUSED.theyCall(name) : REFUSED.declined(name);
   if (today.results.length >= CALLS_PER_DAY) return REFUSED.noToday;
@@ -215,9 +230,10 @@ export async function acceptCall(userId: string, id: string): Promise<string | n
       `UPDATE duels SET state = 'running', friendId = ?1, startedAt = ?2, endsAt = ?3
        WHERE id = ?4 AND state = 'open' AND createdAt > ?5 AND callerId <> ?1 AND (friendId IS NULL OR friendId = ?1)
          AND EXISTS (SELECT 1 FROM users WHERE id = duels.callerId AND status = 'active')
-         AND NOT EXISTS (SELECT 1 FROM duels d WHERE ${isRunning("?1", "duels.callerId")})`
+         AND NOT EXISTS (SELECT 1 FROM duels d WHERE ${isRunning("?1", "duels.callerId")})
+         AND NOT ${wasLeft("?1", "duels.callerId", "?6")}`
     )
-    .bind(userId, now, now + DUEL_DAYS * DAY_MS, id, now - CALL_DAYS * DAY_MS)
+    .bind(userId, now, now + DUEL_DAYS * DAY_MS, id, now - CALL_DAYS * DAY_MS, now - LEFT_DAYS * DAY_MS)
     .run();
   if (meta.changes === 0) return findProblem(userId, id, now);
   const duel = await db.prepare("SELECT callerId FROM duels WHERE id = ?").bind(id).first<{ callerId: string }>();
@@ -235,14 +251,15 @@ async function findProblem(userId: string, id: string, now: number): Promise<str
   const [call, mine] = await db.batch([
     db
       .prepare(
-        `SELECT u.name, EXISTS (SELECT 1 FROM duels d WHERE ${isRunning("u.id")}) AS isBusy
+        `SELECT u.name, EXISTS (SELECT 1 FROM duels d WHERE ${isRunning("u.id")}) AS isBusy, ${wasLeft("?3", "u.id", "?4")} AS wasLeft
          FROM duels c JOIN users u ON u.id = c.callerId WHERE c.id = ?1`
       )
-      .bind(id, now),
+      .bind(id, now, userId, now - LEFT_DAYS * DAY_MS),
     db.prepare(`SELECT 1 FROM duels d WHERE ${isRunning("?1")}`).bind(userId, now),
   ]);
   if (mine.results.length > 0) return REFUSED.busy;
-  const caller = call.results[0] as { name: string; isBusy: number } | undefined;
+  const caller = call.results[0] as { name: string; isBusy: number; wasLeft: number } | undefined;
+  if (caller?.wasLeft) return REFUSED.wasLeft(callThem(caller.name));
   return caller?.isBusy ? REFUSED.theyAreBusy(callThem(caller.name)) : REFUSED.gone;
 }
 
@@ -261,13 +278,43 @@ export async function markDuelSeen(userId: string, id: string) {
   await d1()
     .prepare(
       `UPDATE duels SET callerSeen = max(callerSeen, callerId = ?1), friendSeen = max(friendSeen, friendId = ?1)
-       WHERE id = ?2 AND state = 'done' AND (callerId = ?1 OR friendId = ?1)`
+       WHERE id = ?2 AND state IN ('done', ${LEFT}) AND (callerId = ?1 OR friendId = ?1)`
     )
     .bind(userId, id)
     .run();
 }
 
 // ─── The end ───
+
+/**
+ * The student does not want to go on. The other one has won, however many XP both have, so that nobody can take the shield away
+ * from a winner by leaving on the last day. If the time is already over, nothing happens, and the result counts
+ */
+export async function leaveDuel(userId: string, id: string) {
+  const now = Date.now();
+  const db = d1();
+  // Together, so that the winner gets the shield. The second one looks at who has really left, if both press at the same moment
+  const [left] = await db.batch([
+    db
+      .prepare(
+        `UPDATE duels SET state = CASE WHEN callerId = ?1 THEN 'callerLeft' ELSE 'friendLeft' END, endsAt = ?3
+         WHERE id = ?2 AND state = 'running' AND endsAt > ?3 AND (callerId = ?1 OR friendId = ?1)
+         RETURNING id, callerId, friendId, callerXp, friendXp`
+      )
+      .bind(userId, id, now),
+    db
+      .prepare(
+        `INSERT OR IGNORE INTO shields (userId, id, day)
+         SELECT u.id, ?2, ?3 FROM duels d JOIN users u ON u.id = iif(d.state = 'callerLeft', d.friendId, d.callerId)
+         WHERE d.id = ?1 AND d.state IN (${LEFT}) AND iif(d.state = 'callerLeft', d.friendXp, d.callerXp) >= ?4`
+      )
+      .bind(id, `duel-${id}`, tashkentDay(), DUEL_LEAST),
+  ]);
+  const [duel] = left.results as unknown as Ended[];
+  if (!duel) return;
+  const [winner, xp] = duel.callerId === userId ? [duel.friendId, duel.friendXp] : [duel.callerId, duel.callerXp];
+  tellLater([{ to: winner, about: userId, write: writeLeft(xp) }]);
+}
 
 interface Ended {
   id: string;
@@ -385,6 +432,19 @@ const writeResult =
       page: "duel",
     };
   };
+
+const writeLeft =
+  (mine: number) =>
+  (name: string): Message => ({
+    sticker: mine >= DUEL_LEAST ? "love" : "please",
+    text: `${name} dueldan chiqdi. Siz yutdingiz! 🏆\n\n${
+      mine >= DUEL_LEAST
+        ? `“${SHIELD_NAME}” sizniki. U seriyangizni bir kun saqlab qoladi.`
+        : `Sovg'a uchun kamida ${DUEL_LEAST} XP kerak edi. Endi boshqa do'stingizni chaqiring!`
+    }`,
+    button: BUTTON,
+    page: "duel",
+  });
 
 interface Letter {
   to: string;

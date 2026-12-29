@@ -53,7 +53,8 @@ and Bo'ta writes it. The friend sees an own shield at the end of the first lesso
 **Compete with a friend.** Card in *Mashqlar*, the sheet of the streak, or *Duelga chaqirish* on a profile → send the link, or invite the student → the
 friend presses *Qabul qilish* → the score stands at the top of *Mashqlar* for seven days → *Natijani ko'rish* → *Revansh*. Whoever is
 new answers the question for the level first, then sees the invitation, and *Dars qilish* there opens the very short first
-lesson. The card is not shown to whoever has learned nothing yet, unless somebody has invited them.
+lesson. The card is not shown to whoever has learned nothing yet, unless somebody has invited them. *Dueldan chiqish* stands at the
+very end of the running duel and asks once more: the other one has won then.
 
 **Show a result.** The row over the podium (first ten), a marked mock exam, the streak from three days on, or *Natijam bilan rasm* below the
 own link → the picture → *Hikoyaga qo'yish* or *Do'stga yuborish*. The code on it is the own invitation.

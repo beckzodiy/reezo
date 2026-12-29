@@ -10,7 +10,8 @@ import Bota from "../bota/Bota";
 import { Confetti } from "../player/parts";
 import { useClose, useLoaded, useProfileApp } from "../profile/context";
 import Page from "../profile/Page";
-import { Group, Row, Tile, Waiting } from "../profile/parts";
+import { ActionRow, Group, Row, Tile, Waiting } from "../profile/parts";
+import Question from "../profile/Question";
 import { P } from "../profile/texts";
 import { Dots } from "../ui";
 import { toMessage } from "../useApi";
@@ -39,6 +40,7 @@ export default function DuelScreen({ call: linked }: { call?: string }) {
   /** Stays until the screen is closed, although the server already knows that it was seen */
   const [result, setResult] = useState<Duel | null>(null);
   const [isLinkDone, setLinkDone] = useState(false);
+  const [asksToLeave, setAsksToLeave] = useState(false);
 
   const { duel, calls, sent } = game.duels;
   const ended = duel?.endsIn === null ? duel : null;
@@ -80,9 +82,14 @@ export default function DuelScreen({ call: linked }: { call?: string }) {
     setBusy(null);
   };
 
-  if (duel && !ended)
+  if (duel && !ended) {
+    const leave = async () => {
+      await act("leave", { action: "leave", id: duel.id }, D.hasLeft);
+      setAsksToLeave(false);
+    };
     return (
       <Page
+        key="running" // so that the next page begins at its top
         title={D.title}
         footer={
           <button type="button" onClick={study} className="pf-main">
@@ -93,12 +100,27 @@ export default function DuelScreen({ call: linked }: { call?: string }) {
         <Head move={duel.mine >= duel.theirs ? "strong" : "streak"} title={describe(duel)} text={D.left(duel.endsIn!)} />
         <Scoreboard me={me} duel={duel} />
         <Rules />
+        <Group>
+          <ActionRow icon="sign-out" label={D.leave} onClick={() => setAsksToLeave(true)} className="!text-[var(--pf-red)]" />
+        </Group>
+        {asksToLeave && (
+          <Question
+            title={D.leaveAsk}
+            text={D.leaveText(duel.rival.name)}
+            yes={D.leaveYes}
+            isRisky
+            isBusy={busy === "leave"}
+            onYes={leave}
+            onClose={() => setAsksToLeave(false)}
+          />
+        )}
       </Page>
     );
+  }
 
   if (result) {
-    const { rival, mine, theirs, hasPrize } = result;
-    const isWon = mine > theirs;
+    const { rival, mine, theirs, hasLeft, hasPrize } = result;
+    const isWon = hasLeft || mine > theirs;
     const again = async () => {
       if (await act("again", { action: "call", publicId: rival.publicId }, D.isSent(rival.name))) setResult(null);
     };
@@ -108,8 +130,9 @@ export default function DuelScreen({ call: linked }: { call?: string }) {
         isTitleLate // the cup is held up there
         footer={
           <>
-            <button type="button" onClick={again} disabled={busy !== null} className="pf-main">
-              {busy === "again" ? <Dots /> : D.again}
+            {/* Whoever has left does not want another one, so somebody else is invited */}
+            <button type="button" onClick={hasLeft ? share : again} disabled={busy !== null} className="pf-main">
+              {busy !== null ? <Dots /> : hasLeft ? D.invite : D.again}
             </button>
             <button type="button" onClick={close} className={PLAIN}>
               {D.close}
@@ -120,8 +143,8 @@ export default function DuelScreen({ call: linked }: { call?: string }) {
         {isWon && <Confetti />}
         <Head
           move={isWon ? "trophy" : mine === theirs ? "ok" : "sad"}
-          title={isWon ? D.won : mine === theirs ? D.drawn : D.lost(rival.name)}
-          text={hasPrize ? D.got : mine < theirs ? D.lostText : D.noPrize}
+          title={hasLeft ? D.wonAlone(rival.name) : isWon ? D.won : mine === theirs ? D.drawn : D.lost(rival.name)}
+          text={hasPrize ? D.got : isWon || mine === theirs ? D.noPrize : D.lostText}
         />
         <Scoreboard me={me} duel={result} />
       </Page>
