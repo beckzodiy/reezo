@@ -158,10 +158,8 @@ export const P = {
   premium: {
     title: "QOODUQ Premium",
     active: (date: string) => `${date} gacha faol`,
-    inactive: "Yuraklar tugashini kutmang, istagancha o'rganing!",
+    inactive: "Darslar hammaga bepul. Premium esa yana ko'proq beradi!",
     learning: "O'qish uchun",
-    hearts: "Cheksiz yuraklar",
-    heartsText: "Xato qilsangiz ham dars to'xtamaydi",
     bonus: "Kunlik bonus 2 barobar",
     bonusText: (first: number, more: number) => `Birinchi kuni ${first} XP, keyin har kuni yana +${more} XP`,
     videos: "Video darslar kanali",

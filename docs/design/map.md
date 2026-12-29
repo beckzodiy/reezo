@@ -1,8 +1,8 @@
 # The map of the missions
 
 The 450 lessons of the course lie on one road: through Uzbekistan, and from the level B2 on through other countries. The
-map only shows the course. Which lesson is open, what it gives and what a mistake costs is decided elsewhere
-(`src/lib/coursePlace.ts`, `src/lib/hearts.ts`, the server), and nothing about the map is stored.
+map only shows the course. Which lesson is open and what it gives is decided elsewhere
+(`src/lib/coursePlace.ts`, the server), and nothing about the map is stored.
 
 ## The journey
 

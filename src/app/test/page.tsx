@@ -18,7 +18,6 @@ import Bota from "@/components/tg/bota/Bota";
 import { useCollection } from "@/components/tg/collection/useCollection";
 import CoursePlayer from "@/components/tg/CoursePlayer";
 import ExercisesView from "@/components/tg/ExercisesView";
-import { HeartsPanel } from "@/components/tg/Hearts";
 import { Calendar } from "@/components/tg/home/DayCard";
 import { H, S } from "@/components/tg/home/texts";
 import LevelQuestion from "@/components/tg/intro/LevelQuestion";
@@ -50,12 +49,12 @@ export default function TestCopy() {
   /** A list of exercises, over the tab that leads to it */
   const [list, setList] = useState<List | null>(null);
   const [playing, setPlaying] = useState<Playing | null>(null);
-  const [dialog, setDialog] = useState<"hearts" | "streak" | null>(null);
+  const [dialog, setDialog] = useState<"streak" | null>(null);
   const [asksLevel, setAsksLevel] = useState(false);
   const [screens, setScreens] = useState<OpenScreen[]>([]);
   const screenCount = useRef(0);
   const [toast, setToast] = useState<{ text: string; isError?: boolean } | null>(null);
-  const { game, hearts, setGame, ...progress } = useGame(send);
+  const { game, setGame, ...progress } = useGame(send);
   const say: Say = useCallback((text, isError) => {
     setToast({ text, isError });
     if (isError) vibrate("error");
@@ -116,12 +115,9 @@ export default function TestCopy() {
     playEffect("xp");
   };
   const openLesson = (id: string) => setPlaying({ kind: "lesson", lesson: COURSE_LESSONS.find((one) => one.id === id)! });
-  const closePlayer = () => {
-    setPlaying(null);
-    void progress.refresh(); // all hearts are back
-  };
+  const closePlayer = () => setPlaying(null);
 
-  if (!me || !game || !hearts)
+  if (!me || !game)
     return (
       <main className="tg-main mx-auto max-w-xl px-4">
         <Loader />
@@ -137,10 +133,8 @@ export default function TestCopy() {
       <MissionMap
         key={game.startLevel}
         game={game}
-        hearts={hearts}
         isCovered={dialog !== null}
         onOpen={openLesson}
-        onShowHearts={() => setDialog("hearts")}
         onShowStreak={() => setDialog("streak")}
         onBonus={async () => {
           await takeBonus();
@@ -154,14 +148,12 @@ export default function TestCopy() {
       <ExercisesView
         me={me}
         game={game}
-        hearts={hearts}
         lessons={[]}
         onPractice={() => setPlaying({ kind: "mistakes" })}
         onBonus={takeBonus}
         onChannel={async () => false}
         onShowGoal={() => open({ name: "goal" })}
         onShowStreak={() => setDialog("streak")}
-        onShowHearts={() => setDialog("hearts")}
         onShowStory={refuse}
         onNavigate={navigate}
       />
@@ -204,9 +196,6 @@ export default function TestCopy() {
   const playerApp: PlayerApp = {
     game,
     goal: me.goal,
-    hearts,
-    onLoseHeart: progress.loseHeart,
-    onBuyPremium: async () => NOT_HERE,
     onClose: closePlayer,
   };
   const sheetButton = (
@@ -224,10 +213,9 @@ export default function TestCopy() {
             lesson={playing.lesson}
             isRepeat={false}
             isFirst={false}
-            onNext={next && hearts.left ? () => openLesson(next.id) : undefined}
+            onNext={next ? () => openLesson(next.id) : undefined}
             onFinish={({ score, mistakes }) => progress.finishLesson(playing.lesson.id, score, mistakes)}
             onLeave={progress.saveMistakes}
-            onFixed={({ solved, score }) => progress.finishMistakes(solved, score)}
             {...playerApp}
           />
         ) : playing.kind === "mistakes" ? (
@@ -242,12 +230,6 @@ export default function TestCopy() {
             <TabBar active={tab} onSelect={goTo} />
           </div>
           <Screens screens={screens} onClose={(key) => setScreens((all) => all.filter((screen) => screen.key !== key))} />
-          {dialog === "hearts" && (
-            <Sheet label="Yuraklar" onClose={() => setDialog(null)}>
-              <HeartsPanel hearts={hearts} />
-              {sheetButton}
-            </Sheet>
-          )}
           {dialog === "streak" && (
             <Sheet label={S.title(game.streak)} onClose={() => setDialog(null)}>
               <Bota move="streak" className="mx-auto mt-2 w-[min(6.5rem,13vh)]" />

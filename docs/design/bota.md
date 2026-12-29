@@ -12,7 +12,7 @@ screen.
 | Map of the missions | `hello`, beside the next lesson, as on the old course page | stands on the inner side of the bend, at the first lesson of a unit on the outer side, because the name of the unit is on the inner one |
 | Home, week | `happy` or `idle` | nothing |
 | Lessons: start, answers, five and ten in a row, end | as before | buttons and cards |
-| Hearts, streak, leaving, errors, loading, rewards | as before | sheets are solid instead of glass |
+| Streak, leaving, errors, loading, rewards | as before | sheets are solid instead of glass |
 | Exercises for the four skills | as before | nothing |
 | **Flashcards, Film Dictation** (new pages) | `read` and `listen` in the usual bubble, like on the other exercise pages | these pages are new |
 

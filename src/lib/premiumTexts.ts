@@ -16,7 +16,7 @@ const ENDS: Record<NoteStep, Note[]> = {
     },
     {
       sticker: "think",
-      text: "Tuyog'im bilan sanab chiqdim{, name}: Premium obunangiz {when} tugaydi 🤔\n\nKeyin yuraklar yana sanaladi, video kanal eshigi ham yopiladi. Sanashni yomon ko'raman, yangilab qo'ya qolaylik!",
+      text: "Tuyog'im bilan sanab chiqdim{, name}: Premium obunangiz {when} tugaydi 🤔\n\nKeyin kunlik bonus ikki barobar kamayadi, video kanal eshigi ham yopiladi. Kamaytirishni yomon ko'raman, yangilab qo'ya qolaylik!",
     },
   ],
   1: [

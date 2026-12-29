@@ -63,7 +63,7 @@ const QUESTIONS = [
   ],
   [
     "Xato qilsam nima bo'ladi?",
-    "Yangi darsda har bir xato bitta yurak oladi. Yuraklar tugasa, mashqlar, kartochkalar va o'tilgan darslar baribir ochiq: ularda yurak ketmaydi. Xato qilgan so'zlaringiz alohida mashqda qaytadan so'raladi.",
+    "Hech narsa yo'qotmaysiz. To'g'ri javobni ko'rasiz, o'sha savol esa dars oxirida yana bir marta so'raladi. Xato qilgan so'zlaringizni keyin alohida mashqda takrorlaysiz.",
   ],
   [
     "Bot ko'p yozmaydimi?",
@@ -186,7 +186,7 @@ export default function Home() {
 
         <section className={`${css.wide} ${css.part}`}>
           <h2>{"Har bir ko'nikma uchun mashq"}</h2>
-          <p className={`${css.soft} ${css.lead}`}>{"Hammasi boshidan ochiq, xato qilsangiz ham yurak ketmaydi."}</p>
+          <p className={`${css.soft} ${css.lead}`}>{"Hammasi boshidan ochiq, istagancha mashq qiling."}</p>
           <ul className={css.skills}>
             {EXERCISES.map(({ picture, title, text }) => (
               <li key={picture} className={css.skill}>

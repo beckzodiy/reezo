@@ -5,12 +5,11 @@ import { ChevronDown } from "lucide-react";
 import { LEVELS } from "@/lib/course";
 import { playEffect } from "@/lib/sound";
 import { useBackButton } from "@/lib/telegramWebApp";
-import { HeartCount } from "../Hearts";
 import { Flame, TaskButton } from "../home/DayCard";
 import { H, S } from "../home/texts";
 import { useNewYear } from "../newyear/useNewYear";
 import { isNewcomer } from "../progress";
-import type { GameState, HeartState } from "../types";
+import type { GameState } from "../types";
 import { Art } from "../ui";
 import RegionSheet from "./RegionSheet";
 import UnitMap from "./UnitMap";
@@ -27,20 +26,16 @@ let seen: string[] | null = null;
  */
 export default function MissionMap({
   game,
-  hearts,
   isCovered,
   onOpen,
-  onShowHearts,
   onShowStreak,
   onBonus,
   onAskLevel,
 }: {
   game: GameState;
-  hearts: HeartState;
   /** Something lies over the map, so what is new waits */
   isCovered: boolean;
   onOpen: (lessonId: string) => void;
-  onShowHearts: () => void;
   onShowStreak: () => void;
   /** Collects the bonus of the day */
   onBonus: () => Promise<void>;
@@ -134,9 +129,6 @@ export default function MissionMap({
               <span className="tg-hint block text-[11px] font-semibold tabular-nums leading-tight">{missions}</span>
             </span>
             <ChevronDown aria-hidden className="h-4 w-4 flex-shrink-0 max-[359px]:hidden" />
-          </button>
-          <button type="button" onClick={onShowHearts} className="tg-float-card tg-press flex h-11 flex-shrink-0 items-center rounded-full px-3">
-            <HeartCount hearts={hearts} />
           </button>
         </div>
         {/* A present for coming back. Whoever is new gets the first lesson before it. Nothing moves when it is gone */}

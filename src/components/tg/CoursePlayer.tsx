@@ -1,51 +1,39 @@
 "use client";
 
-import { useState } from "react";
 import { COURSE, type CourseLesson } from "@/lib/course";
 import { buildExercises, buildFirst } from "@/lib/exercises";
 import { XP } from "@/lib/xp";
 import Bota from "./bota/Bota";
 import { SayButton } from "./ExerciseView";
-import MistakesPlayer from "./MistakesPlayer";
 import ExercisePlayer, { type Outcome, type PlayerApp } from "./player/ExercisePlayer";
 import { Message, PICTURE } from "./player/parts";
 import { Art, Marked } from "./ui";
 
-/** One lesson of the course: new words, exercises and the result. Without hearts it can wait until old mistakes are fixed. */
+/** One lesson of the course: new words, exercises and the result. */
 export default function CoursePlayer({
   lesson,
   isRepeat,
   isFirst,
-  onFixed,
   ...app
 }: PlayerApp & {
   lesson: CourseLesson;
-  /** The student has never learned anything here. Then it is very short, begins at once and costs no hearts */
+  /** The student has never learned anything here. Then it is very short and begins at once */
   isFirst: boolean;
-  /** Finished before, so it costs no hearts and gives fewer XP. Lessons skipped by choosing a level are not finished */
+  /** Finished before, so it gives fewer XP. Lessons skipped by choosing a level are not finished */
   isRepeat: boolean;
   onFinish: (outcome: Outcome) => Promise<unknown>;
   onLeave: (mistakes: string[]) => void;
-  /** Saves the session with old mistakes that brings a heart back */
-  onFixed: (outcome: Outcome) => Promise<unknown>;
 }) {
-  const [isFixing, setFixing] = useState(false);
   const unit = COURSE.findIndex((u) => u.lessons.includes(lesson));
   return (
-    <>
-      <ExercisePlayer
-        build={() => (isFirst ? buildFirst(lesson) : buildExercises(lesson))}
-        costsHearts={!isRepeat && !isFirst}
-        startLabel={isRepeat ? "Boshlash" : `Boshlash +${XP.course} XP`}
-        intro={isFirst ? null : <Intro lesson={lesson} unit={unit} isRepeat={isRepeat} />}
-        title={isFirst ? "Birinchi darsingiz yakunlandi!" : lesson.isReview ? `${unit + 1}-bo'lim yakunlandi!` : "Dars yakunlandi!"}
-        finalMove={lesson.isReview ? "trophy" : undefined}
-        isPaused={isFixing}
-        onFix={() => setFixing(true)}
-        {...app}
-      />
-      {isFixing && <MistakesPlayer {...app} onFinish={onFixed} onNext={undefined} onClose={() => setFixing(false)} />}
-    </>
+    <ExercisePlayer
+      build={() => (isFirst ? buildFirst(lesson) : buildExercises(lesson))}
+      startLabel={isRepeat ? "Boshlash" : `Boshlash +${XP.course} XP`}
+      intro={isFirst ? null : <Intro lesson={lesson} unit={unit} isRepeat={isRepeat} />}
+      title={isFirst ? "Birinchi darsingiz yakunlandi!" : lesson.isReview ? `${unit + 1}-bo'lim yakunlandi!` : "Dars yakunlandi!"}
+      finalMove={lesson.isReview ? "trophy" : undefined}
+      {...app}
+    />
   );
 }
 
@@ -66,7 +54,7 @@ function Intro({ lesson, unit, isRepeat }: { lesson: CourseLesson; unit: number;
       </div>
       {isRepeat && (
         <p className="mb-4 rounded-2xl bg-tg-blue-tint p-4 text-sm font-semibold text-tg-blue-text">
-          🌱 Bu darsni tugatgansiz, shuning uchun yurak ketmaydi. Kuniga bir marta +{XP.practice} XP gacha!
+          🌱 Bu darsni tugatgansiz. Takrorlasangiz, kuniga bir marta +{XP.practice} XP gacha!
         </p>
       )}
       <p className="tg-card mb-4 rounded-2xl p-4 leading-relaxed">

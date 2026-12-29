@@ -5,14 +5,6 @@ export type { GameState } from "@/lib/game";
 
 export type TgLesson = Lesson & { isCompleted: boolean };
 
-export interface HeartState {
-  left: number;
-  /** When all hearts are back, by the clock of this phone. 0 if none is missing */
-  nextAt: number;
-  /** With Premium */
-  unlimited: boolean;
-}
-
 /** Opens Telegram's payment. Resolves to a message for the student, or null if there is nothing to say. */
 export type BuyPremium = () => Promise<string | null>;
 

@@ -70,7 +70,7 @@ export const I = {
   },
   /** What Premium brings */
   benefits: {
-    hearts: { title: "Cheksiz yurak", text: "Xato qilsangiz ham dars to'xtamaydi. Kunlik bonus ham 2 barobar." },
+    learning: { title: "Kunlik bonus 2 barobar", text: "Yopiq video darslar kanali va Premium kubok ham sizniki." },
     profile: { title: "Profilingiz ham boshqacha", text: "Belgi, emoji, ranglar va 4 harfli username." },
   },
 };

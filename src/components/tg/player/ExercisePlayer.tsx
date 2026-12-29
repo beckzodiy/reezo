@@ -2,17 +2,16 @@
 
 import { useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { canPractice, checkAnswer, getItemName, spokenText, type Exercise, type Verdict } from "@/lib/exercises";
+import { checkAnswer, getItemName, spokenText, type Exercise, type Verdict } from "@/lib/exercises";
 import { playEffect, preload, say, stopTalking } from "@/lib/sound";
 import Bota from "../bota/Bota";
 import Caption, { type CaptionId } from "../bota/Caption";
 import type { Move } from "../bota/moves";
 import { preloadMoves } from "../bota/sheets";
 import ExerciseView from "../ExerciseView";
-import { BuyPremiumButton, FixButton, HeartCount, HeartsPanel } from "../Hearts";
-import type { BuyPremium, GameState, HeartState } from "../types";
+import type { GameState } from "../types";
 import Finish from "./Finish";
-import { BOTA, BUTTON, Confetti, Feedback, Message, Player, QUIET_BUTTON, Screen, SPRING } from "./parts";
+import { BOTA, BUTTON, Confetti, Feedback, Message, Player, Screen, SPRING } from "./parts";
 
 /** Bo'ta celebrates when this many answers in a row are right. */
 const COMBOS: Record<number, { move: Move; caption: CaptionId }> = {
@@ -48,10 +47,7 @@ export interface PlayerApp {
   game: GameState;
   /** XP for one day */
   goal: number;
-  hearts: HeartState;
-  onLoseHeart: () => void;
-  onBuyPremium: BuyPremium;
-  /** Opens the next lesson of the course. Missing if there is none, or no heart for it */
+  /** Opens the next lesson of the course. Missing if there is none */
   onNext?: () => void;
   onClose: () => void;
 }
@@ -59,7 +55,6 @@ export interface PlayerApp {
 /** Exercises one after another, from the introduction to the result */
 export default function ExercisePlayer({
   build,
-  costsHearts,
   startLabel,
   intro,
   help,
@@ -69,20 +64,13 @@ export default function ExercisePlayer({
   finalMove,
   game,
   goal,
-  hearts,
-  onLoseHeart,
-  onBuyPremium,
-  givesHeart,
-  isPaused = false,
   onFinish,
   onLeave,
-  onFix,
   onNext,
   onClose,
 }: PlayerApp & {
   /** Makes the exercises, once at the start */
   build: () => Exercise[];
-  costsHearts: boolean;
   startLabel: string;
   /** Explains what comes. Without it the first exercise comes at once */
   intro: ReactNode;
@@ -94,16 +82,10 @@ export default function ExercisePlayer({
   /** The result, and what Bo'ta does there. Without it, that depends on the mistakes */
   title: string;
   finalMove?: Move;
-  /** The result tells about a heart that has come back */
-  givesHeart?: boolean;
-  /** Something else is on the screen now, and it goes on afterwards where it was */
-  isPaused?: boolean;
   /** Saves the result, throws if that did not work */
   onFinish: (outcome: Outcome) => Promise<unknown>;
-  /** Called with the mistakes so far if the student leaves early, or fixes them in between */
+  /** Called with the mistakes so far if the student leaves early */
   onLeave?: (mistakes: string[]) => void;
-  /** Without hearts: opens a session with old mistakes, which brings one back */
-  onFix?: () => void;
 }) {
   const [run, setRun] = useState<Run>(() => {
     const queue = build();
@@ -121,7 +103,6 @@ export default function ExercisePlayer({
   const planned: Exercise | undefined = queue[position];
   const exercise: Exercise | undefined =
     cannotListen && planned?.kind === "listen" ? { ...planned, kind: "build", from: "uz" } : planned;
-  const isOut = costsHearts && hearts.left === 0;
   const solved = total - (queue.length - Math.max(position, 0)) + (verdict ? 1 : 0);
 
   const atTheEnd = finalMove ?? (errors ? "dance" : "trophy");
@@ -129,8 +110,7 @@ export default function ExercisePlayer({
   useEffect(() => void preloadMoves(["idle", "happy", "sad"]), []);
   // A little before it is needed
   const isNearEnd = position >= 0 && queue.length - position <= 3;
-  const isLastHeart = costsHearts && hearts.left === 1;
-  const upcoming = isNearEnd ? atTheEnd : COMBOS[inRow + 2]?.move ?? (isLastHeart ? "cry" : undefined);
+  const upcoming = isNearEnd ? atTheEnd : COMBOS[inRow + 2]?.move;
   useEffect(() => {
     if (upcoming) void preloadMoves([upcoming], true);
   }, [upcoming]);
@@ -143,12 +123,6 @@ export default function ExercisePlayer({
   const leave = () => {
     onLeave?.(mistakes);
     onClose();
-  };
-
-  const fix = () => {
-    onLeave?.(mistakes);
-    setRun({ ...run, mistakes: [] }); // they are saved, and the ones that get fixed now must not come back at the end
-    onFix?.();
   };
 
   const check = (given: string) => {
@@ -164,7 +138,6 @@ export default function ExercisePlayer({
         mistakes: mistakes.concat(getItemName(planned) ?? []),
         inRow: 0,
       });
-      if (costsHearts) onLoseHeart();
     } else setRun({ ...run, inRow: inRow + 1 });
     // The more right answers in a row, the higher the notes
     if (isWrong) playEffect("wrong");
@@ -182,7 +155,7 @@ export default function ExercisePlayer({
     setAnswer("");
     setRun({ ...run, position: position + 1 });
     if (position + 1 === queue.length) return; // the result speaks for itself
-    if (!isOut && verdict !== "wrong" && COMBOS[inRow]) setCombo(inRow);
+    if (verdict !== "wrong" && COMBOS[inRow]) setCombo(inRow);
   };
 
   const submit = (event: FormEvent) => {
@@ -190,8 +163,6 @@ export default function ExercisePlayer({
     if (verdict) next();
     else if (answer.trim()) check(answer);
   };
-
-  if (isPaused) return null;
 
   if (position === queue.length && !showsOutro) {
     const names = new Set(queue.map(getItemName).filter((name) => name !== null));
@@ -209,7 +180,6 @@ export default function ExercisePlayer({
         before={before}
         game={game}
         goal={goal}
-        givesHeart={givesHeart}
         onSave={() => onFinish(outcome)}
         onNext={onNext}
         onClose={onClose}
@@ -267,25 +237,6 @@ export default function ExercisePlayer({
         />
       </Screen>
     );
-  else if (isOut && !verdict)
-    // Goes on by itself as soon as a heart is back or Premium has been bought
-    screen = (
-      <Screen
-        footer={
-          <>
-            {onFix && canPractice([...game.mistakes, ...mistakes]) && <FixButton onFix={fix} />}
-            <BuyPremiumButton label="Cheksiz yurak" onBuy={onBuyPremium} />
-            <button type="button" onClick={leave} className={QUIET_BUTTON}>
-              Chiqish
-            </button>
-          </>
-        }
-      >
-        <div className="flex min-h-full flex-col justify-center text-center">
-          <HeartsPanel hearts={hearts} isLoud />
-        </div>
-      </Screen>
-    );
   else if (exercise)
     screen = (
       <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
@@ -319,10 +270,9 @@ export default function ExercisePlayer({
       </form>
     );
 
-  const isPlaying = !!exercise && !(isOut && !verdict);
   return (
     <Player
-      progress={isPlaying ? { value: solved, max: total } : null}
+      progress={exercise ? { value: solved, max: total } : null}
       above={
         inRow >= 3 && (
           <p key={inRow} className="tg-pop absolute bottom-full left-1 pb-0.5 text-xs font-bold leading-none text-tg-gold-text">
@@ -330,8 +280,7 @@ export default function ExercisePlayer({
           </p>
         )
       }
-      right={costsHearts && <HeartCount hearts={hearts} />}
-      isFree={position < 0 || (isOut && !verdict)}
+      isFree={position < 0}
       thing={thing}
       leaving={`Yana ${total - solved} ta savol qoldi, xolos! Hozir chiqsangiz, natijangiz saqlanmaydi.`}
       onClose={leave}

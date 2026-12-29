@@ -4,7 +4,6 @@ import { findPlace, levelOf, type CourseState } from "./coursePlace";
 import type { DuelState } from "./duels";
 import { getDuels } from "./duelStore";
 import { getIntro, type Intro } from "./gifts";
-import { FULL_HEARTS, regrow, toHearts, type HeartCount, type Hearts } from "./hearts";
 import { award, type LearningEvent } from "./learning";
 import { isNewYear } from "./newYearStore";
 import type { ChannelTask } from "./openChannel";
@@ -77,7 +76,6 @@ export interface GameState extends CourseState {
   mistakesXp: number;
   /** Ids of the decks of flashcards that have brought XP today */
   decksToday: string[];
-  hearts: Hearts;
   /** The student has bought something while there was a shop */
   hasThings: boolean;
   /** What the rewards depend on */
@@ -88,33 +86,6 @@ export interface GameState extends CourseState {
 
 function d1() {
   return getRequestContext().env.DB;
-}
-
-// ─── Hearts ───
-
-async function getHeartCount(userId: string): Promise<HeartCount> {
-  const row = await d1()
-    .prepare("SELECT count, since FROM hearts WHERE userId = ?")
-    .bind(userId)
-    .first<HeartCount>();
-  return row ?? FULL_HEARTS;
-}
-
-/** Takes one heart for a wrong answer, unless the student has Premium. */
-export async function loseHeart(userId: string): Promise<Hearts> {
-  const now = Date.now();
-  const [stored, premiumUntil] = await Promise.all([getHeartCount(userId), getPremiumUntil(userId)]);
-  if (premiumUntil) return toHearts(stored, now, true);
-  const { count, since } = regrow(stored, now);
-  const left = { count: Math.max(0, count - 1), since };
-  await d1()
-    .prepare(
-      `INSERT INTO hearts (userId, count, since) VALUES (?, ?, ?)
-       ON CONFLICT(userId) DO UPDATE SET count = excluded.count, since = excluded.since`
-    )
-    .bind(userId, left.count, left.since)
-    .run();
-  return toHearts(left, now, false);
 }
 
 // ─── Progress ───
@@ -251,9 +222,12 @@ export async function claimDailyBonus(userId: string) {
 
 // ─── The whole state ───
 
+/** Nobody runs out of hearts any more, so an old app shows as many as with Premium */
+export const OLD_HEARTS = { left: 5, nextIn: 0, unlimited: true };
+
 /**
- * An app that was opened before 29 December 2026 still draws the tree and the coins, and would break without these numbers at
- * the end of a lesson. They can go in January
+ * An app that was opened before 29 December 2026 still draws the tree and the coins, and one from before the evening of that day
+ * the hearts. Both would break without these numbers at the end of a lesson. They can go in January, with api/hearts
  */
 const FOR_OLD_APPS = {
   garden: {
@@ -271,6 +245,7 @@ const FOR_OLD_APPS = {
   },
   coins: 0,
   myClass: null,
+  hearts: OLD_HEARTS,
 };
 const OLD_RESULTS = { stage: 0, harvests: 0, purchases: 0 };
 
@@ -279,9 +254,8 @@ export async function getGameState(userId: string): Promise<GameState> {
   // Before the rest, because a duel that has just ended can bring a shield
   const [premium, duels] = await Promise.all([getPremium(userId), getDuels(userId)]);
   const isPremium = premium !== null;
-  const [progress, hearts, intro, story, channel, newYear, [mistakes, seen, levels]] = await Promise.all([
+  const [progress, intro, story, channel, newYear, [mistakes, seen, levels]] = await Promise.all([
     getProgress(userId),
-    getHeartCount(userId),
     getIntro(userId),
     getStoryTask(userId),
     getChannelTask(userId),
@@ -312,7 +286,6 @@ export async function getGameState(userId: string): Promise<GameState> {
     premiumGiver: premium && !premium.isPaid ? premium.giver : null,
     intro,
     mistakes: (mistakes.results as { item: string }[]).map((r) => r.item),
-    hearts: toHearts(hearts, Date.now(), isPremium),
     hasThings: hasThings === 1,
     seenRewards,
     ...FOR_OLD_APPS,

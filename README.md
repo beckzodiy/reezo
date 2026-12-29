@@ -181,7 +181,7 @@ Ilova har bir o'quvchidan bir marta ingliz tilini qanchalik bilishini so'raydi (
 - Har bir bo'limda 40 tadan mashq bor, to'rt darajada: oson, o'rtacha, qiyin va juda qiyin (B2 va C1 uchun). Matnlar `src/lib/skills` papkasida, har bir bo'lim alohida faylda. Yangi mashqni ro'yxat oxiriga qo'shing (natija uning tartib raqami bilan saqlanadi) va `index.ts` faylidagi sonini oshiring. Listening'dagi yangi suhbat Film Dictation'da ham yangi sahna bo'ladi. Speaking gaplari darslardan olinsa, ularning ovozi tayyor turadi.
 - Reading matnidagi so'z bosilganda chiqadigan tarjimalar `dictionary.ts` faylida.
 - Ovozlar `public/skills` papkasida. Ularni ham `record-course.py` yozadi, har bir qism qaysi soniyada boshlanishini esa `times.json` fayliga qo'yadi.
-- Mashqlar boshidan ochiq va yurak olmaydi. Mock Exam sahifasining pastidagi "Mashq testlari" ichida qisqa umumiy sinov bor: 15 daqiqa davom etadi, undan o'tish uchun 70% kerak (`EXAM_PASS`).
+- Mashqlar boshidan ochiq. Mock Exam sahifasining pastidagi "Mashq testlari" ichida qisqa umumiy sinov bor: 15 daqiqa davom etadi, undan o'tish uchun 70% kerak (`EXAM_PASS`).
 - O'sha yerda 2 ta IELTS Reading testi ham bor: 3 ta matn, 40 ta savol, 60 daqiqa va taxminiy ball. Matn va savollarni o'zimiz yozganmiz (`src/lib/skills/ielts`), kitoblardan hech narsa ko'chirilmagan. Yangi test uchun `test3.ts` yarating, uni `ielts/index.ts` va `skills/index.ts` (`IELTS_TESTS`) ro'yxatlarining oxiriga qo'shing, so'zlarining tarjimasini esa `ielts/words.ts` ga yozing.
 - Yozma matnda faqat uzunlik, bosh harflar va tinish belgilari tekshiriladi (`check.ts`), talaffuzga baho qo'yilmaydi. O'quvchining matni ham, ovozi ham telefondan chiqmaydi (IELTS mock imtihonidan tashqari).
 
@@ -189,7 +189,7 @@ Ilova har bir o'quvchidan bir marta ingliz tilini qanchalik bilishini so'raydi (
 
 "Mashqlar" bo'limidagi **Mock Exam** kartasi. Haqiqiy IELTS Academic tartibida: Listening (audio va 2 daqiqa tekshirish) → Reading 60 daqiqa → Writing 60 daqiqa, tanaffussiz, keyin shu kuni yoki 7 kun ichida Speaking. Qoidalar va vaqtlar `src/lib/mock.ts` da, server tomoni `src/lib/mockStore.ts` da, ekranlar `src/components/tg/mock` da.
 
-- **Kirish:** kamida 2 ta do'st taklif qilgan (`MOCK_FRIENDS`) yoki Premium o'quvchi. XP berilmaydi, yurak ketmaydi. Topshirilgan test qayta chiqmaydi.
+- **Kirish:** kamida 2 ta do'st taklif qilgan (`MOCK_FRIENDS`) yoki Premium o'quvchi. XP berilmaydi. Topshirilgan test qayta chiqmaydi.
 - **Vaqt:** hammasi serverdagi `startedAt` dan hisoblanadi, shuning uchun chiqib-kirib vaqt yutib bo'lmaydi va audio faqat bir marta eshitiladi. Sahifa har 20 soniyada javoblarni yuboradi. Internet uzilsa, javoblar telefonda saqlanadi va 15 daqiqagacha kechikib kelishi mumkin.
 - **Chiqib ketish:** imtihonni yopgan, "Baribir chiqaman" ni bosgan yoki jami 60 soniyadan ko'p boshqa ilovada bo'lgan o'quvchining imtihoni bekor bo'ladi va u keyingi imtihondan 7 kunga, keyingi safarlar 30 kunga bloklanadi (`BAN_DAYS`). Ilovaning qolgan qismi ochiq qoladi. Admin o'quvchi sahifasidagi **Kechirish** tugmasi bilan blokni olib tashlaydi.
 - **Tekshirish:** Listening va Reading'ni server tekshiradi, ball rasmiy jadvalga yaqin (`src/lib/bands.ts`). Writing va Speaking'ni sun'iy intellekt to'rt mezon bo'yicha tekshiradi va izoh yozadi. Writing'da Task 2 ikki barobar og'irroq, umumiy ball yaqin yarim ballga yaxlitlanadi. Natija chiqqanda o'quvchiga bot yozadi.
@@ -298,10 +298,10 @@ Admin **Boshqaruv** → **Yangi yil rejimi** sahifasida (`/admin` da ham bor) ha
 
 Yangi o'quvchi ikki marta bosib darsga kiradi: bitta salomlashish sahifasi → darajasi → birinchi dars o'zi ochiladi.
 
-- **Birinchi dars juda qisqa:** tanlangan daraja birinchi darsining eng oson 5 ta mashqi (`buildFirst`, `src/lib/exercises.ts`). Kirish sahifasi yo'q, yurak ketmaydi, XP esa to'liq beriladi va dars tugatilgan hisoblanadi.
+- **Birinchi dars juda qisqa:** tanlangan daraja birinchi darsining eng oson 5 ta mashqi (`buildFirst`, `src/lib/exercises.ts`). Kirish sahifasi yo'q, XP esa to'liq beriladi va dars tugatilgan hisoblanadi.
 - Hali hech narsa o'rganmagan o'quvchi ilovani qayta ochsa ham, dars o'zi ochiladi. O'qituvchilarga, sinov havolasi yoki botning maxsus tugmasi bilan kirganlarga ochilmaydi.
 - **Kunning birinchi mashg'ulotidan keyin** seriya sahifasi chiqadi (`player/DayPage.tsx`): shu hafta kalendari va ertaga nima kutayotgani, ya'ni kattaroq bonus va uzunroq seriya.
-- **Dars oxirida** "Keyingi dars" tugmasi bor. Yurak qolmagan bo'lsa, u ko'rinmaydi.
+- **Dars oxirida** "Keyingi dars" tugmasi bor.
 - **Olinmagan kunlik bonus** xaritaning tepasida, oltin tugmada turadi. Yangi o'quvchi uni birinchi darsdan keyin ko'radi.
 
 ### Tanishuv sahifalari
@@ -354,11 +354,9 @@ O'quvchi natijasini rasm qilib Telegram hikoyasiga qo'yadi yoki do'stiga yuborad
 - Hikoya faqat telefondagi Telegram 7.8 dan boshlab ochiladi. Matnida bot nomi bor, shuning uchun u kunlik hikoya topshirig'i uchun ham hisoblanadi.
 - Do'stga yuborish uchun bot tayyor xabar tuzadi (`savePreparedInlineMessage`, Telegram 8.0). Telegram buni qabul qilmasa, o'rniga oddiy taklif havolasi ochiladi.
 
-### Yuraklar
+### Xatolar
 
-Tugatilmagan darsda har bir xato bitta yurak oladi, tanlangan darajadan pastdagi, o'tkazib yuborilgan darslarda ham. Birinchi yurak ketganidan 4 soat o'tgach, hammasi qaytadi (`src/lib/hearts.ts`). Haqiqatan tugatilgan darsni takrorlashda, mashqlar, kartalar va xatolar ustida ishlashda yurak ketmaydi, Premium bilan yuraklar cheksiz.
-
-Kutmasdan ham bitta yurakni qaytarish mumkin: "Xatolar ustida ishlash" mashg'uloti oxirigacha bajarilsa, bitta yurak qaytadi (`finishMistakes`, `src/lib/learning.ts`). Dars o'rtasida yurak tugasa, shu mashg'ulot darsning o'zidan ochiladi, keyin dars to'xtagan joyidan davom etadi.
+Xato qilgan o'quvchi hech narsa yo'qotmaydi va to'xtatilmaydi: savol dars oxirida yana so'raladi, so'z yoki gap esa "Xatolar ustida ishlash" ro'yxatiga tushadi. Diqqat bilan javob berish foydaliroq, chunki XP aniqlikka qarab beriladi. Yuraklar 2026-yil 29-dekabrgacha bor edi. `hearts` jadvali bazada turibdi, lekin endi o'qilmaydi va yozilmaydi.
 
 ### Olib tashlangan narsalar
 

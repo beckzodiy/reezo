@@ -68,7 +68,7 @@ export default function IntroOverlay({
   }, []);
   useEffect(() => {
     if (!celebration) return;
-    ["badge", "heart", "gift-open"].forEach((name) => (new Image().src = `/intro/${name}.webp`)); // nothing should come too late
+    ["badge", "cup", "gift-open"].forEach((name) => (new Image().src = `/intro/${name}.webp`)); // nothing should come too late
     const timers = BEATS[celebration].map(([second, beat]) => setTimeout(onBeat, second * 1000, beat));
     return () => timers.forEach(clearTimeout);
   }, [celebration, onBeat]);

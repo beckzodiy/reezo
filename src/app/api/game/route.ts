@@ -9,7 +9,7 @@ import { REWARDS } from "@/lib/rewards";
 export const dynamic = "force-dynamic";
 export const runtime = "edge";
 
-/** XP, streak, hearts and everything else that the Mini App shows of the current user */
+/** XP, streak and everything else that the Mini App shows of the current user */
 export const GET = () => withUser(async (user) => NextResponse.json(await getGameState(user.id)));
 
 /**

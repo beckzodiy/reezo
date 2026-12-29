@@ -23,7 +23,6 @@ export default function ReadingPlayer({
     <>
       <ExercisePlayer
         build={() => buildQuestions(topic.questions)}
-        costsHearts={false}
         startLabel={K.toQuestions}
         intro={
           <>

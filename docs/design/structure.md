@@ -4,10 +4,10 @@
 Tab bar
 ├─ Xarita (first page)
 │  ├─ streak ──► its sheet: this week · shields ──► friends, duel · picture to share
-│  ├─ level and region ──► list of the regions · hearts ──► their sheet · bonus of the day
+│  ├─ level and region ──► list of the regions · bonus of the day
 │  └─ next mission ──► lesson ──► result ──► map
 ├─ Mashqlar
-│  ├─ Bo'ta's greeting · hearts · way to the profile
+│  ├─ Bo'ta's greeting · way to the profile
 │  ├─ Duel: score or invitation, as long as there is one ──► duel
 │  ├─ 1 Reading · 2 Listening · 3 Speaking ──► list of exercises ──► exercise
 │  ├─ 4 Mock Exam ──► the IELTS mock exam (without tab bar): locked · rules · results
@@ -28,12 +28,11 @@ Before all that, once: one page of welcome, the question *Ingliz tilini qanchali
 ## The main ways
 
 **Learn something now.** Open the app → the map stands at the next mission → tap on its tile → lesson → back on the map, the tile is
-laid and the next one opens. Without hearts, the sheet with the hearts opens instead. From there, and from a lesson in which the
-last heart is lost, *Xatolarni tuzatish* leads to a session with old mistakes. It brings one heart back, and then the lesson goes
-on where it was.
+laid and the next one opens. A mistake costs nothing and stops nobody: its exercise comes once more at the end of the lesson, and
+*Xatolar ustida ishlash* in *Mashqlar* repeats it later.
 
 **Start.** First opening → *Boshlash* → one of the five levels → *Birinchi darsni boshlash* → five exercises, without a page
-before them and without hearts → result → the page of the day → *Keyingi dars*, or the map. Whoever has learned nothing yet
+before them → result → the page of the day → *Keyingi dars*, or the map. Whoever has learned nothing yet
 gets into this lesson every time the app opens, unless a link or a button of the bot leads somewhere else.
 
 Telegram's window asks once whether the bot may write: with *Birinchi darsni boshlash*, or for older students at the page of
@@ -46,7 +45,7 @@ the bonus of the day lies under the bar until it is taken. The end of every less
 level. *Profil* → *Ingliz tili darajam* opens the question again, and so does the last button in the list of the regions. The
 map shows this level alone, so nobody has to look for it.
 
-**Get Premium for friends.** Last row of *Mashqlar*, *Profil*, the sheet of the streak, *QOODUQ Premium* or the sheet of the empty hearts →
+**Get Premium for friends.** Last row of *Mashqlar*, *Profil*, the sheet of the streak, or *QOODUQ Premium* →
 *Do'stlarni taklif qilish* → send the link → the first new friend brings a shield, the third one three days and the seventh one a week,
 and Bo'ta writes it. The friend sees an own shield at the end of the first lesson.
 
@@ -75,7 +74,7 @@ was right → at the end the whole conversation.
 **Take the IELTS mock exam.** *Mock Exam* → with two friends or Premium: *Imtihonga kirish* → recording is loaded, sound is
 checked, rules are agreed to → the clock starts and nothing else is seen until Writing is over → Speaking at once or within
 seven days → the AI marks it within minutes, with a comment → the bot tells the band. It is quiet on purpose: English like the real papers, no Bo'ta, no
-XP, no hearts, no colours that jump. Only what warns or forbids is in Uzbek. Whoever leaves is banned for a week, then for a month.
+XP, no colours that jump. Only what warns or forbids is in Uzbek. Whoever leaves is banned for a week, then for a month.
 
 **Mark a mock exam** that the AI could not mark for more than a day. Teachers and admins: message of the bot, or *Profil* → *IELTS tekshirish* → text or voice of a number
 without a name → four criteria, with what each mark means → note → save.

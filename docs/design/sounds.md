@@ -35,7 +35,7 @@ Only what counts is also felt there, see [haptics.md](haptics.md).
 - **Loudness:** the loudest 0.3 seconds of every file are at −19.5 dB, weighted for the ear, like Bo'ta's sounds. What is
   heard often is 1 to 7 dB softer. No file goes over 70 % of full scale.
 - **Never two at once:** the same effect is not started twice within 60 ms, and a limiter holds back what comes together.
-- **Bo'ta goes first:** where Bo'ta makes a sound (a finished lesson, five or ten in a row, a new reward, no hearts left),
+- **Bo'ta goes first:** where Bo'ta makes a sound (a finished lesson, five or ten in a row, a new reward),
   the app adds none on top.
 - **Too late is worse than silent:** an effect that arrives more than half a second late is not played.
 - **Off is off:** *Profil → Ovoz va tebranish → Ovoz* stops all of them. The English texts are still heard, because they

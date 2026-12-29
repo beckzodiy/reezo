@@ -20,7 +20,7 @@ const COURSES = [
   {
     badge: "Mashqlar",
     title: "To'rt ko'nikma",
-    text: "Reading, Listening, Writing va Speaking. Hammasi boshidan ochiq, yurak ketmaydi.",
+    text: "Reading, Listening, Writing va Speaking. Hammasi boshidan ochiq.",
     size: `${EXERCISE_COUNT} ta mashq`,
     price: "Bepul",
     picture: "/tg/headphones.webp",

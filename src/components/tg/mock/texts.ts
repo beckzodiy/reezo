@@ -41,7 +41,7 @@ export const M = {
       `Boshqa ilovaga o'tish ham chiqish hisoblanadi: hammasi bo'lib ${AWAY_SECONDS} soniyadan oshmasin.`,
       "Audio faqat bir marta eshittiriladi.",
       "Writing va Speaking'ni sun'iy intellekt IELTS mezonlari bo'yicha baholaydi.",
-      "XP berilmaydi, yurak ham ketmaydi. Faqat IELTS balli.",
+      "XP berilmaydi. Faqat IELTS balli.",
     ],
     trial: "Siz o'qituvchi yoki adminsiz: bu faqat ko'rib chiqish. Bloklanmaysiz va bo'limlarni o'tkazib yubora olasiz.",
   },

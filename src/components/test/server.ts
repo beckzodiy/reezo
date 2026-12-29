@@ -3,7 +3,6 @@
 import { COURSE, COURSE_LESSONS } from "@/lib/course";
 import { isPastStart, levelOf } from "@/lib/coursePlace";
 import type { GameState } from "@/lib/game";
-import { FULL_HEARTS, MAX_HEARTS, regrow, toHearts } from "@/lib/hearts";
 import type { Period } from "@/lib/periods";
 import { getBonusXp } from "@/lib/premium";
 import type { MyProfile } from "@/lib/profile";
@@ -83,9 +82,6 @@ const earn = (xp: number) => {
   save({ won: won + xp, todayXp: todayXp + xp });
 };
 
-/** Hearts are full again after every lesson, so that a test never has to wait */
-let hearts = FULL_HEARTS;
-
 function getGame(): GameState {
   const my = load();
   const weekday = getWeekday(tashkentDay());
@@ -120,7 +116,6 @@ function getGame(): GameState {
     mistakes: my.mistakes,
     mistakesXp: my.mistakesDone < MISTAKES_PER_DAY ? XP.mistakes : 0,
     decksToday: my.decks,
-    hearts: toHearts(hearts, Date.now(), false),
     hasThings: false,
     results: {
       lessons: my.done.length,
@@ -209,7 +204,6 @@ function answer(path: string, method: string, body: Record<string, unknown>): un
   const { pathname, searchParams } = new URL(path, "https://test");
   switch (`${method} ${pathname}`) {
     case "GET /api/game":
-      hearts = FULL_HEARTS;
       return getGame();
     case "POST /api/game":
       if (body.action === "level") save({ level: body.level as number, ...(body.isStart ? { startLevel: body.level as number } : {}) });
@@ -228,13 +222,8 @@ function answer(path: string, method: string, body: Record<string, unknown>): un
       const my = load();
       if (my.mistakesDone < MISTAKES_PER_DAY) earn(getXp("mistakes", body.score as number));
       save({ mistakes: my.mistakes.filter((name) => !(body.solved as string[]).includes(name)), mistakesDone: my.mistakesDone + 1 });
-      hearts = { ...hearts, count: Math.min(MAX_HEARTS, hearts.count + 1) };
       return getGame();
     }
-    case "POST /api/hearts":
-      hearts = regrow(hearts, Date.now());
-      hearts = { ...hearts, count: Math.max(0, hearts.count - 1) };
-      return toHearts(hearts, Date.now(), false);
     case "GET /api/profile":
       return { profile: getProfile() };
     case "PATCH /api/profile":

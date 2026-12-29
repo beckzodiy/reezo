@@ -2,7 +2,7 @@
 
 import { getBonusXp, PREMIUM_BONUS_STEP } from "@/lib/premium";
 import { MOST_TEST_XP } from "@/lib/tests";
-import { BuyPremiumButton } from "../Hearts";
+import BuyPremiumButton from "../BuyPremiumButton";
 import { useProfileApp } from "./context";
 import Page from "./Page";
 import { Badge, Chevron, Group, LinkRow, Lock, Row, SwitchRow, Tile } from "./parts";
@@ -14,7 +14,6 @@ const T = P.premium;
 export default function PremiumScreen() {
   const { me, game, isPremium, change, open, openPanel, buyPremium } = useProfileApp();
   const perks = [
-    { icon: "heart", label: T.hearts, sub: T.heartsText },
     { icon: "gift", label: T.bonus, sub: T.bonusText(getBonusXp(1, true), PREMIUM_BONUS_STEP) },
     { icon: "book-open", label: T.videos, sub: T.videosText },
     { icon: "graduation-cap", label: T.tests, sub: T.testsText(MOST_TEST_XP) },

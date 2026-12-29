@@ -6,9 +6,7 @@ import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { COURSE_LESSONS, type CourseLesson } from "@/lib/course";
 import { findPlace } from "@/lib/coursePlace";
 import { useDeviceSettings } from "@/lib/deviceSettings";
-import { canPractice } from "@/lib/exercises";
 import type { Intro } from "@/lib/gifts";
-import { MAX_HEARTS } from "@/lib/hearts";
 import type { MockState } from "@/lib/mock";
 import { DUEL_PARAM } from "@/lib/duels";
 import { useTapVibration, vibrate } from "@/lib/haptics";
@@ -25,7 +23,6 @@ import ItemPanel, { type Shown } from "@/components/tg/collection/ItemPanel";
 import { useCollection } from "@/components/tg/collection/useCollection";
 import CoursePlayer from "@/components/tg/CoursePlayer";
 import ExercisesView from "@/components/tg/ExercisesView";
-import { BuyPremiumButton, FixButton, HeartsPanel } from "@/components/tg/Hearts";
 import IntroOverlay from "@/components/tg/intro/IntroOverlay";
 import LevelQuestion from "@/components/tg/intro/LevelQuestion";
 import News from "@/components/tg/intro/News";
@@ -108,7 +105,7 @@ export default function TelegramMiniApp() {
   /** The video that is open */
   const [lessonId, setLessonId] = useState<string | null>(null);
   const [playing, setPlaying] = useState<Playing | null>(null);
-  const [dialog, setDialog] = useState<"hearts" | "streak" | "story" | null>(null);
+  const [dialog, setDialog] = useState<"streak" | "story" | null>(null);
   /** Whoever has learned nothing yet gets into the first lesson by itself, unless something else was to be opened */
   const opensFirstLesson = useRef(false);
   /** An introduction that the student wants to see again */
@@ -117,7 +114,7 @@ export default function TelegramMiniApp() {
   const [levelAnswer, setLevelAnswer] = useState<"asked" | "later" | null>(null);
 
   const send = useApi(token);
-  const { game, hearts, intro: newIntro, setGame, ...progress } = useGame(send);
+  const { game, intro: newIntro, setGame, ...progress } = useGame(send);
   // Premium is celebrated at once, even in the middle of a lesson. Everything else waits for its end
   const intro = replay ?? (playing && (newIntro?.kind !== "premium" || playing.kind === "mock") ? null : newIntro);
   // Everybody is asked once. A new student has just seen the introduction then
@@ -290,19 +287,6 @@ export default function TelegramMiniApp() {
     setTimeout(() => setPanel(kind), isCovered ? LEAVE_MS : 0);
   };
 
-  // Asks the server as soon as the next heart is back, and again if there was no connection
-  const refreshHearts = useRef(() => {});
-  useEffect(() => {
-    refreshHearts.current = () => void progress.refresh().catch(() => {});
-  });
-  useEffect(() => {
-    if (!hearts?.nextAt) return;
-    const timer = setInterval(() => {
-      if (Date.now() >= hearts.nextAt) refreshHearts.current();
-    }, 3000);
-    return () => clearInterval(timer);
-  }, [hearts]);
-
   // Rewards that are new are celebrated as soon as nothing else is open
   const newRewards = game ? getNewRewards(game) : [];
   const hasNews = newRewards.length > 0 && !hasIntro && !playing && !dialog && !shown && !choosesPhoto && !panel && !isCovered;
@@ -358,9 +342,7 @@ export default function TelegramMiniApp() {
     if (!game) return;
     const isRepeat = game.courseDone.includes(id);
     const isFirst = isNewcomer(game) && findPlace(game).current?.id === id;
-    // Only a lesson that was really finished is free. One below the chosen level that was skipped costs hearts
-    if (!isRepeat && !isFirst && hearts?.left === 0) setDialog("hearts");
-    else setPlaying({ kind: "lesson", lesson: COURSE_LESSONS.find((l) => l.id === id)!, isRepeat, isFirst });
+    setPlaying({ kind: "lesson", lesson: COURSE_LESSONS.find((l) => l.id === id)!, isRepeat, isFirst });
   };
 
   const closePlayer = () => setPlaying(null);
@@ -381,7 +363,7 @@ export default function TelegramMiniApp() {
   let isMap = false;
   if (status === "error")
     content = <ErrorState message={error} onRetry={() => login(getWebApp()?.initData ?? "")} onHelp={() => openTelegramLink(SUPPORT_LINK)} />;
-  else if (status === "loading" || !me || !game || !hearts) content = <Loader />;
+  else if (status === "loading" || !me || !game) content = <Loader />;
   else if (lesson)
     content = (
       <LessonView
@@ -432,10 +414,8 @@ export default function TelegramMiniApp() {
         // Opens at the new place when the student changes the level there
         key={game.startLevel}
         game={game}
-        hearts={hearts}
         isCovered={dialog !== null || hasNews || hasIntro}
         onOpen={openLesson}
-        onShowHearts={() => setDialog("hearts")}
         onShowStreak={() => setDialog("streak")}
         onBonus={() => claimBonus(true)}
         onAskLevel={() => setLevelAnswer("asked")}
@@ -446,14 +426,12 @@ export default function TelegramMiniApp() {
       <ExercisesView
         me={me}
         game={game}
-        hearts={hearts}
         lessons={lessons}
         onPractice={() => setPlaying({ kind: "mistakes" })}
         onBonus={() => claimBonus(false)}
         onChannel={claimChannel}
         onShowGoal={() => open({ name: "goal" })}
         onShowStreak={() => setDialog("streak")}
-        onShowHearts={() => setDialog("hearts")}
         onShowStory={() => setDialog("story")}
         onNavigate={navigate}
       />
@@ -481,13 +459,10 @@ export default function TelegramMiniApp() {
       say,
     };
   const playerApp: PlayerApp | null =
-    me && game && hearts
+    me && game
       ? {
           game,
           goal: me.goal,
-          hearts,
-          onLoseHeart: progress.loseHeart,
-          onBuyPremium: buyPremium,
           onClose: closePlayer,
         }
       : null;
@@ -508,10 +483,9 @@ export default function TelegramMiniApp() {
               lesson={playing.lesson}
               isRepeat={playing.isRepeat}
               isFirst={playing.isFirst}
-              onNext={nextLesson && hearts?.left ? () => openLesson(nextLesson.id) : undefined}
+              onNext={nextLesson ? () => openLesson(nextLesson.id) : undefined}
               onFinish={({ score, mistakes }) => progress.finishLesson(playing.lesson.id, score, mistakes)}
               onLeave={progress.saveMistakes}
-              onFixed={({ solved, score }) => progress.finishMistakes(solved, score)}
               {...playerApp}
             />
           ) : playing.kind === "mistakes" ? (
@@ -567,35 +541,6 @@ export default function TelegramMiniApp() {
                 onRefresh={progress.refresh}
                 onClose={() => setDialog(null)}
               />
-            )}
-            {dialog === "hearts" && hearts && (
-              <Sheet label="Yuraklar" onClose={() => setDialog(null)}>
-                <HeartsPanel hearts={hearts} />
-                <div className="h-5 low:h-3" />
-                {!hearts.unlimited && (
-                  <>
-                    {hearts.left < MAX_HEARTS && game && canPractice(game.mistakes) && (
-                      <FixButton
-                        onFix={() => {
-                          setDialog(null);
-                          setPlaying({ kind: "mistakes" });
-                        }}
-                      />
-                    )}
-                    <BuyPremiumButton label="Cheksiz yurak" onBuy={buyPremium} />
-                    <button type="button" onClick={() => navigate("invite")} className="tg-button-plain mt-3 w-full rounded-full px-4 py-3 text-sm font-bold low:mt-2.5 low:py-2.5">
-                      {H.invite.free}
-                    </button>
-                  </>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setDialog(null)}
-                  className="mt-2 w-full rounded-full py-3 font-heading font-bold low:mt-1 low:pb-0 low:pt-2"
-                >
-                  Yopish
-                </button>
-              </Sheet>
             )}
             {celebrates && hasNews && (
               <RewardOverlay

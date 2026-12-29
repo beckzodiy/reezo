@@ -5,7 +5,6 @@
 import { DECKS } from "@/components/tg/cards/memory";
 import { REGIONS } from "@/components/tg/map/places";
 import { COURSE_LESSONS, LEVELS } from "./course";
-import { MAX_HEARTS } from "./hearts";
 import { MOCK_FRIENDS } from "./mock";
 import { PREMIUM_PRICE, PREMIUM_STARS } from "./premium";
 import { DAYS_PER_GIFT, EARLY_GIFT, FRIENDS_PER_GIFT } from "./referrals";
@@ -52,11 +51,10 @@ export const PLANS: Plan[] = [
     price: "0 so'm",
     about: "",
     features: [
-      `Barcha ${MISSIONS} ta missiya`,
+      `Barcha ${MISSIONS} ta missiya, kunlik cheklovsiz`,
       "Reading, Listening, Writing va Speaking mashqlari",
       "Flashcards va Film Dictation",
       "Reyting, seriya va duel",
-      `${MAX_HEARTS} ta yurak: xato bittasini oladi, 4 soatda hammasi qaytadi`,
       `IELTS mock imtihoni, ${MOCK_FRIENDS} ta do'st taklif qilsangiz`,
     ],
     isPremium: false,
@@ -67,7 +65,6 @@ export const PLANS: Plan[] = [
     about: `Taxminan ${PREMIUM_PRICE}. Stars Telegramning o'zida sotib olinadi.`,
     features: [
       "Bepul tarifdagi hamma narsa",
-      "Cheksiz yuraklar",
       "IELTS mock imtihoni do'st taklif qilmasdan",
       "Kunlik bonus 2 barobar",
       "Yopiq video darslar kanali",

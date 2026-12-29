@@ -41,7 +41,7 @@ export default function PricingPage() {
               Narxlar va Rejalar 💰
             </h1>
             <p className="text-base sm:text-lg text-white/80 max-w-2xl mx-auto">
-              Hamma darslar bepul. Premium esa yuraklarni cheksiz qiladi va yopiq video darslarni ochadi.
+              Hamma darslar bepul va cheklovsiz. Premium esa kunlik bonusni 2 barobar qiladi va yopiq video darslarni ochadi.
             </p>
           </div>
         </div>

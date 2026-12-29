@@ -2,7 +2,7 @@
 
 export const F = {
   title: "Film Dictation",
-  about: "Sahnadagi gapni eshiting va eshitganingizni yozing. Bu yerda yurak ketmaydi.",
+  about: "Sahnadagi gapni eshiting va eshitganingizni yozing.",
   scenes: (done: number, all: number) => `${done} / ${all} sahna tayyor`,
   scene: (n: number) => `${n}-sahna`,
   lines: (n: number) => `${n} ta gap`,

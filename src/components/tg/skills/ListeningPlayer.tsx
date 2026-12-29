@@ -19,7 +19,6 @@ export default function ListeningPlayer({
   return (
     <ExercisePlayer
       build={() => buildQuestions(topic.questions)}
-      costsHearts={false}
       startLabel={K.toQuestions}
       intro={
         <>

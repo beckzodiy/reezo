@@ -7,7 +7,7 @@ import { I } from "./texts";
 export type PagedIntro = Exclude<Intro, { kind: "news" }>;
 
 /** Pictures in public/intro */
-export type Hero = "cup" | "heart" | "badge";
+export type Hero = "cup" | "badge";
 
 export interface IntroPage {
   title: string;
@@ -31,7 +31,7 @@ const WELCOME: IntroPage[] = [
 ];
 
 const BENEFITS: IntroPage[] = [
-  { ...B.hearts, hero: "heart" },
+  { ...B.learning, hero: "cup" },
   { ...B.profile, hero: "badge" },
 ];
 

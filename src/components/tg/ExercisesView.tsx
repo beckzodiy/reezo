@@ -2,7 +2,6 @@
 
 import { ChevronRight, Lock } from "lucide-react";
 import Avatar from "@/components/Avatar";
-import { MAX_HEARTS } from "@/lib/hearts";
 import { splitName, type MyProfile } from "@/lib/profile";
 import { EXAM, SKILLS, type Skill } from "@/lib/skills";
 import { tashkentHour } from "@/lib/time";
@@ -10,7 +9,6 @@ import Bubble from "./bota/Bubble";
 import { countKnown } from "./cards/memory";
 import DuelCard from "./duel/DuelCard";
 import { countScenes } from "./film/memory";
-import { HeartCount } from "./Hearts";
 import DayCard from "./home/DayCard";
 import { greet } from "./home/greeting";
 import SectionCard, { type Accent } from "./home/SectionCard";
@@ -19,7 +17,7 @@ import WeekCard from "./home/WeekCard";
 import { formatXp, getNextLesson, isNewcomer } from "./progress";
 import { SKILL_TEXTS } from "./skills/texts";
 import { getSkillPicture } from "./smallPicture";
-import type { GameState, HeartState, TgLesson, View } from "./types";
+import type { GameState, TgLesson, View } from "./types";
 import { Art } from "./ui";
 import { useTheme } from "./useTheme";
 import "./home/home.css";
@@ -28,20 +26,17 @@ import "./home/home.css";
 export default function ExercisesView({
   me,
   game,
-  hearts,
   lessons,
   onPractice,
   onBonus,
   onChannel,
   onShowGoal,
   onShowStreak,
-  onShowHearts,
   onShowStory,
   onNavigate,
 }: {
   me: MyProfile;
   game: GameState;
-  hearts: HeartState;
   lessons: TgLesson[];
   /** Starts a session with old mistakes */
   onPractice: () => void;
@@ -50,7 +45,6 @@ export default function ExercisesView({
   onChannel: () => Promise<boolean>;
   onShowGoal: () => void;
   onShowStreak: () => void;
-  onShowHearts: () => void;
   onShowStory: () => void;
   onNavigate: (view: View) => void;
 }) {
@@ -85,9 +79,7 @@ export default function ExercisesView({
           <Avatar name={me.name} photoUrl={me.photoUrl} className="h-10 w-10 text-lg" />
         </button>
         <h1 className="tg-wordmark">QOODUQ</h1>
-        <button type="button" onClick={onShowHearts} className="tg-float-card flex h-11 items-center rounded-full px-3.5 text-lg">
-          <HeartCount hearts={hearts} />
-        </button>
+        <span className="w-11" />
       </header>
 
       <Bubble move={greeting.move}>{greeting.text}</Bubble>
@@ -109,7 +101,7 @@ export default function ExercisesView({
               picture="mistakes"
               title={H.mistakes.title}
               text={H.mistakes.text(game.mistakes.length)}
-              note={hearts.left < MAX_HEARTS ? H.mistakes.heart.label : game.mistakesXp > 0 ? `+${game.mistakesXp} XP` : undefined}
+              note={game.mistakesXp > 0 ? `+${game.mistakesXp} XP` : undefined}
               onClick={onPractice}
             />
           )}

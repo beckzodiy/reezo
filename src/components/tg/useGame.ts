@@ -1,9 +1,7 @@
-import { useMemo, useRef, useState } from "react";
+import { useState } from "react";
 import type { DuelState } from "@/lib/duels";
 import type { GameState } from "@/lib/game";
 import type { Intro } from "@/lib/gifts";
-import type { Hearts } from "@/lib/hearts";
-import type { HeartState } from "./types";
 import type { Send } from "./useApi";
 
 /** Seconds before each try to tell the server that an introduction was seen */
@@ -13,7 +11,6 @@ const keyOf = (intro: Intro) => (intro.kind === "gift" ? intro.id : intro.kind);
 /** Keeps the progress of the student as the server knows it, and sends everything that changes it. */
 export function useGame(send: Send) {
   const [game, setGame] = useState<GameState | null>(null);
-  const lostHearts = useRef(0);
   /** Introductions that were seen since the app was opened, also if the server does not know it yet */
   const [seenIntros, setSeenIntros] = useState<string[]>([]);
 
@@ -26,18 +23,10 @@ export function useGame(send: Send) {
     return state;
   };
 
-  // Counted from now, because the clock of a phone can be wrong
-  const fromServer = game?.hearts;
-  const hearts: HeartState | undefined = useMemo(
-    () => fromServer && { ...fromServer, nextAt: fromServer.nextIn && Date.now() + fromServer.nextIn },
-    [fromServer]
-  );
-
   const intro = game?.intro && !seenIntros.includes(keyOf(game.intro)) ? game.intro : null;
 
   return {
     game,
-    hearts,
     /** What the student has not seen yet, see components/tg/intro */
     intro,
     setGame,
@@ -81,16 +70,6 @@ export function useGame(send: Send) {
         const state = await send<GameState>("/api/game", "POST", body).catch(() => null);
         if (state) return change(() => ({ intro: state.intro }));
       }
-    },
-
-    /** Shows the loss at once, and what the server says a moment later. */
-    loseHeart: async () => {
-      if (!game || game.hearts.unlimited) return;
-      const number = ++lostHearts.current;
-      change(({ hearts: old }) => ({ hearts: { ...old, left: Math.max(0, old.left - 1) } }));
-      // Without a connection the lesson goes on with the hearts that are left here
-      const saved = await send<Hearts>("/api/hearts", "POST").catch(() => null);
-      if (saved && number === lostHearts.current) change(() => ({ hearts: saved }));
     },
   };
 }

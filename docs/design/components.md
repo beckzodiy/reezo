@@ -68,7 +68,7 @@ glazed tiles, light from the upper left, colours of the table above, readable fr
 | For | Files |
 | --- | --- |
 | Sections | `missions reading headphones speaking exam flashcards film writing video mistakes` |
-| Numbers | `heart` a life · `xp` the star with eight points · `flame` the streak · `shield` |
+| Numbers | `heart` only for apps opened before the hearts went · `xp` the star with eight points · `flame` the streak · `shield` |
 | Rewards | `roses` bouquet · `target` · `sprout` green leaves · `flag` summit · `compass gem crown harvest bag diploma car flame trophy` |
 | Gifts | `gift cake ring teddy` and four of the rewards |
 | Places | `medal1–3 lock` |

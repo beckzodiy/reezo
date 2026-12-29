@@ -13,7 +13,7 @@ Bo'ta. The user found it annoying (26 December 2026), so now only what counts is
 | Something did not work | the signal of the phone for errors | `error` |
 
 Not felt: opening and closing pages, cards and rows, the tabs, *back*, scrolling, turning a page or a flashcard, *Davom
-etish* after every exercise (`data-quiet`), Bo'ta, the seconds of a clock, and a lost heart (the wrong answer was felt already).
+etish* after every exercise (`data-quiet`), Bo'ta, and the seconds of a clock.
 
 Two small things tick under a finger that pulls: every tab on the way when the drop of the tab bar is pulled along, and a
 flashcard at the place from which it can be let go.

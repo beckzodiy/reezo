@@ -196,15 +196,19 @@ export async function getSchoolNumbers(): Promise<SchoolNumbers> {
   const midnight = tashkentMidnight();
   const row = await d1()
     .prepare(
+      // Two numbers from one look at a table, because the free database only allows so many rows a day
       `SELECT
-         (SELECT count(DISTINCT userId) FROM sessions WHERE lastSeen >= ?1) AS seenToday,
-         (SELECT count(DISTINCT userId) FROM sessions WHERE lastSeen >= ?2) AS seenThisWeek,
+         seen.*,
+         learned.*,
          (SELECT count(*) FROM users WHERE createdAt >= ?3 AND id <> ?4) AS newThisWeek,
-         (SELECT count(DISTINCT userId) FROM xp_events WHERE day = ?5 AND ${IS_LEARNING}) AS learnedToday,
-         (SELECT count(*) FROM xp_events WHERE day = ?5 AND ${IS_LEARNING}) AS lessonsToday,
          (SELECT count(DISTINCT userId) FROM premium WHERE expiresAt > ?6) AS premium,
          (SELECT count(DISTINCT userId) FROM premium WHERE expiresAt > ?6 AND giver IS NULL) AS premiumPaid,
-         (SELECT coalesce(sum(stars), 0) FROM star_payments WHERE refunded = 0) + (SELECT coalesce(sum(stars), 0) FROM premium_gifts) AS stars`
+         (SELECT coalesce(sum(stars), 0) FROM star_payments WHERE refunded = 0) + (SELECT coalesce(sum(stars), 0) FROM premium_gifts) AS stars
+       FROM
+         (SELECT count(DISTINCT iif(lastSeen >= ?1, userId, NULL)) AS seenToday, count(DISTINCT userId) AS seenThisWeek
+          FROM sessions WHERE lastSeen >= ?2) seen,
+         (SELECT count(DISTINCT userId) AS learnedToday, count(*) AS lessonsToday
+          FROM xp_events WHERE day = ?5 AND ${IS_LEARNING}) learned`
     )
     .bind(
       midnight,

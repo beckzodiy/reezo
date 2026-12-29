@@ -2,7 +2,7 @@
 
 export const C = {
   title: "Flashcards",
-  about: "So'zni ko'ring, ma'nosini eslang, keyin kartani aylantiring. Bu yerda yurak ketmaydi.",
+  about: "So'zni ko'ring, ma'nosini eslang, keyin kartani aylantiring.",
   known: (done: number, all: number) => `${done} / ${all} so'zni bilasiz`,
   unit: (n: number, words: number) => `${n}-bo'lim · ${words} so'z`,
   allKnown: "Hammasi yodda",

@@ -321,6 +321,20 @@ A student was stuck for a week in a duel with a stranger, who had not learned an
 
 The database did not change. An older version does not know the states `callerLeft` and `friendLeft` and shows nothing of these duels.
 
+### No more hearts (29 December 2026)
+
+Even after the change above at least 48 students ran out of hearts on that day, and the aim of the app is that they learn. Since
+then a mistake costs nothing. Its exercise comes once more at the end of the lesson, as before.
+
+| What | Result |
+| --- | --- |
+| In the browser, 375 × 667 light and 320 × 568 dark | a student who had no hearts opens a lesson, answers 13 times wrong, gets each of these exercises once more at the end, finishes it, and the next lesson follows. No request is sent for a mistake, and no page mentions hearts |
+| An app that was opened before | gets endless hearts from the server and goes on |
+| Numbers for the admins | the same as before from 4,477 rows instead of 8,590 |
+| Production build | passed, and `/test` was played on it |
+
+The table `hearts` stays as it is, so going back needs only a revert.
+
 ## How to undo it
 
 The redesign of 25 December changes neither the server nor the database. To go back, revert its commit and push: progress,
