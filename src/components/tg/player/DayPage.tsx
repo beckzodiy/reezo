@@ -34,7 +34,6 @@ export default function DayPage({ game, isFirst }: { game: GameState; isFirst: b
       <ul className="mt-2 flex gap-2.5">
         <Present picture="gift" title={T.bonus(getBonusXp(streak + 1, premiumUntil !== null))} text={T.bonusText} />
         <Present picture="flame" title={T.streak(streak + 1)} text={T.streakText} />
-        <Present picture="tree" title={T.tree} text={T.treeText} />
       </ul>
       {/* Whoever has just come has not switched the reminders off yet */}
       {isFirst && canRemind && <p className="tg-hint mt-3 text-sm">{T.reminds}</p>}

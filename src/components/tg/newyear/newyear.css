@@ -11,7 +11,7 @@
   color: var(--flake);
 }
 /* White is only seen in front of something darker than the page */
-[data-theme="dark"] .tg-snow, .tg-garden ~ .tg-snow { --flake: #f8fdff; }
+[data-theme="dark"] .tg-snow { --flake: #f8fdff; }
 .tg-wind {
   position: absolute;
   inset: 0;
@@ -72,7 +72,3 @@
   from, 25% { opacity: 0.1; }
   75%, to { opacity: 1; }
 }
-
-/* A chest blurs the page behind it, and that would have to be drawn again with every flake */
-.tg-app:has(.tg-veil) .tg-snow { display: none; }
-.tg-app:has(.tg-veil) .tg-garland::before, .tg-app:has(.tg-veil) .tg-garland::after { animation-play-state: paused; }

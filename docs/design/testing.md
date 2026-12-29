@@ -8,8 +8,8 @@
 | Types and build | `npx tsc --noEmit -p .`, `npm run build` |
 | Lessons: every kind of exercise right and wrong, hearts, combo, saving without a connection, leaving, repeating | in the browser, light and dark, 390 × 844 and 320 × 568 |
 | Reading, Listening, Writing, Speaking, Mock Exam, old mistakes | the same |
-| Server: login, course, XP, hearts, streak with shields, daily bonus, chests, garden, Market, ranking, usernames, Premium, administration, reminders | through the interface, with a pretend Telegram |
-| Map: 100 missions on each part of A1, A2 and B1 and 75 on B2 and C1 in the order of the course, states, regions, landmarks, *back*, a finished mission with and without a chest, no line where two pictures meet, by day and by night | in the browser |
+| Server: login, course, XP, hearts, streak with shields, daily bonus, ranking, usernames, Premium, administration, reminders | through the interface, with a pretend Telegram |
+| Map: 100 missions on each part of A1, A2 and B1 and 75 on B2 and C1 in the order of the course, states, regions, landmarks, *back*, a finished mission, no line where two pictures meet, by day and by night | in the browser |
 | Flashcards: 1928 words, turning, throwing, what is not known comes again, kept on the phone, nothing sent to the server | in the browser |
 | Film Dictation: the voice stops after the line, hint, missing and wrong words, result, nothing sent to the server | in the browser |
 | Sounds: each at its place, never together with Bo'ta, none when switched off | recorded in the browser |
@@ -24,7 +24,6 @@
 | The bonus that grows with the streak, with and without Premium, with a shield, after a missed day | the same |
 | Duels: inviting by link and from a profile, a new student, two who accept at once, what counts, the last day, the end asked for by many at once, a draw, too little XP, too many invitations, a deleted account, `/stop` | through the interface with a pretend Telegram, 59 checks, and in the browser, 375 × 667 and 320 × 568 |
 | Gifts for one, three and seven friends and for the friend, one message for all of them, friends from before | through the interface, 18 checks, and the migration on a copy of the database |
-| Classes: names, joining by link, what counts, who looks after it, full classes, the end of a week, the prize, `/stop`, admins | through the interface, 50 checks, and in the browser as a new student up to the end of the first lesson |
 | Pictures to share: what is refused, the address, a day later, what Telegram gets, the code on them | through the interface, 19 checks, and all four codes were read back. Never tried in a real Telegram |
 | The warning about the limit of the database: below 80 %, above, once a day, only to admins, without the key | with pretend statistics |
 | Notes of the first three in the ranking: who can write, what is refused, channels, reactions, falling out of the first three, a new week, removal by an admin, no AI | the same, 48 checks |
@@ -33,7 +32,7 @@
 | Reduced motion | no animation runs |
 | Without pictures, without sounds, with a slow connection | the app can still be used |
 | Speed | at least 30 pictures a second with a processor six times slower |
-| iPhone | Safari's engine: first page, map, cards, dictation, profile |
+| iPhone | Safari's engine: map, *Mashqlar*, cards, dictation, profile |
 | After the release | every file is there, the first page opens, one lesson is finished with a test account |
 
 ## What they showed on 25 December 2026
@@ -285,6 +284,20 @@ An exam costs about 1,000 of the 10,000 neurons that Cloudflare gives for nothin
 Not tried, because it needs a real phone: the microphone and the 27 minutes of sound on an iPhone, and what Telegram says when
 somebody rings.
 
+## What they showed for the simple app of 29 December 2026
+
+The map became the first page, the exercises got a tab of their own, and the tree, chests, QCOIN, the market and the class battle went away.
+
+| What | Result |
+| --- | --- |
+| `migrations/0032_simple.sql` on a copy of the database with 40 invented balances | every balance became the right number of shields (120 → 12, 5 → 1), the ones of admins stayed, a second time changes nothing |
+| Server, through the interface with a pretend Telegram | 41 checks: shield for the first friend and for the friend after the first lesson, both only once; Premium for three; the news once; a shield that saves a day; a duel that three ask to end at once; usernames, also extra ones from before; names that admins keep back; what is gone; no message names QCOIN |
+| Old links of classes | still bring a friend |
+| In the browser, 375 × 667 and 320 × 568, light and dark | all four tabs, streak, news, first visit up to the end of the first lesson, introduction, Premium as a gift, duels (won, lost, draw), invitations, username, things, New Year mode, `/test`, the website: no errors |
+| Production build | passed |
+
+Not tried: Safari's engine, which was missing on the computer of this release, and a real phone.
+
 ## How to undo it
 
 The redesign of 25 December changes neither the server nor the database. To go back, revert its commit and push: progress,
@@ -329,3 +342,15 @@ app gives 100 or 200 XP again. It counts XP of the kind `channel` as learning, s
 
 `migrations/0021_mock_exam.sql` only adds tables. An older version of the app does not know them. Exams that were
 going on count as left when the new version comes back, and an admin has to lift those bans.
+
+The simple app of 29 December: revert its commit, then give back the two triggers and the QCOIN. Shields that came for them and are
+not used yet go away again.
+
+```sql
+DROP TRIGGER welcome_shield;
+DELETE FROM shields WHERE id LIKE 'coins-%' AND usedFor IS NULL;
+DELETE FROM coin_events WHERE kind = 'exchange';
+```
+
+`welcome_coins` stands in `migrations/0027_invite_gifts.sql` and `class_points` in `migrations/0028_classes.sql`: run only their
+`CREATE TRIGGER` again. Trees, things and classes were never touched.

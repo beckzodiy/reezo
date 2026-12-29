@@ -1,16 +1,16 @@
 import { NextResponse } from "next/server";
-import { getCoins } from "@/lib/coins";
 import { acceptCall, callStudent, closeCall, getDuelLink, getDuels, getLinkedCall, markDuelSeen } from "@/lib/duelStore";
 import { findStudent } from "@/lib/profileStore";
 import { readBody, refuse, withUser } from "@/lib/respond";
+import { countShields } from "@/lib/shieldStore";
 
 export const dynamic = "force-dynamic";
 export const runtime = "edge";
 
-/** The coins come after the duels, because a duel that has just ended brings some */
+/** The shields come after the duels, because a duel that has just ended can bring one */
 async function getState(userId: string) {
   const duels = await getDuels(userId);
-  return { duels, coins: await getCoins(userId) };
+  return { duels, shields: await countShields(userId) };
 }
 
 /** The duels of the student, and with ?call=<id> what the link of an invitation leads to */

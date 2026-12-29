@@ -20,6 +20,9 @@ Made on 25 December 2026 from the code of the live version (`661e225`), before a
 | Bo'ta: 27 movements with sounds | everywhere | unchanged, see [bota.md](bota.md) |
 | Bot, reminders, Telegram Stars | server | not touched |
 
+On 29 December 2026 the app became simpler: the life tree, chests, QCOIN, the market and the class battle are gone, and the map
+is the first page. This document tells what the redesign of 25 December found; how it is now stands in [structure.md](structure.md).
+
 ## Must not change
 
 - [x] `src/lib/course/**`, `src/lib/skills/{reading,listening,writing,speaking,exam}*`: questions, answers, order

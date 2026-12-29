@@ -11,7 +11,6 @@ const CAPTIONS = {
   tryAgain: ["Good try! Let's practice more!", "Yaxshi urinish! Keling, yana mashq qilamiz!"],
   ielts: ["Well done! That was hard work!", "Barakalla! Bu oson ish emas edi!"],
   reward: ["Wow! A new reward!", "Voy! Yangi mukofot!"],
-  treeGrows: ["Look! Your tree is growing!", "Qarang! Daraxtingiz o'syapti!"],
 };
 
 export type CaptionId = keyof typeof CAPTIONS;

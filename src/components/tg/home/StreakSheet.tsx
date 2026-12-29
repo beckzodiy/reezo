@@ -1,62 +1,34 @@
 "use client";
 
-import { useRef, useState } from "react";
 import { SHARED_STREAK } from "@/lib/cards";
 import type { GameState } from "@/lib/game";
-import { vibrate } from "@/lib/haptics";
-import { MAX_SHIELDS, SHIELD_PRICE } from "@/lib/streak";
-import { playEffect } from "@/lib/sound";
 import Bota from "../bota/Bota";
 import { K } from "../share/texts";
 import Sheet from "../Sheet";
-import { Art, Dots } from "../ui";
-import { newRequestId, toMessage } from "../useApi";
+import { Art } from "../ui";
 import { Calendar, Shields } from "./DayCard";
 import { S } from "./texts";
 
 /** The streak with the days of this week, and the shields that protect it */
 export default function StreakSheet({
   game,
-  onBuyShield,
-  onCoins,
+  onInvite,
+  onDuel,
   onShare,
   onClose,
 }: {
   game: GameState;
-  /** Throws with a message for the student. The same id never buys two. */
-  onBuyShield: (requestId: string) => Promise<unknown>;
-  onCoins: () => void;
+  /** These two are the ways to a shield */
+  onInvite: () => void;
+  onDuel: () => void;
   /** Opens a picture with the streak */
   onShare: () => void;
   onClose: () => void;
 }) {
-  const { streak, isTodayDone, results, shields, coins } = game;
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ text: string; isError?: boolean } | null>(null);
-  /** Belongs to one purchase, also if it has to be sent again */
-  const requestId = useRef("");
-  const missing = SHIELD_PRICE - coins;
-
-  const buy = async () => {
-    setBusy(true);
-    setMessage(null);
-    requestId.current ||= newRequestId();
-    try {
-      await onBuyShield(requestId.current);
-      requestId.current = "";
-      setMessage({ text: S.bought });
-      playEffect("reward");
-    } catch (error) {
-      setMessage({ text: toMessage(error), isError: true });
-      vibrate("error");
-    } finally {
-      setBusy(false);
-    }
-  };
-
+  const { streak, isTodayDone, results, shields } = game;
   return (
     <Sheet label={S.title(streak)} onClose={onClose}>
-      <Bota move={isTodayDone ? "streak" : streak ? "please" : "hello"} className="mx-auto mt-2 w-[min(6.5rem,13vh)]" />
+      <Bota move={isTodayDone ? "streak" : streak ? "please" : "hello"} className="mx-auto mt-2 w-[min(6.5rem,11vh)]" />
       <h2 className="mt-3 font-heading text-2xl font-bold">{S.title(streak)}</h2>
       <p className="tg-hint mt-1 text-sm">{isTodayDone ? S.today : streak ? S.waits : S.start}</p>
       <div className="mt-4">
@@ -75,23 +47,17 @@ export default function StreakSheet({
             <p className="tg-hint mt-0.5 text-xs leading-snug">{S.shieldText}</p>
           </div>
         </div>
-        {shields >= MAX_SHIELDS ? (
-          <p className="mt-3 text-center text-sm font-bold text-tg-green-text">✓ {S.full}</p>
-        ) : missing > 0 ? (
-          <button type="button" onClick={onCoins} className="tg-button-plain mt-3 w-full rounded-full py-2.5 text-sm font-bold">
-            {S.poor(missing)}. <span className="text-tg-blue-text">{S.howTo}</span>
-          </button>
-        ) : (
-          <button type="button" disabled={busy} onClick={buy} className="tg-button mt-3 w-full rounded-full py-3 font-heading font-bold">
-            {busy ? <Dots /> : S.buy(SHIELD_PRICE)}
-          </button>
-        )}
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {[
+            { label: S.invite, onClick: onInvite },
+            { label: S.duel, onClick: onDuel },
+          ].map(({ label, onClick }) => (
+            <button key={label} type="button" onClick={onClick} className="tg-button-plain rounded-full px-2 py-2.5 text-sm font-bold">
+              {label}
+            </button>
+          ))}
+        </div>
       </section>
-      {message && (
-        <p role={message.isError ? "alert" : "status"} className={`mt-3 text-sm font-bold ${message.isError ? "text-tg-red-text" : "text-tg-green-text"}`}>
-          {message.text}
-        </p>
-      )}
       {streak >= SHARED_STREAK && (
         <button type="button" onClick={onShare} className="tg-button-plain mt-3 w-full rounded-full py-3 font-heading font-bold">
           {K.share}

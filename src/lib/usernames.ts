@@ -3,32 +3,13 @@
 
 /** Everybody can have a name from `usual` letters on. Shorter ones belong to Premium. */
 export const USERNAME_LENGTH = { min: 4, usual: 6, max: 32 } as const;
-/** The first one is free, all others cost QCOIN and need Premium */
-export const MAX_USERNAMES = 5;
-/** QCOIN for the second, third, fourth and fifth name, until an admin changes it */
-export const USERNAME_PRICES: readonly number[] = [50, 100, 150, 200];
-export const HIGHEST_PRICE = 100_000;
 
 export interface OwnUsername {
   name: string;
-  /** The first one is free, "extra" was chosen and bought, and "special" was offered by an admin */
+  /** Everybody has one free name. The others are from before 29 December 2026, when more of them could be bought */
   kind: "free" | "extra" | "special";
   /** Stands next to the student wherever there is only room for one */
   isMain: boolean;
-}
-
-/** A name that an admin has put up for sale */
-export interface UsernameOffer {
-  name: string;
-  /** In QCOIN */
-  price: number;
-}
-
-export interface UsernameShop {
-  mine: OwnUsername[];
-  offers: UsernameOffer[];
-  /** QCOIN for the second name, the third and so on */
-  prices: number[];
 }
 
 /** A student who was found by a username */

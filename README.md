@@ -33,7 +33,7 @@
   - **"Xabar yuborish"** bo'limi: hamma o'quvchiga botdan xabar, kim botni bloklagani va yuborilgan xabarlar natijasi.
   - **"Hikoya topshirig'i"** bo'limi: topshiriq kimga ko'rinishi va oxirgi hikoyalar.
   - **"Video darslar"** bo'limi: Premium o'quvchilar kanali havolasi va kanalni botga ulash.
-  - **"Username'lar"** bo'limi: qo'shimcha username narxi va sotuvdagi maxsus username'lar.
+  - **"Username'lar"** bo'limi: hech kim ololmaydigan qilib saqlangan username'lar.
   - Xuddi shu imkoniyatlar Mini App ichida ham bor: **Profil** → **Boshqaruv** (faqat adminlarga ko'rinadi).
 - **Login sahifasi** (`/login`):
   - Toza va xavfsiz (hech qanday ochiq admin parollari ko'rsatilmaydi).
@@ -187,7 +187,7 @@ Ilova har bir o'quvchidan bir marta ingliz tilini qanchalik bilishini so'raydi (
 
 ### IELTS mock imtihoni
 
-Asosiy sahifadagi **Mock Exam** kartasi. Haqiqiy IELTS Academic tartibida: Listening (audio va 2 daqiqa tekshirish) → Reading 60 daqiqa → Writing 60 daqiqa, tanaffussiz, keyin shu kuni yoki 7 kun ichida Speaking. Qoidalar va vaqtlar `src/lib/mock.ts` da, server tomoni `src/lib/mockStore.ts` da, ekranlar `src/components/tg/mock` da.
+"Mashqlar" bo'limidagi **Mock Exam** kartasi. Haqiqiy IELTS Academic tartibida: Listening (audio va 2 daqiqa tekshirish) → Reading 60 daqiqa → Writing 60 daqiqa, tanaffussiz, keyin shu kuni yoki 7 kun ichida Speaking. Qoidalar va vaqtlar `src/lib/mock.ts` da, server tomoni `src/lib/mockStore.ts` da, ekranlar `src/components/tg/mock` da.
 
 - **Kirish:** kamida 2 ta do'st taklif qilgan (`MOCK_FRIENDS`) yoki Premium o'quvchi. XP berilmaydi, yurak ketmaydi. Topshirilgan test qayta chiqmaydi.
 - **Vaqt:** hammasi serverdagi `startedAt` dan hisoblanadi, shuning uchun chiqib-kirib vaqt yutib bo'lmaydi va audio faqat bir marta eshitiladi. Sahifa har 20 soniyada javoblarni yuboradi. Internet uzilsa, javoblar telefonda saqlanadi va 15 daqiqagacha kechikib kelishi mumkin.
@@ -213,7 +213,7 @@ So'ng `public/mock` dagi yangi fayllarni commit qiling. `mock-tests` papkasining
 - Kunlik maqsadni (50, 100, 150 yoki 250 XP) o'quvchi profilda tanlaydi. Kunlik bonus reytingga qo'shiladi, maqsadga esa qo'shilmaydi.
 - Kunlik bonus seriya bilan o'sadi (`getBonusXp`, `src/lib/premium.ts`): birinchi kuni 100.5 XP, keyin har kuni +0.5 XP. Premium o'quvchida ikki barobar: 201 XP dan boshlanib, har kuni +1 XP. Seriya uzilsa, boshidan boshlanadi. Qalqon saqlab qolgan kun seriyani uzmaydi, lekin kun bo'lib qo'shilmaydi.
 - Seriya — ketma-ket o'rganilgan kunlar. Kun hisobga o'tishi uchun bitta tugatilgan mashg'ulot yoki olingan kunlik bonus kifoya. Kun Toshkent vaqti bilan almashadi.
-- "Muz qalqon" (`src/lib/streak.ts`) 10 QCOIN turadi, ko'pi bilan 2 tasini saqlash mumkin. O'quvchi bir kun kelmasa, qalqon o'zi ishlaydi va seriya uzilmaydi. O'tib ketgan kunni keyin sotib olingan qalqon bilan yopib bo'lmaydi.
+- "Muz qalqon" (`src/lib/streak.ts`, `src/lib/shieldStore.ts`) sotilmaydi. Uni taklif qilingan birinchi do'st, taklif bilan kelgan o'quvchining o'z birinchi darsi va yutilgan duel beradi, soni cheklanmagan. O'quvchi bir kun kelmasa, qalqon o'zi ishlaydi va seriya uzilmaydi. O'tib ketgan kunni keyin olingan qalqon bilan yopib bo'lmaydi.
 - Xato javob berilgan so'z va gaplar `mistakes` jadvalida yig'iladi va "Xatolar ustida ishlash" mashqida qayta so'raladi. To'g'ri javobdan keyin ro'yxatdan chiqadi.
 - Mukofotlar va ularning shartlari `src/lib/rewards.ts` faylida.
 - Reytingda (`src/lib/rating.ts`) hamma o'quvchi ko'rinadi, XP'si yo'qlar ham. XP teng bo'lsa, oldinroq qo'shilgan o'quvchi yuqoriroq turadi. Sahifa 100 tadan yuklaydi. O'quvchining o'z o'rni pastda doim ko'rinib turadi. Strelka kechagi o'ringa nisbatan o'zgarishni bildiradi.
@@ -270,7 +270,7 @@ Reytingda birinchi uchta o'rinda turganlar rasmi ustiga 60 belgigacha fikr yozad
 
 ### Ochiq kanal topshirig'i
 
-@qooduq kanalining a'zolari har kuni asosiy sahifadagi tugmani bosib +75 XP oladi (`src/lib/openChannel.ts`, `src/lib/openChannelStore.ts`).
+@qooduq kanalining a'zolari har kuni "Mashqlar" bo'limidagi tugmani bosib +75 XP oladi (`src/lib/openChannel.ts`, `src/lib/openChannelStore.ts`).
 
 - Har safar tugma bosilganda bot Telegramdan o'quvchi shu kuni ham kanalda ekanini so'raydi. Kanaldan chiqib ketgan o'quvchi XP olmaydi, avval berilgan XP esa qaytarib olinmaydi. Kanalda bo'lmagan o'quvchiga tugma kanalni ochib beradi.
 - Buning uchun **@Qooduqbot shu kanalda administrator** bo'lishi kerak, maxsus huquq kerak emas. Bot buni ko'pi bilan 10 daqiqada o'zi sezadi va adminlarga yozadi. Bot kanaldan chiqarilsa, topshiriq ham yo'qoladi.
@@ -291,7 +291,7 @@ O'quvchi Bo'taning bugungi videosini (`public/story`) Telegram hikoyasiga o'zini
 Admin **Boshqaruv** → **Yangi yil rejimi** sahifasida (`/admin` da ham bor) hamma o'quvchining ilovasida qor va chiroqlarni yoqadi yoki o'chiradi (`meta` jadvali, `newYear`; `src/lib/newYearStore.ts`, `src/components/tg/newyear`).
 
 - O'quvchi buni ilovani keyingi safar ochganda yoki dars tugatganda ko'radi. Rejim o'zi o'chmaydi.
-- **Daraxt** oroliga va missiyalar xaritasiga (A1–C1) qor bosadi. Xaritaning qorli rasmlari `public/map/*-snow.webp`, ular faqat rejim yoqilganda yuklanadi.
+- Missiyalar xaritasiga (A1–C1) qor bosadi. Xaritaning qorli rasmlari `public/map/*-snow.webp`, ular faqat rejim yoqilganda yuklanadi.
 - Dars, imtihon va video paytida qor yog'maydi. Telefonida harakatni kamaytirgan o'quvchida qor yo'q, chiroqlar esa miltillamay yonib turadi.
 
 ### Birinchi dars va qaytib kelish
@@ -300,19 +300,21 @@ Yangi o'quvchi ikki marta bosib darsga kiradi: bitta salomlashish sahifasi → d
 
 - **Birinchi dars juda qisqa:** tanlangan daraja birinchi darsining eng oson 5 ta mashqi (`buildFirst`, `src/lib/exercises.ts`). Kirish sahifasi yo'q, yurak ketmaydi, XP esa to'liq beriladi va dars tugatilgan hisoblanadi.
 - Hali hech narsa o'rganmagan o'quvchi ilovani qayta ochsa ham, dars o'zi ochiladi. O'qituvchilarga, sinov havolasi yoki botning maxsus tugmasi bilan kirganlarga ochilmaydi.
-- **Kunning birinchi mashg'ulotidan keyin** seriya sahifasi chiqadi (`player/DayPage.tsx`): shu hafta kalendari va ertaga nima kutayotgani, ya'ni kattaroq bonus, uzunroq seriya va tezroq o'sadigan daraxt.
-- **Dars oxirida** "Keyingi dars" tugmasi bor. Sandiq chiqqan bo'lsa yoki yurak qolmagan bo'lsa, u ko'rinmaydi.
-- **Olinmagan kunlik bonus** birinchi sahifada Bo'taning gapi ostida turadi. Yangi o'quvchi uni birinchi darsdan keyin ko'radi.
+- **Kunning birinchi mashg'ulotidan keyin** seriya sahifasi chiqadi (`player/DayPage.tsx`): shu hafta kalendari va ertaga nima kutayotgani, ya'ni kattaroq bonus va uzunroq seriya.
+- **Dars oxirida** "Keyingi dars" tugmasi bor. Yurak qolmagan bo'lsa, u ko'rinmaydi.
+- **Olinmagan kunlik bonus** xaritaning tepasida, oltin tugmada turadi. Yangi o'quvchi uni birinchi darsdan keyin ko'radi.
 
 ### Tanishuv sahifalari
 
-Ilova uchta paytda orol ustida o'zini tanishtiradi (`src/components/tg/intro` papkasi, matnlar `texts.ts` faylida):
+Ilova uchta paytda shahar rasmi ustida o'zini tanishtiradi (`src/components/tg/intro` papkasi, matnlar `texts.ts` faylida):
 
-- **Birinchi kirish.** Bitta sahifa, tez ochilishi uchun 3D o'rniga rasmlar bilan. Ko'rilgani `users.welcomedAt` da saqlanadi, shuning uchun boshqa qurilmada takrorlanmaydi. Profildagi "Ilova bilan tanishuv" qatori to'rt sahifali to'liq tanishuvni 3D orol bilan ochadi.
+- **Birinchi kirish.** Bitta sahifa. Ko'rilgani `users.welcomedAt` da saqlanadi, shuning uchun boshqa qurilmada takrorlanmaydi. Profildagi "Ilova bilan tanishuv" qatori to'rt sahifali to'liq tanishuvni ochadi.
 - **Premium sotib olinganda.** Har bir yangi obuna uchun bir marta (`star_payments.isNew`), oylik avtomatik to'lovda chiqmaydi.
 - **Premium sovg'a qilinganda.** O'quvchi ilovani keyingi safar ochganda sovg'a qutisi tushib ochiladi, ichida kimdan ekani va tilak yoziladi (`premium_gifts` jadvali, ko'rilgani `seenAt` da).
 
-Harakat, tebranish va tovush vaqtlari bitta joyda: `src/components/tg/garden/celebration.ts`. Animatsiya kamaytirilgan, trafik tejaladigan yoki 3D ishlamaydigan telefonda o'rniga rasmlar chiqadi (`public/garden/hero-*.webp`, `gift*.webp`), tebranish esa qoladi.
+Harakat, tebranish va tovush vaqtlari bitta joyda: `src/components/tg/intro/celebration.ts`, rasmlar `public/intro` papkasida.
+
+2026-yil 29-dekabrda ilova soddalashdi: daraxt, QCOIN, market va sinflar jangi olib tashlandi. Undan oldin o'rgangan har bir o'quvchi buni 31-yanvargacha bir marta o'qiydi (`src/lib/appNews.ts`, `News.tsx`). Shundan keyin bu ikki faylni o'chirish mumkin.
 
 ### Do'stlarni taklif qilish
 
@@ -320,38 +322,28 @@ Havolasi orqali yangi o'quvchilarni olib kelgan o'quvchi sovg'a oladi, Bo'ta esa
 
 | Do'stlar | Sovg'a |
 | --- | --- |
-| 1 ta | 10 QCOIN (Premium emas, chunki u mock imtihonni ochib yuborardi) |
+| 1 ta | 1 ta "Muz qalqon" (Premium emas, chunki u mock imtihonni ochib yuborardi) |
 | 3 ta | 3 kunlik Premium |
 | har 7 ta | 1 haftalik Premium |
 
-Do'stning o'zi ham birinchi darsi yoki mashqidan keyin 10 QCOIN oladi. Buni bazaning o'zi beradi (`migrations/0027_invite_gifts.sql` dagi `welcome_coins` triggeri), shuning uchun son o'zgarsa, triggerni ham yangilash kerak.
+Do'stning o'zi ham birinchi darsi yoki mashqidan keyin "Muz qalqon" oladi. Buni bazaning o'zi beradi (`migrations/0032_simple.sql` dagi `welcome_shield` triggeri).
 
 - Sonlar `src/lib/referrals.ts`, qoidalar va xabar matni `src/lib/referralStore.ts` faylida. Kim kimni olib kelgani `referrals` jadvalida ("Start" bosilganda yoziladi, lekin hisob ochilgandagina sanaladi), sovg'aning o'zi `premium_gifts` jadvalida turadi.
 - Do'st hisobga o'tishi uchun botga taklif yoki profil havolasidan (QR koddan) kirib, ilovani birinchi marta ochishi kerak. Bir nechta do'stining havolasini bosgan bo'lsa, birinchisi hisoblanadi. Oldindan hisobi borlar, bloklanganlar va o'quvchining o'zi hisoblanmaydi.
 - Bitta sovg'a ikki marta berilmaydi. Premiumi bor o'quvchida sovg'a uning oxiriga qo'shiladi. Bir vaqtda bir nechta sovg'a chiqsa ham, bot bitta xabar yozadi.
 - Bot faqat uni ishga tushirgan o'quvchiga yoza oladi, qolganlar sovg'ani ilovada ko'radi. Soat 21:00 dan 8:00 gacha xabar tovushsiz keladi.
-- Do'sti yig'gan har 7 XP uchun taklif qilgan o'quvchi ham 1 XP oladi (1/7, ya'ni 14,29%), do'stning XP'si kamaymaydi. Buni bazaning o'zi hisoblaydi: `migrations/0019_friend_xp.sql` dagi trigger har kun uchun `friends` turidagi bitta qator yozadi. `migrations/0026_friend_xp_index.sql` dagi indeks tufayli u faqat do'stlarning shu kungi qatorlarini o'qiydi. Do'stning do'stidan XP kelmaydi. Bu XP reytingga qo'shiladi, kunlik maqsad, seriya va daraxtga esa qo'shilmaydi.
+- Do'sti yig'gan har 7 XP uchun taklif qilgan o'quvchi ham 1 XP oladi (1/7, ya'ni 14,29%), do'stning XP'si kamaymaydi. Buni bazaning o'zi hisoblaydi: `migrations/0019_friend_xp.sql` dagi trigger har kun uchun `friends` turidagi bitta qator yozadi. `migrations/0026_friend_xp_index.sql` dagi indeks tufayli u faqat do'stlarning shu kungi qatorlarini o'qiydi. Do'stning do'stidan XP kelmaydi. Bu XP reytingga qo'shiladi, kunlik maqsad va seriyaga esa qo'shilmaydi.
 - O'quvchi havolasini, do'stlarini va ulardan kelgan XP'ni "Do'stlarni taklif qilish" sahifasida ko'radi. Admin o'quvchining sahifasida nechta do'st olib kelgani va uni kim taklif qilganini ko'radi.
 
 ### Duel
 
-Ikki o'quvchi 7 kun davomida bellashadi: kim darslar va mashqlardan ko'proq XP yig'sa, o'sha 10 QCOIN yutadi. Sonlar `src/lib/duels.ts`, qoidalar va bot xabarlari `src/lib/duelStore.ts`, sahifalar `src/components/tg/duel` da.
+Ikki o'quvchi 7 kun davomida bellashadi: kim darslar va mashqlardan ko'proq XP yig'sa, o'sha "Muz qalqon" yutadi. Sonlar `src/lib/duels.ts`, qoidalar va bot xabarlari `src/lib/duelStore.ts`, sahifalar `src/components/tg/duel` da.
 
 - Do'st havola orqali (Qooduqda hali yo'q bo'lsa ham) yoki profilidagi "Duelga chaqirish" tugmasi bilan chaqiriladi. Havolani birinchi bo'lib qabul qilgan kishi raqib bo'ladi, yangi o'quvchi esa taklif qilingan do'st ham hisoblanadi.
 - Duel qabul qilingan paytda 0 : 0 dan boshlanadi. Bonus, hikoya, kanal va do'stlardan kelgan XP qo'shilmaydi, aks holda Premium bonusi bilan yutib ketardi. Hisobni bazaning o'zi yuritadi (`migrations/0025_duels.sql` dagi `duel_xp` triggeri).
-- G'olib kamida 300 XP yig'gan bo'lsa, QCOIN oladi, shunda bo'sh hisob bilan duel qilish foyda bermaydi. Durang bo'lsa, har biriga 5 tadan. QCOIN tikilmaydi va yutqazgandan hech narsa olinmaydi.
+- G'olib kamida 300 XP yig'gan bo'lsa, qalqon oladi, shunda bo'sh hisob bilan duel qilish foyda bermaydi. Durang bo'lsa, ikkalasi ham oladi. Hech narsa tikilmaydi va yutqazgandan hech narsa olinmaydi.
 - Bir vaqtda bitta duel. Taklif 3 kun amal qiladi, bir kunda ko'pi bilan 3 kishini chaqirish mumkin. Rad etgan o'quvchini o'sha odam 7 kun qayta chaqira olmaydi.
 - Bot taklif kelganda (bir kunda ko'pi bilan bitta), duel boshlanganda, oxirgi kuni va natija chiqqanda yozadi. `/stop` yozganlar hammasini faqat ilovada ko'radi. Duelni taymer yakunlaydi, o'quvchi ilovani undan oldin ochsa, o'sha paytda yakunlanadi.
-
-### Sinflar jangi
-
-Sinfdoshlar bitta sinfga yig'iladi va sinflar har hafta umumiy XP bo'yicha bellashadi. Sonlar `src/lib/classes.ts`, qoidalar va bot xabarlari `src/lib/classStore.ts`, sahifalar `src/components/tg/class` da.
-
-- Sinfni har kim ochishi mumkin (kuniga ko'pi bilan 3 ta). Nomini AI tekshiradi. AI javob bermasa, sinf ochiladi va adminlarga xabar boradi, admin mos kelmagan sinfni ro'yxatda bosib o'chiradi.
-- Sinfga havola orqali qo'shilinadi (`?start=c_<sinf>_<o'quvchi>`). Har kim o'z havolasini yuboradi, shuning uchun Qooduqqa birinchi marta kirgan sinfdosh uning taklif qilgan do'sti ham hisoblanadi.
-- Bitta o'quvchi bitta sinfda, bitta sinfda ko'pi bilan 50 o'quvchi. Eng oldin qo'shilgan o'quvchi sinf boshlig'i bo'ladi va boshqalarni chiqara oladi. U ketsa, bu vazifa keyingisiga o'tadi.
-- Faqat qo'shilgandan keyin dars va mashqlardan yig'ilgan XP hisoblanadi. Hisobni bazaning o'zi yuritadi (`migrations/0028_classes.sql` dagi `class_points` triggeri). Sinfdan chiqqan o'quvchining XP'si sinfda qoladi.
-- Haftada kamida 5 o'quvchisi dars qilgan sinf jangga kiradi. Dushanba kuni taymer o'tgan haftaning g'olibini topadi: sinfga kamida 300 XP olib kelgan har bir o'quvchi 20 QCOIN oladi va bot unga yozadi. Jangda bitta sinf bo'lsa, g'olib yo'q.
 
 ### Natija rasmi
 
@@ -365,33 +357,19 @@ O'quvchi natijasini rasm qilib Telegram hikoyasiga qo'yadi yoki do'stiga yuborad
 
 Tugatilmagan darsda har bir xato bitta yurak oladi, tanlangan darajadan pastdagi, o'tkazib yuborilgan darslarda ham. Yurak 4 soatda qaytadi, beshtasi 20 soatda (`src/lib/hearts.ts`). Haqiqatan tugatilgan darsni takrorlashda, mashqlar, kartalar va xatolar ustida ishlashda yurak ketmaydi, Premium bilan yuraklar cheksiz.
 
-### Hayot daraxti
+### Olib tashlangan narsalar
 
-- Hamma qoidalar bitta joyda: `src/lib/garden.ts` faylidagi `RULES` va `HARVEST`. Yangi dars yoki mashq daraxtga 1 ball, sinovdan o'tish 2 ball beradi, 24 ballda hosil pishadi. Hosil sotilgach, daraxt yana gullaydi.
-- Daraxt suv, o'g'it va dori bilan parvarish qilinadi. Qarovsiz qolsa so'lib boradi, lekin hech qachon butunlay o'lmaydi.
-- Har 10 ta mashg'ulotdan bittasi sandiq beradi (`RULES.chests.oneIn`), qaysi biri ekani har o'ntalikda o'zgaradi. Undan daraxtga eng kerakli mahsulot ko'proq chiqadi, QCOIN chiqmaydi. Suv tugab, daraxt qurib qolsa, keyingi mashg'ulot uni sug'oradi, shuning uchun o'qiyotgan o'quvchining daraxti sandiq kutib so'limaydi.
-- Olma daraxti hammaga, qolgan sakkiztasi Premium bilan. Premium tugasa, yana olma daraxti ko'rinadi: o'sish, ombor va QCOIN saqlanadi.
-- 3D fayllar `public/garden` papkasida (tekstura va modellar: Poly Haven va ambientCG, CC0), sahna `src/components/tg/garden/scene` papkasida. 3D ishlamaydigan yoki juda sekin telefonda uning o'rniga rasm ko'rinadi.
+Daraxt, QCOIN, market va sinflar jangi 2026-yil 29-dekabrdan beri yo'q. Ularning jadvallari (`gardens`, `chests`, `coin_events`, `collectibles`, `classes` va boshqalar) bazada o'zgarmagan holda turadi, shuning uchun ularni qaytarish mumkin: [docs/design/testing.md](docs/design/testing.md) oxiriga qarang.
 
-### QCOIN
-
-To'la savat olma 10 QCOIN, Premium daraxtlar savati 12 QCOIN. Hisob — `coin_events` jadvalidagi qatorlar yig'indisi: har bir tushum (hosil, yutilgan duel) va xarid alohida qator, balans boshqa joyda saqlanmaydi.
-
-### Kolleksiya
-
-Do'kon "Market" bo'limida, o'quvchining o'z buyumlari esa profildagi "Kolleksiyam" sahifasida ham turadi.
-
-- Buyumlar, narxlar va kimga sotilishi `src/lib/collectibles.ts` faylida, nomlari va matnlari `src/components/tg/collection/texts.ts` faylida.
-- Sotilgan buyumning `id` si va ranglarini o'zgartirmang: o'quvchilar kolleksiyasi ular bilan saqlanadi.
-- Boshqalar faqat egasi profiliga qo'ygan buyumlarni ko'radi. Izoh, narx va yashirilgan buyumlar serverdan chiqmaydi.
-- Rasmlar `public/collection` papkasida: `<buyum>-<rang>.webp`, kartochka uchun `-small`, yongan faralar `-lights`.
+- O'quvchilarning QCOIN'lari qalqonga almashtirildi: har 10 tasi uchun bittadan, qolgani ham to'liq sanaladi (`migrations/0032_simple.sql`).
+- Sotib olingan buyumlar egasida qoladi va profilidagi "Kolleksiyam" sahifasida ko'rinadi. Buyumi yo'q o'quvchida bu sahifa ham yo'q.
+- Buyumlar `src/lib/collectibles.ts` faylida, nomlari va matnlari `src/components/tg/collection/texts.ts` faylida, rasmlari `public/collection` papkasida.
 - Mashina rasmlari Wikimedia Commons fotolaridan tayyorlangan, mualliflar va litsenziyalar `src/components/tg/collection/credits.ts` faylida. CC BY-SA fotodan olingan rasm ham shu litsenziyada. Chevrolet va Dyson — o'z egalarining tovar belgilari.
 
 ### Profil
 
-- Boshqa o'quvchilar faqat ism, username, rasm, bio, hayot daraxti, mukofotlar, buyumlar va (Premium bilan) ko'rinishni ko'radi. Familiya va telefon serverdan chiqmaydi. Rasm, daraxt, mukofot va buyumlarni o'quvchi "Maxfiylik" bo'limida yashira oladi.
+- Boshqa o'quvchilar faqat ism, username, rasm, bio, mukofotlar, buyumlar va (Premium bilan) ko'rinishni ko'radi. Familiya va telefon serverdan chiqmaydi. Rasm, mukofot va buyumlarni o'quvchi "Maxfiylik" bo'limida yashira oladi.
 - "Mening profilim" sahifasida "Telegram profilim ko'rinsin" yoqilsa, profilni ochganlar Telegram profiliga ham o'ta oladi. U boshida o'chiq va yoqishdan oldin so'raladi, chunki bolalarga notanish odamlar yozishi mumkin. O'chiq bo'lsa, Telegram username'i serverdan chiqmaydi. Username har kirishda yangilanadi (`users.telegram`). Username'i yo'q odamga havola qilib bo'lmaydi.
-- Daraxt boshqalarga egasi ko'rgandek ko'rinadi: turi, bosqichi, savati va holati bilan. Unga qarash hech narsani o'zgartirmaydi (`seeTree`, `src/lib/gardenStore.ts`).
 - Ism va bioga havola, @username yoki telefon raqam yozib bo'lmaydi (`src/lib/profile.ts`). Baribir nomaqbul narsa paydo bo'lsa, admin panelda o'quvchi yonidagi tugma yuklangan rasm va bioni o'chiradi.
 - Belgi va emojilar ro'yxati `src/lib/symbols.ts` faylida, fon ranglari va naqshlar `src/lib/profile.ts` faylida, ularning tuslari `src/components/tg/profile/profile.css` faylida. Tanlangan `id` lar bazada saqlanadi, shuning uchun ularni o'zgartirmang.
 - Belgilarning o'zi `src/components/tg/profile/symbols.svg` faylida ([Phosphor Icons](https://phosphoricons.com), MIT). Matnlar `src/components/tg/profile/texts.ts` faylida.
@@ -402,8 +380,8 @@ Do'kon "Market" bo'limida, o'quvchining o'z buyumlari esa profildagi "Kolleksiya
 ### Username'lar
 
 - Qoidalar `src/lib/usernames.ts` faylida: 6 tadan 32 tagacha belgi, 4 va 5 belgililarini faqat Premium obunachilar oladi. Bu nomlarning Telegram username'iga aloqasi yo'q: begona odam bolani Telegramdan topa olmasligi uchun o'zining Telegram username'ini, telefon raqamni va haqoratli so'zlarni olib bo'lmaydi.
-- Birinchisi bepul va uni almashtirish mumkin. Qo'shimchalari (jami 5 tagacha) Premium obunachilarga QCOIN evaziga sotiladi, narxini admin belgilaydi. Premium tugasa ham ular o'quvchida qoladi.
-- Admin maxsus nom yaratib, uni o'z narxida sotuvga qo'yishi mumkin. Har biri bitta: birinchi olgan o'quvchiniki bo'ladi. Admin o'quvchidan sotib olingan nomni qaytarib olsa, QCOIN ham qaytadi.
+- Har kimda bitta bepul username bo'ladi, uni almashtirish mumkin. Ilgari qo'shimcha username olganlarda ular qoladi, qaysi biri ko'rinishini o'zi tanlaydi.
+- Admin istalgan nomni hech kim ololmaydigan qilib saqlab qo'yishi, uni yana bo'shatishi va o'quvchining username'ini olib tashlashi mumkin.
 - O'quvchilar bir-birini "Reyting" sahifasida username'ning birinchi ikki harfidan boshlab qidiradi.
 
 ### O'qituvchilar va yopiq testlar
@@ -418,7 +396,7 @@ Bosh admin istalgan o'quvchini **Boshqaruv** → o'quvchi sahifasidagi "O'qituvc
 
 ### Video darslar va Premium kanal
 
-Asosiy sahifadagi "Video darslar" qatori faqat Premium o'quvchilarga ochiladi va yopiq Telegram kanalga olib boradi. Havola faqat bazada turadi (`meta` jadvali, `videoChannel`), uni admin **Boshqaruv** → **Video darslar** sahifasida o'zgartiradi. Repozitoriy ochiq, shuning uchun havolani kodga yozmang.
+"Mashqlar" bo'limidagi "Video darslar" qatori faqat Premium o'quvchilarga ochiladi va yopiq Telegram kanalga olib boradi. Havola faqat bazada turadi (`meta` jadvali, `videoChannel`), uni admin **Boshqaruv** → **Video darslar** sahifasida o'zgartiradi. Repozitoriy ochiq, shuning uchun havolani kodga yozmang.
 
 - Bot kanalni kuzatishi uchun u yerda administrator bo'lishi va foydalanuvchilarni bloklash (Ban users) huquqini olishi kerak. Keyin admin shu sahifada "Kanalni ulash" tugmasini bosadi va bot yuborgan tugma bilan kanalni tanlaydi. Ochiq kanalni ulab bo'lmaydi.
 - Premiumi yo'q odam havola bilan kirsa, bot uni darrov chiqaradi. Premium tugasa, 10 daqiqa ichida chiqaradi, Stars bilan to'langan obunada esa bir kun kutadi, chunki Telegram pulni kechikib olishi mumkin. Hech kim bloklanmaydi: Premium yangilansa, o'sha havola yana ishlaydi. Adminlar va o'qituvchilar chiqarilmaydi.
@@ -434,7 +412,7 @@ Asosiy sahifadagi "Video darslar" qatori faqat Premium o'quvchilarga ochiladi va
   npx wrangler d1 execute qooduq-db --remote --command "UPDATE users SET role = 'admin', isOwner = 1 WHERE id = 'tg-<Telegram ID>'"
   ```
 
-- Admin bo'lgan Telegram hisobi o'quvchi bo'lib ham qoladi: darslari, daraxti va reytingdagi o'rni saqlanadi.
+- Admin bo'lgan Telegram hisobi o'quvchi bo'lib ham qoladi: darslari va reytingdagi o'rni saqlanadi.
 
 ### Premium (Telegram Stars)
 
@@ -488,7 +466,7 @@ Matnlar `src/lib/ielts` da, audiolar `public/ielts` da. Matn o'zgarsa: `uv run s
 
 ## 🧪 Test nusxa (`/test`)
 
-Qooduq ilovasining daraxt, QCOIN va marketsiz nusxasi: asosiy sahifada darrov xarita ochiladi. Telegram, server va baza kerak emas (`src/components/test/server.ts`), hisob va reyting o'ylab topilgan. Haqiqiy ilovaga (`/tg`) ta'sir qilmaydi. Kerak bo'lmasa, `src/app/test` va `src/components/test` ni o'chirish kifoya.
+Qooduq ilovasining Telegramsiz ochiladigan nusxasi: xarita, mashqlar, reyting va profil haqiqiysining o'zi. Telegram, server va baza kerak emas (`src/components/test/server.ts`), hisob va reyting o'ylab topilgan. Haqiqiy ilovaga (`/tg`) ta'sir qilmaydi. Kerak bo'lmasa, `src/app/test` va `src/components/test` ni o'chirish kifoya.
 
 ---
 

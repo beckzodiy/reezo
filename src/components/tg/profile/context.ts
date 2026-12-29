@@ -1,11 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { Card } from "@/lib/cards";
-import type { MyClass } from "@/lib/classes";
 import type { DuelState } from "@/lib/duels";
 import type { MyProfile, ProfileChanges } from "@/lib/profile";
 import type { Session } from "@/lib/sessions";
 import type { TestDetails, TestDraft, TestResult } from "@/lib/tests";
-import type { UsernameOffer, UsernameShop } from "@/lib/usernames";
+import type { OwnUsername } from "@/lib/usernames";
 import type { Shown } from "../collection/ItemPanel";
 import type { Collection } from "../collection/useCollection";
 import type { BuyPremium, GameState, View } from "../types";
@@ -19,7 +18,6 @@ export type Screen =
         | "edit"
         | "look"
         | "premium"
-        | "coins"
         | "invite"
         | "awards"
         | "things"
@@ -32,6 +30,7 @@ export type Screen =
         | "qr"
         | "search"
         | "usernames"
+        | "username"
         | "find"
         | "admin"
         | "adminNames"
@@ -42,14 +41,10 @@ export type Screen =
         | "tests"
         | "mockWorks";
     }
-  /** Takes or changes the free username, or buys another one: any, or a special one that is offered */
-  | { name: "username"; for: "free" | "extra" | UsernameOffer }
   /** An account as admins see it */
   | { name: "account"; id: string }
   /** The duel with a friend. `call` is the id of an invitation whose link was opened */
   | { name: "duel"; call?: string }
-  /** The own class. `join` is the id of another one whose link was opened */
-  | { name: "class"; join?: string }
   /** A picture with a result, to share */
   | { name: "card"; cards: Card[] }
   /** Another student */
@@ -80,11 +75,11 @@ export interface ProfileActions {
   sessions: Session[] | null;
   loadSessions: () => Promise<void>;
   endOtherSessions: () => Promise<void>;
-  /** The own usernames and what can be bought. Null until it is loaded */
-  shop: UsernameShop | null;
-  loadShop: () => Promise<void>;
+  /** The own usernames. Null until they are loaded */
+  usernames: OwnUsername[] | null;
+  loadUsernames: () => Promise<void>;
   /** Sends what /api/usernames can do. Resolves to whether it is done. */
-  changeUsernames: (body: { action: "take" | "main" | "drop" | "buy"; name?: string; price?: number; requestId?: string }) => Promise<boolean>;
+  changeUsernames: (body: { action: "take" | "main" | "drop"; name?: string }) => Promise<boolean>;
 }
 
 /** What the profile and its screens share */
@@ -98,8 +93,7 @@ export interface ProfileApp extends ProfileActions {
   open: (screen: Screen) => void;
   /** Fetches the XP and everything else about the own progress again */
   refreshGame: () => Promise<unknown>;
-  setDuels: (reply: { duels: DuelState; coins: number }) => void;
-  setMyClass: (myClass: MyClass | null) => void;
+  setDuels: (reply: { duels: DuelState; shields: number }) => void;
   /** Opens the next lesson */
   study: () => void;
   /** Goes to the profile and opens the floating panel there. Without Premium it opens the screen of Premium. */
@@ -107,8 +101,6 @@ export interface ProfileApp extends ProfileActions {
   /** Asks where a new profile picture should come from */
   choosePhoto: () => void;
   openThing: (shown: Shown) => void;
-  /** What lies over all screens. An introduction needs the only 3D garden for itself */
-  over: "intro" | "panel" | null;
   /** Opens the introduction to the app again */
   showWelcome: () => void;
   /** Opens the question how much English the student knows */

@@ -30,6 +30,28 @@
   mask-image: linear-gradient(#000 calc(var(--tg-top) + 1rem), rgba(0, 0, 0, 0.9) calc(100% - 3.25rem), transparent);
 }
 .tg-map-bar button, .tg-map-bar .tg-float-card { pointer-events: auto; }
+/* What scrolls under the buttons fades, so that no words lie behind words */
+.tg-map-bar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * (var(--tg-top) + 0.625rem)) calc(50% - 50vw) -2.25rem;
+  background: var(--tg-page);
+  -webkit-mask-image: linear-gradient(#000 calc(var(--tg-top) + 1rem), rgba(0, 0, 0, 0.9) calc(100% - 3.25rem), transparent);
+  mask-image: linear-gradient(#000 calc(var(--tg-top) + 1rem), rgba(0, 0, 0, 0.9) calc(100% - 3.25rem), transparent);
+}
+.tg-map-bar button, .tg-map-bar .tg-float-card { pointer-events: auto; }
+/* Hangs under the buttons, so that nothing moves when it is gone */
+.tg-map-bonus {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 50%;
+  padding: 0 1.25rem;
+  border-radius: 1.375rem;
+  box-shadow: var(--tg-shadow-high);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
 .tg-map-unit {
   --ground: #a5c97a;
   position: relative;

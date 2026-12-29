@@ -8,9 +8,10 @@ import { findPlace } from "@/lib/coursePlace";
 import { useDeviceSettings } from "@/lib/deviceSettings";
 import type { Intro } from "@/lib/gifts";
 import type { MockState } from "@/lib/mock";
-import { readClassParam } from "@/lib/classes";
 import { DUEL_PARAM } from "@/lib/duels";
 import { useTapVibration, vibrate } from "@/lib/haptics";
+import { savesData } from "@/lib/phone";
+import { getBonusXp } from "@/lib/premium";
 import { PROFILE_PARAM, type MyProfile } from "@/lib/profile";
 import { EXAM, SKILL_NAMES } from "@/lib/skills";
 import { playEffect } from "@/lib/sound";
@@ -18,18 +19,14 @@ import { SUPPORT_LINK } from "@/lib/support";
 import type { StartPage } from "@/lib/botApi";
 import { TEST_PARAM } from "@/lib/tests";
 import { getStartParam, getWebApp, openTelegramLink, supports, useBackButton } from "@/lib/telegramWebApp";
-import CollectionView from "@/components/tg/CollectionView";
 import ItemPanel, { type Shown } from "@/components/tg/collection/ItemPanel";
 import { useCollection } from "@/components/tg/collection/useCollection";
 import CoursePlayer from "@/components/tg/CoursePlayer";
-import ChestOverlay from "@/components/tg/garden/ChestOverlay";
-import { preloadGarden } from "@/components/tg/garden/GardenCanvas";
+import ExercisesView from "@/components/tg/ExercisesView";
 import { BuyPremiumButton, HeartsPanel } from "@/components/tg/Hearts";
-import HomeView from "@/components/tg/HomeView";
-import Apology from "@/components/tg/intro/Apology";
-import Introduction from "@/components/tg/intro/Introduction";
+import IntroOverlay from "@/components/tg/intro/IntroOverlay";
 import LevelQuestion from "@/components/tg/intro/LevelQuestion";
-import { savesData } from "@/components/tg/intro/tries";
+import News from "@/components/tg/intro/News";
 import StorySheet from "@/components/tg/home/StorySheet";
 import StreakSheet from "@/components/tg/home/StreakSheet";
 import { H } from "@/components/tg/home/texts";
@@ -57,7 +54,6 @@ import RewardOverlay from "@/components/tg/RewardOverlay";
 import Sheet from "@/components/tg/Sheet";
 import { LaterMockPage, LaterMockPlayer, LaterPage, LaterPlayer, preloadSkills } from "@/components/tg/skills/Later";
 import TabBar from "@/components/tg/TabBar";
-import TreeView from "@/components/tg/TreeView";
 import { ErrorState, Loader } from "@/components/tg/ui";
 import { request, toMessage, useApi } from "@/components/tg/useApi";
 import { useGame } from "@/components/tg/useGame";
@@ -79,7 +75,7 @@ type Playing =
   /** The IELTS mock exam. Nothing at all may disturb it */
   | { kind: "mock"; goal: MockGoal; state: MockState };
 
-const OVERLAYS: readonly string[] = ["course", "lessons", "cards", "film", ...SKILL_NAMES, EXAM, "practice"] satisfies Overlay[];
+const OVERLAYS: readonly string[] = ["lessons", "cards", "film", ...SKILL_NAMES, EXAM, "practice"] satisfies Overlay[];
 const isOverlay = (view: View): view is Overlay => OVERLAYS.includes(view);
 
 const toFirstLesson = (game: GameState): Playing => ({
@@ -96,7 +92,7 @@ export default function TelegramMiniApp() {
   /** Null until the SDK of Telegram is there */
   const [telegramTheme, setTelegramTheme] = useState<"light" | "dark" | null>(null);
   const [videos, setVideos] = useState<TgLesson[]>([]);
-  const [tab, setTab] = useState<Tab>("home");
+  const [tab, setTab] = useState<Tab>("map");
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   /** What has slid in over all that, the last one on top */
   const [screens, setScreens] = useState<OpenScreen[]>([]);
@@ -110,9 +106,7 @@ export default function TelegramMiniApp() {
   /** The video that is open */
   const [lessonId, setLessonId] = useState<string | null>(null);
   const [playing, setPlaying] = useState<Playing | null>(null);
-  const [dialog, setDialog] = useState<"hearts" | "streak" | "chest" | "story" | null>(null);
-  /** Chests before the lesson. A new one is shown when the lesson closes */
-  const chestsBefore = useRef(0);
+  const [dialog, setDialog] = useState<"hearts" | "streak" | "story" | null>(null);
   /** Whoever has learned nothing yet gets into the first lesson by itself, unless something else was to be opened */
   const opensFirstLesson = useRef(false);
   /** An introduction that the student wants to see again */
@@ -130,8 +124,8 @@ export default function TelegramMiniApp() {
     setToast({ text, isError });
     if (isError) vibrate("error");
   }, []);
-  const { me, setProfile, actions } = useProfile(send, say, progress.setCoins);
-  const collection = useCollection(send, token !== null, progress.addPurchase);
+  const { me, setProfile, actions } = useProfile(send, say);
+  const collection = useCollection(send, token !== null && !!game?.hasThings);
   useTapVibration();
 
   const open = useCallback((screen: Screen) => {
@@ -172,15 +166,13 @@ export default function TelegramMiniApp() {
       } else if (param?.startsWith(DUEL_PARAM)) {
         open({ name: "duel", call: param.slice(DUEL_PARAM.length) });
       }
-      const linkedClass = readClassParam(param);
-      if (linkedClass) open({ name: "class", join: linkedClass.id });
       // A button under a message of the bot, see appButton in botApi.ts
       const asked = new URLSearchParams(window.location.search).get("page") as StartPage | null;
-      if (asked === "premium" || asked === "duel" || asked === "class") open({ name: asked });
+      if (asked === "premium" || asked === "duel") open({ name: asked });
       if (asked === "mockWorks" && profile.canTeach) open({ name: "mockWorks" });
       // Whoever has closed the app in the middle of the exam has to be back in a minute
       if (asked === "mock" || hasOpenMock()) setOverlay(EXAM);
-      const isLed = !!asked || hasOpenMock() || !!param?.startsWith(TEST_PARAM) || !!param?.startsWith(DUEL_PARAM) || !!linkedClass || lessons.some(({ id }) => id === param);
+      const isLed = !!asked || hasOpenMock() || !!param?.startsWith(TEST_PARAM) || !!param?.startsWith(DUEL_PARAM) || lessons.some(({ id }) => id === param);
       opensFirstLesson.current = !isLed && !profile.canTeach && isNewcomer(state);
       // Otherwise it comes after the question for the level
       if (opensFirstLesson.current && !state.intro && state.level !== null) setPlaying(toFirstLesson(state));
@@ -245,19 +237,17 @@ export default function TelegramMiniApp() {
   // The ranking and the profile need these at once, so they are loaded before
   useEffect(() => void fetch(SYMBOLS).catch(() => {}), []);
 
-  // The garden and the exercises are big, so they are loaded before somebody opens them, unless the phone saves data. A new
-  // student does not need them yet, and the first lesson must not wait for them
-  const species = game?.garden.species;
+  // The exercises are big, so they are loaded before somebody opens them, unless the phone saves data. A new student does not
+  // need them yet, and the first lesson must not wait for them
   const isNew = !game || isNewcomer(game);
   useEffect(() => {
-    if (!species || isNew || savesData()) return;
+    if (isNew || savesData()) return;
     const timer = setTimeout(() => {
       preloadTiles();
       preloadSkills().catch(() => {});
-      preloadGarden(species).catch(() => {});
     }, 2000);
     return () => clearTimeout(timer);
-  }, [species, isNew]);
+  }, [isNew]);
 
   // Videos are only for students with Premium
   const lessons = game?.premiumUntil ? videos : [];
@@ -279,7 +269,7 @@ export default function TelegramMiniApp() {
   const navigate = (view: View) => {
     setShown(null);
     setDialog(null);
-    if (view === "premium" || view === "coins" || view === "invite" || view === "duel" || view === "class") return open({ name: view });
+    if (view === "premium" || view === "invite" || view === "duel") return open({ name: view });
     setLessonId(null);
     setScreens([]);
     setPanel(null);
@@ -311,15 +301,15 @@ export default function TelegramMiniApp() {
     return () => clearInterval(timer);
   }, [hearts]);
 
-  // Rewards that are new are celebrated as soon as nothing else is open. In the garden the basket flies away first
+  // Rewards that are new are celebrated as soon as nothing else is open
   const newRewards = game ? getNewRewards(game) : [];
   const hasNews = newRewards.length > 0 && !hasIntro && !playing && !dialog && !shown && !choosesPhoto && !panel && !isCovered;
   const [celebrates, setCelebrates] = useState(false);
   useEffect(() => {
     if (!hasNews) return setCelebrates(false);
-    const timer = setTimeout(() => setCelebrates(true), tab === "tree" ? 3500 : 500);
+    const timer = setTimeout(() => setCelebrates(true), 500);
     return () => clearTimeout(timer);
-  }, [hasNews, tab]);
+  }, [hasNews]);
 
   const buyPremium = async (): Promise<string | null> => {
     try {
@@ -332,14 +322,20 @@ export default function TelegramMiniApp() {
     }
   };
 
-  const closeIntro = (wasSeen = true) => {
+  const closeIntro = () => {
     if (replay) setReplay(null);
-    else if (intro) void (wasSeen ? progress.closeIntro(intro) : progress.dropIntro(intro));
+    else if (intro) void progress.closeIntro(intro);
   };
 
-  const claimBonus = async () => {
-    await progress.claimBonus();
-    playEffect("xp");
+  /** On the map the button is gone then, so a message tells what it has brought */
+  const claimBonus = async (tells: boolean) => {
+    try {
+      const { bonusXp, streak, premiumUntil } = await progress.claimBonus();
+      playEffect("xp");
+      if (tells) say(H.bonus.taken(bonusXp, getBonusXp(streak + 1, premiumUntil !== null)));
+    } catch (problem) {
+      say(toMessage(problem), true);
+    }
   };
 
   const claimChannel = async () => {
@@ -353,16 +349,7 @@ export default function TelegramMiniApp() {
     setVideos((all) => all.map((l) => (l.id === id ? { ...l, isCompleted: completed } : l)));
     if (!completed) return;
     vibrate("medium");
-    const chests = game?.garden.chests ?? 0;
-    progress.refresh().then(
-      (state) => state.garden.chests > chests && setDialog("chest"),
-      () => {} // the progress is saved, XP will show next time
-    );
-  };
-
-  const play = (next: Playing) => {
-    chestsBefore.current = game?.garden.chests ?? 0;
-    setPlaying(next);
+    progress.refresh().catch(() => {}); // the progress is saved, XP will show next time
   };
 
   const openLesson = (id: string) => {
@@ -371,13 +358,10 @@ export default function TelegramMiniApp() {
     const isFirst = isNewcomer(game) && findPlace(game).current?.id === id;
     // Only a lesson that was really finished is free. One below the chosen level that was skipped costs hearts
     if (!isRepeat && !isFirst && hearts?.left === 0) setDialog("hearts");
-    else play({ kind: "lesson", lesson: COURSE_LESSONS.find((l) => l.id === id)!, isRepeat, isFirst });
+    else setPlaying({ kind: "lesson", lesson: COURSE_LESSONS.find((l) => l.id === id)!, isRepeat, isFirst });
   };
 
-  const closePlayer = () => {
-    setPlaying(null);
-    if (game && game.garden.chests > chestsBefore.current) setDialog("chest");
-  };
+  const closePlayer = () => setPlaying(null);
 
   const nextLesson = game && getNextLesson(game, lessons).inCourse;
   // Opens the next lesson
@@ -386,12 +370,11 @@ export default function TelegramMiniApp() {
     const { inCourse, video } = getNextLesson(game, lessons);
     if (inCourse) openLesson(inCourse.id);
     else if (video) setLessonId(video.id);
-    else navigate("course"); // everything is done, but it can be repeated
+    else navigate("map"); // everything is done, but it can be repeated
   };
 
   let content: React.ReactNode;
   // These cover the whole screen
-  let isGarden = false;
   let isProfile = false;
   let isMap = false;
   if (status === "error")
@@ -410,22 +393,6 @@ export default function TelegramMiniApp() {
         onComplete={setCompleted}
       />
     );
-  else if (overlay === "course") {
-    isMap = true;
-    content = (
-      <MissionMap
-        // Opens at the new place when the student changes the level there
-        key={game.startLevel}
-        place={game}
-        hearts={hearts}
-        isCovered={dialog !== null || hasNews}
-        onOpen={openLesson}
-        onShowHearts={() => setDialog("hearts")}
-        onAskLevel={() => setLevelAnswer("asked")}
-        onBack={goBack}
-      />
-    );
-  }
   else if (overlay === "lessons")
     content = <LessonsView load={send} lessons={lessons} onOpen={setLessonId} onBack={goBack} />;
   else if (overlay === EXAM)
@@ -433,7 +400,7 @@ export default function TelegramMiniApp() {
       <LaterMockPage
         send={send}
         isCovered={isCovered}
-        onStart={(goal, state) => play({ kind: "mock", goal, state })}
+        onStart={(goal, state) => setPlaying({ kind: "mock", goal, state })}
         onPractice={() => setOverlay("practice")}
         onInvite={() => navigate("invite")}
         onPremium={() => navigate("premium")}
@@ -442,7 +409,7 @@ export default function TelegramMiniApp() {
       />
     );
   else if (overlay)
-    content = <LaterPage skill={overlay} game={game} onOpen={(id) => play({ kind: "exercise", id })} onBack={goBack} />;
+    content = <LaterPage skill={overlay} game={game} onOpen={(id) => setPlaying({ kind: "exercise", id })} onBack={goBack} />;
   else if (tab === "rating")
     content = (
       <RatingView
@@ -453,42 +420,38 @@ export default function TelegramMiniApp() {
         onShare={(card) => open({ name: "card", cards: [card] })}
       />
     );
-  else if (tab === "tree") {
-    isGarden = true;
-    // There is only one garden, and the introduction needs it
-    content = !hasIntro && (
-      <TreeView
-        game={game}
-        isCovered={dialog !== null || celebrates || isCovered}
-        onAct={progress.actInGarden}
-        onRefresh={() => void progress.refreshGarden().catch(() => {})}
-        onStudy={study}
-        onClaimBonus={claimBonus}
-        onOpenChest={() => setDialog("chest")}
-        onNavigate={navigate}
-      />
-    );
-  }
-  else if (tab === "collection")
-    content = <CollectionView game={game} collection={collection} onOpen={setShown} onCoins={() => navigate("coins")} />;
   else if (tab === "profile") {
     isProfile = true;
     content = <ProfileView panel={panel} onClosePanel={() => setPanel(null)} />;
+  } else if (tab === "map") {
+    isMap = true;
+    content = (
+      <MissionMap
+        // Opens at the new place when the student changes the level there
+        key={game.startLevel}
+        game={game}
+        hearts={hearts}
+        isCovered={dialog !== null || hasNews || hasIntro}
+        onOpen={openLesson}
+        onShowHearts={() => setDialog("hearts")}
+        onShowStreak={() => setDialog("streak")}
+        onBonus={() => claimBonus(true)}
+        onAskLevel={() => setLevelAnswer("asked")}
+      />
+    );
   } else
     content = (
-      <HomeView
+      <ExercisesView
         me={me}
         game={game}
         hearts={hearts}
         lessons={lessons}
-        onStudy={study}
-        onPractice={() => play({ kind: "mistakes" })}
-        onBonus={() => claimBonus().catch((problem) => say(toMessage(problem), true))}
+        onPractice={() => setPlaying({ kind: "mistakes" })}
+        onBonus={() => claimBonus(false)}
         onChannel={claimChannel}
         onShowGoal={() => open({ name: "goal" })}
         onShowStreak={() => setDialog("streak")}
         onShowHearts={() => setDialog("hearts")}
-        onShowChest={() => setDialog("chest")}
         onShowStory={() => setDialog("story")}
         onNavigate={navigate}
       />
@@ -505,12 +468,10 @@ export default function TelegramMiniApp() {
       open,
       refreshGame: progress.refresh,
       setDuels: progress.setDuels,
-      setMyClass: progress.setMyClass,
       study,
       openPanel,
       choosePhoto: () => setChoosesPhoto(true),
       openThing: setShown,
-      over: hasIntro ? "intro" : shown || choosesPhoto ? "panel" : null,
       navigate,
       buyPremium,
       showWelcome: () => setReplay({ kind: "welcome" }),
@@ -560,46 +521,34 @@ export default function TelegramMiniApp() {
         ) : (
           <ProfileProvider value={profileApp}>
             <div ref={page} className="pf-under" data-covered={isCovered || undefined}>
-              {isGarden || isProfile || isMap ? content : <main className="tg-main mx-auto max-w-xl px-4">{content}</main>}
+              {isProfile || isMap ? content : <main className="tg-main mx-auto max-w-xl px-4">{content}</main>}
 
               {/* Keeps scrolled content from showing under Telegram's buttons in full screen */}
               {!isProfile && <div aria-hidden className="tg-edge tg-edge-top z-40" />}
               {overlay !== EXAM && <TabBar active={tab} onSelect={navigate} />}
               {/* Nothing moves beside a video */}
-              {game?.isNewYear && !lesson && <NewYear hasLights={!isGarden && !isProfile && !isMap} />}
+              {game?.isNewYear && !lesson && <NewYear hasLights={!isProfile && !isMap} />}
             </div>
             {profileApp && <Screens screens={screens} onClose={closeScreen} />}
             <AnimatePresence>
               {choosesPhoto && profileApp && <PhotoSheet onClose={() => setChoosesPhoto(false)} />}
             </AnimatePresence>
             <AnimatePresence>
-              {shown && me && game && (
+              {shown && me && (
                 <ItemPanel
                   key="item"
                   shown={shown}
-                  coins={game.coins}
-                  isPremium={!!game.premiumUntil}
                   me={me}
                   collection={collection}
-                  onShow={setShown}
                   onClose={() => setShown(null)}
-                  onNavigate={navigate}
                 />
               )}
             </AnimatePresence>
-            {dialog === "chest" && game && (
-              <ChestOverlay
-                garden={game.garden}
-                onOpen={() => progress.actInGarden({ action: "openChest" })}
-                onTree={isGarden ? undefined : () => navigate("tree")}
-                onClose={() => setDialog(null)}
-              />
-            )}
             {dialog === "streak" && game && (
               <StreakSheet
                 game={game}
-                onBuyShield={progress.buyShield}
-                onCoins={() => navigate("coins")}
+                onInvite={() => navigate("invite")}
+                onDuel={() => navigate("duel")}
                 onShare={() => {
                   setDialog(null);
                   open({ name: "card", cards: [{ kind: "streak", days: game.streak, xp: game.xp }] });
@@ -677,18 +626,19 @@ export default function TelegramMiniApp() {
           </motion.div>
         )}
       </AnimatePresence>
-      {intro?.kind === "sorry" && <Apology {...intro} onClose={() => closeIntro()} />}
-      {intro && intro.kind !== "sorry" && game && (
-        <Introduction
-          key={intro.kind === "gift" ? intro.id : intro.kind}
-          intro={intro}
-          isAgain={replay !== null}
-          species={game.garden.species}
-          until={game.premiumUntil}
-          onClose={closeIntro}
-          onFail={() => closeIntro(false)}
-        />
-      )}
+      {game &&
+        intro &&
+        (intro.kind === "news" ? (
+          <News shields={intro.shields} hasThings={game.hasThings} onClose={closeIntro} />
+        ) : (
+          <IntroOverlay
+            key={intro.kind === "gift" ? intro.id : intro.kind}
+            intro={intro}
+            isAgain={replay !== null}
+            until={game.premiumUntil}
+            onClose={closeIntro}
+          />
+        ))}
     </MotionConfig>
   );
   return <NewYearProvider value={game?.isNewYear ?? false}>{app}</NewYearProvider>;

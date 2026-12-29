@@ -5,8 +5,6 @@ import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "framer-
 import { A } from "@/components/admin/texts";
 import { useBackButton, useSwipeLock } from "@/lib/telegramWebApp";
 import { AccountScreen, AdminNamesScreen, AdminNewYearScreen, AdminScreen, AdminSendScreen, AdminStoriesScreen, AdminVideosScreen } from "./AdminScreens";
-import ClassScreen from "../class/ClassScreen";
-import { C } from "../class/texts";
 import DuelScreen from "../duel/DuelScreen";
 import CardScreen from "../share/CardScreen";
 import { K } from "../share/texts";
@@ -34,7 +32,6 @@ import { P } from "./texts";
 import ThingsScreen from "./ThingsScreen";
 import UsernameScreen from "./UsernameScreen";
 import UsernamesScreen from "./UsernamesScreen";
-import WalletScreen from "./WalletScreen";
 
 export type OpenScreen = Screen & { key: number };
 
@@ -56,7 +53,6 @@ const LABELS: Record<Screen["name"], string> = {
   edit: P.editing.title,
   look: P.look.title,
   premium: P.premium.title,
-  coins: P.wallet.title,
   invite: P.invite.title,
   awards: P.awards.title,
   things: P.things.title,
@@ -87,7 +83,6 @@ const LABELS: Record<Screen["name"], string> = {
   account: A.account.title,
   student: P.student.title,
   duel: D.title,
-  class: C.title,
   card: K.title,
   crop: P.photo.crop,
 };
@@ -102,8 +97,6 @@ function drawScreen(screen: Screen): ReactNode {
       return <LookScreen />;
     case "premium":
       return <PremiumScreen />;
-    case "coins":
-      return <WalletScreen />;
     case "invite":
       return <InviteScreen />;
     case "awards":
@@ -129,7 +122,7 @@ function drawScreen(screen: Screen): ReactNode {
     case "usernames":
       return <UsernamesScreen />;
     case "username":
-      return <UsernameScreen for={screen.for} />;
+      return <UsernameScreen />;
     case "find":
       return <FindScreen />;
     case "admin":
@@ -164,8 +157,6 @@ function drawScreen(screen: Screen): ReactNode {
       return <StudentScreen publicId={screen.publicId} />;
     case "card":
       return <CardScreen cards={screen.cards} />;
-    case "class":
-      return <ClassScreen join={screen.join} />;
     case "duel":
       return <DuelScreen call={screen.call} />;
     case "crop":

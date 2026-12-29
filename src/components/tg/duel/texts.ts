@@ -1,5 +1,6 @@
 // All texts about duels in one place, so that another language only needs another copy of this list.
-import { CALL_DAYS, DUEL_DAYS, DUEL_LEAST, DUEL_PRIZE } from "@/lib/duels";
+import { CALL_DAYS, DUEL_DAYS, DUEL_LEAST } from "@/lib/duels";
+import { SHIELD_NAME } from "@/lib/streak";
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -8,7 +9,6 @@ export const D = {
   me: "Siz",
   open: "Do'st bilan duel",
   openText: `${DUEL_DAYS} kunda kim ko'proq XP yig'adi?`,
-  prize: `+${DUEL_PRIZE} QCOIN`,
 
   /** How much time is left */
   left: (ms: number) => {
@@ -27,8 +27,8 @@ export const D = {
   won: "Siz yutdingiz!",
   lost: (name: string) => `Bu safar ${name} oldinda bo'ldi`,
   drawn: "Durang!",
-  got: (coins: number) => `+${coins} QCOIN hamyoningizda`,
-  noPrize: `QCOIN uchun kamida ${DUEL_LEAST} XP kerak edi`,
+  got: `Sovg'angiz: ${SHIELD_NAME}. U seriyangizni bir kun saqlab qoladi`,
+  noPrize: `Sovg'a uchun kamida ${DUEL_LEAST} XP kerak edi`,
   lostText: "Keyingi hafta albatta yutasiz. Revansh qilamizmi?",
   again: "Revansh",
   close: "Yopish",
@@ -55,8 +55,8 @@ export const D = {
   rules: "Qoidalar",
   learning: "Faqat darslar va mashqlar hisoblanadi",
   learningText: "Bonus, hikoya, kanal va do'stlardan kelgan XP qo'shilmaydi",
-  reward: `G'olibga ${DUEL_PRIZE} QCOIN`,
-  rewardText: `Kamida ${DUEL_LEAST} XP yig'gan bo'lsa. Durang bo'lsa, har biringizga ${DUEL_PRIZE / 2} tadan`,
+  reward: `G'olibga ${SHIELD_NAME}`,
+  rewardText: `Kamida ${DUEL_LEAST} XP yig'gan bo'lsa. Durang bo'lsa, ikkalangizga ham`,
   time: `Qabul qilingan paytdan roppa-rosa ${DUEL_DAYS} kun`,
   timeText: `Bir vaqtda bitta duel. Taklif ${CALL_DAYS} kun amal qiladi`,
 
@@ -64,6 +64,6 @@ export const D = {
   call: "Duelga chaqirish",
   running: "Duelingiz ketyapti",
   ask: (name: string) => `${name} bilan duel`,
-  askText: `${DUEL_DAYS} kunda kim ko'proq dars qilsa, o'sha ${DUEL_PRIZE} QCOIN yutadi. Duel taklif qabul qilingach boshlanadi.`,
+  askText: `${DUEL_DAYS} kunda kim ko'proq dars qilsa, o'sha “${SHIELD_NAME}” yutadi. Duel taklif qabul qilingach boshlanadi.`,
   yes: "Chaqirish",
 };

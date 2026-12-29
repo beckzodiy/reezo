@@ -2,8 +2,7 @@
 // that even a weak phone has almost nothing to do. An animated picture would have to be unpacked all the time, and
 // iPhones show those with transparency too slowly or not at all.
 
-import { guessLevel } from "@/lib/phone";
-import { savesData } from "../intro/tries";
+import { guessLevel, savesData } from "@/lib/phone";
 import { getAddress, type Move } from "./moves";
 import { preloadSound } from "./sounds";
 import type { Answer, Order } from "./unpack.worker";

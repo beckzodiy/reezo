@@ -77,7 +77,7 @@ const AWAY: Record<Exclude<Step, 0 | 14>, Reminder[]> = {
   7: [
     {
       sticker: "cry",
-      text: "Bir haftadan beri ko'rishmadik{, name} 😢\n\nMen ham, Hayot daraxtingiz ham sizni sog'indik. U chanqab qoldi, qaytib kelsangiz, birga sug'oramiz!",
+      text: "Bir haftadan beri ko'rishmadik{, name} 😢\n\nSizni juda sog'indim. Missiyangiz xaritada to'xtagan joyida turibdi, qaytib kelsangiz, birga davom etamiz!",
     },
   ],
 };

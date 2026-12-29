@@ -23,7 +23,7 @@ export default function CallRow({ publicId, name }: { publicId: string; name: st
   const call = async () => {
     setBusy(true);
     try {
-      setDuels(await load<{ duels: DuelState; coins: number }>("/api/duels", "POST", { action: "call", publicId }));
+      setDuels(await load<{ duels: DuelState; shields: number }>("/api/duels", "POST", { action: "call", publicId }));
       say(D.isSent(name));
     } catch (error) {
       say(toMessage(error), true);

@@ -1,7 +1,7 @@
 "use client";
 
-// A copy of the Mini App to try out: the map is the first page, and there is no tree, no QCOIN and no market. It needs neither
-// Telegram nor the server, see components/test/server.ts. The real Mini App in ../tg is not changed by it.
+// A copy of the Mini App to try out without Telegram and without the server, see components/test/server.ts. Its pages are those
+// of the real one in ../tg.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
@@ -10,20 +10,19 @@ import { findPlace } from "@/lib/coursePlace";
 import { useDeviceSettings } from "@/lib/deviceSettings";
 import { useTapVibration, vibrate } from "@/lib/haptics";
 import type { MyProfile } from "@/lib/profile";
-import { EXAM } from "@/lib/skills";
+import { SKILLS, type Skill } from "@/lib/skills";
 import { playEffect } from "@/lib/sound";
-import MapPage from "@/components/test/MapPage";
-import Practice from "@/components/test/Practice";
 import Profile from "@/components/test/Profile";
 import { NOT_HERE, send, startAgain } from "@/components/test/server";
-import TabBar, { type Tab } from "@/components/test/TabBar";
 import Bota from "@/components/tg/bota/Bota";
 import { useCollection } from "@/components/tg/collection/useCollection";
 import CoursePlayer from "@/components/tg/CoursePlayer";
+import ExercisesView from "@/components/tg/ExercisesView";
 import { HeartsPanel } from "@/components/tg/Hearts";
 import { Calendar } from "@/components/tg/home/DayCard";
-import { S } from "@/components/tg/home/texts";
+import { H, S } from "@/components/tg/home/texts";
 import LevelQuestion from "@/components/tg/intro/LevelQuestion";
+import MissionMap from "@/components/tg/map/MissionMap";
 import MistakesPlayer from "@/components/tg/MistakesPlayer";
 import type { PlayerApp } from "@/components/tg/player/ExercisePlayer";
 import { ProfileProvider, type ProfileApp, type Say, type Screen } from "@/components/tg/profile/context";
@@ -33,7 +32,8 @@ import { useProfile } from "@/components/tg/profile/useProfile";
 import RatingView from "@/components/tg/RatingView";
 import Sheet from "@/components/tg/Sheet";
 import { LaterPage, LaterPlayer } from "@/components/tg/skills/Later";
-import type { GameState, Overlay } from "@/components/tg/types";
+import TabBar from "@/components/tg/TabBar";
+import type { GameState, Tab, View } from "@/components/tg/types";
 import { Loader } from "@/components/tg/ui";
 import { useGame } from "@/components/tg/useGame";
 import "@/components/tg/profile/profile.css";
@@ -41,13 +41,14 @@ import "@/components/tg/mock/mock.css";
 
 type Playing = { kind: "lesson"; lesson: CourseLesson } | { kind: "mistakes" } | { kind: "exercise"; id: string };
 
-/** These need the server */
-const isMissing = (page: Overlay): page is "course" | "lessons" | typeof EXAM => page === "course" || page === "lessons" || page === EXAM;
+/** The lists of exercises that work without the server */
+type List = Skill | "cards" | "film";
+const isList = (view: View): view is List => view in SKILLS || view === "cards" || view === "film";
 
 export default function TestCopy() {
-  const [tab, setTab] = useState<Tab>("home");
+  const [tab, setTab] = useState<Tab>("map");
   /** A list of exercises, over the tab that leads to it */
-  const [list, setList] = useState<Exclude<Overlay, "course" | "lessons" | typeof EXAM> | null>(null);
+  const [list, setList] = useState<List | null>(null);
   const [playing, setPlaying] = useState<Playing | null>(null);
   const [dialog, setDialog] = useState<"hearts" | "streak" | null>(null);
   const [asksLevel, setAsksLevel] = useState(false);
@@ -59,8 +60,8 @@ export default function TestCopy() {
     setToast({ text, isError });
     if (isError) vibrate("error");
   }, []);
-  const { me, setProfile, actions } = useProfile(send, say, () => {});
-  const collection = useCollection(send, false, () => {});
+  const { me, setProfile, actions } = useProfile(send, say);
+  const collection = useCollection(send, false);
   useTapVibration();
 
   const load = useCallback(async () => {
@@ -105,6 +106,15 @@ export default function TestCopy() {
     setList(null);
     setTab(next);
   };
+  const navigate = (view: View) => {
+    if (isList(view)) setList(view);
+    else if (view === "rating" || view === "profile" || view === "map") goTo(view);
+    else refuse();
+  };
+  const takeBonus = async () => {
+    await progress.claimBonus();
+    playEffect("xp");
+  };
   const openLesson = (id: string) => setPlaying({ kind: "lesson", lesson: COURSE_LESSONS.find((one) => one.id === id)! });
   const closePlayer = () => {
     setPlaying(null);
@@ -122,53 +132,54 @@ export default function TestCopy() {
   let content: React.ReactNode;
   if (list)
     content = <LaterPage skill={list} game={game} onOpen={(id) => setPlaying({ kind: "exercise", id })} onBack={() => setList(null)} />;
-  else if (tab === "home")
+  else if (tab === "map")
     content = (
-      <MapPage
+      <MissionMap
         key={game.startLevel}
-        place={game}
+        game={game}
         hearts={hearts}
         isCovered={dialog !== null}
         onOpen={openLesson}
         onShowHearts={() => setDialog("hearts")}
-        onAskLevel={() => setAsksLevel(true)}
         onShowStreak={() => setDialog("streak")}
+        onBonus={async () => {
+          await takeBonus();
+          say(H.bonus.taken(game.bonusXp, game.bonusXp));
+        }}
+        onAskLevel={() => setAsksLevel(true)}
       />
     );
-  else if (tab === "practice")
+  else if (tab === "exercises")
     content = (
-      <Practice
+      <ExercisesView
         me={me}
         game={game}
         hearts={hearts}
-        hasNext={!!next}
-        onOpen={(view) => (isMissing(view) ? refuse() : setList(view))}
-        onMistakes={() => setPlaying({ kind: "mistakes" })}
-        onBonus={async () => {
-          await progress.claimBonus();
-          playEffect("xp");
-        }}
-        onGoal={() => open({ name: "goal" })}
-        onStreak={() => setDialog("streak")}
-        onHearts={() => setDialog("hearts")}
-        onRating={() => goTo("rating")}
-        onProfile={() => goTo("profile")}
+        lessons={[]}
+        onPractice={() => setPlaying({ kind: "mistakes" })}
+        onBonus={takeBonus}
+        onChannel={async () => false}
+        onShowGoal={() => open({ name: "goal" })}
+        onShowStreak={() => setDialog("streak")}
+        onShowHearts={() => setDialog("hearts")}
+        onShowStory={refuse}
+        onNavigate={navigate}
       />
     );
   else if (tab === "rating")
-    content = <RatingView send={send} onSearch={refuse} onOpen={({ isMe }) => (isMe ? goTo("profile") : refuse())} onStudy={() => goTo("home")} onShare={refuse} />;
+    content = <RatingView send={send} onSearch={refuse} onOpen={({ isMe }) => (isMe ? goTo("profile") : refuse())} onStudy={() => goTo("map")} onShare={refuse} />;
   else
     content = (
       <Profile
-        onMap={() => goTo("home")}
+        onMap={() => goTo("map")}
         onReset={() => {
           startAgain();
           void load();
-          goTo("home");
+          goTo("map");
         }}
       />
     );
-  const isWide = !list && (tab === "home" || tab === "profile");
+  const isWide = !list && (tab === "map" || tab === "profile");
 
   const profileApp: ProfileApp = {
     ...actions,
@@ -180,13 +191,11 @@ export default function TestCopy() {
     open,
     refreshGame: progress.refresh,
     setDuels: progress.setDuels,
-    setMyClass: progress.setMyClass,
-    study: () => goTo("home"),
+    study: () => goTo("map"),
     openPanel: refuse,
     choosePhoto: refuse,
     openThing: refuse,
-    over: null,
-    navigate: refuse,
+    navigate,
     buyPremium: async () => NOT_HERE,
     showWelcome: refuse,
     askLevel: () => setAsksLevel(true),

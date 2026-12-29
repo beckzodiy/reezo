@@ -96,8 +96,7 @@ export default function ProfileView({ panel, onClosePanel }: { panel: PanelKind 
           <Group title={A.belongings}>
             <LinkRow icon="seal-check" color="gold" label={P.premium.title} onClick={() => open({ name: "premium" })} />
             <LinkRow icon="users" color="blue" label={P.invite.title} onClick={() => open({ name: "invite" })} />
-            <LinkRow icon="wallet" color="green" label={P.wallet.title} value={game.coins.toLocaleString("ru-RU")} onClick={() => open({ name: "coins" })} />
-            <LinkRow icon="gift" color="clay" label={P.things.title} onClick={() => open({ name: "things" })} />
+            {game.hasThings && <LinkRow icon="gift" color="clay" label={P.things.title} onClick={() => open({ name: "things" })} />}
           </Group>
           {me.canTeach && (
             <Group>
@@ -115,7 +114,7 @@ export default function ProfileView({ panel, onClosePanel }: { panel: PanelKind 
             <LinkRow icon="circle-half" color="grey" label={P.theme.title} value={P.theme[theme]} onClick={() => open({ name: "theme" })} />
             <LinkRow icon="lock" color="grey" label={P.privacy.title} onClick={() => open({ name: "privacy" })} />
             <LinkRow icon="devices" color="grey" label={P.sessions.title} value={sessions?.length} onClick={() => open({ name: "sessions" })} />
-            <LinkRow icon="tree" color="grey" label={A.welcome} onClick={showWelcome} />
+            <LinkRow icon="compass" color="grey" label={A.welcome} onClick={showWelcome} />
           </Group>
           <Group title={A.help}>
             <LinkRow icon="chat" label={A.support} sub={SUPPORT} onClick={() => openTelegramLink(SUPPORT_LINK)} />
@@ -168,7 +167,7 @@ function Progress() {
         icon="flag"
         label={getRegion(place).name}
         sub={L.place}
-        onClick={() => navigate("course")}
+        onClick={() => navigate("map")}
       />
     </Group>
   );

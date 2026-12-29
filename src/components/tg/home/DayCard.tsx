@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import type { GameState } from "@/lib/game";
-import { getCondition, isBasketFull } from "@/lib/garden";
 import { OPEN_CHANNEL_LINK } from "@/lib/openChannel";
 import { getBonusXp } from "@/lib/premium";
 import { getStory } from "@/lib/story";
-import { MAX_SHIELDS } from "@/lib/streak";
 import { openTelegramLink } from "@/lib/telegramWebApp";
-import { describeGarden } from "../garden/texts";
 import { Art, Dots, Ring } from "../ui";
 import { toMessage } from "../useApi";
 import { H, S } from "./texts";
@@ -20,8 +17,6 @@ export default function DayCard({
   onStreak,
   onBonus,
   onChannel,
-  onChest,
-  onTree,
   onPost,
 }: {
   game: GameState;
@@ -31,15 +26,11 @@ export default function DayCard({
   onBonus: () => Promise<void>;
   /** Returns whether the student is in the open channel. Throws with a message for the student */
   onChannel: () => Promise<boolean>;
-  onChest: () => void;
-  onTree: () => void;
   /** Opens the task with the story */
   onPost: () => void;
 }) {
-  const { todayXp, streak, isTodayDone, shields, garden } = game;
+  const { todayXp, streak, isTodayDone, shields } = game;
   const isReached = todayXp >= goal;
-  const treeCalls = getCondition(garden) !== "healthy" || isBasketFull(garden);
-  const tree = describeGarden(garden);
   return (
     <section className="tg-card divide-y divide-tg-line rounded-3xl px-4">
       <button
@@ -72,21 +63,6 @@ export default function DayCard({
         <Calendar game={game} />
       </button>
 
-      {treeCalls && (
-        <Task picture={<Art name="tree" className="h-11 w-11" />} title={tree.title} text={tree.text}>
-          <TaskButton label={H.toTree} onClick={onTree} />
-        </Task>
-      )}
-      {garden.chests > 0 && (
-        <Task
-          // eslint-disable-next-line @next/next/no-img-element
-          picture={<img src="/garden/chest.webp" alt="" className="tg-nudge h-11 w-11 object-contain" />}
-          title={H.chest.title(garden.chests)}
-          text={H.chest.text}
-        >
-          <TaskButton label={H.chest.open} onClick={onChest} />
-        </Task>
-      )}
       {game.bonusClaimed ? (
         <p className="tg-hint py-3.5 text-center text-sm font-semibold">✓ {H.bonus.taken(game.bonusXp, getBonusXp(streak + 1, game.premiumUntil !== null))}</p>
       ) : (
@@ -120,12 +96,11 @@ export const Flame = ({ isLit, className }: { isLit: boolean; className: string 
   <Art name="flame" className={`${className} ${isLit ? "" : "opacity-60 grayscale"}`} />
 );
 
-/** The places for shields, filled or empty */
+/** How many shields the student has */
 export const Shields = ({ held, className }: { held: number; className: string }) => (
-  <span className="flex gap-1">
-    {Array.from({ length: MAX_SHIELDS }, (_, i) => (
-      <Art key={i} name="shield" className={`${className} ${i < held ? "" : "opacity-25 grayscale"}`} />
-    ))}
+  <span className="flex flex-shrink-0 items-center gap-1 font-heading font-bold tabular-nums">
+    <Art name="shield" className={`${className} ${held ? "" : "opacity-40 grayscale"}`} />
+    <span aria-hidden>{held}</span>
     <span className="sr-only">{S.held(held)}</span>
   </span>
 );

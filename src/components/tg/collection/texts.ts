@@ -1,8 +1,7 @@
 // All texts of the collection in one place, so that another language only needs another copy of this list.
 import type { Category } from "@/lib/collectibles";
 
-export const CATEGORY_NAMES: Record<Category | "all", string> = {
-  all: "Hammasi",
+export const CATEGORY_NAMES: Record<Category, string> = {
   cars: "Avtomobillar",
   beauty: "Go'zallik",
   mushrooms: "Qo'ziqorinlar",
@@ -178,30 +177,15 @@ export const ITEM_TEXTS: Record<string, ItemTexts> = {
 };
 
 export const C = {
-  title: "Market",
-  shelves: { shop: "Do'kon", mine: "Meniki", rewards: "Mukofotlar" },
-  categories: "Turlari",
-  coins: (n: number) => `${n} QCOIN, hisobni ochish`,
+  kinds: "Turlari",
+  all: "Hammasi",
   close: "Yopish",
   more: "Yana",
   retry: "Qayta urinish",
   failed: "Server bilan bog'lanib bo'lmadi. Qayta urinib ko'ring.",
   loadFailed: "Kolleksiyani ochib bo'lmadi.",
+  count: (all: number, shown: number) => `${all} ta buyum, ${shown} tasi profilingizda`,
 
-  shop: {
-    owned: (n: number) => `Sizda ${n} ta bor`,
-    price: (n: number) => `${n} QCOIN`,
-    premium: "Premium uchun",
-    limited: "Soni cheklangan",
-    event: "Faqat shu kunlarda",
-    soldOut: "Tugagan",
-  },
-  mine: {
-    empty: "Kolleksiyangiz hali bo'sh",
-    emptyText: "Do'kondan birinchi buyumingizni tanlang. QCOIN daraxt hosilidan yig'iladi.",
-    toShop: "Do'konga o'tish",
-    count: (all: number, shown: number) => `${all} ta buyum, ${shown} tasi profilingizda`,
-  },
   state: {
     private: "Faqat o'zingizga ko'rinadi",
     profile: "Profilingizda: hamma ko'radi",
@@ -228,7 +212,6 @@ export const C = {
     english: "Inglizcha nomi",
     backgroundLabel: "Fon",
     date: "Olingan sana",
-    paid: "To'langan",
     quantity: "Soni",
     pieces: (n: number) => `${n} ta`,
     lights: "Faralarni yoqish",
@@ -237,8 +220,6 @@ export const C = {
     copyId: "ID raqamini nusxalash",
     copied: "ID raqami nusxalandi",
     copyFailed: "Nusxalab bo'lmadi",
-    history: "QCOIN tarixi",
-    toShop: "Do'konda ko'rish",
     done: {
       toProfile: "Profilingizga qo'shildi",
       offProfile: "Profildan olindi. U hali ham sizniki",
@@ -253,25 +234,5 @@ export const C = {
     placeholder: "Bu buyum siz uchun nimasi bilan aziz?",
     save: "Saqlash",
     cancel: "Bekor qilish",
-  },
-
-  buy: {
-    button: (price: number) => `Sotib olish · ${price}`,
-    again: (price: number) => `Yana olish · ${price}`,
-    ask: (name: string) => `${name} sotib olinsinmi?`,
-    price: "Narxi",
-    balance: "Hisobingizda",
-    left: "Qoladi",
-    yes: "Ha, olaman",
-    no: "Bekor qilish",
-    bought: "Endi bu sizniki!",
-    poor: (n: number) => `Yana ${n} QCOIN kerak`,
-    howTo: "QCOIN qanday yig'iladi?",
-    premium: "Bu buyum Premium obunachilarga sotiladi",
-    toPremium: "Premium haqida",
-    stock: (left: number, total: number) => `Jami ${total} ta chiqarilgan, ${left} tasi qoldi`,
-    soldOut: "Hammasi sotib bo'lingan",
-    event: (until: string) => `Sotuv ${until} kuni tugaydi`,
-    ended: "Hozir sotuvda emas",
   },
 };

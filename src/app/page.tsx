@@ -3,9 +3,10 @@ import { Gabarito } from "next/font/google";
 import Link from "next/link";
 import qrcode from "qrcode-generator";
 import StudentCount from "@/components/StudentCount";
-import { DUEL_DAYS, DUEL_PRIZE } from "@/lib/duels";
+import { DUEL_DAYS } from "@/lib/duels";
 import { VOICE_KEPT_DAYS } from "@/lib/mock";
 import { BOT, EXERCISES, LEVEL_ROWS, MISSIONS, PLANS, PLANS_NOTE } from "@/lib/site";
+import { SHIELD_NAME } from "@/lib/streak";
 import { SUPPORT, SUPPORT_LINK } from "@/lib/support";
 import css from "./home.module.css";
 
@@ -44,13 +45,13 @@ const EXAM_PARTS = [
 ];
 
 const REASONS = [
-  { picture: "flame", title: "Seriya", text: "Har kuni bitta dars seriyani uzaytiradi. Muz qalqoningiz bo'lsa, bir kun qoldirsangiz ham u uzilmaydi." },
-  { picture: "tree", title: "Hayot daraxti", text: "Har bir darsdan daraxtingiz o'sadi. Hosilini QCOIN'ga almashtirasiz." },
+  { picture: "flame", title: "Seriya", text: "Har kuni bitta dars seriyani uzaytiradi, kunlik bonus ham har kuni ortib boradi." },
+  { picture: "shield", title: SHIELD_NAME, text: "Bir kun qoldirsangiz ham, seriyangizni saqlab qoladi. Birinchi do'stingiz va yutgan duelingiz uchun olasiz." },
   { picture: "medal1", title: "Reyting", text: "Haftalik, oylik va umumiy. Hafta har dushanba noldan boshlanadi." },
   {
     picture: "trophy",
     title: "Do'st bilan duel",
-    text: `${DUEL_DAYS} kun ichida kim darslardan ko'proq XP yig'sa, o'sha ${DUEL_PRIZE} QCOIN yutadi. Yutqazgan hech narsa yo'qotmaydi.`,
+    text: `${DUEL_DAYS} kun ichida kim darslardan ko'proq XP yig'sa, o'sha “${SHIELD_NAME}” yutadi. Yutqazgan hech narsa yo'qotmaydi.`,
   },
 ];
 
@@ -138,7 +139,7 @@ export default function Home() {
             </div>
           </div>
           <div className={css.scene}>
-            <Phone name="home" about="Ilovaning asosiy sahifasi: keyingi missiya, duel va mashqlar" isFirst />
+            <Phone name="exercises" about="Mashqlar sahifasi: Reading, Listening, Speaking va Mock Exam" isFirst />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/bota/hello.webp" alt="Do'ppi kiygan bo'taloq Bo'ta qo'l silkiyapti" className={css.bota} />
           </div>
@@ -162,7 +163,7 @@ export default function Home() {
         </section>
 
         <section className={`${css.wide} ${css.part} ${css.pair}`}>
-          <Phone name="map" about="Missiyalar xaritasi: Andijondagi yo'l va bajarilgan darslar" />
+          <Phone name="map" about="Ilovaning birinchi sahifasi: Andijondagi missiyalar xaritasi" />
           <div>
             <h2>{"Darslar xarita bo'ylab ketadi"}</h2>
             <p className={`${css.soft} ${css.lead}`}>
@@ -221,7 +222,7 @@ export default function Home() {
 
         <section className={`${css.wide} ${css.part} ${css.pair}`} data-is-turned>
           <div className={css.phones}>
-            <Phone name="tree" about="Hayot daraxti: olma daraxti hosili bilan" />
+            <Phone name="streak" about="Seriya sahifasi: 13 kun ketma-ket va Muz qalqonlar" />
             <Phone name="rating" about="Haftalik reyting va birinchi uch o'rin" />
           </div>
           <div>

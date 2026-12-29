@@ -9,7 +9,7 @@ import Page from "./Page";
 import { HeadButton, Group, LinkRow, SearchField, type TileColor } from "./parts";
 import { P, simplify } from "./texts";
 
-type Simple = Exclude<Screen["name"], "student" | "crop" | "username" | "account" | "testEdit" | "testResults" | "testAnswers" | "takeTest" | "mockWork" | "duel" | "class" | "card">;
+type Simple = Exclude<Screen["name"], "student" | "crop" | "username" | "account" | "testEdit" | "testResults" | "testAnswers" | "takeTest" | "mockWork" | "duel" | "card">;
 type Target = Simple | "badge" | "emoji" | "photo" | "level";
 type Entry = [title: string, path: string, icon: string, color: TileColor, target: Target, more?: string];
 
@@ -30,14 +30,13 @@ const ENTRIES: Entry[] = [
   [P.qr.title, P.title, "identification-card", "main", "qr", "ulashish havola"],
   [P.premium.title, P.title, "seal-check", "gold", "premium", "obuna stars"],
   [P.invite.title, P.title, "users", "blue", "invite", "do'st referal havola bepul premium sovg'a"],
-  [P.wallet.title, P.title, "wallet", "green", "coins", "tanga pul coin"],
   [P.level, P.title, "graduation-cap", "main", "level", "a1 a2 b1 b2 c1 english kurs"],
   [P.goal.title, P.title, "target", "red", "goal", "xp reja vazifa"],
   [P.reminders.title, P.title, "bell", "gold", "reminders", "bildirishnoma xabar bot telegram bo'ta"],
   [P.awards.title, P.title, "trophy", "gold", "awards", "yutuqlar"],
-  [P.things.title, P.title, "gift", "clay", "things", "buyumlar market"],
+  [P.things.title, P.title, "gift", "clay", "things", "buyumlar"],
   [P.sessions.title, P.title, "devices", "grey", "sessions", "qurilmalar chiqish"],
-  [P.privacy.title, P.title, "lock", "grey", "privacy", "parol yashirish daraxt"],
+  [P.privacy.title, P.title, "lock", "grey", "privacy", "parol yashirish"],
   [P.sound.title, P.title, "speaker", "grey", "sound"],
   [P.sound.vibration, P.sound.title, "speaker", "grey", "sound"],
   [P.theme.title, P.title, "circle-half", "grey", "theme"],
@@ -50,14 +49,14 @@ const FOR_TEACHERS: Entry[] = [
 ];
 const FOR_ADMINS: Entry[] = [
   [A.title, P.title, "shield-star", "blue", "admin", "admin premium statistika"],
-  [A.names.title, A.title, "tag", "gold", "adminNames", "narx sotish"],
+  [A.names.title, A.title, "tag", "gold", "adminNames", "nom band"],
   [A.videos.title, A.title, "book-open", "clay", "adminVideos", "kanal havola premium"],
   [A.newYear.title, A.title, "snowflake", "red", "adminNewYear", "qor chiroqlar bayram"],
 ];
 
 /** Finds a setting by its name. */
 export default function SearchScreen() {
-  const { me, isPremium, open, openPanel, choosePhoto, askLevel } = useProfileApp();
+  const { me, game, isPremium, open, openPanel, choosePhoto, askLevel } = useProfileApp();
   const close = useClose();
   const [query, setQuery] = useState("");
   const field = useRef<HTMLInputElement>(null);
@@ -65,7 +64,9 @@ export default function SearchScreen() {
   useLayoutEffect(() => field.current?.focus({ preventScroll: true }), []);
 
   const sought = simplify(query.trim());
-  const found = ENTRIES.concat(me.canTeach ? FOR_TEACHERS : [], me.isAdmin ? FOR_ADMINS : []).filter(([title, , , , , more]) => simplify(`${title} ${more ?? ""}`).includes(sought));
+  const found = ENTRIES.concat(me.canTeach ? FOR_TEACHERS : [], me.isAdmin ? FOR_ADMINS : []).filter(
+    ([title, , , , target, more]) => (target !== "things" || game.hasThings) && simplify(`${title} ${more ?? ""}`).includes(sought)
+  );
 
   const go = (target: Target) => {
     if (target === "badge" || target === "emoji") return openPanel(target);

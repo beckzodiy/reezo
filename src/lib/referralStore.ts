@@ -1,15 +1,15 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { findStickers, sendMessage, type Message } from "./botApi";
-import { CLASS_PARAM, readClassParam } from "./classes";
 import { SHOWN_PHOTO, type User } from "./db";
 import { DUEL_PARAM } from "./duels";
 import { findCaller } from "./duelStore";
 import { giveGift } from "./gifts";
 import { getChatLink } from "./payments";
 import { PROFILE_PARAM, toFirstName } from "./profile";
-import { DAYS_PER_GIFT, EARLY_GIFT, FIRST_FRIEND_COINS, FRIENDS_PER_GIFT, INVITE_PARAM, type Referrals } from "./referrals";
+import { DAYS_PER_GIFT, EARLY_GIFT, FRIENDS_PER_GIFT, INVITE_PARAM, type Referrals } from "./referrals";
 import { writeTo } from "./reach";
-import { isNight } from "./time";
+import { SHIELD_NAME } from "./streak";
+import { isNight, tashkentDay } from "./time";
 
 /** An account is new for so long. Otherwise a friend would be lost if the very first answer does not arrive */
 const NEW_MS = 10 * 60 * 1000;
@@ -35,10 +35,14 @@ function d1() {
   return getRequestContext().env.DB;
 }
 
-/** Whose link it is. It counts whether the friend has sent the invitation, the own profile, a duel or the class */
+/** Classes had links until 29 December 2026. Whoever still comes through one counts as invited by whom it belongs to */
+const CLASS_LINK = /^c_[0-9a-f]{16}_([\w-]+)$/;
+
+/** Whose link it is. It counts whether the friend has sent the invitation, the own profile or a duel */
 async function toPublicId(param: string | undefined): Promise<string | undefined> {
   if (param?.startsWith(DUEL_PARAM)) return findCaller(param.slice(DUEL_PARAM.length));
-  if (param?.startsWith(CLASS_PARAM)) return readClassParam(param)?.publicId;
+  const ofClass = param?.match(CLASS_LINK);
+  if (ofClass) return ofClass[1];
   const kind = [INVITE_PARAM, PROFILE_PARAM].find((start) => param?.startsWith(start));
   return kind && param!.slice(kind.length);
 }
@@ -103,11 +107,13 @@ async function rewardFriends(inviterId: string): Promise<boolean> {
   const news: { friends: number; gift: string }[] = [];
   const { meta } = await d1()
     .prepare(
-      `INSERT OR IGNORE INTO coin_events (userId, kind, ref, amount, detail, createdAt) VALUES (?, 'invite', 'friend', ?, 'friend', ?)`
+      // Before there were shields for it, the first friend had brought coins
+      `INSERT OR IGNORE INTO shields (userId, id, day) SELECT ?1, 'friend', ?2
+       WHERE NOT EXISTS (SELECT 1 FROM coin_events WHERE userId = ?1 AND kind = 'invite' AND ref = 'friend')`
     )
-    .bind(inviterId, FIRST_FRIEND_COINS, Date.now())
+    .bind(inviterId, tashkentDay())
     .run();
-  if (meta.changes > 0) news.push({ friends: 1, gift: `${FIRST_FRIEND_COINS} QCOIN` });
+  if (meta.changes > 0) news.push({ friends: 1, gift: `“${SHIELD_NAME}” 🧊` });
   // The ids are the same for the same friends, so each comes only once. A whole class can come at the same moment
   const gifts = [
     { id: `referrals-${inviterId}-early`, ...EARLY_GIFT },

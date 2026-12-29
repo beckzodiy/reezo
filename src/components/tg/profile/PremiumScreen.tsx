@@ -16,7 +16,6 @@ export default function PremiumScreen() {
   const perks = [
     { icon: "heart", label: T.hearts, sub: T.heartsText },
     { icon: "gift", label: T.bonus, sub: T.bonusText(getBonusXp(1, true), PREMIUM_BONUS_STEP) },
-    { icon: "tree", label: T.trees, sub: T.treesText },
     { icon: "book-open", label: T.videos, sub: T.videosText },
     { icon: "graduation-cap", label: T.tests, sub: T.testsText(MOST_TEST_XP) },
     { icon: "trophy", label: T.cup, sub: T.cupText },
@@ -55,9 +54,10 @@ export default function PremiumScreen() {
       </Group>
       {isPremium && (
         <Group title={T.onProfile} note={game.premiumGiver ? T.given(game.premiumGiver) : T.manage}>
-          <SwitchRow lead={<Tile icon="tree" />} label={T.tree} isOn={me.showTree} onChange={(showTree) => change({ showTree })} />
           <SwitchRow lead={<Tile icon="trophy" />} label={T.awards} isOn={me.showAwards} onChange={(showAwards) => change({ showAwards })} />
-          <SwitchRow lead={<Tile icon="gift" />} label={T.things} isOn={me.showThings} onChange={(showThings) => change({ showThings })} />
+          {game.hasThings && (
+            <SwitchRow lead={<Tile icon="gift" />} label={T.things} isOn={me.showThings} onChange={(showThings) => change({ showThings })} />
+          )}
         </Group>
       )}
     </Page>

@@ -3,20 +3,17 @@
 import { useCallback, useRef, useState } from "react";
 import type { MyProfile } from "@/lib/profile";
 import type { Session } from "@/lib/sessions";
-import type { UsernameShop } from "@/lib/usernames";
+import type { OwnUsername } from "@/lib/usernames";
 import { supports } from "@/lib/telegramWebApp";
 import { toMessage, type Send } from "../useApi";
 import type { ProfileActions, Say } from "./context";
 import { P } from "./texts";
 
-/**
- * Keeps the own profile and sends every change to the server. `say` tells the student what went wrong,
- * and `onCoins` gets the balance after something was bought.
- */
-export function useProfile(send: Send, say: Say, onCoins: (coins: number) => void) {
+/** Keeps the own profile and sends every change to the server. `say` tells the student what went wrong. */
+export function useProfile(send: Send, say: Say) {
   const [me, setMe] = useState<MyProfile | null>(null);
   const [sessions, setSessions] = useState<Session[] | null>(null);
-  const [shop, setShop] = useState<UsernameShop | null>(null);
+  const [mine, setMine] = useState<OwnUsername[] | null>(null);
   /** The profile as the server knows it */
   const saved = useRef<MyProfile | null>(null);
   /** Number of the newest change. The answers to older ones are not shown any more */
@@ -72,16 +69,15 @@ export function useProfile(send: Send, say: Say, onCoins: (coins: number) => voi
         say(toMessage(error), true);
       }
     },
-    shop,
-    loadShop: async () => setShop(await send<UsernameShop>("/api/usernames")),
+    usernames: mine,
+    loadUsernames: async () => setMine((await send<{ mine: OwnUsername[] }>("/api/usernames")).mine),
     changeUsernames: async (body) => {
       try {
-        const { shop: changed, coins } = await send<{ shop: UsernameShop; coins: number }>("/api/usernames", "POST", body);
-        const usernames = changed.mine.map((own) => own.name);
-        setShop(changed);
+        const changed = (await send<{ mine: OwnUsername[] }>("/api/usernames", "POST", body)).mine;
+        const usernames = changed.map((own) => own.name);
+        setMine(changed);
         if (saved.current) saved.current = { ...saved.current, usernames };
         setMe((old) => old && { ...old, usernames });
-        onCoins(coins);
         return true;
       } catch (error) {
         say(toMessage(error), true);

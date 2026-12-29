@@ -39,7 +39,7 @@ export default function InviteScreen() {
   const have = count % FRIENDS_PER_GIFT;
   const isGiftPlace = (place: number) => place === FRIENDS_PER_GIFT || (gifts === 0 && (place === 1 || place === EARLY_GIFT.friends));
   const steps = [
-    { icon: "wallet", ...T.coins, left: 1 - count },
+    { icon: "shield-star", ...T.shield, left: 1 - count },
     { icon: "crown", ...T.early, left: EARLY_GIFT.friends - count },
     { icon: "crown", ...T.week, left: FRIENDS_PER_GIFT - have },
   ];

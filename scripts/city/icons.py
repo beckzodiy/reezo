@@ -677,17 +677,6 @@ def teddy():
     ball(0.08, 0, -0.55, 1.03, "#a83029", detail=2)
 
 
-def young():
-    """The learning tree"""
-    stand(1.0)
-    with at(0, 0, 0.18):
-        cyl(0.13, 0.75, m="wood", top=0.09, n=16, soft=0)
-        for x, y, z, r, m in ((0, 0, 1.36, 0.58, "leaf"), (-0.42, -0.1, 1.05, 0.4, "leaf_light"), (0.44, -0.05, 1.08, 0.42, "leaf_dark"), (0.06, -0.3, 1.0, 0.38, "leaf")):
-            ball(r, x, y, z, m, (1, 1, 0.92), 0.22, int(r * 50), 4)
-        for x, y, z in ((-0.32, -0.46, 1.15), (0.22, -0.56, 1.32), (0.52, -0.38, 0.98)):
-            ball(0.1, x, y, z, RED, detail=3)
-
-
 def chest():
     with at(0, 0, 0.04, -20):
         box(1.7, 1.1, 0.72, m="wood", soft=0.07)
@@ -740,7 +729,6 @@ STOPS_ = {
 ICONS = {f.__name__: f for f in (
     missions, reading, headphones, speaking, exam, flashcards, film, writing, video, mistakes, heart, xp, gem, flame, shield, lock, roses, target,
     sprout, flag, compass, crown, harvest, bag, diploma, car, trophy, gift, cake, ring, teddy, chest)}
-ICONS["tree"] = young
 for _name, _look in STOPS_.items():
     ICONS["stop-" + _name] = lambda look=_look: stop(*look)
 ICONS["medal1"] = lambda: medal(GOLD, RED, "1")

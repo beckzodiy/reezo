@@ -15,12 +15,9 @@ export interface Results {
   isExamPassed: boolean;
   bestStreak: number;
   xp: number;
-  /** Stage of the tree, from 0 to 6 */
-  stage: number;
-  harvests: number;
-  /** Things from the shop */
-  purchases: number;
   isPremium: boolean;
+  /** Ids of the rewards that nobody can get any more, but this student has */
+  kept: string[];
 }
 
 export interface Reward {
@@ -34,8 +31,11 @@ export interface Reward {
   current: number;
 }
 
+/** The tree and the shop went away on 29 December 2026. Their rewards are only shown to those who have them */
+const RETIRED = { isRetired: true, goal: "", target: 1 } as const;
+
 /** Their pictures are in public/tg. The ids are in the database, so they must never change. */
-export const REWARDS: readonly (Omit<Reward, "current"> & { count: (results: Results) => number })[] = [
+export const REWARDS: readonly (Omit<Reward, "current"> & { count: (results: Results) => number; isRetired?: true })[] = [
   {
     id: "roses",
     name: "Atirgullar",
@@ -55,10 +55,9 @@ export const REWARDS: readonly (Omit<Reward, "current"> & { count: (results: Res
   {
     id: "sprout",
     name: "Yashil barg",
-    goal: "Daraxtingizni 2-bosqichga yetkazing",
+    ...RETIRED,
     done: "Hayot daraxtini o'stirgan",
-    target: 1,
-    count: (r) => r.stage,
+    count: (r) => +r.kept.includes("sprout"),
   },
   {
     id: "flag",
@@ -95,18 +94,16 @@ export const REWARDS: readonly (Omit<Reward, "current"> & { count: (results: Res
   {
     id: "harvest",
     name: "Usta bog'bon",
-    goal: "Birinchi hosilni soting",
+    ...RETIRED,
     done: "Birinchi hosilini sotgan",
-    target: 1,
-    count: (r) => r.harvests,
+    count: (r) => +r.kept.includes("harvest"),
   },
   {
     id: "bag",
     name: "Birinchi xarid",
-    goal: "Marketdan biror narsa oling",
+    ...RETIRED,
     done: "Marketdan birinchi buyumini olgan",
-    target: 1,
-    count: (r) => r.purchases,
+    count: (r) => +r.kept.includes("bag"),
   },
   {
     id: "diploma",
@@ -142,7 +139,15 @@ export const REWARDS: readonly (Omit<Reward, "current"> & { count: (results: Res
   },
 ];
 
-export const listRewards = (results: Results): Reward[] =>
-  REWARDS.map(({ count, ...reward }) => ({ ...reward, current: Math.min(reward.target, count(results)) }));
-
 export const isUnlocked = (r: Reward) => r.current >= r.target;
+
+export const listRewards = (results: Results): Reward[] =>
+  REWARDS.flatMap(({ count, isRetired, ...rest }) => {
+    const reward = { ...rest, current: Math.min(rest.target, count(results)) };
+    return isRetired && !isUnlocked(reward) ? [] : [reward];
+  });
+
+/** SQL for the ones among the rewards of a student that nobody can get any more */
+export const IS_RETIRED = `reward IN (${REWARDS.filter((r) => r.isRetired)
+  .map(({ id }) => `'${id}'`)
+  .join(", ")})`;

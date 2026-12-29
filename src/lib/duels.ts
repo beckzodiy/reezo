@@ -1,9 +1,8 @@
 // Two students compete for a week. Shared by the server and the Mini App, so keep it free of server imports.
 
 export const DUEL_DAYS = 7;
-/** QCOIN for the winner. If both have the same, everybody gets half of it */
-export const DUEL_PRIZE = 10;
-/** Whoever has less XP than that gets no QCOIN, so that nobody wins them against an account that does nothing */
+/** The winner gets a shield, or both of them if they have the same. Whoever has less XP than that gets none, so that nobody wins
+    them against an account that does nothing */
 export const DUEL_LEAST = 300;
 /** An invitation can be accepted for so many days */
 export const CALL_DAYS = 3;
@@ -29,8 +28,8 @@ export interface Duel {
   theirs: number;
   /** Milliseconds from now, or null if it is over */
   endsIn: number | null;
-  /** QCOIN that it has brought. 0 while it is running */
-  prize: number;
+  /** It has brought a shield */
+  hasPrize: boolean;
 }
 
 export interface DuelCall {

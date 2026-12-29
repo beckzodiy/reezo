@@ -141,13 +141,12 @@ export function RemindersScreen() {
 }
 
 export function PrivacyScreen() {
-  const { me, change, open } = useProfileApp();
+  const { me, game, change, open } = useProfileApp();
   const V = P.privacy;
   const rows = [
     { key: "showPhoto", label: V.photo },
-    { key: "showTree", label: V.tree },
     { key: "showAwards", label: V.awards },
-    { key: "showThings", label: V.things },
+    ...(game.hasThings ? [{ key: "showThings", label: V.things } as const] : []),
   ] as const;
   return (
     <Page title={V.title}>

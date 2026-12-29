@@ -7,12 +7,10 @@ import Glass from "./glass/Glass";
 import { TAB_ICONS } from "./tabIcons";
 import type { Tab } from "./types";
 
-// Short names, so that they fit on small phones
 const TABS: { id: Tab; label: string }[] = [
-  { id: "home", label: "Asosiy" },
+  { id: "map", label: "Xarita" },
+  { id: "exercises", label: "Mashqlar" },
   { id: "rating", label: "Reyting" },
-  { id: "tree", label: "Daraxt" },
-  { id: "collection", label: "Market" },
   { id: "profile", label: "Profil" },
 ];
 const LAST = TABS.length - 1;
@@ -121,14 +119,13 @@ export default function TabBar({ active, onSelect }: { active: Tab; onSelect: (t
         onPointerCancel={cancel}
         onPointerLeave={(event) => event.pointerType === "mouse" && leave()}
       >
-        {/* The garden behind the bar moves all the time, so there the glass is simpler */}
-        <Glass edge={18} thickness={40} blur={1.3} isPlain={active === "tree"} />
+        <Glass edge={18} thickness={40} blur={1.3} />
         <span aria-hidden className="tg-tabbar-milk" />
         <div ref={row} className="tg-tabbar-row">
           <span aria-hidden data-pane className="tg-tabbar-place">
             <span data-tint className="tg-tabbar-drop" />
           </span>
-          <div className="relative grid h-full grid-cols-5">
+          <div className="relative grid h-full grid-cols-4">
             {TABS.map(({ id, label }) => (
               <button
                 key={id}

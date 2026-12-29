@@ -2,7 +2,6 @@
 
 import { useState, type ReactNode } from "react";
 import { getItem, type PublicCollectible } from "@/lib/collectibles";
-import { see } from "@/lib/garden";
 import { toTelegramLink, type PublicProfile } from "@/lib/profile";
 import { isUnlocked, listRewards, REWARDS } from "@/lib/rewards";
 import { openTelegramLink } from "@/lib/telegramWebApp";
@@ -18,7 +17,6 @@ import { Badge, Group, HeadButton, Icon, Row, SwitchRow, Waiting } from "./parts
 import ProfileHeader from "./ProfileHeader";
 import Question from "./Question";
 import { formatNames, formatPhone, P } from "./texts";
-import TreeCard from "./TreeCard";
 
 /** The own profile. Others see the same, but without the phone number and only with the first name. */
 export function MineScreen() {
@@ -35,7 +33,6 @@ export function MineScreen() {
         photoUrl: me.photoUrl,
         bio: me.bio,
         look: isPremium ? me : null,
-        tree: me.showTree ? see(game.garden, game.garden.species) : null,
         awards: rewards.map((r) => r.id),
         items: things.map(({ hidden, ...thing }) => thing),
         givers: me.givers,
@@ -101,11 +98,10 @@ export function StudentScreen({ publicId }: { publicId: string }) {
       </Page>
     );
   const profile = changed ?? data.profile;
-  const isEmpty = !profile.bio && !profile.tree && !profile.telegram && profile.usernames.length + profile.awards.length + profile.items.length + profile.givers.length === 0;
+  const isEmpty = !profile.bio && !profile.telegram && profile.usernames.length + profile.awards.length + profile.items.length + profile.givers.length === 0;
   return (
     <ProfilePage
       profile={profile}
-      publicId={publicId}
       line={P.student.title}
       toShown={(thing) => ({ from: "student", thing, owner: profile.name })}
       gift={
@@ -123,8 +119,7 @@ export function StudentScreen({ publicId }: { publicId: string }) {
 }
 
 function ProfilePage({
-  profile: { name, usernames, telegram, photoUrl, bio, look, tree, awards, items, givers },
-  publicId,
+  profile: { name, usernames, telegram, photoUrl, bio, look, awards, items, givers },
   line,
   phone,
   toShown,
@@ -134,8 +129,6 @@ function ProfilePage({
   children,
 }: {
   profile: PublicProfile;
-  /** Only of another student */
-  publicId?: string;
   /** Under the name */
   line: string;
   phone?: string;
@@ -178,7 +171,6 @@ function ProfilePage({
       {switches}
       {givers.length > 0 && <Givers givers={givers} />}
       {gift}
-      {tree && <TreeCard owner={publicId} tree={tree} />}
       {rewards.length > 0 && (
         <section className="pf-section">
           <h2 className="pf-heading">{`${P.mine.awards} · ${rewards.length}`}</h2>

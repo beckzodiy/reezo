@@ -1,0 +1,20 @@
+/* The town behind an introduction, see Scene.tsx. It stands behind the card with the text, and the grass goes on under it */
+.tg-intro-town {
+  position: absolute;
+  bottom: -2.5rem;
+  left: 50%;
+  width: max(100vw, 27rem);
+  transform: translateX(-50%);
+}
+.tg-intro-town img {
+  width: 100%;
+  animation: tg-appear 0.4s ease-out;
+}
+.tg-intro-town::after {
+  content: "";
+  position: absolute;
+  inset: calc(100% - 1px) 0 auto;
+  height: 100vh;
+  background: #98c073;
+}
+[data-theme="dark"] .tg-intro-town::after { background: #40695b; }

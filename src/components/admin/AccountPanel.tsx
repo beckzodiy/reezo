@@ -131,9 +131,7 @@ export default function AccountPanel({ id, giver, send, say }: { id: string; /**
             [T.lessons, numbers.lessons],
             [T.exercises, numbers.exercises],
             [T.practice, numbers.practice],
-            [T.coins, numbers.coins],
-            [T.harvests, numbers.harvests],
-            [T.things, numbers.things],
+            [T.shields, numbers.shields],
           ]}
         />
       </Group>
@@ -162,7 +160,6 @@ export default function AccountPanel({ id, giver, send, say }: { id: string; /**
                   onClick={() =>
                     setAsked({
                       title: T.removeName(username),
-                      text: kind === "free" ? undefined : T.removeNameText,
                       yes: T.removeYes,
                       isRisky: true,
                       run: async () => void (await change(() => send(`/api/admin/usernames/${username}`, "DELETE"), T.removedName)),

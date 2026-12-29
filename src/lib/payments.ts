@@ -3,17 +3,15 @@ import { appButton, callBotApi, ensureWebhook, toUserId, type BotName } from "./
 import { connectChannel, onChannelMember, onSubscription, type MemberUpdate, type SharedChat } from "./channelStore";
 import { checkGiftPayment, onGiftPaid, onGiftRefunded, readGift } from "./giftStore";
 import { toIsoSql } from "./gifts";
-import { readClassParam } from "./classes";
-import { findClass } from "./classStore";
-import { DUEL_DAYS, DUEL_PARAM, DUEL_PRIZE } from "./duels";
+import { DUEL_DAYS, DUEL_PARAM } from "./duels";
 import { onOwnMembership } from "./openChannelStore";
 import { PREMIUM_PERIOD_SECONDS, PREMIUM_PRICE, PREMIUM_STARS, STUDENT_GIFTS } from "./premium";
 import { PROFILE_PARAM } from "./profile";
-import { WELCOME_COINS } from "./referrals";
 import { onMembership, setReachable } from "./reach";
 import { meetByLink } from "./referralStore";
 import { resumeReminders, switchReminders, welcome } from "./reminders";
 import { onStory, type StoryMessage } from "./storyStore";
+import { SHIELD_NAME } from "./streak";
 import { SUPPORT, SUPPORT_LINK } from "./support";
 
 const PAYLOAD_PREFIX = "premium:";
@@ -141,18 +139,13 @@ const HELLO = "Qooduqqa xush kelibsiz! 👋\n\n";
 const HELLO_TEXT = `${HELLO}Ingliz tilini o'rganishni boshlash uchun ilovani oching.`;
 const INVITED_TEXT = (name: string, isNew: boolean) =>
   `${HELLO}${name || "Do'stingiz"} sizni ingliz tilini birga o'ynab o'rganishga taklif qildi.\n\n${
-    isNew ? `Birinchi darsingizdan keyin ${WELCOME_COINS} QCOIN sovg'a olasiz 🎁 ` : ""
+    isNew ? `Birinchi darsingizdan keyin “${SHIELD_NAME}” sovg'a olasiz 🎁 U bir kun dars qilmasangiz ham seriyangizni saqlab qoladi.\n\n` : ""
   }Boshlash uchun ilovani oching.`;
 const PROFILE_TEXT = (name: string) =>
   `${HELLO}${name || "Do'stingiz"} sizga Qooduqdagi profilini yubordi. Ko'rish uchun pastdagi tugmani bosing.`;
 
 const DUEL_TEXT = (name: string) =>
-  `${HELLO}${name || "Do'stingiz"} sizni ${DUEL_DAYS} kunlik duelga chaqirdi! ⚔️\n\nKim ko'proq dars qilib, ko'proq XP yig'sa, o'sha ${DUEL_PRIZE} QCOIN yutadi. Boshlash uchun pastdagi tugmani bosing.`;
-
-const CLASS_TEXT = (name: string, classroom: string, isNew: boolean) =>
-  `${HELLO}${name || "Sinfdoshingiz"} sizni “${classroom}” sinfiga chaqiryapti! 🏫\n\nSinflar har hafta bellashadi: qaysi sinf ko'proq dars qilsa, o'sha yutadi.${
-    isNew ? ` Birinchi darsingizdan keyin ${WELCOME_COINS} QCOIN sovg'a ham bor 🎁` : ""
-  }\n\nQo'shilish uchun pastdagi tugmani bosing.`;
+  `${HELLO}${name || "Do'stingiz"} sizni ${DUEL_DAYS} kunlik duelga chaqirdi! ⚔️\n\nKim ko'proq dars qilib, ko'proq XP yig'sa, o'sha “${SHIELD_NAME}” yutadi. Boshlash uchun pastdagi tugmani bosing.`;
 
 /**
  * Everything about money, which is the same for both bots. Returns undefined if the update is about something else, or else
@@ -261,12 +254,6 @@ export async function handleUpdate(update: Update): Promise<object | null> {
       // Behind a link there is the same button "Start", but then nobody has asked for the reminders
       if (!param) await resumeReminders(message.chat.id);
       await welcome(message.chat.id);
-      const linked = readClassParam(param);
-      const classroom = linked && (await findClass(linked.id));
-      if (classroom)
-        return reply(CLASS_TEXT(sender && !sender.isMe ? sender.name : "", classroom.name, !!sender?.isNew), {
-          reply_markup: appButton("🏫 Sinfni ochish", { start: param }),
-        });
       const isProfile = sender && param.startsWith(PROFILE_PARAM);
       const isDuel = sender && param.startsWith(DUEL_PARAM);
       const writeText = isDuel ? DUEL_TEXT : isProfile ? PROFILE_TEXT : INVITED_TEXT;

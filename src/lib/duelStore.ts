@@ -9,7 +9,6 @@ import {
   DUEL_DAYS,
   DUEL_LEAST,
   DUEL_PARAM,
-  DUEL_PRIZE,
   type DuelState,
   type LinkedCall,
   type Rival,
@@ -17,6 +16,8 @@ import {
 import { getChatLink } from "./payments";
 import { splitName, toFirstName } from "./profile";
 import { IS_REACHABLE, IS_SILENT, writeTo } from "./reach";
+import { giveShield } from "./shieldStore";
+import { SHIELD_NAME } from "./streak";
 import { isNight } from "./time";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -62,11 +63,8 @@ interface Row {
 const toRival = ({ publicId, name, photoUrl }: Pick<Row, "publicId" | "name" | "photoUrl">): Rival | null =>
   publicId ? { publicId, name: nameOf(name!), photoUrl } : null;
 
-/** What somebody gets for a duel with this result */
-function getPrize(mine: number, theirs: number): number {
-  if (mine < DUEL_LEAST || mine < theirs) return 0;
-  return mine === theirs ? DUEL_PRIZE / 2 : DUEL_PRIZE;
-}
+/** Whether a duel with this result brings a shield */
+const bringsShield = (mine: number, theirs: number) => mine >= DUEL_LEAST && mine >= theirs;
 
 export async function getDuels(userId: string): Promise<DuelState> {
   const now = Date.now();
@@ -107,7 +105,7 @@ export async function getDuels(userId: string): Promise<DuelState> {
           mine,
           theirs,
           endsIn: current.state === "running" ? current.endsAt! - now : null,
-          prize: current.state === "running" ? 0 : getPrize(mine, theirs),
+          hasPrize: current.state === "done" && bringsShield(mine, theirs),
         }
       : null,
     calls: open.filter((call) => !call.isCaller).slice(0, SHOWN).map(({ id, rival }) => ({ id, rival })),
@@ -288,23 +286,14 @@ async function finishDuel(id: string): Promise<Ended | null> {
     .bind(id, now)
     .first<Ended>();
   if (!duel) return null;
-  const prizes = [
-    [duel.callerId, getPrize(duel.callerXp, duel.friendXp)],
-    [duel.friendId, getPrize(duel.friendXp, duel.callerXp)],
-  ] as const;
+  const winners = [
+    ...(bringsShield(duel.callerXp, duel.friendXp) ? [duel.callerId] : []),
+    ...(bringsShield(duel.friendXp, duel.callerXp) ? [duel.friendId] : []),
+  ];
   // Together, so that no duel can end without its prize. Asking twice changes nothing
   const [ended] = await db.batch([
     db.prepare("UPDATE duels SET state = 'done' WHERE id = ? AND state = 'running'").bind(id),
-    ...prizes
-      .filter(([, prize]) => prize > 0)
-      .map(([userId, prize]) =>
-        db
-          .prepare(
-            `INSERT OR IGNORE INTO coin_events (userId, kind, ref, amount, detail, createdAt)
-             SELECT id, 'duel', ?, ?, '', ? FROM users WHERE id = ?`
-          )
-          .bind(id, prize, now, userId)
-      ),
+    ...winners.map((userId) => giveShield(userId, `duel-${id}`)),
   ]);
   if (ended.meta.changes === 0) return null;
   tellLater([
@@ -349,7 +338,7 @@ const BUTTON = "⚔️ Duelni ochish";
 
 const writeCall = (name: string): Message => ({
   sticker: "hello",
-  text: `${name} sizni ${DUEL_DAYS} kunlik duelga chaqirdi! ⚔️\n\nKim ko'proq dars qilib, ko'proq XP yig'sa, o'sha ${DUEL_PRIZE} QCOIN yutadi.\n\nTaklif ${CALL_DAYS} kun amal qiladi.`,
+  text: `${name} sizni ${DUEL_DAYS} kunlik duelga chaqirdi! ⚔️\n\nKim ko'proq dars qilib, ko'proq XP yig'sa, o'sha “${SHIELD_NAME}” yutadi: u seriyangizni bir kun saqlab qoladi.\n\nTaklif ${CALL_DAYS} kun amal qiladi.`,
   button: BUTTON,
   page: "duel",
 });
@@ -381,16 +370,16 @@ const writeLastDay =
 const writeResult =
   (mine: number, theirs: number) =>
   (name: string): Message => {
-    const prize = getPrize(mine, theirs);
+    const hasPrize = bringsShield(mine, theirs);
     const title = mine > theirs ? "Siz yutdingiz! 🏆" : mine < theirs ? `Duel tugadi. Bu safar ${name} oldinda bo'ldi.` : "Duel durang tugadi! 🤝";
     const end =
-      prize > 0
-        ? `+${prize} QCOIN hamyoningizda.`
+      hasPrize
+        ? `“${SHIELD_NAME}” sizniki. U seriyangizni bir kun saqlab qoladi.`
         : mine < theirs
           ? "Revansh qilamizmi?"
-          : `QCOIN uchun kamida ${DUEL_LEAST} XP kerak edi. Keyingi safar albatta!`;
+          : `Sovg'a uchun kamida ${DUEL_LEAST} XP kerak edi. Keyingi safar albatta!`;
     return {
-      sticker: prize > 0 ? "love" : "please",
+      sticker: hasPrize ? "love" : "please",
       text: `${title}\n\n${writeScore(name, mine, theirs)}\n\n${end}`,
       button: BUTTON,
       page: "duel",

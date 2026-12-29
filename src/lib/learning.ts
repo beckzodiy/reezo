@@ -3,7 +3,6 @@ import { COURSE, COURSE_LESSONS } from "./course";
 import { canFinish, isPastStart } from "./coursePlace";
 import { getItem } from "./exercises";
 import { EXAM, getIelts, getSkill, isOneOf, SCENES } from "./skills";
-import { MAX_SHIELDS, SHIELD_PRICE } from "./streak";
 import { tashkentDay } from "./time";
 import { DECKS_PER_DAY, EXAM_PASS, getXp, IELTS_LEAST, MISTAKES_PER_DAY, XP, type Learning } from "./xp";
 
@@ -152,33 +151,4 @@ export async function finishMistakes(userId: string, solved: unknown, score: unk
       .prepare("DELETE FROM mistakes WHERE userId = ? AND item IN (SELECT value FROM json_each(?))")
       .bind(userId, JSON.stringify(toItemNames(solved))),
   ]);
-}
-
-// ─── Shields ───
-
-/** Buys a shield for the streak. The same request never buys two. Returns why it is not possible, or null. */
-export async function buyShield(userId: string, requestId: string): Promise<"full" | "poor" | null> {
-  const db = d1();
-  const [, , bought, held] = await db.batch([
-    // Pays, if there is room for another one and the balance is enough
-    db
-      .prepare(
-        `INSERT OR IGNORE INTO coin_events (userId, kind, ref, amount, detail, createdAt)
-         SELECT ?1, 'shield', ?2, -?3, '', ?4
-         WHERE (SELECT coalesce(sum(amount), 0) FROM coin_events WHERE userId = ?1) >= ?3
-           AND (SELECT count(*) FROM shields WHERE userId = ?1 AND usedFor IS NULL) < ?5`
-      )
-      .bind(userId, requestId, SHIELD_PRICE, Date.now(), MAX_SHIELDS),
-    // Gives what was paid for. Without the payment there is no row to take it from
-    db
-      .prepare(
-        `INSERT OR IGNORE INTO shields (userId, id, day)
-         SELECT userId, ref, ?3 FROM coin_events WHERE userId = ?1 AND kind = 'shield' AND ref = ?2`
-      )
-      .bind(userId, requestId, tashkentDay()),
-    db.prepare("SELECT 1 FROM shields WHERE userId = ? AND id = ?").bind(userId, requestId),
-    db.prepare("SELECT count(*) AS n FROM shields WHERE userId = ? AND usedFor IS NULL").bind(userId),
-  ]);
-  if (bought.results.length > 0) return null;
-  return (held.results[0] as { n: number }).n >= MAX_SHIELDS ? "full" : "poor";
 }

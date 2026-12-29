@@ -1,26 +1,16 @@
-// All texts of the first page in one place, so that another language only needs another copy of this list.
+// All texts of the page with the exercises, of the streak and of the bonus in one place, so that another language only needs
+// another copy of this list.
 import { CHANNEL_XP, OPEN_CHANNEL } from "@/lib/openChannel";
 import { BONUS_STEP, PREMIUM_BONUS_STEP } from "@/lib/premium";
-import { EARLY_GIFT, WELCOME_COINS } from "@/lib/referrals";
+import { EARLY_GIFT } from "@/lib/referrals";
 import { BOT_NAME } from "@/lib/story";
-import { MAX_SHIELDS } from "@/lib/streak";
+import { SHIELD_NAME } from "@/lib/streak";
 
 export const H = {
   profile: "Profil",
 
-  missions: {
-    title: "Kunlik missiyalar",
-    level: (name: string) => `${name} daraja`,
-    text: (done: number, all: number) => `${done} / ${all} missiya`,
-  },
   cards: { title: "Flashcards", text: "So'z kartochkalari" },
   film: { title: "Film Dictation", text: "Eshitib yozish" },
-  next: "Keyingi missiya",
-  start: "Boshlash",
-  go: "Davom etish",
-  repeat: "Darslarni takrorlash",
-  unit: (n: number) => `${n}-bo'lim`,
-  video: "Video dars",
 
   goal: {
     title: "Kunlik maqsad",
@@ -32,7 +22,7 @@ export const H = {
     title: "Kunlik bonus",
     text: "Seriya uzaysa, bonus ham ortadi",
     take: (xp: number) => `+${xp} XP`,
-    /** Under what Bo'ta says */
+    /** On the map */
     button: (xp: number) => `Bonus: +${xp} XP`,
     taken: (xp: number, tomorrow: number) => `Bonus olindi: +${xp} XP. Ertaga: +${tomorrow} XP`,
   },
@@ -65,12 +55,6 @@ export const H = {
     good: "Zo'r!",
     onPhone: "Hikoya faqat telefondagi Telegramdan joylanadi. Ilovani telefonda oching yoki Telegramni yangilang.",
   },
-  toTree: "Ko'rish",
-  chest: {
-    title: (n: number) => `${n} ta sandiq kutmoqda`,
-    text: "Ichida daraxtingizga sovg'a bor",
-    open: "Ochish",
-  },
 
   more: "Yana mashqlar",
   day: "Bugun",
@@ -98,7 +82,7 @@ export const H = {
     title: "Do'stlarni taklif qiling",
     text: "Birinchi do'stdayoq sovg'a, keyin Premium ham",
     /** After the first lesson of whoever has come through an invitation */
-    welcome: `+${WELCOME_COINS} QCOIN: do'stingiz taklifi bilan kelganingiz uchun sovg'a!`,
+    welcome: `${SHIELD_NAME}: do'stingiz taklifi bilan kelganingiz uchun sovg'a!`,
     /** Under the price of Premium */
     free: `Bepul: ${EARLY_GIFT.friends} ta do'st = ${EARLY_GIFT.days} kunlik Premium`,
   },
@@ -133,23 +117,17 @@ export const S = {
     bonusText: "bonus",
     streak: (days: number) => `${days} kun`,
     streakText: "seriya",
-    /** One day after another gives the tree more, see `habit` in garden.ts */
-    tree: "Daraxt",
-    treeText: "tezroq o'sadi",
     reminds: "Unutib qo'ysangiz, kechqurun o'zim eslataman.",
   },
-  waits: "Bugungi kun hali bo'sh. Bitta mashg'ulot kifoya!",
+  waits: "Bugun hali bo'sh. Bitta mashg'ulot kifoya!",
   start: "Har kuni bitta mashg'ulot qiling, seriyangiz uzayib boradi.",
   bonus: `Har kuni bonusga +${BONUS_STEP} XP, Premium bilan +${PREMIUM_BONUS_STEP} XP`,
   best: (days: number) => `Eng uzun seriya: ${days} kun`,
 
-  shield: "Muz qalqon",
-  shieldText: "Bir kun kelmasangiz, seriyangizni o'zi saqlab qoladi.",
-  held: (n: number) => `Sizda ${n} ta bor (ko'pi bilan ${MAX_SHIELDS} ta)`,
-  buy: (price: number) => `Bitta olish: ${price} QCOIN`,
-  full: "Ikkala joy ham band",
-  poor: (missing: number) => `Yana ${missing} QCOIN kerak`,
-  howTo: "QCOIN qanday topiladi?",
-  bought: "Muz qalqon tayyor. Seriyangiz himoyada!",
+  shield: SHIELD_NAME,
+  shieldText: "Bir kun kelmasangiz, seriyangizni o'zi saqlab qoladi. Birinchi do'stingiz va yutgan duelingiz uchun beriladi.",
+  held: (n: number) => `Sizda ${n} ta bor`,
+  invite: "Do'st taklif qilish",
+  duel: "Duelga chiqish",
   close: "Yopish",
 };

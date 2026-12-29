@@ -9,8 +9,9 @@ import Page from "./Page";
 import { Group, SwitchRow, Waiting } from "./parts";
 import { P } from "./texts";
 
+/** What the student once bought in the market, which was closed on 29 December 2026 */
 export default function ThingsScreen() {
-  const { me, collection, change, openThing, navigate } = useProfileApp();
+  const { me, collection, change, openThing } = useProfileApp();
   const { items } = collection;
   return (
     <Page title={P.things.title}>
@@ -19,18 +20,10 @@ export default function ThingsScreen() {
       </Group>
       {!items ? (
         <Waiting failed={collection.failed && C.loadFailed} onRetry={collection.reload} />
-      ) : items.length === 0 ? (
-        <div className="px-10 py-10 text-center">
-          <p className="font-semibold">{C.mine.empty}</p>
-          <p className="mt-1 text-[var(--pf-soft)]">{C.mine.emptyText}</p>
-          <button type="button" onClick={() => navigate("collection")} className="pf-main mx-auto mt-5 max-w-[14rem]">
-            {C.mine.toShop}
-          </button>
-        </div>
       ) : (
         <div className="px-4">
           <p className="mb-4 text-center text-sm text-[var(--pf-soft)]">
-            {C.mine.count(items.length, me.showThings ? items.filter((c) => c.onProfile && !c.hidden).length : 0)}
+            {C.count(items.length, me.showThings ? items.filter((c) => c.onProfile && !c.hidden).length : 0)}
           </p>
           <Shelf things={items} getCategory={(c) => getItem(c.item)!.category} getKey={(c) => c.id}>
             {(thing) => <OwnedCard thing={thing} onOpen={() => openThing({ from: "mine", thing })} />}

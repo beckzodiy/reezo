@@ -6,12 +6,12 @@ import { Art } from "../ui";
 import Score, { describe } from "./Score";
 import { D } from "./texts";
 
-/** The duel on the first page: the score, an invitation that waits, or the way to begin one */
+/** The duel among the exercises: the score, an invitation that waits, or the way to begin one */
 export default function DuelCard({ me, duels: { duel, calls, sent }, onOpen }: { me: MyProfile; duels: DuelState; onOpen: () => void }) {
   if (duel) {
     const isOver = duel.endsIn === null;
     return (
-      <button type="button" onClick={onOpen} className="tg-card tg-press mt-3 block w-full rounded-3xl p-4 text-left">
+      <button type="button" onClick={onOpen} className="tg-card tg-press block w-full rounded-3xl p-4 text-left">
         <span className="mb-3 flex items-baseline justify-between gap-3">
           <span className="font-heading font-bold">{isOver ? D.over : D.title}</span>
           <span className="tg-hint text-xs font-semibold">{isOver ? "" : D.left(duel.endsIn!)}</span>
@@ -23,7 +23,7 @@ export default function DuelCard({ me, duels: { duel, calls, sent }, onOpen }: {
   }
   const [call] = calls;
   return (
-    <button type="button" onClick={onOpen} className="tg-card tg-press mt-3 flex w-full items-center gap-3 rounded-3xl px-4 py-3 text-left">
+    <button type="button" onClick={onOpen} className="tg-card tg-press flex w-full items-center gap-3 rounded-3xl px-4 py-3 text-left">
       {call ? (
         <Avatar name={call.rival.name} photoUrl={call.rival.photoUrl} className="h-12 w-12 flex-shrink-0 text-xl" />
       ) : (
@@ -37,7 +37,7 @@ export default function DuelCard({ me, duels: { duel, calls, sent }, onOpen }: {
         <span className="tg-button flex-shrink-0 rounded-full px-4 py-2 font-heading text-sm font-bold">{D.look}</span>
       ) : (
         <>
-          {!sent && <span className="flex-shrink-0 text-sm font-bold text-tg-gold-text">{D.prize}</span>}
+          {!sent && <Art name="shield" className="h-8 w-8 flex-shrink-0" />}
           <ChevronRight aria-hidden className="tg-hint h-5 w-5 flex-shrink-0" />
         </>
       )}

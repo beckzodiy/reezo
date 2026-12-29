@@ -2,7 +2,6 @@
 // Shared by the server and the Mini App, so keep it free of server imports.
 
 import type { PublicCollectible } from "./collectibles";
-import type { SeenTree } from "./garden";
 import type { Goal } from "./xp";
 
 export const NAME_LENGTH = 32; // each of the two names
@@ -44,7 +43,6 @@ export interface MyProfile extends Look {
   bio: string;
   // Whether other students see it
   showPhoto: boolean;
-  showTree: boolean;
   showAwards: boolean;
   showThings: boolean;
   /** Username in Telegram, without @. Null if there is none */
@@ -61,7 +59,7 @@ export interface MyProfile extends Look {
 /** What students can change themselves */
 export type ProfileChanges = Partial<
   Look &
-    Pick<MyProfile, "name" | "bio" | "showPhoto" | "showTree" | "showAwards" | "showThings" | "showTelegram" | "goal" | "reminders">
+    Pick<MyProfile, "name" | "bio" | "showPhoto" | "showAwards" | "showThings" | "showTelegram" | "goal" | "reminders">
 >;
 
 /** Somebody who has given Premium to a student. For as long as the gift is, everybody sees it on that student's profile */
@@ -86,8 +84,6 @@ export interface PublicProfile {
   bio: string;
   /** Null without Premium */
   look: Look | null;
-  /** Null if it is not shown, or if there is none yet */
-  tree: SeenTree | null;
   /** Ids of the rewards */
   awards: string[];
   items: PublicCollectible[];

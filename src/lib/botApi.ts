@@ -61,7 +61,7 @@ export async function ensureWebhook(bot: BotName = "qooduq") {
 }
 
 /** A page of the Mini App that a button can open, see app/tg/page.tsx */
-export type StartPage = "premium" | "mock" | "mockWorks" | "duel" | "class";
+export type StartPage = "premium" | "mock" | "mockWorks" | "duel";
 
 /** What a button tells the Mini App. `start` is the same as behind "startapp=" in a link */
 type StartQuery = { page?: StartPage } | { start?: string };

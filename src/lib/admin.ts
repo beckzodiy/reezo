@@ -1,11 +1,11 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
-import { getCoins } from "./coins";
 import { LEVELS } from "./course";
 import { listUsers, MAIN_ADMIN_ID, PHOTO_URL, type User } from "./db";
 import { getNumbers } from "./game";
 import { getMockBan } from "./mockStore";
 import { getPremium, listPremium, type PremiumStatus } from "./payments";
 import { refuse, withUser } from "./respond";
+import { countShields } from "./shieldStore";
 import { addDays, tashkentDay, tashkentMidnight } from "./time";
 import type { OwnUsername } from "./usernames";
 import { IS_LEARNING } from "./xp";
@@ -131,7 +131,7 @@ export async function listAccounts(admin: User): Promise<Account[]> {
 /** Everything about one account */
 export interface AccountDetails {
   account: Account;
-  numbers: Awaited<ReturnType<typeof getNumbers>> & { coins: number; harvests: number; things: number };
+  numbers: Awaited<ReturnType<typeof getNumbers>> & { shields: number };
   premium: PremiumStatus | null;
   /** What the student has answered to the question about the level of English */
   level: string | null;
@@ -147,25 +147,23 @@ export interface AccountDetails {
 
 export async function getAccount(admin: User, target: User): Promise<AccountDetails> {
   const premium = await getPremium(target.id);
-  const [[account], numbers, coins, mockBan, more] = await Promise.all([
+  const [[account], numbers, shields, mockBan, more] = await Promise.all([
     toAccounts(admin, [target], new Map(premium ? [[target.id, premium]] : []), target.id),
     getNumbers(target.id),
-    getCoins(target.id),
+    countShields(target.id),
     getMockBan(target.id),
     d1()
       .prepare(
-        `SELECT (SELECT harvests FROM gardens WHERE userId = ?1) AS harvests,
-                (SELECT coalesce(sum(quantity), 0) FROM collectibles WHERE userId = ?1) AS things,
-                (SELECT englishLevel FROM users WHERE id = ?1) AS level,
+        `SELECT (SELECT englishLevel FROM users WHERE id = ?1) AS level,
                 (SELECT count(*) FROM referrals r JOIN users u ON u.id = r.userId WHERE r.inviterId = ?1) AS friends,
                 (SELECT u.name FROM referrals r JOIN users u ON u.id = r.inviterId WHERE r.userId = ?1) AS inviter`
       )
       .bind(target.id)
-      .first<{ harvests: number | null; things: number; level: number | null; friends: number; inviter: string | null }>(),
+      .first<{ level: number | null; friends: number; inviter: string | null }>(),
   ]);
   return {
     account,
-    numbers: { ...numbers, coins, harvests: more?.harvests ?? 0, things: more?.things ?? 0 },
+    numbers: { ...numbers, shields },
     premium,
     level: LEVELS[more?.level ?? -1]?.name ?? null,
     friends: more?.friends ?? 0,

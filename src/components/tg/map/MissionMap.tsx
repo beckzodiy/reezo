@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronLeft } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { LEVELS } from "@/lib/course";
-import type { CourseState } from "@/lib/coursePlace";
 import { playEffect } from "@/lib/sound";
 import { useBackButton } from "@/lib/telegramWebApp";
 import { HeartCount } from "../Hearts";
+import { Flame, TaskButton } from "../home/DayCard";
+import { H, S } from "../home/texts";
 import { useNewYear } from "../newyear/useNewYear";
-import type { HeartState } from "../types";
+import { isNewcomer } from "../progress";
+import type { GameState, HeartState } from "../types";
+import { Art } from "../ui";
 import RegionSheet from "./RegionSheet";
 import UnitMap from "./UnitMap";
 import { getRegion, readProgress, unitsOf } from "./places";
@@ -19,31 +22,33 @@ import "./map.css";
 let seen: string[] | null = null;
 
 /**
- * The lessons of the student's level on a journey through Uzbekistan and the world. It only shows the course: which lessons
- * are open is decided there. Nobody has to look for the own level, because the app has asked for it.
+ * The first page: the lessons of the student's level on a journey through Uzbekistan and the world. It only shows the course:
+ * which lessons are open is decided there. Nobody has to look for the own level, because the app has asked for it.
  */
 export default function MissionMap({
-  place,
+  game,
   hearts,
   isCovered,
   onOpen,
   onShowHearts,
+  onShowStreak,
+  onBonus,
   onAskLevel,
-  onBack,
 }: {
-  /** How far the student is in the course */
-  place: CourseState;
+  game: GameState;
   hearts: HeartState;
-  /** A chest or a new reward lies over the map, so what is new waits */
+  /** Something lies over the map, so what is new waits */
   isCovered: boolean;
   onOpen: (lessonId: string) => void;
   onShowHearts: () => void;
+  onShowStreak: () => void;
+  /** Collects the bonus of the day */
+  onBonus: () => Promise<void>;
   /** Opens the question for the level again */
   onAskLevel: () => void;
-  onBack: () => void;
 }) {
-  const done = place.courseDone;
-  const progress = readProgress(place);
+  const done = game.courseDone;
+  const progress = readProgress(game);
   const { current, currentUnit } = progress;
   /** Another one only if the student has chosen a region there */
   const [level, setLevel] = useState(progress.level);
@@ -109,8 +114,13 @@ export default function MissionMap({
       <h1 className="sr-only">{M.title}</h1>
       <div className="tg-map-bar">
         <div className="flex items-center gap-2">
-          <button type="button" onClick={onBack} aria-label="Orqaga" className="tg-float-card tg-press flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full">
-            <ChevronLeft className="h-6 w-6" />
+          <button
+            type="button"
+            onClick={onShowStreak}
+            aria-label={`${S.title(game.streak)}. ${S.open}`}
+            className="tg-float-card tg-press flex h-11 flex-shrink-0 items-center gap-1 rounded-full pl-2.5 pr-3 font-heading font-bold tabular-nums"
+          >
+            <Flame isLit={game.isTodayDone} className="h-6 w-6" /> {game.streak}
           </button>
           <button
             type="button"
@@ -129,6 +139,20 @@ export default function MissionMap({
             <HeartCount hearts={hearts} />
           </button>
         </div>
+        {/* A present for coming back. Whoever is new gets the first lesson before it. Nothing moves when it is gone */}
+        {!game.bonusClaimed && !isNewcomer(game) && (
+          <div className="absolute inset-x-0 top-full mt-2 flex justify-center">
+            <TaskButton
+              label={
+                <>
+                  <Art name="gift" className="-ml-1 h-7 w-7" /> {H.bonus.button(game.bonusXp)}
+                </>
+              }
+              className="whitespace-nowrap !rounded-full !px-5"
+              onClick={onBonus}
+            />
+          </div>
+        )}
       </div>
 
       <div ref={list}>

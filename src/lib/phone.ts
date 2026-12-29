@@ -1,4 +1,7 @@
-// How strong the phone is. Weak ones get less to do.
+// How strong the phone is, and whether it should load little. Weak ones get less to do.
+
+/** Whether the student wants the phone to load as little as possible */
+export const savesData = () => !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
 
 /** 0: weak phone, 1: usual phone, 2: strong phone */
 export type Level = 0 | 1 | 2;

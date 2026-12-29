@@ -23,7 +23,7 @@ export default function Shelf<T>({
   return (
     <>
       {kinds.length > 1 && (
-        <div role="group" aria-label={C.categories} className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4">
+        <div role="group" aria-label={C.kinds} className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4">
           {(["all", ...kinds] as const).map((c) => (
             <button
               key={c}
@@ -34,7 +34,7 @@ export default function Shelf<T>({
                 category === c ? "bg-tg-main text-tg-main-ink" : "tg-hint bg-tg-soft"
               }`}
             >
-              {CATEGORY_NAMES[c]}
+              {c === "all" ? C.all : CATEGORY_NAMES[c]}
             </button>
           ))}
         </div>

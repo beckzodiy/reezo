@@ -1,5 +1,5 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
-import { getApology, markApology, type Apology } from "./apology";
+import { getNews, markNews, type News } from "./appNews";
 import { SHOWN_PHOTO } from "./db";
 import type { Giver } from "./profile";
 
@@ -81,9 +81,8 @@ export async function endGifts(userId: string): Promise<void> {
 // ─── What a student sees once ───
 
 /** An introduction over the whole app, see components/tg/intro */
-export type Intro = TreeIntro | Apology;
-/** Those with the island of the life tree */
-export type TreeIntro =
+export type Intro =
+  | News
   | { kind: "welcome" }
   /** Premium was just bought */
   | { kind: "premium" }
@@ -107,7 +106,7 @@ export async function getIntro(userId: string): Promise<Intro | null> {
   const gift = gifts.results[0] as { id: string; giver: string; message: string } | undefined;
   if (gift) return { kind: "gift", ...gift };
   if (payments.results.length > 0) return { kind: "premium" };
-  return users.results.length > 0 ? { kind: "welcome" } : getApology(userId);
+  return users.results.length > 0 ? { kind: "welcome" } : getNews(userId);
 }
 
 /** Remembers that the student has seen an introduction, so that it does not come again on any device. */
@@ -115,8 +114,8 @@ export async function markIntro(userId: string, kind: unknown, id: unknown): Pro
   const db = d1();
   if (kind === "welcome") {
     await db.prepare("UPDATE users SET welcomedAt = ? WHERE id = ? AND welcomedAt IS NULL").bind(Date.now(), userId).run();
-  } else if (kind === "sorry") {
-    await markApology(userId);
+  } else if (kind === "news") {
+    await markNews(userId);
   } else if (kind === "premium") {
     await db.prepare("UPDATE star_payments SET isNew = 0 WHERE userId = ?").bind(userId).run();
   } else if (kind === "gift" && typeof id === "string") {

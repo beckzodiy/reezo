@@ -55,7 +55,7 @@ function Intro({ lesson, unit, isRepeat }: { lesson: CourseLesson; unit: number;
       </div>
       {isRepeat && (
         <p className="mb-4 rounded-2xl bg-tg-blue-tint p-4 text-sm font-semibold text-tg-blue-text">
-          🌱 Bu darsni tugatgansiz, shuning uchun yurak ketmaydi. Daraxtingiz esa o&apos;sadi. Kuniga bir marta +{XP.practice} XP gacha!
+          🌱 Bu darsni tugatgansiz, shuning uchun yurak ketmaydi. Kuniga bir marta +{XP.practice} XP gacha!
         </p>
       )}
       <p className="tg-card mb-4 rounded-2xl p-4 leading-relaxed">

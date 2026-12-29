@@ -10,16 +10,9 @@ so nothing has to be licensed and nobody has to be named.
 | `answer-right.mp3` | A right answer. It gets higher with every one in a row | `right` | 0.6 s |
 | `answer-wrong.mp3` | A wrong answer: low and soft | `wrong` | 0.7 s |
 | `answer-match.mp3` | Two words belong together, a card is known | `match` | 0.4 s |
-| `chest-unlock.mp3` | A chest, first part: the hasp springs up | `unlock` | 0.5 s |
-| `chest-lid.mp3` | Second part, 0.15 s later: the lid creaks open | `lid` | 1.0 s |
-| `chest-reveal.mp3` | Third part, 1.15 s later: what was inside appears | `reveal` | 1.3 s |
-| `garden-water.mp3` | The can tilts over the tree | `water` | 2.5 s |
-| `garden-feed.mp3` | The bag of fertilizer is torn open and poured | `feed` | 1.7 s |
-| `garden-cure.mp3` | The bottle sprays | `cure` | 1.6 s |
-| `garden-grow.mp3` | The tree has grown | `grow` | 1.0 s |
+| `chest-reveal.mp3` | Premium: the box opens, the badge appears | `reveal` | 1.3 s |
 | `reward-item.mp3` | Something new belongs to the student | `reward` | 1.0 s |
 | `reward-xp.mp3` | The daily bonus | `xp` | 0.7 s |
-| `reward-coins.mp3` | The harvest is sold | `coins` | 0.8 s |
 | `streak-up.mp3` | The page of the day, after the first exercise of a day | `streak` | 1.1 s |
 | `mission-done.mp3` | Back on the map after a mission, while its tile is laid | `mission` | 1.2 s |
 | `card-flip.mp3` | A flashcard is turned | `flip` | 0.4 s |
@@ -33,7 +26,7 @@ and conversations (`public/course`, `public/skills`) are recordings for the less
 
 ## Names
 
-`<what>-<happens>.mp3`, small letters, English: `answer`, `chest`, `garden`, `reward`, `streak`, `mission`, `card`.
+`<what>-<happens>.mp3`, small letters, English: `answer`, `chest`, `reward`, `streak`, `mission`, `card`.
 A new sound gets a line in the table above, one in `SOUNDS` of `scripts/sfx.py`, and one in `EFFECTS` of `src/lib/sound.ts`.
 Only what counts is also felt there, see [haptics.md](haptics.md).
 

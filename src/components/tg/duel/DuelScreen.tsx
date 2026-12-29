@@ -19,7 +19,7 @@ import { D } from "./texts";
 
 interface Reply {
   duels: DuelState;
-  coins: number;
+  shields: number;
   call?: LinkedCall;
 }
 
@@ -49,7 +49,7 @@ export default function DuelScreen({ call: linked }: { call?: string }) {
   useEffect(() => {
     if (!ended) return;
     setResult(ended);
-    if (ended.prize > 0) playEffect("xp");
+    if (ended.hasPrize) playEffect("reward");
     const { load, setDuels } = latest.current;
     load<Reply>("/api/duels", "POST", { action: "seen", id: ended.id }).then(setDuels, () => {}); // then it comes again next time
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -97,7 +97,7 @@ export default function DuelScreen({ call: linked }: { call?: string }) {
     );
 
   if (result) {
-    const { rival, mine, theirs, prize } = result;
+    const { rival, mine, theirs, hasPrize } = result;
     const isWon = mine > theirs;
     const again = async () => {
       if (await act("again", { action: "call", publicId: rival.publicId }, D.isSent(rival.name))) setResult(null);
@@ -121,7 +121,7 @@ export default function DuelScreen({ call: linked }: { call?: string }) {
         <Head
           move={isWon ? "trophy" : mine === theirs ? "ok" : "sad"}
           title={isWon ? D.won : mine === theirs ? D.drawn : D.lost(rival.name)}
-          text={prize > 0 ? D.got(prize) : mine < theirs ? D.lostText : D.noPrize}
+          text={hasPrize ? D.got : mine < theirs ? D.lostText : D.noPrize}
         />
         <Scoreboard me={me} duel={result} />
       </Page>
@@ -218,7 +218,7 @@ const Head = ({ move, title, text }: { move: Parameters<typeof Bota>[0]["move"];
 const Rules = () => (
   <Group title={D.rules}>
     <Row lead={<Tile icon="book-open" color="main" />} label={D.learning} sub={D.learningText} />
-    <Row lead={<Tile icon="trophy" color="gold" />} label={D.reward} sub={D.rewardText} />
+    <Row lead={<Tile icon="shield-check" color="gold" />} label={D.reward} sub={D.rewardText} />
     <Row lead={<Tile icon="clock" color="blue" />} label={D.time} sub={D.timeText} />
   </Group>
 );

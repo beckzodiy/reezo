@@ -1,6 +1,6 @@
 "use client";
 
-// The profile of the test copy: ProfileView.tsx without the wallet, the tree and the things from the market.
+// The profile of the test copy: ProfileView.tsx without everything that needs the server.
 
 import { LEVELS } from "@/lib/course";
 import { useDeviceSettings } from "@/lib/deviceSettings";
@@ -15,15 +15,12 @@ import { P } from "@/components/tg/profile/texts";
 import { formatXp } from "@/components/tg/progress";
 import { Art } from "@/components/tg/ui";
 
-/** Rewards for the tree and for things from the market */
-const GONE = ["sprout", "harvest", "bag"];
-
 export default function Profile({ onMap, onReset }: { onMap: () => void; onReset: () => void }) {
   const { me, game, open, askLevel } = useProfileApp();
   const { theme } = useDeviceSettings();
   useSwipeLock();
   const L = P.learned;
-  const rewards = listRewards(game.results).filter(({ id }) => !GONE.includes(id));
+  const rewards = listRewards(game.results);
   return (
     <main className="pf pf-page">
       <Page title={me.name} isTitleLate left={<span className="w-11" />}>

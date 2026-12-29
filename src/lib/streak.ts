@@ -3,13 +3,12 @@
 
 import { addDays } from "./time";
 
-/** In QCOIN */
-export const SHIELD_PRICE = 10;
-export const MAX_SHIELDS = 2;
+/** What the app and the bot call a shield. The first friend, the first lesson of an invited one and a duel bring them */
+export const SHIELD_NAME = "Muz qalqon";
 
 export interface Shield {
   id: string;
-  /** The day on which it was bought */
+  /** The day on which the student got it */
   day: string;
   /** The missed day that it has saved, or null as long as it is not used */
   usedFor: string | null;
@@ -17,7 +16,7 @@ export interface Shield {
 
 /**
  * Finds shields for the days that were missed just before today, one for each. A shield cannot save a day
- * before it was bought. If there are not enough for all days, the streak is lost anyway, so none is used.
+ * before the student had it. If there are not enough for all days, the streak is lost anyway, so none is used.
  */
 export function assignShields(active: Set<string>, shields: Shield[], today: string): Shield[] {
   const saved = new Set(shields.map((s) => s.usedFor));

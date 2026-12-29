@@ -1,15 +1,10 @@
 import { useMemo, useRef, useState } from "react";
-import type { MyClass } from "@/lib/classes";
 import type { DuelState } from "@/lib/duels";
 import type { GameState } from "@/lib/game";
-import { getStage } from "@/lib/garden";
-import type { GardenAction, GardenReply } from "@/lib/gardenStore";
 import type { Intro } from "@/lib/gifts";
 import type { Hearts } from "@/lib/hearts";
 import type { HeartState } from "./types";
-import { newRequestId, type Send } from "./useApi";
-
-type GardenChange = GardenReply & { coins: number };
+import type { Send } from "./useApi";
 
 /** Seconds before each try to tell the server that an introduction was seen */
 const TRIES = [0, 3, 12];
@@ -19,8 +14,6 @@ const keyOf = (intro: Intro) => (intro.kind === "gift" ? intro.id : intro.kind);
 export function useGame(send: Send) {
   const [game, setGame] = useState<GameState | null>(null);
   const lostHearts = useRef(0);
-  /** Goes up with every change of the garden, so that an older answer cannot undo it */
-  const gardenChanges = useRef(0);
   /** Introductions that were seen since the app was opened, also if the server does not know it yet */
   const [seenIntros, setSeenIntros] = useState<string[]>([]);
 
@@ -32,13 +25,6 @@ export function useGame(send: Send) {
     setGame(state);
     return state;
   };
-
-  const setGarden = ({ garden, coins }: GardenChange) =>
-    change((old) => ({
-      garden,
-      coins,
-      results: { ...old.results, stage: getStage(garden), harvests: garden.harvests },
-    }));
 
   // Counted from now, because the clock of a phone can be wrong
   const fromServer = game?.hearts;
@@ -63,7 +49,6 @@ export function useGame(send: Send) {
       setGame(state);
       return isMember;
     },
-    buyShield: (requestId: string) => load("/api/game", "POST", { action: "shield", requestId }),
     /** Also saves an exercise or the exam. The score is in percent, if something was right or wrong. */
     finishLesson: (lessonId: string, score?: number, mistakes?: string[]) =>
       load("/api/course", "POST", { lessonId, score, mistakes }),
@@ -71,18 +56,8 @@ export function useGame(send: Send) {
     chooseLevel: (level: number, isStart: boolean) => load("/api/game", "POST", { action: "level", level, isStart }),
     finishMistakes: (solved: string[], score: number) => load("/api/mistakes", "POST", { solved, score }),
 
-    /** Something was bought in the market. `coins` is what is left. */
-    addPurchase: (coins: number) =>
-      change(({ results }) => ({ coins, results: { ...results, purchases: results.purchases + 1 } })),
-
-    /** What the server says about the duels. A won one brings coins. */
-    setDuels: ({ duels, coins }: { duels: DuelState; coins: number }) => change(() => ({ duels, coins })),
-
-    /** The own class, after it was founded, joined or left */
-    setMyClass: (myClass: MyClass | null) => change(() => ({ myClass })),
-
-    /** Something else was bought. `coins` is what is left. */
-    setCoins: (coins: number) => change(() => ({ coins })),
+    /** What the server says about the duels. A won one brings a shield. */
+    setDuels: ({ duels, shields }: { duels: DuelState; shields: number }) => change(() => ({ duels, shields })),
 
     /** Remembers the mistakes of a lesson that was left. Nobody waits for it. */
     saveMistakes: (mistakes: string[]) => {
@@ -108,9 +83,6 @@ export function useGame(send: Send) {
       }
     },
 
-    /** It could not be shown. The server is not told, so that it comes again next time. */
-    dropIntro: (dropped: Intro) => setSeenIntros((all) => all.concat(keyOf(dropped))),
-
     /** Shows the loss at once, and what the server says a moment later. */
     loseHeart: async () => {
       if (!game || game.hearts.unlimited) return;
@@ -119,22 +91,6 @@ export function useGame(send: Send) {
       // Without a connection the lesson goes on with the hearts that are left here
       const saved = await send<Hearts>("/api/hearts", "POST").catch(() => null);
       if (saved && number === lostHearts.current) change(() => ({ hearts: saved }));
-    },
-
-    /** Time also changes the garden, so it is loaded again now and then. */
-    refreshGarden: async () => {
-      const number = gardenChanges.current;
-      const reply = await send<GardenChange>("/api/garden");
-      if (number === gardenChanges.current) setGarden(reply);
-    },
-
-    /** Does something in the garden. Throws with a message for the student if it is not possible. */
-    actInGarden: async (command: GardenAction): Promise<GardenReply> => {
-      gardenChanges.current++;
-      const reply = await send<GardenChange>("/api/garden", "POST", { ...command, requestId: newRequestId() });
-      gardenChanges.current++;
-      setGarden(reply);
-      return reply;
     },
   };
 }

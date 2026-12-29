@@ -1,4 +1,5 @@
 // All texts of the introductions
+import { SHIELD_NAME } from "@/lib/streak";
 
 export const I = {
   skip: "O'tkazib yuborish",
@@ -10,8 +11,8 @@ export const I = {
 
   welcome: {
     hello: { title: "Qooduqqa xush kelibsiz!", text: "Ingliz tilini har kuni ozgina, o'ynab o'rganasiz." },
-    tree: { title: "Daraxtingizni o'stiring", text: "Dars qilganingiz sari u o'sadi va meva beradi." },
-    coins: { title: "QCOIN yig'ing", text: "Hosilni soting va Marketdan yoqqanini oling." },
+    map: { title: "Xaritada sayohat qiling", text: "Har bir dars sizni yangi joyga olib boradi." },
+    streak: { title: "Har kuni bitta dars", text: "Seriyangiz uzaysa, kunlik bonus ham ortib boradi." },
     rating: { title: "Reytingda ko'tariling", text: "XP to'plang va do'stlaringiz bilan bellashing." },
     /** The only page for a new student. The others are for whoever opens the introduction again */
     first: { title: "Qooduqqa xush kelibsiz!", text: "Men Bo'taman. Ingliz tilini har kuni ozgina, birga o'ynab o'rganamiz!" },
@@ -49,12 +50,12 @@ export const I = {
     },
   },
 
-  /** After the day on which the app did not open */
-  sorry: {
-    title: "Uzr so'raymiz!",
-    text: (isYesterday: boolean) =>
-      `${isYesterday ? "Kecha" : "27-dekabr kuni"} Qooduq bir necha soat ishlamay qoldi. Noqulaylik uchun kechiring, endi hammasi joyida!`,
-    saved: "Seriyangiz saqlanib qoldi: o'sha kunga bepul “Muz qalqon” berdik.",
+  /** For those who know the app from before */
+  news: {
+    title: "Qooduq endi soddaroq!",
+    text: "Daraxt, Market, QCOIN va sinflar bellashuvi olib tashlandi. Endi ilova to'g'ri xaritadan ochiladi, hamma mashqlar esa bitta bo'limda.",
+    shields: (n: number) => `QCOIN'laringiz o'rniga sizga ${n} ta “${SHIELD_NAME}” berdik. Har biri seriyangizni bir kun saqlab qoladi.`,
+    things: "Marketdan olgan buyumlaringiz profilingizda qoladi.",
   },
 
   /** While the badge flies in, and when it is there */
@@ -70,7 +71,6 @@ export const I = {
   /** What Premium brings */
   benefits: {
     hearts: { title: "Cheksiz yurak", text: "Xato qilsangiz ham dars to'xtamaydi. Kunlik bonus ham 2 barobar." },
-    trees: { title: "8 ta yangi daraxt", text: "Mandarin, gilos, kungaboqar... «Daraxt» bo'limida tanlang." },
     profile: { title: "Profilingiz ham boshqacha", text: "Belgi, emoji, ranglar va 4 harfli username." },
   },
 };

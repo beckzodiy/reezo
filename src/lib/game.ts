@@ -1,13 +1,8 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
-import type { MyClass } from "./classes";
-import { getMyClass } from "./classStore";
-import { getCoins } from "./coins";
 import { COURSE_LESSONS, LEVELS } from "./course";
 import { findPlace, levelOf, type CourseState } from "./coursePlace";
 import type { DuelState } from "./duels";
 import { getDuels } from "./duelStore";
-import { getStage, type GardenState } from "./garden";
-import { getGarden } from "./gardenStore";
 import { getIntro, type Intro } from "./gifts";
 import { FULL_HEARTS, regrow, toHearts, type HeartCount, type Hearts } from "./hearts";
 import { award, type LearningEvent } from "./learning";
@@ -16,7 +11,7 @@ import type { ChannelTask } from "./openChannel";
 import { getChannelTask } from "./openChannelStore";
 import { getPremium, getPremiumUntil } from "./payments";
 import { getBonusXp } from "./premium";
-import type { Results } from "./rewards";
+import { IS_RETIRED, REWARDS, type Results } from "./rewards";
 import { EXAM, SKILL_NAMES } from "./skills";
 import type { StoryTask } from "./story";
 import { getStoryTask } from "./storyStore";
@@ -59,7 +54,6 @@ export interface GameState extends CourseState {
   /** Today's XP for being in the open channel, or null if there is no such task */
   channel: ChannelTask | null;
   duels: DuelState;
-  myClass: MyClass | null;
   /** Snow and lights, as long as an admin has them on for everybody */
   isNewYear: boolean;
   /** ISO date, or null without Premium */
@@ -84,9 +78,8 @@ export interface GameState extends CourseState {
   /** Ids of the decks of flashcards that have brought XP today */
   decksToday: string[];
   hearts: Hearts;
-  garden: GardenState;
-  /** QCOIN */
-  coins: number;
+  /** The student has bought something while there was a shop */
+  hasThings: boolean;
   /** What the rewards depend on */
   results: Results;
   /** Ids of the rewards that the student has been congratulated on */
@@ -190,16 +183,7 @@ async function getProgress(userId: string) {
 }
 
 /** What the rewards depend on, from the numbers that belong to it */
-async function toResults(
-  userId: string,
-  { events, state, bestStreak }: Awaited<ReturnType<typeof getProgress>>,
-  garden: Pick<GardenState, "growth" | "harvests">,
-  isPremium: boolean
-): Promise<Results> {
-  const purchases = await d1()
-    .prepare("SELECT count(*) AS n FROM coin_events WHERE userId = ? AND kind = 'purchase'")
-    .bind(userId)
-    .first<{ n: number }>();
+function toResults({ events, state, bestStreak }: Awaited<ReturnType<typeof getProgress>>, seen: string[], isPremium: boolean): Results {
   const kinds = new Set<string>(events.map((e) => e.kind));
   return {
     lessons: events.filter((e) => e.kind === "lesson" || e.kind === "course").length,
@@ -209,10 +193,8 @@ async function toResults(
     isExamPassed: kinds.has(EXAM),
     bestStreak,
     xp: state.xp,
-    stage: getStage(garden),
-    harvests: garden.harvests,
-    purchases: purchases?.n ?? 0,
     isPremium,
+    kept: REWARDS.filter((r) => r.isRetired && seen.includes(r.id)).map((r) => r.id),
   };
 }
 
@@ -235,14 +217,11 @@ export async function getNumbers(userId: string) {
 
 /** What the rewards of another student depend on */
 export async function getResults(userId: string, isPremium: boolean): Promise<Results> {
-  const [progress, garden] = await Promise.all([
+  const [progress, { results: kept }] = await Promise.all([
     getProgress(userId),
-    d1()
-      .prepare("SELECT growth, harvests FROM gardens WHERE userId = ?")
-      .bind(userId)
-      .first<Pick<GardenState, "growth" | "harvests">>(),
+    d1().prepare(`SELECT reward FROM rewards_seen WHERE userId = ? AND ${IS_RETIRED}`).bind(userId).all<{ reward: string }>(),
   ]);
-  return toResults(userId, progress, garden ?? { growth: 0, harvests: 0 }, isPremium);
+  return toResults(progress, kept.map((r) => r.reward), isPremium);
 }
 
 /** Marks rewards for which the student has been congratulated. */
@@ -272,19 +251,37 @@ export async function claimDailyBonus(userId: string) {
 
 // ─── The whole state ───
 
+/**
+ * An app that was opened before 29 December 2026 still draws the tree and the coins, and would break without these numbers at
+ * the end of a lesson. They can go in January
+ */
+const FOR_OLD_APPS = {
+  garden: {
+    species: "apple",
+    chosen: "apple",
+    growth: 1,
+    hydration: 100,
+    nutrition: 100,
+    health: 100,
+    fruit: 100,
+    basket: 0,
+    supplies: { water: 0, food: 0, medicine: 0 },
+    chests: 0,
+    harvests: 0,
+  },
+  coins: 0,
+  myClass: null,
+};
+const OLD_RESULTS = { stage: 0, harvests: 0, purchases: 0 };
+
 export async function getGameState(userId: string): Promise<GameState> {
   const db = d1();
-  const premium = await getPremium(userId);
+  // Before the rest, because a duel that has just ended can bring a shield
+  const [premium, duels] = await Promise.all([getPremium(userId), getDuels(userId)]);
   const isPremium = premium !== null;
-  const loading = getProgress(userId);
-  const [progress, garden, hearts, [duels, coins], myClass, intro, story, channel, newYear, [mistakes, seen, levels]] = await Promise.all([
-    loading,
-    // The database counts every row that is read, so the same events are not read twice
-    getGarden(userId, isPremium, loading.then(({ events }) => events)),
+  const [progress, hearts, intro, story, channel, newYear, [mistakes, seen, levels]] = await Promise.all([
+    getProgress(userId),
     getHeartCount(userId),
-    // The coins come second, because a duel that has just ended brings some
-    getDuels(userId).then(async (duels) => [duels, await getCoins(userId)] as const),
-    getMyClass(userId),
     getIntro(userId),
     getStoryTask(userId),
     getChannelTask(userId),
@@ -292,14 +289,14 @@ export async function getGameState(userId: string): Promise<GameState> {
     db.batch([
       db.prepare("SELECT item FROM mistakes WHERE userId = ? ORDER BY createdAt, item").bind(userId),
       db.prepare("SELECT reward FROM rewards_seen WHERE userId = ?").bind(userId),
-      db.prepare("SELECT englishLevel AS level, startLevel FROM users WHERE id = ?").bind(userId),
+      db
+        .prepare("SELECT englishLevel AS level, startLevel, EXISTS (SELECT 1 FROM collectibles WHERE userId = u.id) AS hasThings FROM users u WHERE id = ?")
+        .bind(userId),
     ]),
   ]);
-  const [results] = await Promise.all([
-    toResults(userId, progress, garden, isPremium),
-    saveShields(userId, progress.newlyUsed),
-  ]);
-  const { level, startLevel } = levels.results[0] as Pick<GameState, "level" | "startLevel">;
+  await saveShields(userId, progress.newlyUsed);
+  const seenRewards = (seen.results as { reward: string }[]).map((r) => r.reward);
+  const { level, startLevel, hasThings } = levels.results[0] as Pick<GameState, "level" | "startLevel"> & { hasThings: number };
   const { current } = findPlace({ courseDone: progress.state.courseDone, startLevel });
   return {
     ...progress.state,
@@ -310,16 +307,15 @@ export async function getGameState(userId: string): Promise<GameState> {
     storyXp: story?.xp ?? 0,
     channel,
     duels,
-    myClass,
     isNewYear: newYear,
     premiumUntil: premium?.until ?? null,
     premiumGiver: premium && !premium.isPaid ? premium.giver : null,
     intro,
     mistakes: (mistakes.results as { item: string }[]).map((r) => r.item),
     hearts: toHearts(hearts, Date.now(), isPremium),
-    garden,
-    coins,
-    results,
-    seenRewards: (seen.results as { reward: string }[]).map((r) => r.reward),
+    hasThings: hasThings === 1,
+    seenRewards,
+    ...FOR_OLD_APPS,
+    results: { ...toResults(progress, seenRewards, isPremium), ...OLD_RESULTS },
   };
 }
