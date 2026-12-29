@@ -488,6 +488,7 @@ Qooduq ilovasining Telegramsiz ochiladigan nusxasi: xarita, mashqlar, reyting va
 - **Telefon:** +998 77 028 0039
 - **Email:** info@qooduq.uz
 - **Yordam (Telegram):** [@botaAI_support](https://t.me/botaAI_support), manzil `src/lib/support.ts` faylida
+- **Developer:** [@beckzodiy](https://t.me/beckzodiy), manzil o'sha faylda
 - **Telegram kanal:** [@qooduq](https://t.me/qooduq)
 - **YouTube:** [@MilliySfera](https://www.youtube.com/@MilliySfera)
 

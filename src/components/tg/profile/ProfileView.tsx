@@ -6,7 +6,7 @@ import { A as ADMIN } from "@/components/admin/texts";
 import { LEVELS } from "@/lib/course";
 import { useDeviceSettings } from "@/lib/deviceSettings";
 import { isUnlocked, listRewards } from "@/lib/rewards";
-import { SUPPORT, SUPPORT_LINK } from "@/lib/support";
+import { DEVELOPER, DEVELOPER_LINK, SUPPORT, SUPPORT_LINK } from "@/lib/support";
 import { openTelegramLink, useSwipeLock } from "@/lib/telegramWebApp";
 import { getRegion, readProgress } from "../map/places";
 import { formatXp } from "../progress";
@@ -118,7 +118,7 @@ export default function ProfileView({ panel, onClosePanel }: { panel: PanelKind 
           </Group>
           <Group title={A.help}>
             <LinkRow icon="chat" label={A.support} sub={SUPPORT} onClick={() => openTelegramLink(SUPPORT_LINK)} />
-            <LinkRow icon="plane" color="blue" label={A.channel} onClick={() => openTelegramLink("https://t.me/qooduq")} />
+            <LinkRow icon="plane" color="blue" label={A.developer} sub={DEVELOPER} onClick={() => openTelegramLink(DEVELOPER_LINK)} />
           </Group>
           {/* Room for the tab bar */}
           <div className="h-[4.5rem] flex-shrink-0" />
