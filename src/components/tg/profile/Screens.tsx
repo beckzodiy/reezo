@@ -10,6 +10,7 @@ import CardScreen from "../share/CardScreen";
 import { K } from "../share/texts";
 import { D } from "../duel/texts";
 import { M } from "../mock/texts";
+import BotaScreen from "../native/BotaScreen";
 import TalkScreen from "../native/TalkScreen";
 import { N } from "../native/texts";
 import WorksScreen, { WorkScreen } from "../mock/WorksScreen";
@@ -86,6 +87,7 @@ const LABELS: Record<Screen["name"], string> = {
   account: A.account.title,
   student: P.student.title,
   duel: D.title,
+  bota: N.bota.title,
   talk: N.talk.title,
   card: K.title,
   crop: P.photo.crop,
@@ -165,6 +167,8 @@ function drawScreen(screen: Screen): ReactNode {
       return <CardScreen cards={screen.cards} />;
     case "duel":
       return <DuelScreen call={screen.call} />;
+    case "bota":
+      return <BotaScreen />;
     case "talk":
       return <TalkScreen id={screen.id} partner={screen.partner} side={screen.side} />;
     case "crop":

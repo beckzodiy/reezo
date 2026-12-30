@@ -10,12 +10,37 @@ export const N = {
     text: "Darslar, mashqlar va shadowing bilan o'sadi.",
   },
 
-  /** Said when somebody taps the lock in the tab bar */
-  locked: "Native to'liq Premium bilan ochiladi",
+  speak: "Gaplashish",
+  /** Said when somebody taps what has a lock */
+  locked: "To'liq Premium bilan ochiladi",
+  lock: "Qulflangan",
+
+  bota: {
+    title: "Bo'ta AI",
+    what: "Speaking mashqi",
+    text: "Inglizcha gapiring. Javob beradi, xatoni o'zbekcha tushuntiradi.",
+    ask: "Nima haqida gaplashamiz?",
+    rules: "Bo'ta AI sun'iy intellekt, xato qilishi mumkin. Unga familiya, manzil va telefon aytmang. Ovozingiz saqlanmaydi.",
+    left: (count: number) => `Yana ${count} ta`,
+    used: "Bugungi suhbat tugadi. Ertaga davom etamiz!",
+    speak: "Bosib, inglizcha gapiring",
+    stop: "Tugatish",
+    thinks: "Bo'ta o'ylayapti",
+    better: "Shunday deyiladi",
+    right: "To'g'ri",
+    again: "Yana eshitish",
+    slowly: "Sekin eshitish",
+    uzbek: "O'zbekcha",
+    uzbekHint: "Inglizcha qanday aytishni bilmasangiz, o'zbekcha yozing",
+    uzbekPlace: "O'zbekcha yozing",
+    closeWriting: "Yopish",
+  },
 
   talk: {
     title: "Native bilan suhbat",
     soon: "Tez orada",
+    /** Beside a lock */
+    people: "Haqiqiy native speaker bilan inglizcha gaplashing.",
     text: "Siz bilan inglizcha gaplashadigan native speakerlarni qidiryapmiz. Topilsa, shu yerda chiqadi.",
     invite: "Native speaker bilan inglizcha yozishing yoki ovozli xabar yuboring.",
     begin: "Suhbatni boshlash",

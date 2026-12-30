@@ -6,8 +6,8 @@ import { openMicrophone, record } from "../mock/microphone";
 /** Shorter ones come from a tap by mistake */
 const LEAST_SECONDS = 0.7;
 
-/** Records a message. The microphone is only on while it is used */
-export function useVoiceNote(onDone: (voice: Blob, seconds: number) => void) {
+/** Records a message of at most so many seconds. The microphone is only on while it is used */
+export function useVoiceNote(onDone: (voice: Blob, seconds: number) => void, longest = LONGEST_VOICE) {
   const [status, setStatus] = useState<"ready" | "asking" | "recording">("ready");
   const [seconds, setSeconds] = useState(0);
   const [problem, setProblem] = useState<"refused" | "missing" | null>(null);
@@ -45,7 +45,7 @@ export function useVoiceNote(onDone: (voice: Blob, seconds: number) => void) {
     const count = () => (Date.now() - began) / 1000;
     const timer = setInterval(() => {
       setSeconds(Math.floor(count()));
-      if (count() >= LONGEST_VOICE) end.current?.(true);
+      if (count() >= longest) end.current?.(true);
     }, 250);
     end.current = async (keeps) => {
       end.current = null;

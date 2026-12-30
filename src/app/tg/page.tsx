@@ -373,10 +373,6 @@ export default function TelegramMiniApp() {
     else navigate("map"); // everything is done, but it can be repeated
   };
 
-  /** Everybody else only sees a lock in the tab bar */
-  const hasNativeTab = !!game && (game.hasNative || game.isSpeaker);
-  const shownTab = tab === "native" && !hasNativeTab ? FIRST_TAB : tab;
-
   let content: React.ReactNode;
   // These cover the whole screen
   let isProfile = false;
@@ -414,7 +410,7 @@ export default function TelegramMiniApp() {
     );
   else if (overlay)
     content = <LaterPage skill={overlay} game={game} onOpen={(id) => setPlaying({ kind: "exercise", id })} onBack={goBack} />;
-  else if (shownTab === "rating")
+  else if (tab === "rating")
     content = (
       <RatingView
         send={send}
@@ -424,10 +420,10 @@ export default function TelegramMiniApp() {
         onShare={(card) => open({ name: "card", cards: [card] })}
       />
     );
-  else if (shownTab === "profile") {
+  else if (tab === "profile") {
     isProfile = true;
     content = <ProfileView panel={panel} onClosePanel={() => setPanel(null)} />;
-  } else if (shownTab === "map") {
+  } else if (tab === "map") {
     isMap = true;
     content = (
       <MissionMap
@@ -441,7 +437,7 @@ export default function TelegramMiniApp() {
         onAskLevel={() => setLevelAnswer("asked")}
       />
     );
-  } else if (shownTab === "native")
+  } else if (tab === "native")
     content = speaker ? (
       <ShadowView key={speaker.id} speaker={speaker} onSaid={progress.countSentence} onBack={goBack} />
     ) : (
@@ -451,6 +447,8 @@ export default function TelegramMiniApp() {
         load={send}
         onPractice={navigate}
         onOpen={setSpeaker}
+        onBota={() => open({ name: "bota" })}
+        onLocked={() => say(N.locked, true)}
         onTalk={(id, partner, side) => open({ name: "talk", id, partner, side })}
         onNews={progress.setTalkNews}
         onError={(problem) => say(toMessage(problem), true)}
@@ -540,10 +538,8 @@ export default function TelegramMiniApp() {
               {!isProfile && <div aria-hidden className="tg-edge tg-edge-top z-40" />}
               {overlay !== EXAM && (
                 <TabBar
-                  active={shownTab}
+                  active={tab}
                   news={!!game?.hasTalkNews && "native"}
-                  // Also while the app is loading, so that nobody sees the lock come
-                  onLocked={hasNativeTab ? undefined : () => game && say(N.locked, true)}
                   onSelect={navigate}
                 />
               )}

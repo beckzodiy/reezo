@@ -6,7 +6,7 @@ import { LEVELS } from "./course";
 import { PHOTO_URL, type User } from "./db";
 import { isVoice } from "./mockStore";
 import type { Voice } from "./native";
-import { getPremium, opensNative } from "./payments";
+import { getPremium, opensTalks } from "./payments";
 import { splitName, toFirstName } from "./profile";
 import { IS_REACHABLE, IS_SILENT, tellAdmins, writeTo } from "./reach";
 import { ABOUT_LENGTH, hasContact, LONGEST_VOICE, MOST_UNANSWERED, PAGE_LENGTH, TEXT_LENGTH, VOICE_DAYS } from "./talk";
@@ -83,7 +83,7 @@ export async function getTalks(user: User): Promise<TalkState> {
   return { side: "student", isReady, voice, entries: results.map((line) => toEntry("speaker", line)) };
 }
 
-const isOpenFor = async (user: Pick<User, "id" | "role">) => opensNative(user, await getPremium(user.id));
+const isOpenFor = async (user: Pick<User, "id" | "role">) => opensTalks(user, await getPremium(user.id));
 
 /** The student says whether they talk with men or with women. Only the first answer counts */
 export async function chooseVoice(userId: string, voice: Voice) {

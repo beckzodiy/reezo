@@ -2,10 +2,6 @@
 // They are not in profile/symbols.svg, so that the tab bar never waits for them.
 import type { Tab } from "./types";
 
-/** In the place of the icon of a tab that the student may not open */
-export const LOCK_ICON =
-  "M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80Zm-80,84a12,12,0,1,1,12-12A12,12,0,0,1,128,164Zm32-84H96V56a32,32,0,0,1,64,0Z";
-
 /** Shapes for a view box of 256 × 256: outlined, and filled for the open tab */
 export const TAB_ICONS: Record<Tab, [outlined: string, filled: string]> = {
   map: [

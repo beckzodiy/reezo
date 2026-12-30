@@ -184,6 +184,7 @@ const USER_TABLES = [
   "ielts_students",
   "ielts_results",
   "talkers",
+  "bota_turns",
 ];
 
 /** Returns false if there was no such user. */

@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useTransition, type Point
 import { vibrate } from "@/lib/haptics";
 import { Drop } from "./glass/drop";
 import Glass from "./glass/Glass";
-import { LOCK_ICON, TAB_ICONS } from "./tabIcons";
+import { TAB_ICONS } from "./tabIcons";
 import type { Tab } from "./types";
 
 const TABS: { id: Tab; label: string }[] = [
@@ -23,14 +23,11 @@ const NEAR = 40;
 export default function TabBar({
   active,
   news,
-  onLocked,
   onSelect,
 }: {
   active: Tab;
   /** Gets a dot, because something is new there */
   news?: Tab | false;
-  /** If it is there, the tab "Native" has a lock and does not open. Called when somebody tries */
-  onLocked?: () => void;
   onSelect: (tab: Tab) => void;
 }) {
   // The page of a tab may take a moment to be built. In the meantime the bar already shows the tab, and goes on answering
@@ -50,14 +47,7 @@ export default function TabBar({
   }, []);
   useEffect(() => drop.current!.go(index), [index]);
 
-  const isLocked = (tab: Tab) => tab === "native" && !!onLocked;
   const select = (tab: Tab) => {
-    if (isLocked(tab)) {
-      drop.current!.go(index);
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-        row.current!.querySelector("[data-locked]")?.animate({ transform: ["none", "translateX(-5px)", "translateX(4px)", "translateX(-2px)", "none"] }, 320);
-      return onLocked!();
-    }
     setWanted(tab);
     open(() => onSelect(tab));
   };
@@ -151,13 +141,11 @@ export default function TabBar({
                 key={id}
                 type="button"
                 aria-current={id === shown ? "page" : undefined}
-                aria-disabled={isLocked(id) || undefined}
-                data-locked={isLocked(id) || undefined}
                 onClick={() => ignoresClick.current || select(id)}
-                className="relative flex flex-col items-center justify-center gap-0.5 rounded-[1.75rem] text-[11px] font-semibold leading-[13px] data-[locked]:opacity-50"
+                className="relative flex flex-col items-center justify-center gap-0.5 rounded-[1.75rem] text-[11px] font-semibold leading-[13px]"
               >
                 <svg aria-hidden data-icon viewBox="0 0 256 256" fill="currentColor" className="h-[25px] w-[25px]">
-                  <path d={isLocked(id) ? LOCK_ICON : TAB_ICONS[id][id === shown ? 1 : 0]} />
+                  <path d={TAB_ICONS[id][id === shown ? 1 : 0]} />
                 </svg>
                 {label}
                 {id === news && (

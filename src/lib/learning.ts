@@ -1,10 +1,8 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { COURSE, COURSE_LESSONS } from "./course";
 import { canFinish, isPastStart } from "./coursePlace";
-import type { User } from "./db";
 import { getItem } from "./exercises";
 import { SHADOWING } from "./native";
-import { getPremium, opensNative } from "./payments";
 import { EXAM, getIelts, getSkill, isOneOf, SCENES } from "./skills";
 import { tashkentDay } from "./time";
 import { DECKS_PER_DAY, EXAM_PASS, getXp, IELTS_LEAST, MISTAKES_PER_DAY, XP, type Learning } from "./xp";
@@ -120,15 +118,14 @@ function saveScore(userId: string, ref: string, percent: number | null): D1Prepa
   ];
 }
 
-/** Counts a sentence that was said after a native speaker, see SHADOWING. Returns how many there are, or null for those who may not use the tab */
-export async function countShadowing(user: Pick<User, "id" | "role">): Promise<number | null> {
-  if (!(await opensNative(user, await getPremium(user.id)))) return null;
+/** Counts a sentence that was said after a native speaker, see SHADOWING. Returns how many there are */
+export async function countShadowing(userId: string): Promise<number> {
   const row = await d1()
     .prepare(
       `INSERT INTO scores (userId, ref, score) VALUES (?, ?, 1)
        ON CONFLICT(userId, ref) DO UPDATE SET score = min(100, score + 1) RETURNING score`
     )
-    .bind(user.id, SHADOWING)
+    .bind(userId, SHADOWING)
     .first<{ score: number }>();
   return row!.score;
 }

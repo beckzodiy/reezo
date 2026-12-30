@@ -7,9 +7,11 @@ import type { Partner, Side, TalkEntry, TalkState } from "@/lib/talk";
 import { Thumbnail } from "../LessonsView";
 import type { Send } from "../useApi";
 import type { GameState } from "../types";
-import { Segmented } from "../ui";
+import { getAddress } from "../bota/moves";
+import { Art, Segmented } from "../ui";
 import NativeProgress, { type NativeSkill } from "./NativeProgress";
 import SpeakerView from "./SpeakerView";
+import SpeakRow from "./SpeakRow";
 import TalkSection from "./TalkSection";
 import { N } from "./texts";
 import { useTalks } from "./useTalks";
@@ -20,8 +22,8 @@ const VOICES = (Object.keys(N.shadowing.voices) as Voice[]).map((id) => ({ id, l
 let lastVoice: Voice = "men";
 
 /**
- * Native speakers to copy and to talk with, only for those with a longer Premium. The speakers themselves find the students there
- * who have written to them.
+ * Native speakers to copy, for everybody. Talking with them and with Bo'ta AI takes a longer Premium, and has a lock for the others.
+ * The speakers themselves find the students there who have written to them.
  */
 export default function NativeView({
   game,
@@ -29,6 +31,8 @@ export default function NativeView({
   load,
   onPractice,
   onOpen,
+  onBota,
+  onLocked,
   onTalk,
   onNews,
   onError,
@@ -40,12 +44,16 @@ export default function NativeView({
   /** Opens the exercises of a skill */
   onPractice: (skill: NativeSkill) => void;
   onOpen: (speaker: Speaker) => void;
+  /** Opens the talk with Bo'ta AI */
+  onBota: () => void;
+  /** Somebody has tapped what has a lock */
+  onLocked: () => void;
   onTalk: (id: string, partner: Partner, side: Side) => void;
   /** Tells whether there is a message that was not read yet */
   onNews: (hasNews: boolean) => void;
   onError: (error: unknown) => void;
 }) {
-  const { state, keep } = useTalks(load, isCovered, onNews);
+  const { state, keep } = useTalks(load, game.hasTalks || game.isSpeaker, isCovered, onNews);
   const [isBusy, setBusy] = useState(false);
   const [voice, setVoice] = useState(lastVoice);
   const choose = (next: Voice) => setVoice((lastVoice = next));
@@ -64,7 +72,7 @@ export default function NativeView({
     });
 
   if (game.isSpeaker || state?.side === "speaker") return <SpeakerView entries={state?.entries ?? null} onOpen={(entry) => void openTalk(entry)} />;
-  const talks = state && (
+  const talks = game.hasTalks && state && (
     <TalkSection
       state={state}
       isBusy={isBusy}
@@ -79,6 +87,32 @@ export default function NativeView({
     <>
       <h1 className="mb-4 text-center font-heading text-lg font-bold leading-[44px]">{N.title}</h1>
       <NativeProgress game={game} onOpen={onPractice} />
+
+      <section className="mt-6">
+        <h2 className="mb-3 font-heading text-lg font-bold">{N.speak}</h2>
+        <div className="space-y-3">
+          <SpeakRow
+            picture={<img src={getAddress("speak", ".webp")} alt="" className="h-full" />}
+            title={N.bota.title}
+            text={N.bota.text}
+            isLocked={!game.hasTalks}
+            onLocked={onLocked}
+            onOpen={onBota}
+          />
+          {!game.hasTalks && (
+            <SpeakRow
+              picture={<Art name="speaking" className="h-12 w-12" />}
+              title={N.talk.title}
+              text={N.talk.people}
+              // Nobody should pay for something that is not there yet
+              note={state !== null && !state.isReady && N.talk.soon}
+              isLocked
+              onLocked={onLocked}
+              onOpen={onLocked}
+            />
+          )}
+        </div>
+      </section>
 
       {isTalkFirst && talks}
 

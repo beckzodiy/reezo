@@ -48,7 +48,7 @@ async function play(url: string, { speed = 1, delay = 0, from = 0 } = {}): Promi
   const audio = getPlayer();
   if (!audio.src) audio.load(); // iPhones allow sound from the first tap on, but only if it loads something
   if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
-  const isOwn = url.startsWith("blob:"); // what the student has recorded
+  const isOwn = url.startsWith("blob:"); // a recording that only this page has
   if (!isOwn && !clips.has(url)) await load(url);
   const clip = isOwn ? url : clips.get(url);
   if (!clip) return false;
@@ -72,8 +72,8 @@ export const preload = (text: string) => load(audioUrl(text));
 /** Reads an English word or sentence of the course aloud. */
 export const say = (text: string, options?: { speed?: number; delay?: number }) => play(audioUrl(text), options);
 
-/** Plays what the student has just recorded. It never leaves the phone. */
-export const playVoice = (url: string) => play(url);
+/** Plays a recording that only this page has: the voice of the student, or an answer of Bo'ta AI. */
+export const playVoice = (url: string, options?: { speed?: number }) => play(url, options);
 
 export function stopTalking() {
   latest++;
@@ -81,6 +81,19 @@ export function stopTalking() {
 }
 
 const isHeard = () => !!player && !player.paused && !player.ended;
+
+/** Whether a recording is heard right now */
+export function useIsTalking(): boolean {
+  const [isTalking, setTalking] = useState(false);
+  useEffect(() => {
+    const audio = getPlayer();
+    const follow = () => setTalking(isHeard());
+    const events = ["playing", "pause", "ended"];
+    events.forEach((event) => audio.addEventListener(event, follow));
+    return () => events.forEach((event) => audio.removeEventListener(event, follow));
+  }, []);
+  return isTalking;
+}
 
 // ─── Long recordings of texts and conversations ───
 

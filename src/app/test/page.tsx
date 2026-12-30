@@ -9,6 +9,7 @@ import { COURSE_LESSONS, type CourseLesson } from "@/lib/course";
 import { findPlace } from "@/lib/coursePlace";
 import { useDeviceSettings } from "@/lib/deviceSettings";
 import { useTapVibration, vibrate } from "@/lib/haptics";
+import type { Speaker } from "@/lib/native";
 import type { MyProfile } from "@/lib/profile";
 import { SKILLS, type Skill } from "@/lib/skills";
 import { playEffect } from "@/lib/sound";
@@ -22,6 +23,8 @@ import { Calendar } from "@/components/tg/home/DayCard";
 import { H, S } from "@/components/tg/home/texts";
 import LevelQuestion from "@/components/tg/intro/LevelQuestion";
 import MissionMap from "@/components/tg/map/MissionMap";
+import NativeView from "@/components/tg/native/NativeView";
+import ShadowView from "@/components/tg/native/ShadowView";
 import { N } from "@/components/tg/native/texts";
 import MistakesPlayer from "@/components/tg/MistakesPlayer";
 import type { PlayerApp } from "@/components/tg/player/ExercisePlayer";
@@ -49,6 +52,8 @@ export default function TestCopy() {
   const [tab, setTab] = useState<Tab>("map");
   /** A list of exercises, over the tab that leads to it */
   const [list, setList] = useState<List | null>(null);
+  /** The video of a native speaker */
+  const [speaker, setSpeaker] = useState<Speaker | null>(null);
   const [playing, setPlaying] = useState<Playing | null>(null);
   const [dialog, setDialog] = useState<"streak" | null>(null);
   const [asksLevel, setAsksLevel] = useState(false);
@@ -97,13 +102,14 @@ export default function TestCopy() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
-  }, [tab, list]);
+  }, [tab, list, speaker]);
 
   const open = (screen: Screen) => setScreens((all) => [...all, { ...screen, key: ++screenCount.current }]);
   const refuse = () => say(NOT_HERE, true);
   const goTo = (next: Tab) => {
     setDialog(null);
     setList(null);
+    setSpeaker(null);
     setTab(next);
   };
   const navigate = (view: View) => {
@@ -162,6 +168,23 @@ export default function TestCopy() {
     );
   else if (tab === "rating")
     content = <RatingView send={send} onSearch={refuse} onOpen={({ isMe }) => (isMe ? goTo("profile") : refuse())} onStudy={() => goTo("map")} onShare={refuse} />;
+  else if (tab === "native")
+    content = speaker ? (
+      <ShadowView speaker={speaker} onSaid={progress.countSentence} onBack={() => setSpeaker(null)} />
+    ) : (
+      <NativeView
+        game={game}
+        isCovered={isCovered}
+        load={send}
+        onPractice={navigate}
+        onOpen={setSpeaker}
+        onBota={refuse}
+        onLocked={() => say(N.locked, true)}
+        onTalk={refuse}
+        onNews={progress.setTalkNews}
+        onError={refuse}
+      />
+    );
   else
     content = (
       <Profile
@@ -229,7 +252,7 @@ export default function TestCopy() {
         <ProfileProvider value={profileApp}>
           <div ref={page} className="pf-under" data-covered={screens.length > 0 || undefined}>
             {isWide ? content : <main className="tg-main mx-auto max-w-xl px-4">{content}</main>}
-            <TabBar active={tab} onLocked={() => say(N.locked, true)} onSelect={goTo} />
+            <TabBar active={tab} onSelect={goTo} />
           </div>
           <Screens screens={screens} onClose={(key) => setScreens((all) => all.filter((screen) => screen.key !== key))} />
           {dialog === "streak" && (

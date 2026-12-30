@@ -41,6 +41,7 @@ export type Screen =
         | "adminTalks"
         | "adminVideos"
         | "tests"
+        | "bota"
         | "mockWorks";
     }
   /** An account as admins see it */

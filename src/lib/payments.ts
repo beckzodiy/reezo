@@ -53,7 +53,7 @@ export async function getPremium(userId: string): Promise<PremiumStatus | null> 
 export const getPremiumUntil = async (userId: string): Promise<string | null> => (await getPremium(userId))?.until ?? null;
 
 /**
- * Whether Premium that was not paid with Stars opens the tab "Native": one of the gifts has to be longer than a week by itself.
+ * Whether Premium that was not paid with Stars opens the talks in the tab "Native": one of the gifts has to be longer than a week by itself.
  * Every gift is added to the end of what the student already had, so its dates alone don't tell how long it is
  */
 async function hasLongGift(userId: string): Promise<boolean> {
@@ -73,8 +73,8 @@ async function hasLongGift(userId: string): Promise<boolean> {
   });
 }
 
-/** Whether somebody may use the tab "Native": with a subscription or a gift of more than a week, and those who work here */
-export const opensNative = async ({ id, role }: Pick<User, "id" | "role">, premium: PremiumStatus | null): Promise<boolean> =>
+/** Whether somebody may talk in the tab "Native", with native speakers and with Bo'ta AI: with a subscription or a gift of more than a week, and those who work here */
+export const opensTalks = async ({ id, role }: Pick<User, "id" | "role">, premium: PremiumStatus | null): Promise<boolean> =>
   role !== "student" || (premium !== null && (premium.isPaid || (await hasLongGift(id))));
 
 /** Everybody who has Premium, by the ids of the users */

@@ -109,7 +109,7 @@ function getGame(): GameState {
     isNewYear: false,
     premiumUntil: null,
     premiumGiver: null,
-    hasNative: false,
+    hasTalks: false,
     isSpeaker: false,
     hasTalkNews: false,
     intro: null,
@@ -233,6 +233,10 @@ function answer(path: string, method: string, body: Record<string, unknown>): un
     case "PATCH /api/profile":
       if (typeof body.goal === "number") save({ goal: body.goal as MyProfile["goal"] });
       return { profile: getProfile() };
+    case "POST /api/shadowing":
+      return { score: 0 };
+    case "GET /api/talks":
+      return { side: "student", isReady: false, voice: null, entries: [] };
     case "GET /api/rating":
       return getRating((searchParams.get("period") ?? "week") as Period);
   }

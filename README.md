@@ -395,11 +395,15 @@ Bosh admin istalgan o'quvchini **Boshqaruv** → o'quvchi sahifasidagi "O'qituvc
 - O'quvchilar boshlagan testda so'zlarni va to'g'ri javobni tuzatish mumkin, natijalar qayta hisoblanadi. Savol qo'shish uchun testning nusxasi yaratiladi.
 - Premium o'quvchi har bir to'g'ri javob uchun 5 XP oladi, bitta testdan ko'pi bilan 100 XP va faqat bir marta (`ANSWER_XP`, `MOST_TEST_XP`).
 
-### Native (shadowing va suhbat)
+### Native (shadowing, Bo'ta AI va suhbat)
 
-Pastki paneldagi "Native" bo'limi: o'quvchi native speaker videosini tinglaydi, unga ergashib gapiradi, ovozini yozib solishtiradi. Ovoz telefondan chiqmaydi.
+Pastki paneldagi "Native" bo'limi hammaga ochiq: o'quvchi native speaker videosini tinglaydi, unga ergashib gapiradi, ovozini yozib solishtiradi. Bu ovoz telefondan chiqmaydi.
 
-- **Kimga ochiq:** Stars bilan to'langan Premium, bir haftadan uzun sovg'a, o'qituvchi va adminlar (`opensNative`, `src/lib/payments.ts`). Do'stlar uchun beriladigan 3 va 7 kunlik Premium ochmaydi. Qolganlar pastki panelda faqat qulfni ko'radi: bossa, telefon xato titrashini beradi va bo'lim ochilmaydi. Suhbatlarni server ham tekshiradi, videolar esa YouTube'da hammaga ochiq.
+- **Faqat Premium uchun:** Bo'ta AI va native speaker bilan suhbat. Ular Stars bilan to'langan Premium, bir haftadan uzun sovg'a, o'qituvchi va adminlarga ochiq (`opensTalks`, `src/lib/payments.ts`). Do'stlar uchun beriladigan 3 va 7 kunlik Premium ochmaydi. Qolganlarda bu qatorlarda qulf turadi: bossa, telefon xato titrashini beradi va hech narsa ochilmaydi. Buni server ham tekshiradi.
+- **Bo'ta AI:** o'quvchi mavzu tanlab inglizcha gapiradi (20 soniyagacha), Bo'ta ovoz bilan javob beradi, xatoni to'g'rilab, sababini o'zbekcha yozadi. Inglizcha qanday aytishni bilmasa, o'zbekcha yozadi (`src/lib/botaAi.ts`, `src/lib/botaAiStore.ts`).
+  - **Modellar:** Whisper eshitadi, Gemma 4 javob yozadi, Aura-1 gapiradi. Hammasi Cloudflare Workers AI'da, alohida kalit kerak emas. Suhbat boshidagi gaplar oldindan yozilgan (`public/bota-ai`, `scripts/bota-ai.ts`).
+  - **Limit:** bitta o'quvchiga kuniga 15 ta, hammaga jami 50 ta javob, Toshkent vaqti bilan 05:00 da yangilanadi. Bitta javob taxminan 110 "neuron", kunlik bepul 10 000 tadan IELTS imtihonlariga ham qolishi kerak. Cloudflare'da pullik tarif yoqilsa, `TURNS_PER_DAY` va `TURNS_FOR_ALL` ni oshirish mumkin.
+  - **Himoya:** ovoz va matn saqlanmaydi, bazada faqat javoblar soni turadi (`bota_turns`). Kimdir kaltaklanayotganini yoki yashagisi kelmayotganini aytsa, AI emas, oldindan yozilgan javob chiqadi: ishongan kattasiga aytish va 1246, 102, 103 raqamlari (`HELP`). Raqamlar o'zgarsa, o'sha yerda yangilang.
 - **Native speakergacha:** sahifa tepasida Listening va Speaking necha foizga yetgani turadi (`src/components/tg/native/progress.ts`). Yarmi kursdagi o'rin (o'quvchi tanlagan darajadan boshlab), qolgani mashqlar: Listening uchun tinglash mashqlari va Film Dictation natijalari, Speaking uchun gapirish mashqlari va shadowingda aytilgan 100 ta gap. Gaplar soni `scores` jadvalida turadi (`shadowing`), ovozning o'zi yuborilmaydi. 100% ilovadagi hamma narsa bajarilganini bildiradi.
 - **Speakerlar:** ro'yxat `src/lib/native.ts` da: ism, kimligi, YouTube video ID. Videoni almashtirsangiz, muallifi saytlarga qo'yishga ruxsat berganini va so'kinish yo'qligini tekshiring.
 - **Native bilan suhbat:** o'quvchi native speaker bilan yozishadi yoki ovozli xabar (60 soniyagacha) yuboradi (`src/lib/talkStore.ts`, `src/components/tg/native`). Birorta native speaker tayinlanmaguncha u yerda "Tez orada" deb turadi.

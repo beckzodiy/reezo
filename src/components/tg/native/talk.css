@@ -105,3 +105,13 @@
   color: var(--tg-blue-ink);
 }
 .tg-say[data-mine] .tg-say-play { background: var(--tg-main-ink); color: var(--tg-main); }
+.tg-say-hear {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.25rem;
+  border-radius: 1.125rem;
+  background: var(--tg-soft);
+  color: var(--tg-blue-text);
+}
+.tg-say-hear:active { transform: scale(0.94); }

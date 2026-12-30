@@ -10,7 +10,7 @@ import { award, type LearningEvent } from "./learning";
 import { isNewYear } from "./newYearStore";
 import type { ChannelTask } from "./openChannel";
 import { getChannelTask } from "./openChannelStore";
-import { getPremium, getPremiumUntil, opensNative } from "./payments";
+import { getPremium, getPremiumUntil, opensTalks } from "./payments";
 import { getBonusXp } from "./premium";
 import { IS_SPEAKER } from "./reach";
 import { IS_RETIRED, REWARDS, type Results } from "./rewards";
@@ -62,8 +62,8 @@ export interface GameState extends CourseState {
   premiumUntil: string | null;
   /** Who has given the Premium, or null if the student pays for it */
   premiumGiver: string | null;
-  /** May use the tab "Native": with a subscription or a gift of more than a week, and those who work here */
-  hasNative: boolean;
+  /** May talk in the tab "Native", with native speakers and with Bo'ta AI: with a subscription or a gift of more than a week, and those who work here */
+  hasTalks: boolean;
   /** Is one of the native speakers, and has the talks with students there. They learn nothing here, so nothing asks them to */
   isSpeaker: boolean;
   /** Somebody has written in a talk that was not opened since then */
@@ -287,7 +287,7 @@ export async function getGameState(userId: string): Promise<GameState> {
   const seenRewards = (seen.results as { reward: string }[]).map((r) => r.reward);
   const { level, startLevel, role, ...is } = levels.results[0] as Pick<GameState, "level" | "startLevel"> & Pick<User, "role"> & Record<"hasThings" | "isSpeaker" | "hasTalkNews", number>;
   const isSpeaker = is.isSpeaker === 1;
-  const hasNative = await opensNative({ id: userId, role }, premium);
+  const hasTalks = await opensTalks({ id: userId, role }, premium);
   const { current } = findPlace({ courseDone: progress.state.courseDone, startLevel });
   return {
     ...progress.state,
@@ -301,9 +301,9 @@ export async function getGameState(userId: string): Promise<GameState> {
     isNewYear: newYear,
     premiumUntil: premium?.until ?? null,
     premiumGiver: premium && !premium.isPaid ? premium.giver : null,
-    hasNative,
+    hasTalks,
     isSpeaker,
-    hasTalkNews: is.hasTalkNews === 1 && (hasNative || isSpeaker),
+    hasTalkNews: is.hasTalkNews === 1 && (hasTalks || isSpeaker),
     intro: isSpeaker || intro?.kind === "news" ? null : intro,
     hasNews: !isSpeaker && intro?.kind === "news",
     mistakes: (mistakes.results as { item: string }[]).map((r) => r.item),

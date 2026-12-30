@@ -22,9 +22,10 @@ Tab bar
 │  └─ Duel with a friend · invitations
 ├─ Reyting    week, month, all time · notes of the first three · picture to share for the first ten · search
 ├─ Native     how far in Listening and Speaking ──► their exercises
+│             Bo'ta AI ──► one of eight topics ──► speak English, or write Uzbek ──► answer aloud, correction in Uzbek
 │             talking with native speakers ──► boy or girl, asked once ──► speakers ──► talk: text, voice, report
 │             shadowing: men, women ──► video · own voice to compare
-│             a lock in the tab bar without a subscription or a gift of more than a week: nothing opens, the phone shakes
+│             a lock on Bo'ta AI and on native speakers without a subscription or a gift of more than a week: the phone shakes
 │             a native speaker finds the talks with students here, in English, and the app opens with them
 └─ Profil     who I am ► what I have learned ► rewards ► my page ► learning ► what I have ► settings
 ```
@@ -60,6 +61,10 @@ friend presses *Qabul qilish* → the score stands at the top of *Mashqlar* for 
 new answers the question for the level first, then sees the invitation, and *Dars qilish* there opens the very short first
 lesson. The card is not shown to whoever has learned nothing yet, unless somebody has invited them. *Dueldan chiqish* stands at the
 very end of the running duel and asks once more: the other one has won then.
+
+**Speak with Bo'ta AI.** *Native* → *Bo'ta AI* → a topic → Bo'ta begins aloud → the microphone, once to begin and once to end → what was
+heard, *Shunday deyiladi* with the correction and the reason in Uzbek, and the next question aloud. *O'zbekcha* opens a field for whoever
+does not know how to say it. The number at the top counts what is left today. The talk is gone when the page is closed.
 
 **Talk with a native speaker.** *Native* → *Suhbatni boshlash* → *Yigitman* or *Qizman* → a speaker → one of three first sentences, or
 an own one → the bot tells the speaker → the answer arrives in the open talk by itself, or the bot tells of it and a dot stands on the
