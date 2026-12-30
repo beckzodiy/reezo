@@ -15,6 +15,7 @@ import { resumeReminders, switchReminders, welcome } from "./reminders";
 import { onStory, type StoryMessage } from "./storyStore";
 import { SHIELD_NAME } from "./streak";
 import { SUPPORT, SUPPORT_LINK } from "./support";
+import { guessWord, openWordle } from "./wordleStore";
 import { onButtonTap, type ButtonTap } from "./wordQuizStore";
 
 const PAYLOAD_PREFIX = "premium:";
@@ -300,12 +301,16 @@ export async function handleUpdate(update: Update): Promise<object | null> {
     case "/stop":
       await switchReminders(message.chat.id, false);
       return reply(STOP_TEXT);
+    case "/wordle":
+      return openWordle(message.chat.id);
     case "/paysupport":
       return reply(SUPPORT_TEXT);
     case "/terms":
       return reply(TERMS_TEXT);
-    default:
+    default: {
+      const answer = await guessWord(message.chat.id, message.text);
       // Pictures and stickers get no answer
-      return message.text ? reply(HELP_TEXT, { reply_markup: HELP_BUTTON }) : null;
+      return answer ?? (message.text ? reply(HELP_TEXT, { reply_markup: HELP_BUTTON }) : null);
+    }
   }
 }

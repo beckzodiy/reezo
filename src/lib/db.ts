@@ -186,6 +186,7 @@ const USER_TABLES = [
   "talkers",
   "bota_turns",
   "word_quiz",
+  "wordle",
 ];
 
 /** Returns false if there was no such user. */

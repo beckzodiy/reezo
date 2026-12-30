@@ -5,18 +5,15 @@ import { COURSE_LESSONS, LEVELS, type CourseLesson, type Sentence, type Word } f
 import { buildWordQuiz, isExplained } from "./exercises";
 import { addDays } from "./time";
 
-/** So many words in a row without an answer, and the bot stops sending them until the last one is answered */
-export const MOST_MISSED = 3;
-
 /** A word with a sentence that shows how it is used */
-interface Entry {
+export interface Entry {
   word: Word;
   lesson: CourseLesson;
   example: Sentence;
 }
 
 /** A number that is always the same for a text (FNV-1a) */
-function toNumber(text: string): number {
+export function toNumber(text: string): number {
   let hash = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
   return hash >>> 0;
@@ -36,7 +33,7 @@ function toRandom(text: string): () => number {
 /** Only letters, so that "in" is not found in "nine" */
 const split = (text: string) => ` ${text.toLowerCase().replace(/[^a-z']+/g, " ").trim()} `;
 
-function findEntry(lesson: CourseLesson, word: Word): Entry | null {
+export function findEntry(lesson: CourseLesson, word: Word): Entry | null {
   // "tunnel" is the same in both languages
   if (isExplained(word) || word.uz === word.en) return null;
   const example = lesson.sentences.find((sentence) => split(sentence.en).includes(split(word.en)));
@@ -105,30 +102,39 @@ export function readTap(data: unknown): Tap | null {
 
 // ─── What the bot writes, in Telegram's HTML ───
 
-const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+export const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** `streak` is what the student has so far, `missed` how many words have no answer yet, with this one */
 export function writeQuestion(word: string, { isFirst, missed, streak }: { isFirst: boolean; missed: number; streak: number }): string {
   const lines = [`☀️ Bugungi so'z: <b>${escape(word)}</b>`, "Ma'nosi qaysi?"];
   if (isFirst) lines.push("Endi har kuni ertalab bitta so'z yuboraman. Kerak bo'lmasa: /stop");
-  else if (missed >= MOST_MISSED) lines.push("Javob bersangiz, ertaga yana so'z yuboraman. Bo'lmasa, bezovta qilmayman.");
   else if (missed === 1 && streak > 1) lines.push(`🔥 So'z seriyangiz: ${streak} kun. Davom etamizmi?`);
   return lines.join("\n\n");
+}
+
+/** What a word means, and a sentence with it. Null if it is not in the course any more */
+export function describe(en: string): { meaning: string; example: string } | null {
+  const entry = findWord(en);
+  if (!entry) return null;
+  const { word, example } = entry;
+  return {
+    meaning: `<b>${escape(word.en)}</b>: ${escape(word.uz)}${word.emoji ? ` ${word.emoji}` : ""}`,
+    example: `<i>${escape(example.en)}</i>\n${escape(example.uz)}`,
+  };
 }
 
 const PRAISE = ["Barakalla!", "Zo'r!", "Qoyilman!", "Juda to'g'ri!"];
 
 /** `chosen` is the meaning that was tapped, `streak` is null for a word of an earlier day, which does not count any more */
-export function writeAnswer({ day, pick, right, word: en }: Tap, { chosen, streak }: { chosen: string; streak: number | null }): string | null {
-  const entry = findWord(en);
-  if (!entry) return null;
-  const { word, example } = entry;
-  const meaning = `<b>${escape(word.en)}</b>: ${escape(word.uz)}${word.emoji ? ` ${word.emoji}` : ""}`;
+export function writeAnswer({ day, pick, right, word }: Tap, { chosen, streak }: { chosen: string; streak: number | null }): string | null {
+  const about = describe(word);
+  if (!about) return null;
   const lines =
     pick === right
-      ? [`✅ ${PRAISE[toNumber(day) % PRAISE.length]}`, meaning, `<i>${escape(example.en)}</i>\n${escape(example.uz)}`]
-      : [`❌ ${chosen ? `<s>${escape(chosen)}</s>` : "Bu safar emas"}`, `To'g'ri javob:\n${meaning}`];
+      ? [`✅ ${PRAISE[toNumber(day) % PRAISE.length]}`, about.meaning, about.example]
+      : [`❌ ${chosen ? `<s>${escape(chosen)}</s>` : "Bu safar emas"}`, `To'g'ri javob:\n${about.meaning}`];
   if (streak !== null) lines.push(streak > 1 ? `🔥 So'z seriyangiz: ${streak} kun` : "🔥 So'z seriyangiz boshlandi. Ertaga yangi so'z kutaman!");
+  lines.push("🟩 Endi so'z topamizmi? /wordle");
   return lines.join("\n\n");
 }
 

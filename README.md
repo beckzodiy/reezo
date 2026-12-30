@@ -256,8 +256,18 @@ Bot har kuni ertalab soat 8:00 dan keyin (Toshkent) bitta inglizcha so'z va to'r
 - **To'g'ri javob:** Bo'ta stiker bilan xursand bo'ladi, xabarda ma'nosi va misol gap chiqadi. **Noto'g'ri javob:** to'g'ri ma'nosi ko'rinadi. Birinchi bosilgani hisoblanadi.
 - **So'z seriyasi:** ketma-ket nechta so'zga javob berilgani. Xato javob ham seriyani saqlaydi, javobsiz qolgan so'z uzadi. Keyingi so'z kelguncha javob berish mumkin. Bu ilovadagi kunlik seriyadan alohida, XP bermaydi va reytingga kirmaydi.
 - **Qaysi so'z:** o'quvchi kursning qaysi darajasida bo'lsa, o'sha darajadan. Bir darajadagilarga bir kunda bitta so'z keladi. So'zlar va misollar kursdan olinadi, har darajada 200 tadan ko'p.
-- **Kimga bormaydi:** `/stop` yozganlarga, botni bloklaganlarga, o'sha kuni kelganlarga va o'sha kuni boshqa eslatma olganlarga. Ketma-ket 3 ta so'z javobsiz qolsa, bot to'xtaydi va oxirgisiga javob berilsa, yana davom etadi.
+- **Kimga boradi:** hammaga, faqat `/stop` yozganlarga, botni bloklaganlarga va o'sha kuni kelganlarga bormaydi. Oxirgi 3 ta so'zga javob bermaganlarga so'z ovozsiz keladi.
 - Qaysi so'z va matnlar `src/lib/wordQuiz.ts`, yuborish va javoblar `src/lib/wordQuizStore.ts` faylida, holat `word_quiz` jadvalida. Uni eslatmalar taymeri boshlaydi, taymerni qayta joylash shart emas. Adminlar **Eslatmalar** sahifasida o'zlariga namuna yubora oladi.
+
+### Wordle o'yini
+
+O'quvchi botga `/wordle` deb yozsa, chatda o'yin boshlanadi: 5 harfli inglizcha so'zni 6 ta urinishda topish kerak. Har bir so'zdan keyin bot harflarni belgilaydi: 🟩 o'z joyida, 🟨 so'zda bor, lekin boshqa joyda, ⬜ yo'q.
+
+- Kuniga bitta so'z, hammaga bir xil. So'zlar kursning A1, A2 va B1 darajalaridan olinadi (179 ta), oxirida ma'nosi va misol gap chiqadi.
+- Inglizcha bo'lmagan, uzunligi boshqa yoki takror yozilgan so'z urinishga hisoblanmaydi. Inglizcha so'zlar ro'yxati `src/lib/wordleWords.ts` faylida (`word-list` paketidan, MIT).
+- Tugagach, natijani harflarsiz do'stlarga yuborish mumkin. Havola o'quvchining taklif havolasi, shuning uchun u orqali kelgan do'st taklif qilingan hisoblanadi.
+- XP bermaydi. Qoidalar va matnlar `src/lib/wordle.ts`, o'yinlar `src/lib/wordleStore.ts` faylida, `wordle` jadvalida.
+- Buyruqlar ro'yxatida ko'rinishi uchun uni @BotFather'da `/setcommands` orqali qo'shish kerak.
 
 ### Hammaga xabar yuborish
 

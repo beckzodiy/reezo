@@ -106,6 +106,17 @@ export async function findStickers(): Promise<Stickers> {
   return Object.fromEntries(Object.entries(STICKERS).map(([name, [emoji, place]]) => [name, find(emoji, place)]));
 }
 
+/** Bo'ta is happy about something that a student has got right */
+export async function cheer(chat: number) {
+  try {
+    const { cheer, ok } = await findStickers();
+    const sticker = cheer ?? ok;
+    if (sticker) await callBotApi("sendSticker", { chat_id: chat, sticker, disable_notification: true });
+  } catch (error) {
+    console.error("Sticker error:", error); // the answer is more important
+  }
+}
+
 /** What Bo'ta writes to a student */
 export interface Message {
   sticker?: Sticker;

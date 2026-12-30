@@ -2,18 +2,20 @@
 // app/api/telegram/tasks. The words and texts are in wordQuiz.ts.
 
 import { getRequestContext } from "@cloudflare/next-on-pages";
-import { appButton, BotApiError, callBotApi, ensureWebhook, findStickers, toChat, toUserId } from "./botApi";
+import { appButton, BotApiError, callBotApi, cheer, ensureWebhook, toChat, toUserId } from "./botApi";
 import { LEVELS } from "./course";
 import { findPlace, levelOf } from "./coursePlace";
 import { IS_REACHABLE, IS_SILENT, IS_SPEAKER, setReachable, writeTo } from "./reach";
 import { tashkentDay, tashkentHour, tashkentMidnight } from "./time";
-import { getWordQuiz, MOST_MISSED, readTap, SAMPLE_DAY, sampleOf, writeAnswer, writeQuestion, writeTap, type WordQuiz } from "./wordQuiz";
+import { getWordQuiz, readTap, SAMPLE_DAY, sampleOf, writeAnswer, writeQuestion, writeTap, type WordQuiz } from "./wordQuiz";
 
 /** Hours in Tashkent. Everybody gets the word in the first minutes, the rest is for a morning on which something goes wrong */
 const FROM_HOUR = 8;
 const TO_HOUR = 11;
 /** How many students one call writes to: Cloudflare allows 50 requests in it */
 const WRITE_TO = 30;
+/** The word does not ring for those who have left so many in a row without an answer, with the new one */
+const QUIET_FROM = 4;
 /** Telegram allows 30 messages in a second */
 const AT_ONCE = 8;
 
@@ -44,14 +46,15 @@ function getLevel({ startLevel, done }: Pick<Student, "startLevel" | "done">): n
 const ask = (chat: string, day: string, { word, options, right }: WordQuiz, state: Parameters<typeof writeQuestion>[1]) =>
   callBotApi("sendMessage", {
     chat_id: chat,
+    disable_notification: state.missed >= QUIET_FROM,
     text: writeQuestion(word, state),
     parse_mode: "HTML",
     reply_markup: { inline_keyboard: options.map((text, pick) => [{ text, callback_data: writeTap({ day, pick, right, word }) }]) },
   });
 
 /**
- * Sends the word of the day to the next students, once to each of them. Left out are those who have said /stop, who came only
- * today or have got another message already, and who has not answered the last words. Returns whether there may be more of them.
+ * Sends the word of the day to the next students, once to each of them. Everybody gets it, apart from those who have said
+ * /stop or came only today. Returns whether there may be more of them.
  */
 export async function sendWords(): Promise<boolean> {
   const hour = tashkentHour();
@@ -63,11 +66,10 @@ export async function sendWords(): Promise<boolean> {
       `SELECT u.id, ${PLACE}, q.day, q.pick, q.missed, q.streak
        FROM users u LEFT JOIN word_quiz q ON q.userId = u.id
        WHERE ${IS_REACHABLE} AND NOT ${IS_SILENT} AND NOT ${IS_SPEAKER} AND u.createdAt < ?2
-         AND (q.day IS NULL OR (q.day < ?1 AND (q.pick IS NOT NULL OR q.missed < ?3)))
-         AND NOT EXISTS (SELECT 1 FROM reminders WHERE userId = u.id AND day = ?1)
-       LIMIT ?4`
+         AND (q.day IS NULL OR q.day < ?1)
+       LIMIT ?3`
     )
-    .bind(today, new Date(tashkentMidnight()).toISOString(), MOST_MISSED, WRITE_TO)
+    .bind(today, new Date(tashkentMidnight()).toISOString(), WRITE_TO)
     .all<Student>();
   if (students.length === 0) return false;
   await ensureWebhook(); // or else the bot would not hear of the buttons
@@ -177,17 +179,6 @@ export async function onButtonTap({ id, from, data, message }: ButtonTap): Promi
   }
   if (counted.pick === counted.right && (!last || saved.meta.changes === 1)) await cheer(from.id);
   return done;
-}
-
-/** Bo'ta is happy about a right answer */
-async function cheer(chat: number) {
-  try {
-    const { cheer, ok } = await findStickers();
-    const sticker = cheer ?? ok;
-    if (sticker) await callBotApi("sendSticker", { chat_id: chat, sticker, disable_notification: true });
-  } catch (error) {
-    console.error("Sticker error:", error); // the answer is there, and that is more important
-  }
 }
 
 /** Sends a word to an admin, who wants to see what the students get. The answer changes nothing */

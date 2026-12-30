@@ -84,7 +84,7 @@ const AWAY: Record<Exclude<Step, 0 | 14>, Reminder[]> = {
 
 const LAST: Reminder = {
   sticker: "love",
-  text: "Ko'pdan beri ko'rishmadik{, name} ❤️\n\nSizni bezovta qilmaslik uchun boshqa yozmayman. Darslaringiz joyida turibdi: qachon xohlasangiz, qaytib keling!",
+  text: "Ko'pdan beri ko'rishmadik{, name} ❤️\n\nSizni bezovta qilmaslik uchun darslarni boshqa eslatmayman. Darslaringiz joyida turibdi: qachon xohlasangiz, qaytib keling!",
 };
 
 const HOW_TO_STOP = "\n\nEslatmalarni o'chirish: /stop";
