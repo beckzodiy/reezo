@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, Check, Languages, Mic, Square, Trash2, Volume2, X } from "lucide-react";
+import { ArrowUp, Check, Languages, Lock, Mic, Square, Trash2, Volume2, X } from "lucide-react";
 import { LINE_LENGTH, LONGEST_LINE, TOPICS } from "@/lib/botaAi";
 import { playVoice, useIsTalking } from "@/lib/sound";
 import Bota from "../bota/Bota";
@@ -17,12 +17,12 @@ import { useVoiceNote } from "./useVoiceNote";
 const T = N.bota;
 const SLOW = 0.75;
 
-/** Speaking English with Bo'ta AI, which answers aloud and explains mistakes in Uzbek */
+/** Speaking English with Bo'ta AI, which explains mistakes in Uzbek. It answers in writing, and with full Premium also aloud */
 export default function BotaScreen() {
   const { load, say, game } = useProfileApp();
   const close = useClose();
   const keyboard = useKeyboard();
-  const { topic, lines, sent, left, begin, tell } = useBotaTalk(load, game.level ?? 0, (text) => say(text, true));
+  const { topic, lines, sent, left, hasVoice, begin, tell } = useBotaTalk(load, game.level ?? 0, (text) => say(text, true));
   const isTalking = useIsTalking();
   const isThinking = sent !== null && !sent.isFailed;
   /** What the student writes in Uzbek, or null if nothing is written */
@@ -78,7 +78,7 @@ export default function BotaScreen() {
           {/* Upside down, so that it stays at the newest line by itself */}
           <div className="tg-talk-scroll">
             <div className="flex flex-col gap-2 px-4 pb-3 pt-3" aria-live="polite">
-              {lines.map((line, i) => (line.who === "bota" ? <Said key={i} line={line} /> : <Mine key={i} line={line} />))}
+              {lines.map((line, i) => (line.who === "bota" ? <Said key={i} line={line} onLocked={hasVoice ? undefined : () => say(T.voiceLocked, true)} /> : <Mine key={i} line={line} />))}
               {sent && (
                 <>
                   <p className="tg-say" data-mine data-waits>
@@ -141,8 +141,8 @@ export default function BotaScreen() {
   );
 }
 
-/** What Bo'ta AI has said, in both languages, to hear again */
-function Said({ line: { text, uz, voice } }: { line: Extract<BotaLine, { who: "bota" }> }) {
+/** What Bo'ta AI has said, in both languages, to hear again. `onLocked` is there if the voice takes full Premium */
+function Said({ line: { text, uz, voice }, onLocked }: { line: Extract<BotaLine, { who: "bota" }>; onLocked?: () => void }) {
   return (
     <div className="tg-say flex-col !items-stretch">
       <p lang="en" className="font-semibold">{text}</p>
@@ -156,6 +156,12 @@ function Said({ line: { text, uz, voice } }: { line: Extract<BotaLine, { who: "b
             <span aria-hidden className="text-xl leading-none">🐢</span>
           </button>
         </div>
+      )}
+      {!voice && onLocked && (
+        <button type="button" aria-disabled aria-label={T.voiceLocked} onClick={onLocked} className="tg-say-hear -mb-1 -ml-1 mt-1" data-locked>
+          <Volume2 className="h-5 w-5" />
+          <Lock className="h-3.5 w-3.5" strokeWidth={2.5} />
+        </button>
       )}
     </div>
   );

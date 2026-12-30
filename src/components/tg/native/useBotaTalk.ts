@@ -25,10 +25,20 @@ export function useBotaTalk(load: Send, level: number, onError: (text: string) =
   const [sent, setSent] = useState<Sent | null>(null);
   /** Answers that are left today, or null as long as that is not known */
   const [left, setLeft] = useState<number | null>(null);
+  /** Whether it answers aloud. Its first line is a recording that everybody hears */
+  const [hasVoice, setHasVoice] = useState(true);
   const isGone = useRef(false);
   const voices = useRef<string[]>([]);
 
-  const count = useRef(() => load<{ left: number }>("/api/bota").then(({ left }) => setLeft(left), () => {}));
+  const count = useRef(() => 
+    load<{ left: number; hasVoice: boolean }>("/api/bota").then(
+      ({ left, hasVoice }) => {
+        setLeft(left);
+        setHasVoice(hasVoice);
+      },
+      () => {}
+    )
+  );
   useEffect(() => {
     isGone.current = false;
     void count.current();
@@ -71,5 +81,5 @@ export function useBotaTalk(load: Send, level: number, onError: (text: string) =
     }
   };
 
-  return { topic, lines, sent, left, begin, tell };
+  return { topic, lines, sent, left, hasVoice, begin, tell };
 }

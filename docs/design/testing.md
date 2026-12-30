@@ -30,8 +30,8 @@
 | IELTS mock exam: the clock of each part, who may start, leaving, being away, a closed app, two phones, bans, marks, a recording for each answer | through the interface and in the browser with a pretend microphone |
 | Talks with native speakers: who can write to whom, men and women apart, phone numbers and links, the same message twice, too many without an answer, Premium that ends, a report, what admins see, a dismissed speaker, old recordings, a deleted account | through the interface with a pretend Telegram, 67 checks, and in the browser with a pretend microphone, 375 × 667 and 320 × 568 |
 | The way to a native speaker: new student, each level, everything done, one sentence missing, half right answers, recordings by mistake, six at once, without Premium | 12 checks of the numbers, 6 through the interface, and in the browser |
-| The locks in *Native*: the tab opens for everybody, Bo'ta AI and native speakers do not, one signal for errors | in the browser |
-| Bo'ta AI: who may use it, recordings as Android and iPhones make them, silence, a broken file, three at once, 15 for one and 50 for all, the last one asked for four times at once, a new day | through the interface with the real AI, 20 checks, and in the browser with a pretend microphone, 375 × 667 and 320 × 568 |
+| The locks in *Native*: the tab and Bo'ta AI open for everybody, native speakers and the voice of Bo'ta AI do not, one signal for errors | in the browser |
+| Bo'ta AI: 5 answers in writing for everybody, 15 with a voice for full Premium, what they cost, recordings as Android and iPhones make them, silence, a broken file, five at once when two are left, the last one for all, what is kept for Premium, a new day | through the interface with the real AI, 16 checks, and in the browser with a pretend microphone, 375 × 667 and 320 × 568 |
 | Tab bar: the drop runs on while the page is kept busy on purpose | in the browser and in Safari's engine |
 | Reduced motion | no animation runs |
 | Without pictures, without sounds, with a slow connection | the app can still be used |

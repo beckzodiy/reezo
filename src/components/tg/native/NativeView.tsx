@@ -22,7 +22,7 @@ const VOICES = (Object.keys(N.shadowing.voices) as Voice[]).map((id) => ({ id, l
 let lastVoice: Voice = "men";
 
 /**
- * Native speakers to copy, for everybody. Talking with them and with Bo'ta AI takes a longer Premium, and has a lock for the others.
+ * Native speakers to copy and Bo'ta AI, for everybody. Talking with native speakers takes a longer Premium, and has a lock for the others.
  * The speakers themselves find the students there who have written to them.
  */
 export default function NativeView({
@@ -95,8 +95,6 @@ export default function NativeView({
             picture={<img src={getAddress("speak", ".webp")} alt="" className="h-full" />}
             title={N.bota.title}
             text={N.bota.text}
-            isLocked={!game.hasTalks}
-            onLocked={onLocked}
             onOpen={onBota}
           />
           {!game.hasTalks && (
@@ -106,9 +104,7 @@ export default function NativeView({
               text={N.talk.people}
               // Nobody should pay for something that is not there yet
               note={state !== null && !state.isReady && N.talk.soon}
-              isLocked
               onLocked={onLocked}
-              onOpen={onLocked}
             />
           )}
         </div>

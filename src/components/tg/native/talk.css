@@ -115,3 +115,10 @@
   color: var(--tg-blue-text);
 }
 .tg-say-hear:active { transform: scale(0.94); }
+.tg-say-hear[data-locked] {
+  grid-auto-flow: column;
+  gap: 0.25rem;
+  width: 3.75rem;
+  place-content: center;
+  color: var(--pf-soft);
+}

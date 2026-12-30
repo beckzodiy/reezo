@@ -2,7 +2,7 @@
 
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { askReader, getAi, type Ai } from "./ai";
-import { LINE_LENGTH, MEMORY, TOPICS, TURNS_FOR_ALL, TURNS_PER_DAY, type Answer, type Line, type Topic } from "./botaAi";
+import { LINE_LENGTH, MEMORY, PLANS, TOPICS, type Answer, type Line, type Topic } from "./botaAi";
 import { LEVELS } from "./course";
 import type { User } from "./db";
 import { getPremium, opensTalks } from "./payments";
@@ -23,32 +23,41 @@ function d1() {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-/** Answers that are left for a student today, or null if Bo'ta AI is closed for them */
-export async function getTurnsLeft(user: User): Promise<number | null> {
-  if (!(await opensTalks(user, await getPremium(user.id)))) return null;
+type Plan = (typeof PLANS)[keyof typeof PLANS];
+
+/** Full Premium has a voice and more answers */
+export async function getPlan(user: User): Promise<Plan> {
+  return PLANS[(await opensTalks(user, await getPremium(user.id))) ? "full" : "free"];
+}
+
+/** Answers that are left for a student today */
+export async function getTurnsLeft(userId: string, { turns, units, most }: Plan): Promise<number> {
   const row = await d1()
-    .prepare("SELECT coalesce(sum(turns), 0) AS everybody, coalesce(sum(turns) FILTER (WHERE userId = ?1), 0) AS mine FROM bota_turns WHERE day = ?2")
-    .bind(user.id, today())
-    .first<{ everybody: number; mine: number }>();
-  return Math.max(0, Math.min(TURNS_PER_DAY - row!.mine, TURNS_FOR_ALL - row!.everybody));
+    .prepare("SELECT coalesce(sum(units), 0) AS used, coalesce(sum(turns) FILTER (WHERE userId = ?1), 0) AS mine FROM bota_turns WHERE day = ?2")
+    .bind(userId, today())
+    .first<{ used: number; mine: number }>();
+  return Math.max(0, Math.min(turns - row!.mine, Math.floor((most - row!.used) / units)));
 }
 
 /** Counts an answer before it is given, so that nobody gets more by asking twice at once. Returns false if there is none left */
-async function takeTurn(userId: string, day: string): Promise<boolean> {
+async function takeTurn(userId: string, day: string, { turns, units, most }: Plan): Promise<boolean> {
   const row = await d1()
     .prepare(
-      `INSERT INTO bota_turns (userId, day, turns)
-       SELECT ?1, ?2, 1 WHERE (SELECT coalesce(sum(turns), 0) FROM bota_turns WHERE day = ?2) < ?4
-       ON CONFLICT (userId) DO UPDATE SET turns = CASE WHEN day = excluded.day THEN turns + 1 ELSE 1 END, day = excluded.day
+      `INSERT INTO bota_turns (userId, day, turns, units)
+       SELECT ?1, ?2, 1, ?4 WHERE (SELECT coalesce(sum(units), 0) FROM bota_turns WHERE day = ?2) + ?4 <= ?5
+       ON CONFLICT (userId) DO UPDATE SET
+         turns = CASE WHEN day = excluded.day THEN turns + 1 ELSE 1 END,
+         units = CASE WHEN day = excluded.day THEN units ELSE 0 END + excluded.units,
+         day = excluded.day
        WHERE day <> excluded.day OR turns < ?3 RETURNING turns`
     )
-    .bind(userId, day, TURNS_PER_DAY, TURNS_FOR_ALL)
+    .bind(userId, day, turns, units, most)
     .first();
   return row !== null;
 }
 
-const giveBack = (userId: string, day: string) =>
-  d1().prepare("UPDATE bota_turns SET turns = turns - 1 WHERE userId = ? AND day = ? AND turns > 0").bind(userId, day).run();
+const giveBack = (userId: string, day: string, { units }: Plan) =>
+  d1().prepare("UPDATE bota_turns SET turns = turns - 1, units = max(0, units - ?) WHERE userId = ? AND day = ? AND turns > 0").bind(units, userId, day).run();
 
 // ─── The AI ───
 
@@ -164,25 +173,25 @@ export function readTurn(body: Record<string, unknown>): { topic: Topic; level: 
   return { topic, level, lines, recording, text };
 }
 
-export type Refusal = "closed" | "used" | "silent" | "busy";
+export type Refusal = "used" | "silent" | "busy";
 
 export async function answer(user: User, { topic, level, lines, recording, text }: NonNullable<ReturnType<typeof readTurn>>): Promise<Answer | Refusal> {
-  const left = await getTurnsLeft(user);
-  if (left === null) return "closed";
+  const plan = await getPlan(user);
+  const left = await getTurnsLeft(user.id, plan);
   const day = today();
-  if (left === 0 || !(await takeTurn(user.id, day))) return "used";
+  if (left === 0 || !(await takeTurn(user.id, day, plan))) return "used";
   try {
     const ai = getAi();
     const heard = text || (await hear(ai, recording)).slice(0, 2 * LINE_LENGTH);
     if (!toSound(heard)) {
-      await giveBack(user.id, day);
+      await giveBack(user.id, day, plan);
       return "silent";
     }
     const thought = await think(ai, topic, level, lines, heard, !text);
-    return { heard, ...thought, voice: await speak(ai, thought.say), left: left - 1 };
+    return { heard, ...thought, voice: plan === PLANS.full ? await speak(ai, thought.say) : null, left: left - 1 };
   } catch (error) {
     console.error("Bo'ta AI error:", error);
-    await giveBack(user.id, day);
+    await giveBack(user.id, day, plan);
     return "busy";
   }
 }

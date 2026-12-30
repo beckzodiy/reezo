@@ -4,13 +4,12 @@ import { N } from "./texts";
 
 const SHAKE = ["none", "translateX(-5px)", "translateX(4px)", "translateX(-2px)", "none"];
 
-/** A way to talk. With a lock it does not open: it shakes, and `onLocked` tells why */
+/** A way to talk. With `onLocked` in place of `onOpen` it has a lock: it does not open but shakes, and `onLocked` tells why */
 export default function SpeakRow({
   picture,
   title,
   text,
   note,
-  isLocked,
   onLocked,
   onOpen,
 }: {
@@ -19,13 +18,13 @@ export default function SpeakRow({
   text: string;
   /** Stands in gold beside the title */
   note?: string | false;
-  isLocked: boolean;
-  onLocked: () => void;
-  onOpen: () => void;
+  onLocked?: () => void;
+  onOpen?: () => void;
 }) {
+  const isLocked = onLocked !== undefined;
   const refuse = ({ currentTarget }: MouseEvent<HTMLButtonElement>) => {
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) currentTarget.animate({ transform: SHAKE }, 320);
-    onLocked();
+    onLocked?.();
   };
   return (
     <button type="button" aria-disabled={isLocked || undefined} onClick={isLocked ? refuse : onOpen} className="tg-card flex w-full items-center gap-3 rounded-2xl p-3 text-left active:opacity-70">

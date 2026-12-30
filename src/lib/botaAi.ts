@@ -1,13 +1,16 @@
-// Bo'ta AI, the speaking partner in the tab "Native": the student speaks English, it answers aloud, and explains mistakes in
-// Uzbek. Shared by the server and the Mini App.
+// Bo'ta AI, the speaking partner in the tab "Native": the student speaks English, it answers, and explains mistakes in Uzbek. For
+// everybody. It answers aloud only those with full Premium, because the voice is nearly all of what it costs.
+// Shared by the server and the Mini App.
 
-/** Answers for one student on one day */
-export const TURNS_PER_DAY = 15;
 /**
- * Answers for all of them together. One costs about 110 of the 10,000 "neurons" that Cloudflare gives for nothing every day,
- * nearly all of it for the voice, and the mock exams need the rest
+ * `turns`: answers for one student on one day. `units`: what an answer costs of the 10,000 "neurons" that Cloudflare gives for
+ * nothing every day. `most`: no more such answers once all students together have used so much. The mock exams need the rest, and
+ * those who have paid still get answers when the others have used up theirs
  */
-export const TURNS_FOR_ALL = 50;
+export const PLANS = {
+  free: { turns: 5, units: 15, most: 5_500 },
+  full: { turns: 15, units: 120, most: 7_000 },
+};
 /** Of a recording, in seconds */
 export const LONGEST_LINE = 20;
 /** Of a line that is written, in letters */
@@ -52,7 +55,7 @@ export interface Answer {
   why: string;
   say: string;
   uz: string;
-  /** `say` as an MP3 in base64, or null if there is no voice now */
+  /** `say` as an MP3 in base64, or null without full Premium, or if there is no voice now */
   voice: string | null;
   /** Answers that are left today */
   left: number;
