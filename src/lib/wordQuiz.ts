@@ -1,9 +1,10 @@
 // The word of the morning: the bot asks for its meaning, and the student taps one of four. Which word it is and what the bot
-// writes. Sending and answering are in wordQuizStore.ts.
+// writes. The widget itself is in wordQuizWidget.ts, sending and answering in wordQuizStore.ts.
 
 import { COURSE_LESSONS, LEVELS, type CourseLesson, type Sentence, type Word } from "./course";
 import { buildWordQuiz, isExplained } from "./exercises";
 import { addDays } from "./time";
+import type { QuizFacts } from "./wordQuizWidget";
 
 /** A word with a sentence that shows how it is used */
 export interface Entry {
@@ -57,35 +58,36 @@ function listWords(level: number): Entry[] {
   return list;
 }
 
-export interface WordQuiz {
-  word: string;
-  /** Four meanings in Uzbek */
-  options: string[];
-  /** The place of the right one */
-  right: number;
+/** `options` are four meanings in Uzbek, and `right` is the place of the right one */
+export type WordQuiz = Omit<QuizFacts, "day" | "streak">;
+
+const toMeaning = ({ uz, emoji }: Word) => `${uz}${emoji ? ` ${emoji}` : ""}`;
+
+function toQuiz({ word, lesson, example }: Entry): WordQuiz {
+  const { options, answer } = buildWordQuiz(lesson, word, toRandom(word.en));
+  return { word: word.en, options, right: options.indexOf(answer), meaning: toMeaning(word), example: [example.en, example.uz] };
 }
 
 /** Everybody on the same level gets the same word on a day. It comes again when all words of the level have had their turn */
 export function getWordQuiz(level: number, day: string): WordQuiz {
   const list = listWords(level);
   const number = Math.round((Date.parse(day) - Date.parse("2027-01-01")) / 86_400_000);
-  const { word, lesson } = list[((number % list.length) + list.length) % list.length];
-  const { options, answer } = buildWordQuiz(lesson, word, toRandom(word.en));
-  return { word: word.en, options, right: options.indexOf(answer) };
+  return toQuiz(list[((number % list.length) + list.length) % list.length]);
 }
 
-function findWord(en: string): Entry | null {
+/** The question about any word of the course */
+export function findQuiz(en: string): WordQuiz | null {
   for (const lesson of COURSE_LESSONS) {
     const word = !lesson.isReview && lesson.words.find((other) => other.en === en);
     const entry = word && findEntry(lesson, word);
-    if (entry) return entry;
+    if (entry) return toQuiz(entry);
   }
   return null;
 }
 
 // ─── The buttons ───
 
-/** What a button tells the bot. The right place is in it too, so that an answer is judged as it was asked, also if the course has changed since */
+/** What a button or the widget tells the bot. The right place is in it too, so that an answer is judged as it was asked, also if the course has changed since */
 export interface Tap {
   day: string;
   pick: number;
@@ -100,27 +102,50 @@ export function readTap(data: unknown): Tap | null {
   return match ? { day: match[1], pick: +match[2], right: +match[3], word: match[4] } : null;
 }
 
+/** The button for whoever sees only the words below a widget. It asks for the same question in a plain message */
+export const writePlainWish = (day: string, word: string) => `plain:${day}:${word}`;
+
+export function readPlainWish(data: unknown): { day: string; word: string } | null {
+  const match = typeof data === "string" && /^plain:(\d{4}-\d\d-\d\d):(.+)$/.exec(data);
+  return match ? { day: match[1], word: match[2] } : null;
+}
+
 // ─── What the bot writes, in Telegram's HTML ───
 
 export const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** `streak` is what the student has so far, `missed` how many words have no answer yet, with this one */
-export function writeQuestion(word: string, { isFirst, missed, streak }: { isFirst: boolean; missed: number; streak: number }): string {
-  const lines = [`☀️ Bugungi so'z: <b>${escape(word)}</b>`, "Ma'nosi qaysi?"];
-  if (isFirst) lines.push("Endi har kuni ertalab bitta so'z yuboraman. Kerak bo'lmasa: /stop");
-  else if (missed === 1 && streak > 1) lines.push(`🔥 So'z seriyangiz: ${streak} kun. Davom etamizmi?`);
-  return lines.join("\n\n");
+export interface Turn {
+  isFirst: boolean;
+  /** How many words have no answer yet, with this one */
+  missed: number;
+  /** What the student has so far */
+  streak: number;
 }
+
+/** The streak that an answer to this word would continue */
+export const getOpenStreak = ({ missed, streak }: Turn) => (missed === 1 ? streak : 0);
+
+const TITLE = (word: string) => `☀️ Bugungi so'z: <b>${escape(word)}</b>`;
+const FIRST_NOTE = "Endi har kuni ertalab bitta so'z yuboraman. Kerak bo'lmasa: /stop";
+
+/** Below the widget, which has the question in it */
+export const writeCaption = (word: string, { isFirst }: Turn) => (isFirst ? `${TITLE(word)}\n\n${FIRST_NOTE}` : TITLE(word));
+
+/** The whole question for apps that show no widgets. `note` stands above it */
+export function writeQuestion(word: string, turn: Turn, note = ""): string {
+  const streak = getOpenStreak(turn);
+  const end = turn.isFirst ? FIRST_NOTE : streak > 1 ? `🔥 So'z seriyangiz: ${streak} kun. Davom etamizmi?` : "";
+  return [note, TITLE(word), "Ma'nosi qaysi?", end].filter(Boolean).join("\n\n");
+}
+
+export const PLAIN_NOTE = "Mayli, so'zlar endi oddiy xabar bo'lib keladi. Telegram ilovasini yangilasangiz, ularni chatdagi kartada topasiz.";
 
 /** What a word means, and a sentence with it. Null if it is not in the course any more */
 export function describe(en: string): { meaning: string; example: string } | null {
-  const entry = findWord(en);
-  if (!entry) return null;
-  const { word, example } = entry;
-  return {
-    meaning: `<b>${escape(word.en)}</b>: ${escape(word.uz)}${word.emoji ? ` ${word.emoji}` : ""}`,
-    example: `<i>${escape(example.en)}</i>\n${escape(example.uz)}`,
-  };
+  const quiz = findQuiz(en);
+  if (!quiz) return null;
+  const { meaning, example } = quiz;
+  return { meaning: `<b>${escape(en)}</b>: ${escape(meaning)}`, example: `<i>${escape(example[0])}</i>\n${escape(example[1])}` };
 }
 
 const PRAISE = ["Barakalla!", "Zo'r!", "Qoyilman!", "Juda to'g'ri!"];

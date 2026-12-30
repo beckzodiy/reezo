@@ -1,5 +1,6 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 import { appButton, callBotApi, ensureWebhook, toUserId, type BotName } from "./botApi";
+import { onWidgetQuery, type WidgetQuery } from "./widgetQueries";
 import { connectChannel, onChannelMember, onSubscription, type MemberUpdate, type SharedChat } from "./channelStore";
 import type { User } from "./db";
 import { checkGiftPayment, onGiftPaid, onGiftRefunded, readGift } from "./giftStore";
@@ -125,6 +126,8 @@ export async function createPremiumInvoice(userId: string, bot: BotName = "qoodu
 export interface Update {
   /** Somebody taps a button under a message of the bot */
   callback_query?: ButtonTap;
+  /** Or something in one of its widgets */
+  widget_query?: WidgetQuery;
   pre_checkout_query?: { id: string; from: { id: number }; total_amount: number; invoice_payload: string };
   /** Somebody comes into a channel where the bot is an administrator, or leaves it */
   chat_member?: MemberUpdate;
@@ -254,6 +257,7 @@ export async function handleUpdate(update: Update): Promise<object | null> {
   const paid = await handlePayment(update);
   if (paid !== undefined) return paid;
   if (update.callback_query) return onButtonTap(update.callback_query);
+  if (update.widget_query) return onWidgetQuery(update.widget_query);
   if (update.my_chat_member) {
     const { chat, new_chat_member } = update.my_chat_member;
     await onMembership(update.my_chat_member);
@@ -302,7 +306,8 @@ export async function handleUpdate(update: Update): Promise<object | null> {
       await switchReminders(message.chat.id, false);
       return reply(STOP_TEXT);
     case "/wordle":
-      return openWordle(message.chat.id);
+      await openWordle(message.chat.id);
+      return null;
     case "/paysupport":
       return reply(SUPPORT_TEXT);
     case "/terms":

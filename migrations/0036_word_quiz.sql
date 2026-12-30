@@ -12,5 +12,12 @@ CREATE TABLE wordle (
   userId TEXT PRIMARY KEY,
   day TEXT NOT NULL,                       -- YYYY-MM-DD in Tashkent
   word TEXT NOT NULL,                      -- kept here, so that a release does not change a game that is going on
-  guesses TEXT NOT NULL DEFAULT ''         -- with spaces between them
+  guesses TEXT NOT NULL DEFAULT '',        -- with spaces between them
+  message INTEGER                          -- number of the message with the newest widget of the game
+);
+
+-- Who can see the widgets of the bot, see src/lib/widgets.ts. No row: nobody knows yet
+CREATE TABLE widget_views (
+  userId TEXT PRIMARY KEY,
+  plainUntil TEXT                          -- YYYY-MM-DD: the app showed no widget, so plain messages until then. NULL: it does
 );

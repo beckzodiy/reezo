@@ -251,9 +251,9 @@ Dars qilmagan o'quvchiga Bo'ta kechqurun soat 19:00 da (Toshkent) botdan yozadi:
 
 ### Kunlik so'z
 
-Bot har kuni ertalab soat 8:00 dan keyin (Toshkent) bitta inglizcha so'z va to'rtta o'zbekcha ma'no yuboradi. O'quvchi javobni chatning o'zida bosadi:
+Bot har kuni ertalab soat 8:00 dan keyin (Toshkent) bitta inglizcha so'z va to'rtta o'zbekcha ma'no yuboradi. Bu Telegram vidjeti: xabarning ichida chiziladigan karta, o'quvchi javobni o'sha yerda bosadi:
 
-- **To'g'ri javob:** Bo'ta stiker bilan xursand bo'ladi, xabarda ma'nosi va misol gap chiqadi. **Noto'g'ri javob:** to'g'ri ma'nosi ko'rinadi. Birinchi bosilgani hisoblanadi.
+- Javob bosilgan zahoti karta to'g'ri ma'nosini va misol gapni ko'rsatadi. To'g'ri javobga Bo'ta stiker bilan xursand bo'ladi. Birinchi bosilgani hisoblanadi.
 - **So'z seriyasi:** ketma-ket nechta so'zga javob berilgani. Xato javob ham seriyani saqlaydi, javobsiz qolgan so'z uzadi. Keyingi so'z kelguncha javob berish mumkin. Bu ilovadagi kunlik seriyadan alohida, XP bermaydi va reytingga kirmaydi.
 - **Qaysi so'z:** o'quvchi kursning qaysi darajasida bo'lsa, o'sha darajadan. Bir darajadagilarga bir kunda bitta so'z keladi. So'zlar va misollar kursdan olinadi, har darajada 200 tadan ko'p.
 - **Kimga boradi:** hammaga, faqat `/stop` yozganlarga, botni bloklaganlarga va o'sha kuni kelganlarga bormaydi. Oxirgi 3 ta so'zga javob bermaganlarga so'z ovozsiz keladi.
@@ -261,13 +261,22 @@ Bot har kuni ertalab soat 8:00 dan keyin (Toshkent) bitta inglizcha so'z va to'r
 
 ### Wordle o'yini
 
-O'quvchi botga `/wordle` deb yozsa, chatda o'yin boshlanadi: 5 harfli inglizcha so'zni 6 ta urinishda topish kerak. Har bir so'zdan keyin bot harflarni belgilaydi: 🟩 o'z joyida, 🟨 so'zda bor, lekin boshqa joyda, ⬜ yo'q.
+O'quvchi botga `/wordle` deb yozsa, chatga o'yin vidjeti keladi: 5 harfli inglizcha so'zni 6 ta urinishda topish kerak. Klaviatura va katakchalar xabarning o'zida. Har bir so'zdan keyin harflar bo'yaladi: yashil o'z joyida, sariq so'zda bor, lekin boshqa joyda, kulrang yo'q. So'zni botga yozib o'ynasa ham bo'ladi, vidjet buni ham ko'rsatadi.
 
 - Kuniga bitta so'z, hammaga bir xil. So'zlar kursning A1, A2 va B1 darajalaridan olinadi (179 ta), oxirida ma'nosi va misol gap chiqadi.
 - Inglizcha bo'lmagan, uzunligi boshqa yoki takror yozilgan so'z urinishga hisoblanmaydi. Inglizcha so'zlar ro'yxati `src/lib/wordleWords.ts` faylida (`word-list` paketidan, MIT).
 - Tugagach, natijani harflarsiz do'stlarga yuborish mumkin. Havola o'quvchining taklif havolasi, shuning uchun u orqali kelgan do'st taklif qilingan hisoblanadi.
 - XP bermaydi. Qoidalar va matnlar `src/lib/wordle.ts`, o'yinlar `src/lib/wordleStore.ts` faylida, `wordle` jadvalida.
 - Buyruqlar ro'yxatida ko'rinishi uchun uni @BotFather'da `/setcommands` orqali qo'shish kerak.
+
+### Vidjetlar
+
+Kunlik so'z va o'yin [Telegram vidjetlari](https://core.telegram.org/bots/widgets) (Bot API 10.4): xabar ichida ishlaydigan kichik HTML sahifa. Internetga chiqa olmaydi, faqat botdan so'raydi (`widget_query`).
+
+- HTML: `src/lib/wordQuizWidget.ts` va `src/lib/wordleWidget.ts`. Siqilganda 4096 baytdan oshsa, Telegram qabul qilmaydi. Hajmini `python3 scripts/widget-size.py` ko'rsatadi.
+- Yuborish va o'zgartirish `src/lib/widgets.ts`, vidjet savollariga javob `src/lib/widgetQueries.ts` faylida.
+- **Eski Telegram ilovalari** vidjetni ko'rsatmaydi, faqat ostidagi matnni. Shuning uchun birinchi xabarlarda "Savol ko'rinmayaptimi?" tugmasi bor. Uni bosganga 30 kun oddiy xabar boradi (`widget_views` jadvali), keyin vidjet yana sinab ko'riladi. Telegram vidjetni qabul qilmasa ham, hammaga oddiy xabar boradi.
+- Vidjetni boshqalarga uzatib bo'lmaydi, Telegram hozircha ruxsat bermaydi. O'yin natijasi alohida tugma bilan ulashiladi.
 
 ### Hammaga xabar yuborish
 

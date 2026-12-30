@@ -44,7 +44,7 @@ export async function getWebhookSecret(bot: BotName = "qooduq"): Promise<string>
   return toHex(await hmacSha256(requireSecret("AUTH_SECRET"), BOTS[bot].secret));
 }
 
-/** From then on the bot hears of commands, buttons under its messages, payments, who blocks it, and who comes into the channel for Premium. */
+/** From then on the bot hears of commands, buttons under its messages, its widgets (widgets.ts), payments, who blocks it, and who comes into the channel for Premium. */
 export async function ensureWebhook(bot: BotName = "qooduq") {
   const { webhook } = BOTS[bot];
   const { url } = await callBotApi<{ url: string }>("getWebhookInfo", {}, bot);
@@ -54,7 +54,7 @@ export async function ensureWebhook(bot: BotName = "qooduq") {
     {
       url: webhook,
       secret_token: await getWebhookSecret(bot),
-      allowed_updates: ["message", "callback_query", "pre_checkout_query", "my_chat_member", "chat_member", "subscription"],
+      allowed_updates: ["message", "callback_query", "widget_query", "pre_checkout_query", "my_chat_member", "chat_member", "subscription"],
     },
     bot
   );

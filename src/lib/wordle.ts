@@ -1,8 +1,9 @@
 // The game that the bot plays after /wordle: find an English word with five letters in six tries. Its rules and texts. The
-// games are kept in wordleStore.ts.
+// widget with the game is in wordleWidget.ts, and the games are kept in wordleStore.ts.
 
 import { LEVELS } from "./course";
-import { describe, findEntry, toNumber } from "./wordQuiz";
+import { describe, findEntry, findQuiz, toNumber } from "./wordQuiz";
+import type { GameState } from "./wordleWidget";
 import { WORDS } from "./wordleWords";
 
 export const LETTERS = 5;
@@ -54,6 +55,24 @@ export function judge(guess: string, word: string): string[] {
     return NEAR;
   });
 }
+
+// ─── For the widget ───
+
+export const toAnswer = (word: string): NonNullable<GameState["answer"]> => {
+  const quiz = findQuiz(word);
+  return { word, meaning: quiz?.meaning ?? "", example: quiz?.example ?? ["", ""] };
+};
+
+/** The word itself is only in it when the game is over */
+export const toState = (game: Game): GameState => ({
+  guesses: game.guesses,
+  marks: game.guesses.map((guess) => judge(guess, game.word).map((square) => [NONE, NEAR, RIGHT].indexOf(square)).join("")),
+  ...(isOver(game) && { answer: toAnswer(game.word) }),
+});
+
+/** Below the widget. Whoever can't see it can play by writing */
+export const writeCaption = (knowsWidgets: boolean) =>
+  `${RIGHT} <b>So'z top</b>: 5 harfli inglizcha so'zni ${TRIES} ta urinishda toping.${knowsWidgets ? "" : "\n\nO'yin ko'rinmasa, so'zlaringizni shu yerga yozing."}`;
 
 // ─── What the bot writes, in Telegram's HTML ───
 
