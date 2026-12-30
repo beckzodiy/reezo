@@ -15,6 +15,7 @@ import { resumeReminders, switchReminders, welcome } from "./reminders";
 import { onStory, type StoryMessage } from "./storyStore";
 import { SHIELD_NAME } from "./streak";
 import { SUPPORT, SUPPORT_LINK } from "./support";
+import { onButtonTap, type ButtonTap } from "./wordQuizStore";
 
 const PAYLOAD_PREFIX = "premium:";
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -121,6 +122,8 @@ export async function createPremiumInvoice(userId: string, bot: BotName = "qoodu
 // ─── Webhook updates ───
 
 export interface Update {
+  /** Somebody taps a button under a message of the bot */
+  callback_query?: ButtonTap;
   pre_checkout_query?: { id: string; from: { id: number }; total_amount: number; invoice_payload: string };
   /** Somebody comes into a channel where the bot is an administrator, or leaves it */
   chat_member?: MemberUpdate;
@@ -161,7 +164,7 @@ export const TERMS_TEXT = `Qooduq Premium shartlari
 • Savollar va pulni qaytarish: /paysupport`;
 
 const STOP_TEXT =
-  "Mayli, endi darslarni eslatmayman 🤐\n\nFikringiz o'zgarsa, /start bosing yoki ilovada Profil → Eslatmalar bo'limidan yoqing.";
+  "Mayli, endi darslarni eslatmayman, kunlik so'z ham yubormayman 🤐\n\nFikringiz o'zgarsa, /start bosing yoki ilovada Profil → Eslatmalar bo'limidan yoqing.";
 
 const HELLO = "Qooduqqa xush kelibsiz! 👋\n\n";
 const HELLO_TEXT = `${HELLO}Ingliz tilini o'rganishni boshlash uchun ilovani oching.`;
@@ -249,6 +252,7 @@ export async function handlePayment(update: Update): Promise<object | null | und
 export async function handleUpdate(update: Update): Promise<object | null> {
   const paid = await handlePayment(update);
   if (paid !== undefined) return paid;
+  if (update.callback_query) return onButtonTap(update.callback_query);
   if (update.my_chat_member) {
     const { chat, new_chat_member } = update.my_chat_member;
     await onMembership(update.my_chat_member);

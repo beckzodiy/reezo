@@ -12,15 +12,23 @@ import { greetNewcomers, isFromTimer } from "@/lib/reminders";
 import { refuse } from "@/lib/respond";
 import { lookAfterStories } from "@/lib/storyStore";
 import { lookAfterTalks } from "@/lib/talkStore";
+import { sendWords } from "@/lib/wordQuizStore";
 
 export const runtime = "edge";
+
+/** Everything after it has to be done too if the bot can't send the words of the morning */
+const askWords = () =>
+  sendWords().catch((error) => {
+    console.error("Word quiz error:", error);
+    return false;
+  });
 
 /** The timer in workers/reminders calls this every ten minutes, and again until `next` is null */
 export async function POST(request: Request) {
   if (!(await isFromTimer(request.headers.get("x-timer-key")))) return refuse("Ruxsat berilmagan", 403);
   try {
     // One thing in each call, because together they would need too many requests
-    const isMore = (await lookAfterStories()) || (await greetNewcomers()) || (await goOnSending()) || (await lookAfterChannel()) || (await sendPremiumNotes()) || (await lookAfterMocks()) || (await lookAfterDuels()) || (await lookAfterElevel());
+    const isMore = (await lookAfterStories()) || (await greetNewcomers()) || (await askWords()) || (await goOnSending()) || (await lookAfterChannel()) || (await sendPremiumNotes()) || (await lookAfterMocks()) || (await lookAfterDuels()) || (await lookAfterElevel());
     if (!isMore) {
       await warnOfLimit().catch((error) => console.error("Limit error:", error));
       await findOpenChannel();

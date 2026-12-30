@@ -237,7 +237,7 @@ Ilovaning qahramoni — Bo'ta, do'ppi kiygan tuya bolasi. U gapirmaydi, faqat ha
 
 Dars qilmagan o'quvchiga Bo'ta kechqurun soat 19:00 da (Toshkent) botdan yozadi: [to'plamdagi](https://t.me/addstickers/botaligim_qudooq) bitta stiker va bir-ikki gap.
 
-- Kuniga ko'pi bilan bitta xabar. O'quvchi 1, 2, 4, 7 va 14 kun kelmasa yoziladi, keyin Bo'ta jim bo'ladi. O'quvchi yana dars qilsa, hisob boshidan boshlanadi. Hali birorta dars qilmaganlarga kelganidan 1, 4 va 14 kun keyin yoziladi.
+- Kuniga ko'pi bilan bitta eslatma. O'quvchi 1, 2, 4, 7 va 14 kun kelmasa yoziladi, keyin Bo'ta jim bo'ladi. O'quvchi yana dars qilsa, hisob boshidan boshlanadi. Hali birorta dars qilmaganlarga kelganidan 1, 4 va 14 kun keyin yoziladi.
 - Ilovani ochib, birinchi darsni qilmay chiqib ketgan yangi o'quvchiga Bo'ta bir soatdan keyin bir marta yozadi (soat 8:00 dan 21:00 gacha, kech kelganlarga ertalab). O'sha kuni unga boshqa eslatma bormaydi.
 - Ilovani botni ishga tushirmay ochgan o'quvchiga (sinov havolasi yoki do'stining eski havolasi bilan) bot yoza olmaydi. Buning uchun Telegram oynasi ruxsat so'raydi: yangi o'quvchidan "Birinchi darsni boshlash" bosilganda, qolganlardan kunning birinchi mashg'ulotidan keyin. Bitta telefonda faqat bir marta so'raladi (`askOnceForMessages`, `src/lib/telegramWebApp.ts`).
 - Matnlar `src/lib/reminderTexts.ts`, kimga qachon yozilishi `src/lib/reminders.ts` faylida.
@@ -248,6 +248,16 @@ Dars qilmagan o'quvchiga Bo'ta kechqurun soat 19:00 da (Toshkent) botdan yozadi:
   ```bash
   npx wrangler deploy --config workers/reminders/wrangler.toml
   ```
+
+### Kunlik so'z
+
+Bot har kuni ertalab soat 8:00 dan keyin (Toshkent) bitta inglizcha so'z va to'rtta o'zbekcha ma'no yuboradi. O'quvchi javobni chatning o'zida bosadi:
+
+- **To'g'ri javob:** Bo'ta stiker bilan xursand bo'ladi, xabarda ma'nosi va misol gap chiqadi. **Noto'g'ri javob:** to'g'ri ma'nosi ko'rinadi. Birinchi bosilgani hisoblanadi.
+- **So'z seriyasi:** ketma-ket nechta so'zga javob berilgani. Xato javob ham seriyani saqlaydi, javobsiz qolgan so'z uzadi. Keyingi so'z kelguncha javob berish mumkin. Bu ilovadagi kunlik seriyadan alohida, XP bermaydi va reytingga kirmaydi.
+- **Qaysi so'z:** o'quvchi kursning qaysi darajasida bo'lsa, o'sha darajadan. Bir darajadagilarga bir kunda bitta so'z keladi. So'zlar va misollar kursdan olinadi, har darajada 200 tadan ko'p.
+- **Kimga bormaydi:** `/stop` yozganlarga, botni bloklaganlarga, o'sha kuni kelganlarga va o'sha kuni boshqa eslatma olganlarga. Ketma-ket 3 ta so'z javobsiz qolsa, bot to'xtaydi va oxirgisiga javob berilsa, yana davom etadi.
+- Qaysi so'z va matnlar `src/lib/wordQuiz.ts`, yuborish va javoblar `src/lib/wordQuizStore.ts` faylida, holat `word_quiz` jadvalida. Uni eslatmalar taymeri boshlaydi, taymerni qayta joylash shart emas. Adminlar **Eslatmalar** sahifasida o'zlariga namuna yubora oladi.
 
 ### Hammaga xabar yuborish
 

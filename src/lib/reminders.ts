@@ -8,6 +8,7 @@ import { IS_REACHABLE, IS_SILENT, IS_SPEAKER, writeTo } from "./reach";
 import { FIRST_STEPS, STEPS, writeReminder, type Occasion, type Step } from "./reminderTexts";
 import { countStreak } from "./streak";
 import { isNight, tashkentDay, tashkentHour, tashkentMidnight } from "./time";
+import { sendWordSample } from "./wordQuizStore";
 import { IS_ACTIVE, IS_LEARNING } from "./xp";
 
 /** Hours in Tashkent. At night nobody gets a message, whenever the timer may ask for it */
@@ -221,13 +222,11 @@ const SAMPLES: Pick<Occasion, "step" | "hasLearned" | "streak">[] = [
   { step: 4, hasLearned: false, streak: 0 },
 ];
 
-/** Sends one of the reminders to an admin, who wants to see what the students get. */
+/** Sends the word of the morning or one of the reminders to an admin, who wants to see what the students get. */
 export async function sendSample(userId: string, name: string, number: number) {
-  const message = writeReminder({
-    ...SAMPLES[number % SAMPLES.length],
-    name: toFirstName(name),
-    isFirst: false,
-    turn: Math.floor(number / SAMPLES.length),
-  });
+  const round = Math.floor(number / (SAMPLES.length + 1));
+  const place = number % (SAMPLES.length + 1);
+  if (place === 0) return sendWordSample(userId, round);
+  const message = writeReminder({ ...SAMPLES[place - 1], name: toFirstName(name), isFirst: false, turn: round });
   await sendMessage(toChat(userId), message, await findStickers());
 }

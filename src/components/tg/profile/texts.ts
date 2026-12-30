@@ -247,9 +247,9 @@ export const P = {
   reminders: {
     title: "Eslatmalar",
     off: "O'chiq",
-    label: "Bo'ta eslatib tursin",
+    label: "Bo'ta yozib tursin",
     sub: "Bot orqali, Telegram'da",
-    note: "Dars qilmagan kuningiz Bo'ta sizga kechqurun yozadi, kuniga ko'pi bilan bitta xabar. Botga /stop deb yozsangiz ham o'chadi.",
+    note: "Bo'ta har kuni ertalab bitta inglizcha so'z yuboradi. Dars qilmagan kuningiz kechqurun ham yozadi. Botga /stop deb yozsangiz, ikkalasi ham o'chadi.",
     refused: "Buning uchun botga xabar yuborishga ruxsat bering",
     samples: "Adminlar uchun",
     sample: "O'zimga namuna yuborish",

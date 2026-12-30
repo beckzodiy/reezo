@@ -148,7 +148,7 @@ function getMakers(lesson: CourseLesson, random: Random) {
     answer: sentence.gap![0],
   });
   const type = (word: Word): Exercise => ({ kind: "type", word, answer: word.en });
-  return { picture, choose, pairs, build, listen, gap, type };
+  return { others, picture, choose, pairs, build, listen, gap, type };
 }
 
 export function buildExercises(lesson: CourseLesson, random: Random = Math.random): Exercise[] {
@@ -208,6 +208,18 @@ export function buildFirst(lesson: CourseLesson, random: Random = Math.random): 
     gap(others.find((sentence) => sentence.gap)!),
     build(shortest, "uz"),
   ];
+}
+
+const isVerb = (word: Word) => word.uz.endsWith("moq");
+/** "u (qiz bola yoki ayol)": words that need an explanation, which can tell too much without a lesson around it */
+export const isExplained = ({ uz }: Word) => /[(…]/.test(uz);
+
+/** One word for the bot, see wordQuiz.ts. Beside a verb there are only verbs if possible, or else the ending would tell the answer */
+export function buildWordQuiz(lesson: CourseLesson, word: Word, random: Random): { options: string[]; answer: string } {
+  const { others } = getMakers(lesson, random);
+  const alike = others(word, (other) => !isExplained(other) && isVerb(other) === isVerb(word));
+  const wrong = alike.length === 3 ? alike : others(word, (other) => !isExplained(other));
+  return { options: shuffle([word, ...wrong], random).map(({ uz }) => uz), answer: word.uz };
 }
 
 const [TRUE, FALSE] = ["To'g'ri", "Noto'g'ri"];

@@ -44,7 +44,7 @@ export async function getWebhookSecret(bot: BotName = "qooduq"): Promise<string>
   return toHex(await hmacSha256(requireSecret("AUTH_SECRET"), BOTS[bot].secret));
 }
 
-/** From then on the bot hears of commands, payments, who blocks it, and who comes into the channel for Premium. */
+/** From then on the bot hears of commands, buttons under its messages, payments, who blocks it, and who comes into the channel for Premium. */
 export async function ensureWebhook(bot: BotName = "qooduq") {
   const { webhook } = BOTS[bot];
   const { url } = await callBotApi<{ url: string }>("getWebhookInfo", {}, bot);
@@ -54,7 +54,7 @@ export async function ensureWebhook(bot: BotName = "qooduq") {
     {
       url: webhook,
       secret_token: await getWebhookSecret(bot),
-      allowed_updates: ["message", "pre_checkout_query", "my_chat_member", "chat_member", "subscription"],
+      allowed_updates: ["message", "callback_query", "pre_checkout_query", "my_chat_member", "chat_member", "subscription"],
     },
     bot
   );
@@ -79,7 +79,7 @@ export const linkButton = (text: string, url: string) => ({ inline_keyboard: [[{
 /** t.me/addstickers/<name> */
 const PACK = "botaligim_qudooq";
 
-/** Which stickers the bot sends: the emoji that belongs to it, and its place in the pack */
+/** Which stickers the bot sends: the emoji that belongs to it, and its place in the pack, or null if that is not known */
 const STICKERS = {
   tea: ["🍵", 0],
   think: ["💡", 2],
@@ -89,6 +89,7 @@ const STICKERS = {
   love: ["❤", 10],
   hello: ["👋", 12],
   cry: ["😭", 15],
+  cheer: ["🎉", null],
 } as const;
 
 export type Sticker = keyof typeof STICKERS;
@@ -97,10 +98,10 @@ export type Stickers = Partial<Record<Sticker, string>>;
 /** The ids under which the bot can send the stickers. They are different for every bot. */
 export async function findStickers(): Promise<Stickers> {
   const { stickers } = await callBotApi<{ stickers: { file_id: string; emoji?: string }[] }>("getStickerSet", { name: PACK });
-  const find = (emoji: string, place: number) => {
+  const find = (emoji: string, place: number | null) => {
     const fitting = stickers.filter((s) => s.emoji?.startsWith(emoji));
     // If the emoji does not tell which one it is, the place does
-    return (fitting.length === 1 ? fitting[0] : stickers[place])?.file_id;
+    return (fitting.length === 1 ? fitting[0] : place === null ? undefined : stickers[place])?.file_id;
   };
   return Object.fromEntries(Object.entries(STICKERS).map(([name, [emoji, place]]) => [name, find(emoji, place)]));
 }
