@@ -4,6 +4,7 @@ import { formatBand } from "@/lib/bands";
 import { vibrate } from "@/lib/haptics";
 import { toMessage } from "../tg/useApi";
 import { Mark, Rings } from "./art";
+import { Letters, light } from "./moving";
 import { getWidth, useRings } from "./parts";
 import { T } from "./texts";
 
@@ -79,12 +80,12 @@ export function GoalForm({ target: before, examDay: dayBefore, button, onSave }:
 export default function Welcome({ onSave }: { onSave: (goal: GoalValue) => Promise<void> }) {
   useRings(() => [getWidth() / 2, innerHeight * 0.24]);
   return (
-    <div className="el-app">
+    <div className="el-app" {...light}>
       <Rings />
       <main className="el-screen el-welcome">
         <div>
           <Mark size={104} />
-          <h1>ELEVEL</h1>
+          <Letters text="ELEVEL" />
           <p>{T.goal.ask}</p>
         </div>
         <div className="el-glass">

@@ -15,13 +15,13 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  colorScheme: "light",
+  colorScheme: "dark",
 };
 
-/** It is always light and warm, also when Telegram is dark */
+/** It is always dark, also when Telegram is light */
 export default function IeltsLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="tg-app ie" data-theme="light">
+    <div className="tg-app ie" data-theme="dark">
       {children}
     </div>
   );

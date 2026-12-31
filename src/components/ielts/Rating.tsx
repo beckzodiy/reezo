@@ -3,13 +3,14 @@ import { vibrate } from "@/lib/haptics";
 import { getMoves, LEAGUE_STUDENTS, LEAGUES, type IeltsState, type League, type LeagueMember } from "@/lib/ielts";
 import { toMessage, type Send } from "../tg/useApi";
 import { Badge, Icon, LEAGUE_COLORS, vars } from "./art";
+import { Letters } from "./moving";
 import { getWidth, Photo, useRings } from "./parts";
 import { T } from "./texts";
 
 /** As wide as a badge in elevel.css */
 const WIDTH = 124;
 /** Behind the pictures of those who have none */
-const COLORS = ["#d9603f", "#b06a12", "#a8325e", "#357a70", "#b5502e", "#8a6a2c", "#3c78b5"];
+const COLORS = ["#c24e2e", "#a3610e", "#a8325e", "#357a70", "#b5502e", "#8a6a2c", "#3c78b5"];
 
 export default function Rating({ state, send, onStart, onRules, onInvite }: { state: IeltsState; send: Send; onStart: () => void; onRules: () => void; onInvite: () => void }) {
   const own = state.progress.league;
@@ -47,7 +48,7 @@ export default function Rating({ state, send, onStart, onRules, onInvite }: { st
   return (
     <>
       <main ref={page} className="el-screen el-rating">
-        <h1 className="el-title">{T.tabs.rating}</h1>
+        <Letters text={T.tabs.rating} className="el-title" />
         <div
           ref={road}
           className="el-road el-rise"
@@ -99,9 +100,9 @@ export default function Rating({ state, send, onStart, onRules, onInvite }: { st
               </button>
             </div>
           ) : (
-            <ol className="el-glass el-list el-rise" style={vars({ "--i": 2 })}>
+            <ol className="el-glass el-list">
               {members.map((member, i) => (
-                <li key={i}>
+                <li key={i} className="el-rise" style={vars({ "--i": Math.min(i, 9) + 2 })}>
                   <Row member={member} place={i + 1} kind={i < up ? "up" : i >= members.length - down ? "down" : undefined} />
                   {i === up - 1 && <p data-kind="up">{T.rating.up}</p>}
                   {down > 0 && i === members.length - down - 1 && <p data-kind="down">{T.rating.down}</p>}

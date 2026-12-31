@@ -1,49 +1,49 @@
 /* What lies on the pages of ELEVEL while somebody works: exercises, the exam and their results. Here the ground is still and the text
-   comes first, the glass is in elevel.css. This gives the variables of globals.css other values, so the mock exam of Qooduq fits
+   comes first, the cards with light are in elevel.css. This gives the variables of globals.css other values, so the mock exam of Qooduq fits
    in as it is. */
 
 .tg-app.ie {
-  color-scheme: light;
-  --tg-page: #fffaf3;
-  --tg-card: #fffdf9;
-  --tg-soft: #ffeee1;
-  --tg-line: rgba(140, 60, 35, 0.17);
-  --tg-text: #3b1a14;
-  --tg-hint: #7d4e43;
-  --tg-main: #c9332b;
-  --tg-main-edge: #a82822;
-  --tg-main-ink: #ffffff;
-  --tg-main-text: #b92c26;
-  --tg-main-tint: #ffe3d3;
-  --tg-green: #1d7a46;
-  --tg-green-ink: #ffffff;
-  --tg-green-text: #1a6e3f;
-  --tg-green-tint: #e2f1e4;
-  --tg-blue: #c9332b;
-  --tg-blue-ink: #ffffff;
-  --tg-blue-text: #b92c26;
-  --tg-blue-tint: #ffe3d3;
-  --tg-red: #c9332b;
-  --tg-red-ink: #ffffff;
-  --tg-red-text: #b92c26;
-  --tg-red-tint: #ffe0d6;
-  --tg-gold: #f29a1f;
-  --tg-gold-edge: #d9800c;
-  --tg-gold-ink: #3b1a14;
-  --tg-gold-text: #7a4a05;
-  --tg-gold-tint: #ffeccb;
-  --tg-dim: rgba(70, 20, 10, 0.4);
+  color-scheme: dark;
+  --tg-page: #0b0908;
+  --tg-card: #110e0d;
+  --tg-soft: #1c1816;
+  --tg-line: rgba(255, 235, 225, 0.13);
+  --tg-text: #f6efeb;
+  --tg-hint: #ab9f99;
+  --tg-main: #ff6a4a;
+  --tg-main-edge: #c9412a;
+  --tg-main-ink: #1c0602;
+  --tg-main-text: #ff8a6b;
+  --tg-main-tint: #32170f;
+  --tg-green: #4cc27c;
+  --tg-green-ink: #03170b;
+  --tg-green-text: #6fd899;
+  --tg-green-tint: #11281a;
+  --tg-blue: #ff6a4a;
+  --tg-blue-ink: #1c0602;
+  --tg-blue-text: #ff8a6b;
+  --tg-blue-tint: #32170f;
+  --tg-red: #ff6a5c;
+  --tg-red-ink: #1c0602;
+  --tg-red-text: #ff8d80;
+  --tg-red-tint: #381613;
+  --tg-gold: #ffb84d;
+  --tg-gold-edge: #d9912a;
+  --tg-gold-ink: #221300;
+  --tg-gold-text: #ffcb7d;
+  --tg-gold-tint: #33240c;
+  --tg-dim: rgba(0, 0, 0, 0.66);
   --tg-shadow: none;
-  --tg-shadow-high: 0 16px 48px -12px rgba(110, 40, 20, 0.45);
-  --ie-hot: #e8453c;
-  --ie-hot-text: #b92c26;
+  --tg-shadow-high: 0 16px 48px -12px #000;
+  --ie-hot: #ff5b3e;
+  --ie-hot-text: #ff8a6b;
   --ie-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
   font-size: 1rem;
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
 }
-body:has(.ie) { background: #fffaf3; }
+body:has(.tg-app.ie) { background: #0b0908; }
 .ie button:focus-visible, .ie input:focus-visible { outline: 3px solid var(--tg-main-text); outline-offset: 2px; }
 .ie button:disabled { opacity: 0.45; }
 
@@ -79,9 +79,9 @@ body:has(.ie) { background: #fffaf3; }
   gap: 0.5rem;
   padding: 0 1.25rem;
   border-radius: 1.625rem;
-  background: linear-gradient(180deg, #d93a31, #c32f28);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 20px -10px rgba(170, 40, 30, 0.8);
-  color: #fff;
+  background: linear-gradient(180deg, #ff7d5e, #ff5b3e);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 28px -10px rgba(255, 91, 62, 0.6);
+  color: var(--tg-main-ink);
   font-size: 1.0625rem;
   font-weight: 650;
 }

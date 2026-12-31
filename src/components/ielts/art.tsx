@@ -1,5 +1,5 @@
 // What ELEVEL is drawn with. The idea behind all of it: every level is a layer. The badge of a league has one slab more than
-// the one before, and the rings behind the pages are the same layers from above.
+// the one before. Everything stands on black, and light shows what matters.
 
 import type { CSSProperties } from "react";
 import { LEAGUES } from "@/lib/ielts";
@@ -55,7 +55,7 @@ export const Flame = ({ size = 22 }: { size?: number }) => (
 );
 
 /** Bronze, Silver, Gold, Platinum and Diamond */
-export const LEAGUE_COLORS = ["#b9693a", "#8b95a3", "#e0a11b", "#3fa79a", "#3c8ee0"];
+export const LEAGUE_COLORS = ["#c97945", "#9aa5b4", "#e8ac2a", "#45b5a7", "#4a9bee"];
 
 /** One layer. `at` counts from below, and the higher ones are lighter on top */
 function Slab({ at, color, isNew }: { at: number; color: string; isNew?: boolean }) {
@@ -90,43 +90,28 @@ export const Mark = ({ size }: { size: number }) => (
   </svg>
 );
 
-// ─── The rings behind the pages ───
+// ─── The light behind the pages ───
 
-const RINGS: [radius: number, tint: number, plain: string][] = [
-  [950, 80, "#ffa582"],
-  [760, 72, "#ffaf90"],
-  [620, 62, "#ffbd9f"],
-  [500, 50, "#ffc9b0"],
-  [395, 38, "#ffd6c1"],
-  [300, 27, "#ffe1d0"],
-  [220, 17, "#ffead9"],
-  [152, 8, "#fff3e7"],
-];
-const HALF = RINGS[0][0];
 const RINGS_ID = "el-rings";
-export const WARM = "#ff8a5c";
+export const WARM = "#ff5b3e";
 
-/** One picture that only moves as a whole, so that a phone does not have to paint it again */
+/** A field of dots with light in its middle. It only moves as a whole, so that a phone does not have to paint it again */
 export const Rings = () => (
   <div aria-hidden id={RINGS_ID} className="el-rings">
-    <svg viewBox={`${-HALF} ${-HALF} ${HALF * 2} ${HALF * 2}`} width={HALF * 2} height={HALF * 2} style={{ margin: -HALF }}>
-      {RINGS.map(([radius, tint, plain]) => (
-        <circle key={radius} r={radius} fill={plain} style={{ fill: `color-mix(in oklab, var(--tint) ${tint}%, #fffaf3)` }} stroke="#fff" strokeOpacity=".75" strokeWidth="1.5" />
-      ))}
-    </svg>
+    <div />
   </div>
 );
 
-/** Leads the middle of the rings to another place, in points from the top left */
+/** Leads the light to another place, in points from the top left */
 export function moveRings(x: number, y: number, tint = WARM) {
   const rings = document.getElementById(RINGS_ID);
-  const picture = rings?.firstElementChild as SVGElement | null | undefined;
-  if (!rings || !picture) return;
-  picture.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-  picture.style.setProperty("--tint", tint);
+  const field = rings?.firstElementChild as HTMLElement | null | undefined;
+  if (!rings || !field) return;
+  field.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  field.style.setProperty("--tint", tint);
   rings.style.transform = "";
 }
-/** They go along when a page is scrolled */
+/** It goes along when a page is scrolled */
 export function scrollRings(by: number) {
   const rings = document.getElementById(RINGS_ID);
   if (rings) rings.style.transform = `translateY(${-by}px)`;

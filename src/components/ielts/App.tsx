@@ -10,6 +10,7 @@ import { Icon, Rings, vars, type IconName } from "./art";
 import Welcome, { GoalForm, type GoalValue } from "./Goal";
 import Home from "./Home";
 import Mock from "./Mock";
+import { light } from "./moving";
 import type { Chosen } from "./Practice";
 import Profile from "./Profile";
 import Rating from "./Rating";
@@ -127,7 +128,7 @@ export default function App({ first, send }: { first: IeltsState; send: Send }) 
   const shared = { state, send, onReload: reload };
   return (
     <>
-      <div ref={page} className="el-app" data-covered={isCovered || undefined}>
+      <div ref={page} className="el-app" data-covered={isCovered || undefined} {...light}>
         <Rings />
         {tab === "home" ? (
           <Home state={seen} onSkill={setOpen} onMock={() => setOpen("mock")} onGoal={() => setOpen("goal")} onProfile={() => go("profile")} onStats={() => go("stats")} />

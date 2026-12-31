@@ -48,9 +48,12 @@ export default function Home({ state, onSkill, onMock, onGoal, onProfile, onStat
         ))}
       </div>
       <button type="button" onClick={onMock} data-hot={status === "running" || status === "speaking" || undefined} className="el-glass el-mock el-press el-rise" style={vars({ "--i": 5 })}>
+        <i aria-hidden className="el-orbit" />
         <Mark size={34} />
         <span className="el-space">
-          <b lang="en">Mock exam</b>
+          <b lang="en" className="el-shiny">
+            Mock exam
+          </b>
           <small>{status === "running" || status === "speaking" ? T.home.running : status === "waiting" ? T.home.speaking : T.home.mock}</small>
         </span>
         <Icon name="next" size={20} />

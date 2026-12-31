@@ -9,7 +9,7 @@ import { request, toMessage, useApi } from "@/components/tg/useApi";
 import type { IeltsState } from "@/lib/ielts";
 import { getWebApp, supports } from "@/lib/telegramWebApp";
 
-const PAGE_COLOR = "#fffaf3";
+const PAGE_COLOR = "#0b0908";
 
 export default function IeltsPage() {
   const [token, setToken] = useState<string | null>(null);
