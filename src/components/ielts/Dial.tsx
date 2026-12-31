@@ -26,6 +26,7 @@ const easeOver = (t: number) => 1 + 2.1 * (t - 1) ** 3 + 1.1 * (t - 1) ** 2;
 const UP_MS = 620;
 const BACK_MS = 900;
 const MOVE_MS = 700;
+let hasSwung = false;
 
 /** The band from 0 to 9 like the speed of a car, and what is still missing to the target */
 export default function Dial({ band: level, target, onGoal }: { band: number | null; target: number; onGoal: () => void }) {
@@ -34,19 +35,18 @@ export default function Dial({ band: level, target, onGoal }: { band: number | n
 
   useEffect(() => {
     const find = <T extends Element>(name: string) => root.current!.querySelector<T>(`[data-part="${name}"]`)!;
-    const [glow, number] = [find("glow"), find("number")];
+    const number = find("number");
     const ticks = Array.from(root.current!.querySelectorAll("[data-tick]"));
     const show = (value: number, isLast = false) => {
       shown.current = value;
-      const [x, y] = toPoint(value, RADIUS);
-      glow.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-      glow.toggleAttribute("data-on", value > 0);
       ticks.forEach((tick, i) => tick.toggleAttribute("data-on", value > 0 && i / FINE <= value + 0.02));
       number.textContent = isLast && level === null ? "–" : formatBand(value);
     };
     const to = level ?? 0;
     const from = shown.current;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || document.hidden) return show(to, true);
+    // Over the whole scale only when the app opens. Who comes back to this page wants to see the band
+    if ((from === null && hasSwung) || matchMedia("(prefers-reduced-motion: reduce)").matches || document.hidden) return show(to, true);
+    hasSwung = true;
     const up = from === null ? UP_MS : 0;
     const all = up + (from === null ? BACK_MS : MOVE_MS);
     const start = performance.now();
@@ -65,13 +65,6 @@ export default function Dial({ band: level, target, onGoal }: { band: number | n
   return (
     <div className="el-dial" ref={root}>
       <svg viewBox="0 0 320 252" role="img" aria-label={`Band: ${level === null ? "–" : formatBand(level)}`}>
-        <defs>
-          <radialGradient id="el-glow">
-            <stop stopColor="#ff5b3e" stopOpacity=".6" />
-            <stop offset="1" stopColor="#ff5b3e" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <circle data-part="glow" r="44" fill="url(#el-glow)" />
         <g strokeLinecap="round">
           {STROKES.map((band) => {
             const isWhole = Number.isInteger(band);
@@ -101,12 +94,16 @@ export default function Dial({ band: level, target, onGoal }: { band: number | n
   );
 }
 
-/** The same as a line of nine cells, for one skill or one mark */
-export const Bar = ({ band, target }: { band: number | null; target?: number }) => (
-  <span aria-hidden className="el-bar">
-    <span className="el-cells">
-      <i style={{ width: `${((band ?? 0) / HIGH) * 100}%` }} />
-    </span>
-    {target !== undefined && <s style={{ left: `${(target / HIGH) * 100}%` }} />}
+/** The same strokes in a line, as on a ruler: one for every half band, and a long one for every whole band. `part` and `mark` lie
+ *  between 0 and 1. Each stroke is a thing of its own, because Safari does not put the pieces of a mask where they belong */
+const HALVES = Array.from({ length: HIGH * 2 + 1 }, (_, i) => i / 2);
+export const Ruler = ({ part, mark }: { part: number; mark?: number }) => (
+  <span aria-hidden className="el-ruler">
+    {HALVES.map((band) => (
+      <i key={band} data-long={Number.isInteger(band) || undefined} data-mark={(mark !== undefined && Math.round(mark * HIGH * 2) === band * 2) || undefined} style={part > 0 && band / HIGH <= part + 0.005 ? { background: toColor(band) } : undefined} />
+    ))}
   </span>
 );
+
+/** For one skill or one mark */
+export const Bar = ({ band, target }: { band: number | null; target?: number }) => <Ruler part={(band ?? 0) / HIGH} mark={target === undefined ? undefined : target / HIGH} />;

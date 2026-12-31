@@ -6,7 +6,6 @@ import { EXTRAS, getBands, getLevel, LEAGUES, type IeltsState } from "@/lib/ielt
 import { hasOpenMock } from "@/lib/mock";
 import { PREMIUM_STARS } from "@/lib/premium";
 import { Icon, LEAGUE_COLORS, Star, vars, WARM, type IconName } from "./art";
-import { Count, Letters } from "./moving";
 import { getWidth, Photo, useRings } from "./parts";
 import { formatDate, T } from "./texts";
 import type { SheetName } from "./sheets";
@@ -24,22 +23,18 @@ export default function Profile({ state, onSheet, onTab, onReminds }: { state: I
   );
   return (
     <main className="el-screen">
-      <Letters text={T.tabs.profile} className="el-title" />
-      <section className="el-glass el-who el-rise" style={vars({ "--lg": LEAGUE_COLORS[progress.league] })}>
+      <h1 className="el-title">{T.tabs.profile}</h1>
+      <section className="el-glass el-who" style={vars({ "--lg": LEAGUE_COLORS[progress.league] })}>
         <Photo name={name} url={photoUrl} className="el-photo-large" />
         <h2>{name}</h2>
         <small>{T.rating.league(LEAGUES[progress.league])}</small>
         <div>
           <button type="button" className="el-press" onClick={() => onTab("stats")}>
-            <b className="el-num">
-              <Count to={progress.streak} />
-            </b>
+            <b className="el-num">{progress.streak}</b>
             {T.gain.streak}
           </button>
           <button type="button" className="el-press" onClick={() => onTab("rating")}>
-            <b className="el-num">
-              <Count to={progress.total.xp} write={(n) => Math.round(n).toLocaleString("ru")} />
-            </b>
+            <b className="el-num">{progress.total.xp.toLocaleString("ru")}</b>
             XP
           </button>
           <button type="button" className="el-press" onClick={() => onTab("home")}>
@@ -48,17 +43,17 @@ export default function Profile({ state, onSheet, onTab, onReminds }: { state: I
           </button>
         </div>
       </section>
-      <div className="el-glass el-set el-rise" style={vars({ "--i": 1 })}>
+      <div className="el-glass el-set">
         <Line icon="goal" text={T.goal.title} value={formatBand(target!)} onClick={() => onSheet("goal")} />
         <Line icon="day" text={T.goal.day} value={examDay ? formatDate(examDay) : T.goal.noDay} onClick={() => onSheet("goal")} />
         <Line icon="certificate" text={T.certificate.all} value={String(certificates.length)} onClick={() => onSheet("certificates")} />
       </div>
-      <div className="el-glass el-set el-rise" style={vars({ "--i": 2 })}>
+      <div className="el-glass el-set">
         <Line icon="premium" text="Premium" value={premiumUntil ? T.premium.until(formatDate(premiumUntil)) : price(PREMIUM_STARS)} onClick={() => onSheet("premium")} />
         <Line icon="exam" text="Mock exam" value={hasOpenMock(mock) ? T.mock.isOpen : mock.tickets ? T.count(mock.tickets) : price(EXTRAS.mock.stars)} onClick={() => onSheet("mock")} />
         <Line icon="freeze" text={T.freeze.title} value={progress.freezes ? T.count(progress.freezes) : price(EXTRAS.freeze.stars)} onClick={() => onSheet("freeze")} />
       </div>
-      <div className="el-glass el-set el-rise" style={vars({ "--i": 3 })}>
+      <div className="el-glass el-set">
         <Switch icon="bell" text={T.profile.reminds} isOn={reminds} onChange={onReminds} />
         <Switch
           icon="vibration"

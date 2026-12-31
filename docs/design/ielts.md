@@ -2,29 +2,28 @@
 
 `/ielts` is a second Mini App for a bot of its own. Its students are young adults who pay for an exam, so nothing of the
 world of Qooduq is in it: no Bo'ta, no pictures, no emoji, no confetti. It was black and white first, then warm glass from
-28 December 2026 on. Since 31 December it is dark, in the manner of [React Bits](https://github.com/DavidHDev/react-bits).
+28 December 2026 on. Since 31 December it is dark. The first dark version followed [React Bits](https://github.com/DavidHDev/react-bits)
+more closely, with dots, glowing edges and figures that count up. It looked like many other apps, so most of that went the same day.
 
-## The idea: black, dots and light
+## The idea: one scale
 
-Behind the pages lies a field of dots with a light in it, which goes to what matters on each page. Badges are still piles of
-slabs, one more for each league, because the name is about going up. Nothing of React Bits is copied: its effects are made for
-computers, and many of them draw in a loop. Ours are small and in `components/ielts/moving.tsx` and `elevel.css`.
+A band is read on a scale, so strokes on a scale are the sign of the app. The dial has them, and so have the skills, the marks of
+the AI and the goals of the week: one stroke for each half band, a long one for each whole band, a white one for the target.
 
 | Part | Rule |
 | --- | --- |
-| Colour | Black `#0b0908`, text `#f6efeb`, one accent: coral `#ff5b3e`, with amber where a band is low. No purple. Always dark, also when Telegram is light. On the page of a league the light takes its colour |
-| Cards | `.el-glass` in `elevel.css`: nearly solid, with a thin edge. A card lights up under the finger. Only the tab bar blurs what is behind it |
-| Mock exam | The only card with light that runs round its edge, because it is the one that matters most |
+| Colour | Black `#0b0908`, text `#f6efeb`, one accent: coral `#ff6a4a`. Amber to red only on a scale. No purple, no gradients on buttons, no glow. Always dark, also when Telegram is light. On the page of a league the faint light behind it takes its colour |
+| Cards | `.el-glass` in `elevel.css`: plain, with a thin edge. What belongs together lies on one plate with lines between, not on a card each. A plate lights up softly under the finger. Icons have no tile behind them |
 | Certificate | Stays light paper: it is a document, and those that were given out look like that |
 | Type | The font of the phone, SF Pro on an iPhone. Figures have equal widths |
 | Words | What belongs to the exam is in English, everything else is Uzbek and as short as it can be. All texts are in `components/ielts/texts.ts` |
-| Movement | The strokes of the dial light up over the whole scale and go back like in a car. Letters of a title come up one after another, figures count up. When a result comes in, the first page waits until somebody can see it. Only transforms and opacity move all the time. Everything stands still if the phone asks for it |
+| Movement | Pages are there at once, because they are opened many times a day. The dial runs over its whole scale once, when the app opens. After an exercise it goes from the old band to the new one. Nothing moves by itself. Everything stands still if the phone asks for it |
 | Haptics | A faint tick for a choice, one knock for an exercise that is done and for a new league |
 
 ## Pages
 
 - **Asosiy**: the dial, the four skills, the mock exam. All of it fits on an iPhone SE without scrolling.
-- **Statistika**: the streak, three rings for the week, 15 weeks as a map, and totals. Empty until the first exercise.
+- **Statistika**: the streak, three goals for the week, 15 weeks as a map, and totals. Empty until the first exercise.
 - **Reyting**: the five leagues to swipe through, the own group with the lines for up and down, and the own row at the bottom while it is out of sight. Before 20 students learn in one week it shows how many there are.
 - **Profil**: a card, and lines like in the settings of Telegram.
 
@@ -59,6 +58,6 @@ cancelled, paid twice, paid during an exam), a certificate from the exam to the 
 ## Checked on 31 December 2026, for the dark look
 
 At 375 × 667 all pages, sheets, exercises, a result, the start of the mock exam and the certificate; the four pages also at 320 × 568 and
-430 × 932, in Chrome with pretend data, with the contrast of all texts. The four pages also in WebKit, the engine of
-Safari: there the three rings of the week lay over their figures, because their picture had no size. Not on a real iPhone,
-and the exam itself was not played through again.
+430 × 932, in Chrome with pretend data, with the contrast of all texts and the size of what is tapped. The four pages also in WebKit,
+the engine of Safari. There an SVG without a size had grown over the figures of the week, and a mask of strokes was drawn askew.
+The squares of the map of days are 18 px, smaller than a finger. Not on a real iPhone, and the exam itself was not played through again.

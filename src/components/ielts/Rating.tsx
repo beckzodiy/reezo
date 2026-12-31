@@ -3,7 +3,6 @@ import { vibrate } from "@/lib/haptics";
 import { getMoves, LEAGUE_STUDENTS, LEAGUES, type IeltsState, type League, type LeagueMember } from "@/lib/ielts";
 import { toMessage, type Send } from "../tg/useApi";
 import { Badge, Icon, LEAGUE_COLORS, vars } from "./art";
-import { Letters } from "./moving";
 import { getWidth, Photo, useRings } from "./parts";
 import { T } from "./texts";
 
@@ -48,10 +47,10 @@ export default function Rating({ state, send, onStart, onRules, onInvite }: { st
   return (
     <>
       <main ref={page} className="el-screen el-rating">
-        <Letters text={T.tabs.rating} className="el-title" />
+        <h1 className="el-title">{T.tabs.rating}</h1>
         <div
           ref={road}
-          className="el-road el-rise"
+          className="el-road"
           onScroll={(event) => {
             const at = Math.max(0, Math.min(LEAGUES.length - 1, Math.round(event.currentTarget.scrollLeft / WIDTH)));
             if (at === seen) return;
@@ -65,7 +64,7 @@ export default function Rating({ state, send, onStart, onRules, onInvite }: { st
             </button>
           ))}
         </div>
-        <div className="el-league el-rise" style={vars({ "--i": 1 })}>
+        <div className="el-league">
           <h2>{T.rating.league(LEAGUES[seen])}</h2>
           <button type="button" onClick={onRules} className="el-press">
             {line}
@@ -81,7 +80,7 @@ export default function Rating({ state, send, onStart, onRules, onInvite }: { st
               </button>
             </div>
           ) : !league ? null : league.active !== null ? (
-            <div className="el-glass el-none el-rise" style={vars({ "--i": 2 })}>
+            <div className="el-glass el-none">
               <h2>{T.rating.closed(LEAGUE_STUDENTS)}</h2>
               <span className="el-bar">
                 <i style={{ width: `${Math.min(1, league.active / LEAGUE_STUDENTS) * 100}%` }} />
@@ -92,7 +91,7 @@ export default function Rating({ state, send, onStart, onRules, onInvite }: { st
               </button>
             </div>
           ) : !members.length ? (
-            <div className="el-glass el-none el-rise" style={vars({ "--i": 2 })}>
+            <div className="el-glass el-none">
               <h2>{T.rating.none}</h2>
               <p>{T.rating.noneText}</p>
               <button type="button" onClick={onStart} className="ie-button el-press">
@@ -102,7 +101,7 @@ export default function Rating({ state, send, onStart, onRules, onInvite }: { st
           ) : (
             <ol className="el-glass el-list">
               {members.map((member, i) => (
-                <li key={i} className="el-rise" style={vars({ "--i": Math.min(i, 9) + 2 })}>
+                <li key={i} >
                   <Row member={member} place={i + 1} kind={i < up ? "up" : i >= members.length - down ? "down" : undefined} />
                   {i === up - 1 && <p data-kind="up">{T.rating.up}</p>}
                   {down > 0 && i === members.length - down - 1 && <p data-kind="down">{T.rating.down}</p>}

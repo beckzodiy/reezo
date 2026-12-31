@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { formatBand } from "@/lib/bands";
 import { getBands, getLevel, type IeltsState, type Skill } from "@/lib/ielts";
-import { Flame, Icon, Mark, scrollRings, vars } from "./art";
+import { Flame, Icon, Mark, scrollRings } from "./art";
 import Dial, { Bar } from "./Dial";
 import { getWidth, Photo, useRings } from "./parts";
 import { NAMES, T } from "./texts";
@@ -22,6 +22,7 @@ export default function Home({ state, onSkill, onMock, onGoal, onProfile, onStat
   const status = mock.attempt?.status;
   return (
     <main ref={page} className="el-screen" onScroll={(event) => scrollRings(event.currentTarget.scrollTop)}>
+      <h1 className="sr-only">ELEVEL</h1>
       <header className="el-top">
         <button type="button" onClick={onProfile} aria-label={T.tabs.profile} className="el-press">
           <Photo name={name} url={photoUrl} />
@@ -33,27 +34,19 @@ export default function Home({ state, onSkill, onMock, onGoal, onProfile, onStat
         </button>
       </header>
       <Dial band={getLevel(bands).band} target={target} onGoal={onGoal} />
-      <div className="el-grid">
-        {ORDER.map((skill, i) => (
-          <button key={skill} type="button" onClick={() => onSkill(skill)} className="el-glass el-card el-press el-rise" style={vars({ "--i": i + 1 })}>
-            <span>
-              <i>
-                <Icon name={skill} size={21} />
-              </i>
-              <b className="el-num">{bands[skill] === null ? "–" : formatBand(bands[skill]!)}</b>
-            </span>
+      <div className="el-glass el-grid el-skills">
+        {ORDER.map((skill) => (
+          <button key={skill} type="button" onClick={() => onSkill(skill)}>
             <h2 lang="en">{NAMES[skill]}</h2>
+            <b className="el-num">{bands[skill] === null ? "–" : formatBand(bands[skill]!)}</b>
             <Bar band={bands[skill]} target={target} />
           </button>
         ))}
       </div>
-      <button type="button" onClick={onMock} data-hot={status === "running" || status === "speaking" || undefined} className="el-glass el-mock el-press el-rise" style={vars({ "--i": 5 })}>
-        <i aria-hidden className="el-orbit" />
+      <button type="button" onClick={onMock} data-hot={status === "running" || status === "speaking" || undefined} className="el-glass el-mock el-press">
         <Mark size={34} />
         <span className="el-space">
-          <b lang="en" className="el-shiny">
-            Mock exam
-          </b>
+          <b lang="en">Mock exam</b>
           <small>{status === "running" || status === "speaking" ? T.home.running : status === "waiting" ? T.home.speaking : T.home.mock}</small>
         </span>
         <Icon name="next" size={20} />

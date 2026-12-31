@@ -3,7 +3,7 @@ import { vibrate } from "@/lib/haptics";
 import { SHOWN_WEEKS, WEEK_GOALS, type IeltsState } from "@/lib/ielts";
 import { addDays, getWeekday } from "@/lib/time";
 import { Badge, Flame, Icon, vars } from "./art";
-import { Count, Letters } from "./moving";
+import { Ruler } from "./Dial";
 import { getWidth, useRings } from "./parts";
 import { formatDate, T } from "./texts";
 
@@ -18,10 +18,10 @@ export default function Stats({ state: { progress }, onStart }: { state: IeltsSt
   if (!total.done)
     return (
       <main className="el-screen">
-        <Letters text={T.tabs.stats} className="el-title" />
-        <div className="el-glass el-none el-rise">
+        <h1 className="el-title">{T.tabs.stats}</h1>
+        <div className="el-glass el-none">
           <span className="el-none-badge">
-            <Badge league={4} color="#8c4a38" />
+            <Badge league={4} color="#6d5a53" />
           </span>
           <h2>{T.stats.none}</h2>
           <p>{T.stats.noneText}</p>
@@ -37,28 +37,24 @@ export default function Stats({ state: { progress }, onStart }: { state: IeltsSt
   const monday = addDays(today, -weekday);
   const first = addDays(monday, -7 * (SHOWN_WEEKS - 1));
   const shown = Array.from({ length: (SHOWN_WEEKS - 1) * 7 + weekday + 1 }, (_, i) => addDays(first, i));
-  const rings = [
-    { name: T.stats.done, value: week.done, goal: WEEK_GOALS.done, unit: "", color: "#ff5b3e", radius: 52 },
-    { name: T.stats.time, value: Math.round(week.seconds / 60), goal: WEEK_GOALS.minutes, unit: ` ${T.stats.minutes}`, color: "#ffb84d", radius: 38 },
-    { name: "XP", value: week.xp, goal: WEEK_GOALS.xp, unit: "", color: "#f4e4da", radius: 24 },
+  const goals = [
+    { name: T.stats.done, value: week.done, goal: WEEK_GOALS.done, unit: "" },
+    { name: T.stats.time, value: Math.round(week.seconds / 60), goal: WEEK_GOALS.minutes, unit: ` ${T.stats.minutes}` },
+    { name: "XP", value: week.xp, goal: WEEK_GOALS.xp, unit: "" },
   ];
-  const cards = [
-    { name: T.stats.done, value: total.done, write: (n: number) => Math.round(n).toLocaleString("ru") },
-    total.seconds < HOUR
-      ? { name: T.stats.time, value: total.seconds / 60, write: (n: number) => `${Math.round(n)} ${T.stats.minutes}` }
-      : { name: T.stats.time, value: total.seconds / HOUR, write: (n: number) => `${n.toFixed(1).replace(".", ",")} ${T.stats.hours}` },
-    { name: T.stats.right, value: total.total ? (total.right / total.total) * 100 : null, write: (n: number) => `${Math.round(n)}%` },
-    { name: T.stats.best, value: bestStreak, write: (n: number) => T.days(Math.round(n)) },
+  const totals = [
+    [total.done.toLocaleString("ru"), T.stats.done],
+    [total.seconds < HOUR ? `${Math.round(total.seconds / 60)} ${T.stats.minutes}` : `${(total.seconds / HOUR).toFixed(1).replace(".", ",")} ${T.stats.hours}`, T.stats.time],
+    [total.total ? `${Math.round((total.right / total.total) * 100)}%` : "–", T.stats.right],
+    [T.days(bestStreak), T.stats.best],
   ];
   return (
     <main className="el-screen">
-      <Letters text={T.tabs.stats} className="el-title" />
-      <section className="el-glass el-box el-rise">
+      <h1 className="el-title">{T.tabs.stats}</h1>
+      <section className="el-glass el-box">
         <div className="el-streak">
           <Flame size={50} />
-          <strong className="el-num">
-            <Count to={streak} />
-          </strong>
+          <strong className="el-num">{streak}</strong>
           <p>
             <b>{T.stats.streak}</b>
             <small>{count.has(today) ? T.stats.isDone : T.stats.toDo}</small>
@@ -69,7 +65,7 @@ export default function Stats({ state: { progress }, onStart }: { state: IeltsSt
             const day = addDays(monday, i);
             const kind = count.has(day) ? "done" : saved.includes(day) ? "saved" : day === today ? "today" : undefined;
             return (
-              <li key={name} data-kind={kind} style={vars({ "--k": i })}>
+              <li key={name} data-kind={kind}>
                 <i>{kind === "done" ? <Icon name="check" size={18} width={3} /> : kind === "saved" && <Icon name="freeze" size={18} width={2.4} />}</i>
                 {name}
               </li>
@@ -78,33 +74,26 @@ export default function Stats({ state: { progress }, onStart }: { state: IeltsSt
         </ol>
       </section>
 
-      <section className="el-glass el-box el-rings-card el-rise" style={vars({ "--i": 1 })}>
-        <svg viewBox="0 0 128 128" aria-hidden>
-          {rings.map(({ name, value, goal, color, radius }) => (
-            <g key={name} fill="none" stroke={color} strokeWidth="11">
-              <circle cx="64" cy="64" r={radius} strokeOpacity=".17" />
-              {value > 0 && <circle cx="64" cy="64" r={radius} strokeLinecap="round" pathLength="1" strokeDasharray="1 2" transform="rotate(-90 64 64)" className="el-ring" style={{ strokeDashoffset: 1 - Math.min(1, value / goal) }} />}
-            </g>
-          ))}
-        </svg>
+      <section className="el-glass el-box el-goals">
         <dl>
-          {rings.map(({ name, value, goal, unit, color }) => (
+          {goals.map(({ name, value, goal, unit }) => (
             <div key={name}>
-              <dt style={vars({ "--c": color })}>{name}</dt>
+              <dt>{name}</dt>
               <dd className="el-num">
-                <Count to={value} />
+                {value}
                 <small>
                   {" "}
                   / {goal}
                   {unit}
                 </small>
               </dd>
+              <Ruler part={value / goal} />
             </div>
           ))}
         </dl>
       </section>
 
-      <section className="el-glass el-box el-rise" style={vars({ "--i": 2 })}>
+      <section className="el-glass el-box">
         <h2 className="el-heat-head">
           {T.stats.activity}
           <small className="el-num" role="status">
@@ -122,7 +111,7 @@ export default function Stats({ state: { progress }, onStart }: { state: IeltsSt
                 vibrate("tick");
                 setChosen(day);
               }}
-              style={vars({ "--h": HEAT[Math.min(HEAT.length - 1, count.get(day) ?? 0)], "--k": Math.floor(i / 7) })}
+              style={vars({ "--h": HEAT[Math.min(HEAT.length - 1, count.get(day) ?? 0)] })}
             />
           ))}
         </div>
@@ -135,11 +124,11 @@ export default function Stats({ state: { progress }, onStart }: { state: IeltsSt
         </p>
       </section>
 
-      <dl className="el-grid el-metrics">
-        {cards.map(({ name, value, write }, i) => (
-          <div key={name + i} className="el-glass el-rise" style={vars({ "--i": i + 3 })}>
-            <dd className="el-num">{value === null ? "–" : <Count to={value} write={write} />}</dd>
+      <dl className="el-glass el-grid el-metrics">
+        {totals.map(([value, name]) => (
+          <div key={name}>
             <dt>{name}</dt>
+            <dd className="el-num">{value}</dd>
           </div>
         ))}
       </dl>
